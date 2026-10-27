@@ -156,12 +156,12 @@ export const AUSTRIAN_RESOURCES: AustrianResource[] = [
   },
   {
     id: 9,
-    title: "ÖGAM: Leitlinien Allgemeinmedizin",
-    url: "https://oegam.at/tags/leitlinie",
+    title: "ÖGAM: Wissenschaft und Leitlinien Allgemeinmedizin",
+    url: "https://oegam.at/wissenschaft-und-forschung/",
     deOneLiner:
-      "Die Leitlinien-Sammlung der Österreichischen Gesellschaft für Allgemein- und Familienmedizin, frei einsehbar.",
+      "Die Wissenschaftsseite der Österreichischen Gesellschaft für Allgemein- und Familienmedizin mit Hinweisen auf die ÖGAM-Leitlinie zu Long COVID und die EbM-Guidelines; die Seite ist frei einsehbar.",
     enOneLiner:
-      "The guideline collection of the Austrian Society for General and Family Medicine, freely viewable.",
+      "The science page of the Austrian Society for General and Family Medicine, with pointers to the ÖGAM Long COVID guideline and the EbM Guidelines; the page itself is freely viewable.",
     category: "guidelines",
   },
   {
