@@ -3,7 +3,7 @@ import { getServiceClient } from "@/lib/supabase";
 import { safeEqual } from "@/lib/security/timing-safe";
 import { captureServerError } from "@/lib/sentry-capture";
 import { sendUnlessSuppressed } from "@/lib/mail-suppression";
-import { buildDeclineHelpMail, declineHelpKey } from "@/lib/decline-help-mail";
+import { buildDeclineHelpMail, declineHelpKey, dunningFirstKey } from "@/lib/decline-help-mail";
 import { buildDunningMail } from "@/lib/dunning-mail";
 import { WHOP_MANAGE_URL } from "@/lib/billing-copy";
 import { classifyDunningSend, markDunningClaim, takeHeldClaim } from "@/lib/whop-dunning-claim";
@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
       .lte("payload->>hold_until", nowIso)
       .limit(MAX_PER_RUN);
     if (error) throw error;
-    const out = { due: (rows ?? []).length, sent: 0, skipped_paid: 0, expired: 0, failed: 0 };
+    const out = { due: (rows ?? []).length, sent: 0, skipped_paid: 0, expired: 0, failed: 0, deduped: 0 };
     for (const row of (rows ?? []) as Array<{ event_id: string; payload: Record<string, unknown> }>) {
       const paymentId = row.event_id.slice("recover:".length);
       const claimedAt = typeof row.payload.claimed_at === "string" ? row.payload.claimed_at : nowIso;
@@ -90,11 +90,29 @@ export async function GET(req: NextRequest) {
           continue;
         }
       }
+      // a-lock-dedupe-1119: one held first-purchase dunning mail per learner per Vienna day. A later
+      // one the same day is recorded (claim no_recipient, skipped event), not mailed.
+      const dunningDayKey = dunningFirstKey(userId);
+      if (!isDecline) {
+        const { error: fErr } = await sb.from("processed_webhook_events").insert({ provider: "whop", event_id: dunningDayKey, payload: { claimed_at: nowIso, payment_id: paymentId, held: true } });
+        if (fErr) {
+          if ((fErr as { code?: string }).code === "23505") {
+            out.deduped += 1;
+            await markDunningClaim(sb, paymentId, "no_recipient", { reason: "dunning_first_dedupe", nowIso });
+            await sb.from("user_events").insert({ user_id: userId, event_type: "whop_dunning_email_skipped", event_data: { payment_id: paymentId, reason: "dunning_first_dedupe" } });
+          } else {
+            // Unreadable: back to held, the next run tries again (never a mail on a guess, never lost).
+            await sb.from("processed_webhook_events").update({ payload: { ...claimed, mail: "held" } }).eq("provider", "whop").eq("event_id", row.event_id);
+            out.failed += 1;
+          }
+          continue;
+        }
+      }
       const recoveryUrl = typeof claimed.recovery_url === "string" ? claimed.recovery_url : null;
       const actionUrl = recoveryUrl ?? (typeof claimed.action_url === "string" && /^https:\/\/([a-z0-9-]+\.)*whop\.com\//i.test(claimed.action_url) ? claimed.action_url : WHOP_MANAGE_URL);
       const mail = isDecline
         ? buildDeclineHelpMail({ isDe, firstName })
-        : buildDunningMail({ isDe, firstName, declineCode: typeof claimed.decline_code === "string" ? claimed.decline_code : null, recoveryUrl, actionUrl });
+        : buildDunningMail({ isDe, firstName, declineCode: typeof claimed.decline_code === "string" ? claimed.decline_code : null, recoveryUrl, actionUrl, firstPurchase: claimed.first_purchase === true });
       let res: Awaited<ReturnType<typeof sendUnlessSuppressed>> | null = null;
       try {
         res = await sendUnlessSuppressed(sb, "transactional", { to: email, subject: mail.subject, htmlBody: mail.html });
@@ -102,6 +120,8 @@ export async function GET(req: NextRequest) {
         captureServerError(err, { route: "cron/dunning-held", step: "send" });
       }
       const state = classifyDunningSend(res);
+      // A certain non-send frees the day; an uncertain one keeps it (at most one mail).
+      if (!isDecline && state !== "sent" && state !== "unknown") await sb.from("processed_webhook_events").delete().eq("provider", "whop").eq("event_id", dunningDayKey);
       if (isDecline && state !== "sent" && state !== "unknown") await sb.from("processed_webhook_events").delete().eq("provider", "whop").eq("event_id", declineHelpKey(userId));
       await markDunningClaim(sb, paymentId, state, { reason: res && !res.ok ? res.reason : null, status: res && !res.ok ? ((res as { status?: number }).status ?? null) : null, nowIso });
       await sb.from("user_events").insert({

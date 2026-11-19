@@ -18,6 +18,15 @@ export function declineHelpKey(userId: string, now: Date = new Date()): string {
   return `decline-help:${userId}:${now.toISOString().slice(0, 10)}`;
 }
 
+/**
+ * a-lock-dedupe-1119: one held first-purchase dunning mail per learner per Vienna calendar day
+ * (processed_webhook_events key, like declineHelpKey but by Europe/Vienna day, not UTC).
+ */
+export function dunningFirstKey(userId: string, now: Date = new Date()): string {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vienna", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  return `dunning-first:${userId}:${day}`;
+}
+
 export const DECLINE_HELP_URL = "https://medpruf.com/pricing#pro-test";
 /** The monthly plan (tier flex_month) on the pricing page. */
 export const DECLINE_HELP_MONTHLY_URL = "https://medpruf.com/pricing#plans";

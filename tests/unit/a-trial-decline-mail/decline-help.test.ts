@@ -193,11 +193,11 @@ describe("a-trial-decline-mail-1103", () => {
     expect(dunningRows("whop_decline_help_skipped")).toHaveLength(1);
   });
 
-  it("with a recovery_url the existing dunning mail is used", async () => {
+  it("with a recovery_url a first purchase gets the first-purchase mail with that link (a-lock-dedupe-1119)", async () => {
     on();
     await deliverV1("payment.failed", { ...failedCharge, recovery_url: "https://whop.com/recover/abc" });
     const mail = h.sendZohoEmail.mock.calls[0][0] as { subject: string; htmlBody: string };
-    expect(mail.subject).toBe("Aktion erforderlich: Ihre MedPrüf-Zahlung");
+    expect(mail.subject).toBe("Ihre MedPrüf-Zahlung wurde nicht abgeschlossen");
     expect(mail.htmlBody).toContain("https://whop.com/recover/abc");
   });
 
@@ -211,14 +211,16 @@ describe("a-trial-decline-mail-1103", () => {
   it("a declined direct paid purchase (not the trial plan) never gets the trial copy", async () => {
     on();
     await deliverV1("payment.failed", { ...failedCharge, plan: { id: "plan_unknown_paid" } });
-    const mail = h.sendZohoEmail.mock.calls[0][0] as { subject: string };
-    expect(mail.subject).toBe("Aktion erforderlich: Ihre MedPrüf-Zahlung");
+    const mail = h.sendZohoEmail.mock.calls[0][0] as { subject: string; htmlBody: string };
+    // a-lock-dedupe-1119: a first purchase now gets the first-purchase copy, still never the trial copy.
+    expect(mail.subject).toBe("Ihre MedPrüf-Zahlung wurde nicht abgeschlossen");
+    expect(mail.htmlBody).not.toContain("Testphase");
   });
 
   it("flag off: the existing mail, never the decline-help copy", async () => {
     await deliverV1("payment.failed", failedCharge);
     const mail = h.sendZohoEmail.mock.calls[0][0] as { subject: string };
-    expect(mail.subject).toBe("Aktion erforderlich: Ihre MedPrüf-Zahlung");
+    expect(mail.subject).toBe("Ihre MedPrüf-Zahlung wurde nicht abgeschlossen");
   });
 
   it("a suppressed address gets nothing", async () => {

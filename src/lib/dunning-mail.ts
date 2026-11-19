@@ -8,15 +8,26 @@ export function escapeDunningHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+/** a-lock-dedupe-1119: where a first-purchase failure mail sends the learner (never a Whop billing page). */
+export const DUNNING_FIRST_PRICING_URL = "https://medpruf.com/pricing?utm_source=email&utm_campaign=dunning_first";
+
+/** A failed FIRST charge of a learner who has not paid: subscription_create and a free (or unknown) tier. */
+export function isFirstPurchaseDunning(input: { billingReason: string | null; userTier: string | null }): boolean {
+  return (input.billingReason ?? "").toLowerCase() === "subscription_create" && (input.userTier ?? "free").toLowerCase() === "free";
+}
+
 export function buildDunningMail(opts: {
   isDe: boolean;
   firstName: string | null;
   declineCode: string | null;
   recoveryUrl: string | null;
   actionUrl: string;
+  /** a-lock-dedupe-1119: first-purchase failure copy (nothing was charged, retry from /pricing). Renewals leave it unset. */
+  firstPurchase?: boolean;
 }): { subject: string; html: string } {
   const { isDe, firstName, recoveryUrl } = opts;
   const esc = escapeDunningHtml;
+  if (opts.firstPurchase) return buildFirstPurchaseDunningMail(opts);
   const href = esc(opts.actionUrl);
   const reason = opts.declineCode ? esc(opts.declineCode) : null;
   const subject = isDe
@@ -42,4 +53,34 @@ export function buildDunningMail(opts: {
       `<p>If you would rather end the membership, no action is needed.</p>` +
       `<p>Best,<br>The MedPrüf Team</p>`;
   return { subject, html };
+}
+
+function buildFirstPurchaseDunningMail(opts: { isDe: boolean; firstName: string | null; declineCode: string | null; recoveryUrl: string | null }): { subject: string; html: string } {
+  const { isDe, firstName, recoveryUrl } = opts;
+  const esc = escapeDunningHtml;
+  const name = firstName ? ` ${esc(firstName)}` : "";
+  const reason = opts.declineCode ? esc(opts.declineCode) : null;
+  const retry = `<a href="${esc(DUNNING_FIRST_PRICING_URL)}">https://medpruf.com/pricing</a>`;
+  if (isDe) {
+    return {
+      subject: "Ihre MedPrüf-Zahlung wurde nicht abgeschlossen",
+      html:
+        `<p>Hallo${name},</p>` +
+        `<p>Die Zahlung für Ihren MedPrüf-Zugang konnte nicht abgeschlossen werden${reason ? ` (Grund: ${reason})` : ""}. Es wurde nichts abgebucht.</p>` +
+        (recoveryUrl ? `<p>Sie können dieselbe Zahlung hier abschließen: <a href="${esc(recoveryUrl)}">Zahlung jetzt abschließen</a></p>` : "") +
+        `<p>${recoveryUrl ? "Oder Sie" : "Sie"} können es jederzeit erneut versuchen, auch mit einer anderen Karte oder Zahlungsart: ${retry}</p>` +
+        `<p>Wenn ich helfen soll, antworten Sie einfach auf diese E-Mail.</p>` +
+        `<p>Viele Grüße<br>[name]</p>`,
+    };
+  }
+  return {
+    subject: "Your MedPrüf payment was not completed",
+    html:
+      `<p>Hi${name},</p>` +
+      `<p>The payment for your MedPrüf access could not be completed${reason ? ` (reason: ${reason})` : ""}. Nothing was charged.</p>` +
+      (recoveryUrl ? `<p>You can complete the same payment here: <a href="${esc(recoveryUrl)}">Complete the payment now</a></p>` : "") +
+      `<p>${recoveryUrl ? "Or you" : "You"} can try again at any time, also with another card or payment method: ${retry}</p>` +
+      `<p>If you would like help, just reply to this email.</p>` +
+      `<p>Best<br>[name]</p>`,
+  };
 }

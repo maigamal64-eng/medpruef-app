@@ -40,7 +40,7 @@ import {
 } from "@/lib/whop-grant";
 import { sendUnlessSuppressed, type GuardedSendResult } from "@/lib/mail-suppression";
 import { buildDeclineHelpMail, declineHelpEnabled, declineHelpKey, firstPurchaseHoldEnabled, FIRST_PURCHASE_HOLD_MS, isDeclineHelpCase, isFirstPaymentDecline, isFirstPurchaseFailure } from "@/lib/decline-help-mail";
-import { buildDunningMail } from "@/lib/dunning-mail";
+import { buildDunningMail, isFirstPurchaseDunning } from "@/lib/dunning-mail";
 import { CARD_DECLINED_REASON, firstPurchaseReleaseDecision, type PaymentSignalRow } from "@/lib/checkout-pending";
 import { classifyDunningSend, dunningClaimKey, markDunningClaim, retakeDunningClaim } from "@/lib/whop-dunning-claim";
 import { sendRedditConversion } from "@/lib/reddit-capi";
@@ -2097,6 +2097,9 @@ async function handlePaymentRecovery(
   const declineHelp = isDeclineHelpCase({ enabled: declineHelpEnabled(), recoveryUrl, billingReason, userTier, isTrialPlan });
   const holdFirst = hasRecipient && firstPurchaseHoldEnabled() && isFirstPurchaseFailure({ billingReason, userTier });
   const holdUntilIso = new Date(Date.now() + FIRST_PURCHASE_HOLD_MS).toISOString();
+  // a-lock-dedupe-1119: a first purchase of a learner who has not paid gets first-purchase copy
+  // (nothing charged, retry from /pricing), not the renewal text; the held claim carries the flag.
+  const firstPurchaseCopy = isFirstPurchaseDunning({ billingReason, userTier });
   if (f.paymentId) {
     const { data: claim, error: claimErr } = await sb
       .from("processed_webhook_events")
@@ -2115,6 +2118,7 @@ async function handlePaymentRecovery(
                 hold_until: holdUntilIso,
                 user_tier: userTier ?? "free",
                 held_kind: declineHelp ? "decline_help" : "dunning",
+                first_purchase: firstPurchaseCopy,
                 decline_code: declineCode ?? null,
                 recovery_url: recoveryUrl,
                 // the learner's own manage link; computed later, re-derived as WHOP_MANAGE_URL by the cron when absent
@@ -2245,7 +2249,7 @@ async function handlePaymentRecovery(
   }
 
   const isDe = !(languageCode ?? "").toLowerCase().startsWith("en");
-  const dunning = buildDunningMail({ isDe, firstName, declineCode: declineCode ?? null, recoveryUrl, actionUrl });
+  const dunning = buildDunningMail({ isDe, firstName, declineCode: declineCode ?? null, recoveryUrl, actionUrl, firstPurchase: firstPurchaseCopy });
   const subject = dunning.subject;
   const html = dunning.html;
   const mail = declineHelp ? buildDeclineHelpMail({ isDe, firstName }) : { subject, html };
