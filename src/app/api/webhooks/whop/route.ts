@@ -39,9 +39,9 @@ import {
   releaseWhopClaim,
 } from "@/lib/whop-grant";
 import { sendUnlessSuppressed, type GuardedSendResult } from "@/lib/mail-suppression";
-import { buildDeclineHelpMail, declineHelpEnabled, declineHelpKey, firstPurchaseHoldEnabled, FIRST_PURCHASE_HOLD_MS, isDeclineHelpCase, isFirstPurchaseFailure } from "@/lib/decline-help-mail";
+import { buildDeclineHelpMail, declineHelpEnabled, declineHelpKey, firstPurchaseHoldEnabled, FIRST_PURCHASE_HOLD_MS, isDeclineHelpCase, isFirstPaymentDecline, isFirstPurchaseFailure } from "@/lib/decline-help-mail";
 import { buildDunningMail } from "@/lib/dunning-mail";
-import { CARD_DECLINED_REASON } from "@/lib/checkout-pending";
+import { CARD_DECLINED_REASON, firstPurchaseReleaseDecision, type PaymentSignalRow } from "@/lib/checkout-pending";
 import { classifyDunningSend, dunningClaimKey, markDunningClaim, retakeDunningClaim } from "@/lib/whop-dunning-claim";
 import { sendRedditConversion } from "@/lib/reddit-capi";
 import { routeMentorWhopEvent } from "@/lib/mentor/credits/whop-branch";
@@ -2184,6 +2184,14 @@ async function handlePaymentRecovery(
     });
   }
 
+  // a-lock-dedupe-1119: the same release for EVERY declined first purchase (any plan, one-time
+  // included), not only card trials. Written once per failed payment (inside the recover: claim),
+  // never while a payment for the checkout is captured or pending capture, never for a renewal,
+  // for payment.requires_action, or when Whop sent a recovery link (the same charge can resume).
+  if (!trialDeclined && !isMailRetry && userId && failedTier && !recoveryUrl && DECLINE_EVENTS.has(event) && isFirstPaymentDecline({ billingReason, userTier })) {
+    await releaseFirstPurchaseLock(sb, { userId, tier: failedTier, event, planId: f.planId, paymentId: f.paymentId, declineCode: declineCode ?? null });
+  }
+
   // The link the buyer uses to fix the card. Whop's recovery_url resumes the
   // exact charge; when Whop sends none (the common case on declines), fall
   // back to the membership's own manage_url from the Whop API, else the
@@ -2348,6 +2356,45 @@ async function handlePaymentRecovery(
     );
   });
   return NextResponse.json({ ok: true, handled: event, mail: "queued" });
+}
+
+const DECLINE_EVENTS = new Set(["payment.failed", "payment_failed"]);
+
+/**
+ * a-lock-dedupe-1119: writes the checkout_failed(card_declined) release row that ends the
+ * /pricing pending lock after a declined first purchase. Reads the last 48 h of the learner's
+ * ledger (the window the status route uses) and writes only when firstPurchaseReleaseDecision
+ * says so. Fail closed: an unreadable ledger writes nothing (the lock stays, the 24 h ceiling and
+ * the abandoned-return rule still free it). Best effort, never changes the webhook answer.
+ */
+async function releaseFirstPurchaseLock(
+  sb: ReturnType<typeof getServiceClient>,
+  o: { userId: string; tier: string; event: string; planId: string | null; paymentId: string | null; declineCode: string | null },
+): Promise<void> {
+  try {
+    const { data, error } = await sb.from("payment_events")
+      .select("event,created_at,tier,reason,metadata").eq("user_id", o.userId)
+      .gte("created_at", new Date(Date.now() - 48 * 3600_000).toISOString())
+      .in("event", ["checkout_redirected", "checkout_failed", "grant_succeeded", "grant_failed", "webhook_received"])
+      .order("created_at", { ascending: false }).limit(100);
+    if (error) {
+      Sentry.captureMessage(`Whop ${o.event} first-purchase release: ledger read failed (payment=${o.paymentId ?? "none"}); lock left to the 24 h ceiling`, "warning");
+      return;
+    }
+    if (firstPurchaseReleaseDecision((data ?? []) as PaymentSignalRow[], o.tier) !== "write") return;
+    await logPaymentEvent(sb, {
+      event: "checkout_failed",
+      provider: "whop",
+      userId: o.userId,
+      tier: o.tier,
+      reason: CARD_DECLINED_REASON,
+      planId: o.planId,
+      paymentId: o.paymentId,
+      metadata: { whop_event: o.event, decline_code: o.declineCode, has_recovery_url: false, source: "webhook_first_purchase_decline" },
+    });
+  } catch (err) {
+    Sentry.captureException(err, { tags: { route: "webhooks/whop", step: "first_purchase_release" } });
+  }
 }
 
 /** Frees the dunning claim of one failed payment; true only when the delete succeeded. */

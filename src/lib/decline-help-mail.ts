@@ -42,6 +42,14 @@ export function isFirstPurchaseFailure(input: { billingReason: string | null; us
 }
 
 /**
+ * a-lock-dedupe-1119: a failed FIRST payment for the pending-lock release:
+ * isFirstPurchaseFailure plus billing_reason one_time (a one-time plan's only charge).
+ */
+export function isFirstPaymentDecline(input: { billingReason: string | null; userTier: string | null }): boolean {
+  return (input.billingReason ?? "").toLowerCase() === "one_time" || isFirstPurchaseFailure(input);
+}
+
+/**
  * True when the failed payment is a trial start or first charge without a
  * recovery link. A renewal never qualifies; a payload without billing_reason
  * qualifies only for a learner who is not on a paid tier (tier free).

@@ -37,6 +37,57 @@ export function declinedTrialAfterRedirect(events: readonly CheckoutEvent[], now
   return latest.some(row => declinedAfter(row, redirect)) ? redirect.tier : null;
 }
 
+/** A ledger row as the lock rules read it; webhook_received rows carry the Whop event name in metadata. */
+export type PaymentSignalRow = CheckoutEvent & { metadata?: { whop_event?: unknown } | null };
+
+const DECLINE_WHOP_EVENTS = new Set(['payment.failed', 'payment_failed']);
+
+/**
+ * a-lock-dedupe-1119: is a payment for this checkout captured or pending
+ * capture since the redirect? A grant (or a held grant: money arrived) or any
+ * Whop webhook other than the decline itself counts, an unnamed webhook too.
+ * A captured payment always wins over a release.
+ */
+export function paymentSignalAfter(events: readonly PaymentSignalRow[], sinceIso: string): boolean {
+  const since = Date.parse(sinceIso);
+  return events.some(row => {
+    if (Date.parse(row.created_at) < since) return false;
+    if (row.event === 'grant_succeeded' || row.event === 'grant_failed') return true;
+    if (row.event !== 'webhook_received') return false;
+    const name = row.metadata?.whop_event;
+    return !(typeof name === 'string' && DECLINE_WHOP_EVENTS.has(name));
+  });
+}
+
+/**
+ * a-lock-dedupe-1119 rule 1: should the webhook write the release row for a
+ * declined first purchase of this tier? Only for a redirect of that tier, with
+ * no payment signal since and no release row since (three declines of one
+ * checkout write one row).
+ */
+export function firstPurchaseReleaseDecision(events: readonly PaymentSignalRow[], tier: string): 'write' | 'no_redirect' | 'payment_signal' | 'already_released' {
+  const latest = [...events].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  const redirect = latest.find(row => row.event === 'checkout_redirected' && row.tier === tier);
+  if (!redirect) return 'no_redirect';
+  if (paymentSignalAfter(latest, redirect.created_at)) return 'payment_signal';
+  if (latest.some(row => verifiedAbsentAfter(row, redirect))) return 'already_released';
+  return 'write';
+}
+
+/**
+ * a-lock-dedupe-1119 rule 2: the learner came back from Whop (`returned`),
+ * the settle window since the latest redirect has run, and no payment is
+ * captured or pending: the lock releases itself on read. `returned` null
+ * (unreadable) or false never releases.
+ */
+export function abandonedReturnReleased(events: readonly PaymentSignalRow[], returned: boolean | null, now = Date.now()): boolean {
+  if (returned !== true) return false;
+  const latest = [...events].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  const redirect = latest.find(row => row.event === 'checkout_redirected');
+  if (!redirect || now - Date.parse(redirect.created_at) < CHECKOUT_SETTLE_MS) return false;
+  return !paymentSignalAfter(latest, redirect.created_at);
+}
+
 /** A redirect is a hand-off, never proof of payment. Avoid a second checkout while it resolves. */
 export function pendingCheckout(events: readonly CheckoutEvent[], now = Date.now(), windowMs = 30 * 60_000): CheckoutEvent | null {
   const latest = [...events].sort((a,b) => Date.parse(b.created_at) - Date.parse(a.created_at));
