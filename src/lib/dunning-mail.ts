@@ -81,6 +81,6 @@ function buildFirstPurchaseDunningMail(opts: { isDe: boolean; firstName: string 
       (recoveryUrl ? `<p>You can complete the same payment here: <a href="${esc(recoveryUrl)}">Complete the payment now</a></p>` : "") +
       `<p>${recoveryUrl ? "Or you" : "You"} can try again at any time, also with another card or payment method: ${retry}</p>` +
       `<p>If you would like help, just reply to this email.</p>` +
-      `<p>Best<br>[name]</p>`,
+      `<p>Best,<br>[name]</p>`,
   };
 }
