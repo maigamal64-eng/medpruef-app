@@ -46,6 +46,12 @@ const redirect = (tier: string) => ({ event: "checkout_redirected", created_at: 
 let scoped: Array<Record<string, unknown>>;
 let scopedReadFails: boolean;
 
+/** Like PostgREST: only the selected columns come back, so a column missing from a select shows up as undefined. */
+function project(rows: Array<Record<string, unknown>>, columns?: string) {
+  const want = (columns ?? "").split(",").map((x) => x.trim());
+  return rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => want.includes(k))));
+}
+
 function handler(c: FakeCall): FakeResult | undefined {
   if (c.table === "processed_webhook_events") {
     const id = (eqVal(c, "event_id") as string | undefined) ?? (c.payload as { event_id?: string } | undefined)?.event_id;
@@ -67,9 +73,9 @@ function handler(c: FakeCall): FakeResult | undefined {
     // the checkout-scoped read (by ch_ id, any user) is told apart from the user-scoped one by its filter
     if (c.filters.some((f) => f.kind === "eq" && (f.column === "metadata->>checkout_config_id" || f.column === "checkout_session_id"))) {
       if (scopedReadFails) return { error: { message: "timeout" } };
-      return { data: c.filters.some((f) => f.column === "metadata->>checkout_config_id") ? scoped : [] };
+      return { data: project(c.filters.some((f) => f.column === "metadata->>checkout_config_id") ? scoped : [], c.columns) };
     }
-    return ledgerReadFails ? { error: { message: "timeout" } } : { data: ledger };
+    return ledgerReadFails ? { error: { message: "timeout" } } : { data: project(ledger, c.columns) };
   }
   if (c.table === "mail_suppression" && c.op === "select") return { data: [] };
   if (c.table === "subscriptions" && c.op === "select") return eqVal(c, "whop_membership_id") === MEMBERSHIP ? { data: [{ user_id: LEARNER }] } : { data: [] };
@@ -132,6 +138,10 @@ describe("no release", () => {
   it("a payment of the checkout that no user-scoped row shows (webhook row with user null) blocks the release", async () => {
     scoped = [{ event: "webhook_received", created_at: new Date(T - 60_000).toISOString(), metadata: { whop_event: "payment.succeeded", checkout_config_id: "ch_1" } }];
     await deliver("payment.failed", failed());
+    expect(releases()).toHaveLength(0);
+  });
+  it("a unix-seconds created_at is read too (before the redirect: no release)", async () => {
+    await deliver("payment.failed", failed({ checkout_configuration_id: undefined, created_at: Math.floor((T - 60 * 60_000) / 1000) }));
     expect(releases()).toHaveLength(0);
   });
   it("an unreadable checkout-scoped read releases nothing", async () => {

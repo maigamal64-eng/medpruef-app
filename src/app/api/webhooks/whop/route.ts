@@ -2194,7 +2194,7 @@ async function handlePaymentRecovery(
   // never while a payment for the checkout is captured or pending capture, never for a renewal,
   // for payment.requires_action, or when Whop sent a recovery link (the same charge can resume).
   if (!trialDeclined && !isMailRetry && userId && failedTier && !recoveryUrl && DECLINE_EVENTS.has(event) && isFirstPaymentDecline({ billingReason, userTier })) {
-    await releaseFirstPurchaseLock(sb, { userId, tier: failedTier, event, planId: f.planId, paymentId: f.paymentId, declineCode: declineCode ?? null, checkoutConfigId: f.checkoutConfigId ?? null, createdAtMs: Date.parse(str(d.created_at) ?? "") || null });
+    await releaseFirstPurchaseLock(sb, { userId, tier: failedTier, event, planId: f.planId, paymentId: f.paymentId, declineCode: declineCode ?? null, checkoutConfigId: f.checkoutConfigId ?? null, createdAtMs: paymentCreatedMs(d.created_at) });
   }
 
   // The link the buyer uses to fix the card. Whop's recovery_url resumes the
@@ -2363,6 +2363,18 @@ async function handlePaymentRecovery(
   return NextResponse.json({ ok: true, handled: event, mail: "queued" });
 }
 
+/** Whop's payment created_at as ms: an ISO string or unix seconds or ms; null when unreadable. */
+function paymentCreatedMs(v: unknown): number | null {
+  if (typeof v === "number" && Number.isFinite(v)) return v < 1e12 ? v * 1000 : v;
+  if (typeof v === "string" && v.trim()) {
+    const n = Number(v);
+    if (Number.isFinite(n)) return n < 1e12 ? n * 1000 : n;
+    const t = Date.parse(v);
+    return Number.isNaN(t) ? null : t;
+  }
+  return null;
+}
+
 const DECLINE_EVENTS = new Set(["payment.failed", "payment_failed"]);
 
 /**
@@ -2378,7 +2390,7 @@ async function releaseFirstPurchaseLock(
 ): Promise<void> {
   try {
     const { data, error } = await sb.from("payment_events")
-      .select("event,created_at,tier,reason,metadata").eq("user_id", o.userId)
+      .select("event,created_at,tier,reason,checkout_session_id,metadata").eq("user_id", o.userId)
       .gte("created_at", new Date(Date.now() - 48 * 3600_000).toISOString())
       .in("event", ["checkout_redirected", "checkout_failed", "grant_succeeded", "grant_failed", "webhook_received"])
       .order("created_at", { ascending: false }).limit(100);

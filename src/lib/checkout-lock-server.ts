@@ -13,8 +13,8 @@ export async function checkoutScopedSignals(sb: SupabaseClient, ch: string | nul
   const cols = "event,created_at,tier,reason,metadata";
   const events = ["webhook_received", "grant_failed", "grant_succeeded"];
   const [byMeta, byColumn] = await Promise.all([
-    sb.from("payment_events").select(cols).eq("metadata->>checkout_config_id", ch).gte("created_at", sinceIso).in("event", events).limit(50),
-    sb.from("payment_events").select(cols).eq("checkout_session_id", ch).gte("created_at", sinceIso).in("event", events).limit(50),
+    sb.from("payment_events").select(cols).eq("metadata->>checkout_config_id", ch).gte("created_at", sinceIso).in("event", events).order("created_at", { ascending: false }).limit(200),
+    sb.from("payment_events").select(cols).eq("checkout_session_id", ch).gte("created_at", sinceIso).in("event", events).order("created_at", { ascending: false }).limit(200),
   ]);
   if (byMeta.error || byColumn.error) return null;
   return [...((byMeta.data ?? []) as PaymentSignalRow[]), ...((byColumn.data ?? []) as PaymentSignalRow[])];
