@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser } from '@/lib/auth-guard';
 import { getServiceClient } from '@/lib/supabase';
-import { abandonedReturnReleased, CHECKOUT_SETTLE_MS, declinedTrialAfterRedirect, pendingCheckout, type PaymentSignalRow } from '@/lib/checkout-pending';
-import { hasEventSince } from '@/lib/checkout-return-server';
+import { declinedTrialAfterRedirect, pendingCheckout, type PaymentSignalRow } from '@/lib/checkout-pending';
+import { abandonedReturnReleasedFor } from '@/lib/checkout-lock-server';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 /** A signed, bounded ledger read. Redirects are pending, never paid receipts. */
@@ -17,11 +17,8 @@ export async function GET(req: NextRequest) {
     if (error) return NextResponse.json({ error: 'Status unavailable' }, { status: 503 });
     let pending = pendingCheckout(data ?? [], Date.now(), 48 * 60 * 60_000);
     // a-lock-dedupe-1119: an abandoned return (back from Whop, settle window over, no payment captured
-    // or pending) frees itself on read. A failed return read keeps the lock.
-    if (pending && Date.now() - Date.parse(pending.created_at) >= CHECKOUT_SETTLE_MS) {
-      const returned = await hasEventSince(getServiceClient(), guard.userId, 'checkout_return', pending.created_at, '/api/whop/checkout/status');
-      if (abandonedReturnReleased((data ?? []) as PaymentSignalRow[], returned)) pending = null;
-    }
+    // or pending for the user or the checkout) frees itself on read. Any unreadable part keeps the lock.
+    if (pending && await abandonedReturnReleasedFor(getServiceClient(), guard.userId, (data ?? []) as PaymentSignalRow[], pending, '/api/whop/checkout/status')) pending = null;
     const meta = (pending as { metadata?: { extends_from?: unknown } } | null)?.metadata;
     const extendsFrom = typeof meta?.extends_from === 'string' ? meta.extends_from : null;
     const declined = pending ? null : declinedTrialAfterRedirect(data ?? []);

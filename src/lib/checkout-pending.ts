@@ -65,10 +65,27 @@ export function paymentSignalAfter(events: readonly PaymentSignalRow[], sinceIso
  * no payment signal since and no release row since (three declines of one
  * checkout write one row).
  */
-export function firstPurchaseReleaseDecision(events: readonly PaymentSignalRow[], tier: string): 'write' | 'no_redirect' | 'payment_signal' | 'already_released' {
+export function latestRedirectOfTier(events: readonly PaymentSignalRow[], tier: string): PaymentSignalRow | null {
   const latest = [...events].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-  const redirect = latest.find(row => row.event === 'checkout_redirected' && row.tier === tier);
+  return latest.find(row => row.event === 'checkout_redirected' && row.tier === tier) ?? null;
+}
+
+/**
+ * `payment` names the failed payment's own checkout (the ch_ id Whop sends) and creation time. A decline
+ * that belongs to another checkout, or (without a ch_ id) was created before the redirect, never releases
+ * the newer lock: 'other_checkout'.
+ */
+export function firstPurchaseReleaseDecision(
+  events: readonly PaymentSignalRow[], tier: string, payment?: { checkoutConfigId: string | null; createdAtMs: number | null },
+): 'write' | 'no_redirect' | 'payment_signal' | 'already_released' | 'other_checkout' {
+  const latest = [...events].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  const redirect = latestRedirectOfTier(latest, tier);
   if (!redirect) return 'no_redirect';
+  if (payment) {
+    if (payment.checkoutConfigId && redirect.checkout_session_id) {
+      if (payment.checkoutConfigId !== redirect.checkout_session_id) return 'other_checkout';
+    } else if (payment.createdAtMs !== null && payment.createdAtMs < Date.parse(redirect.created_at)) return 'other_checkout';
+  }
   if (paymentSignalAfter(latest, redirect.created_at)) return 'payment_signal';
   if (latest.some(row => verifiedAbsentAfter(row, redirect))) return 'already_released';
   return 'write';

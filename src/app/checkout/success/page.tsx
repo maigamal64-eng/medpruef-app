@@ -193,7 +193,7 @@ export default function CheckoutSuccessPage() {
         {noPaymentFinal && <p className="mp-body">{t("checkout_no_payment_paid", lang)}</p>}
         {noPayment && !noPaymentFinal && <p className="mp-body" data-testid="checkout-no-payment-yet">{t("checkout_no_payment_yet_body", lang)}</p>}
         {!granted && !unidentified && !noPayment && pendingLine && <p className="mp-body">{pendingLine}</p>}
-        {!granted && !unidentified && !noPaymentFinal && <p className="mp-body">{t(ceiling ? "account_pending_ceiling" : "account_do_not_pay_again", lang)}</p>}
+        {!granted && !unidentified && !noPaymentFinal && <p className="mp-body">{t(ceiling ? "checkout_pending_ceiling" : "account_do_not_pay_again", lang)}</p>}
         {!granted && paymentSeen && <p className="mp-body">{t("account_received_unmatched", lang)}</p>}
         {!granted && !noPayment && elapsed >= 60_000 && !ceiling && <p className="mp-body">{t("account_pending_later", lang)}</p>}
         {outcome === "failed" && !granted && <p className="text-sm text-[var(--mp-error-text)]">{t("request_error", lang)}</p>}

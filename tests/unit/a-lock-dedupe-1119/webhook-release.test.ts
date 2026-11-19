@@ -24,7 +24,7 @@ const MEMBERSHIP = "mem_1suK4LOCK0001";
 
 const failed = (over: Record<string, unknown> = {}) => ({
   id: "pay_LOCK0001", status: "open", substatus: "failed", billing_reason: "subscription_create",
-  plan: { id: "plan_flex" }, membership: { id: MEMBERSHIP }, member: { id: "mber_LOCK0001" }, user: { email: "payer@example.com" },
+  checkout_configuration_id: "ch_1", plan: { id: "plan_flex" }, membership: { id: MEMBERSHIP }, member: { id: "mber_LOCK0001" }, user: { email: "payer@example.com" },
   metadata: null, recovery_url: null, total: 24, currency: "eur", ...over,
 });
 
@@ -42,7 +42,9 @@ let claims: Map<string, Record<string, unknown>>;
 let ledger: Array<Record<string, unknown>>;
 let ledgerReadFails: boolean;
 const T = Date.now();
-const redirect = (tier: string) => ({ event: "checkout_redirected", created_at: new Date(T - 5 * 60_000).toISOString(), tier, metadata: {} });
+const redirect = (tier: string) => ({ event: "checkout_redirected", created_at: new Date(T - 5 * 60_000).toISOString(), tier, checkout_session_id: "ch_1", metadata: {} });
+let scoped: Array<Record<string, unknown>>;
+let scopedReadFails: boolean;
 
 function handler(c: FakeCall): FakeResult | undefined {
   if (c.table === "processed_webhook_events") {
@@ -61,7 +63,14 @@ function handler(c: FakeCall): FakeResult | undefined {
       claims.set(id!, { ...(c.payload as { payload: Record<string, unknown> }).payload }); return { data: [{ event_id: id }] };
     }
   }
-  if (c.table === "payment_events" && c.op === "select") return ledgerReadFails ? { error: { message: "timeout" } } : { data: ledger };
+  if (c.table === "payment_events" && c.op === "select") {
+    // the checkout-scoped read (by ch_ id, any user) is told apart from the user-scoped one by its filter
+    if (c.filters.some((f) => f.kind === "eq" && (f.column === "metadata->>checkout_config_id" || f.column === "checkout_session_id"))) {
+      if (scopedReadFails) return { error: { message: "timeout" } };
+      return { data: c.filters.some((f) => f.column === "metadata->>checkout_config_id") ? scoped : [] };
+    }
+    return ledgerReadFails ? { error: { message: "timeout" } } : { data: ledger };
+  }
   if (c.table === "mail_suppression" && c.op === "select") return { data: [] };
   if (c.table === "subscriptions" && c.op === "select") return eqVal(c, "whop_membership_id") === MEMBERSHIP ? { data: [{ user_id: LEARNER }] } : { data: [] };
   if (c.table === "users" && c.op === "select") return eqVal(c, "id") === LEARNER ? { data: { id: LEARNER, email: "learner@example.com", first_name: "Anna", language_code: "de", tier: "free" } } : { data: null };
@@ -76,7 +85,7 @@ beforeEach(() => {
   process.env.WHOP_PLAN_FLEX_MONTH = "plan_flex";
   process.env.WHOP_PLAN_SITTING_PASS = "plan_sitting";
   delete process.env.DECLINE_HELP_MAIL_ENABLED; delete process.env.DUNNING_FIRST_HOLD_ENABLED;
-  claims = new Map(); ledger = [redirect("flex_month")]; ledgerReadFails = false;
+  claims = new Map(); ledger = [redirect("flex_month")]; ledgerReadFails = false; scoped = []; scopedReadFails = false;
   h.sendZohoEmail.mockReset(); h.logPaymentEvent.mockReset(); h.sendZohoEmail.mockResolvedValue({ ok: true, messageId: "m1" });
   vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("unexpected network call"); }));
   h.handler = handler as (c: unknown) => unknown;
@@ -120,6 +129,31 @@ describe("first-purchase decline releases the lock", () => {
 });
 
 describe("no release", () => {
+  it("a payment of the checkout that no user-scoped row shows (webhook row with user null) blocks the release", async () => {
+    scoped = [{ event: "webhook_received", created_at: new Date(T - 60_000).toISOString(), metadata: { whop_event: "payment.succeeded", checkout_config_id: "ch_1" } }];
+    await deliver("payment.failed", failed());
+    expect(releases()).toHaveLength(0);
+  });
+  it("an unreadable checkout-scoped read releases nothing", async () => {
+    scopedReadFails = true;
+    expect((await deliver("payment.failed", failed())).status).toBe(200);
+    expect(releases()).toHaveLength(0);
+  });
+  it("a decline that belongs to another checkout never frees the newer lock", async () => {
+    await deliver("payment.failed", failed({ checkout_configuration_id: "ch_OLD" }));
+    expect(releases()).toHaveLength(0);
+  });
+  it("without a ch_ id, a payment created before the redirect does not release; one after does", async () => {
+    await deliver("payment.failed", failed({ checkout_configuration_id: undefined, created_at: new Date(T - 60 * 60_000).toISOString() }));
+    expect(releases()).toHaveLength(0);
+    await deliver("payment.failed", failed({ id: "pay_NEW", checkout_configuration_id: undefined, created_at: new Date(T - 60_000).toISOString() }));
+    expect(releases()).toHaveLength(1);
+  });
+  it("the generic mirror row carries the ch_ id for the scoped read", async () => {
+    await deliver("payment.failed", failed());
+    const mirror = h.logPaymentEvent.mock.calls.map((c) => c[1] as Record<string, unknown>).find((r) => r.event === "webhook_received");
+    expect((mirror!.metadata as Record<string, unknown>).checkout_config_id).toBe("ch_1");
+  });
   it("a captured payment wins: a payment.succeeded or pending webhook after the redirect blocks it", async () => {
     for (const whop_event of ["payment.succeeded", "payment.pending"]) {
       h.logPaymentEvent.mockReset(); claims.clear();

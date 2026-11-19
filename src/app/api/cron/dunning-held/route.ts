@@ -121,7 +121,10 @@ export async function GET(req: NextRequest) {
       }
       const state = classifyDunningSend(res);
       // A certain non-send frees the day; an uncertain one keeps it (at most one mail).
-      if (!isDecline && state !== "sent" && state !== "unknown") await sb.from("processed_webhook_events").delete().eq("provider", "whop").eq("event_id", dunningDayKey);
+      if (!isDecline && state !== "sent" && state !== "unknown") {
+        const { error: relErr } = await sb.from("processed_webhook_events").delete().eq("provider", "whop").eq("event_id", dunningDayKey);
+        if (relErr) captureServerError(relErr, { route: "cron/dunning-held", step: "day_claim_release" });
+      }
       if (isDecline && state !== "sent" && state !== "unknown") await sb.from("processed_webhook_events").delete().eq("provider", "whop").eq("event_id", declineHelpKey(userId));
       await markDunningClaim(sb, paymentId, state, { reason: res && !res.ok ? res.reason : null, status: res && !res.ok ? ((res as { status?: number }).status ?? null) : null, nowIso });
       await sb.from("user_events").insert({

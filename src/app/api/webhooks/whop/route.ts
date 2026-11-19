@@ -41,7 +41,8 @@ import {
 import { sendUnlessSuppressed, type GuardedSendResult } from "@/lib/mail-suppression";
 import { buildDeclineHelpMail, declineHelpEnabled, declineHelpKey, firstPurchaseHoldEnabled, FIRST_PURCHASE_HOLD_MS, isDeclineHelpCase, isFirstPaymentDecline, isFirstPurchaseFailure } from "@/lib/decline-help-mail";
 import { buildDunningMail, isFirstPurchaseDunning } from "@/lib/dunning-mail";
-import { CARD_DECLINED_REASON, firstPurchaseReleaseDecision, type PaymentSignalRow } from "@/lib/checkout-pending";
+import { CARD_DECLINED_REASON, firstPurchaseReleaseDecision, latestRedirectOfTier, paymentSignalAfter, type PaymentSignalRow } from "@/lib/checkout-pending";
+import { checkoutScopedSignals } from "@/lib/checkout-lock-server";
 import { classifyDunningSend, dunningClaimKey, markDunningClaim, retakeDunningClaim } from "@/lib/whop-dunning-claim";
 import { sendRedditConversion } from "@/lib/reddit-capi";
 import { routeMentorWhopEvent } from "@/lib/mentor/credits/whop-branch";
@@ -270,7 +271,7 @@ export async function POST(req: NextRequest) {
     currency: f.currency,
     signatureValid: true,
     matched: Boolean(f.metaUserId || f.email),
-    metadata: { event: event || "(none)", whop_event: event },
+    metadata: { event: event || "(none)", whop_event: event, checkout_config_id: f.checkoutConfigId ?? null },
   });
 
   // ── RENEWAL AND CASE SIGNALS (a-whop-cancel-signal): a payer turned
@@ -2193,7 +2194,7 @@ async function handlePaymentRecovery(
   // never while a payment for the checkout is captured or pending capture, never for a renewal,
   // for payment.requires_action, or when Whop sent a recovery link (the same charge can resume).
   if (!trialDeclined && !isMailRetry && userId && failedTier && !recoveryUrl && DECLINE_EVENTS.has(event) && isFirstPaymentDecline({ billingReason, userTier })) {
-    await releaseFirstPurchaseLock(sb, { userId, tier: failedTier, event, planId: f.planId, paymentId: f.paymentId, declineCode: declineCode ?? null });
+    await releaseFirstPurchaseLock(sb, { userId, tier: failedTier, event, planId: f.planId, paymentId: f.paymentId, declineCode: declineCode ?? null, checkoutConfigId: f.checkoutConfigId ?? null, createdAtMs: Date.parse(str(d.created_at) ?? "") || null });
   }
 
   // The link the buyer uses to fix the card. Whop's recovery_url resumes the
@@ -2373,7 +2374,7 @@ const DECLINE_EVENTS = new Set(["payment.failed", "payment_failed"]);
  */
 async function releaseFirstPurchaseLock(
   sb: ReturnType<typeof getServiceClient>,
-  o: { userId: string; tier: string; event: string; planId: string | null; paymentId: string | null; declineCode: string | null },
+  o: { userId: string; tier: string; event: string; planId: string | null; paymentId: string | null; declineCode: string | null; checkoutConfigId: string | null; createdAtMs: number | null },
 ): Promise<void> {
   try {
     const { data, error } = await sb.from("payment_events")
@@ -2385,7 +2386,16 @@ async function releaseFirstPurchaseLock(
       Sentry.captureMessage(`Whop ${o.event} first-purchase release: ledger read failed (payment=${o.paymentId ?? "none"}); lock left to the 24 h ceiling`, "warning");
       return;
     }
-    if (firstPurchaseReleaseDecision((data ?? []) as PaymentSignalRow[], o.tier) !== "write") return;
+    const rows = (data ?? []) as PaymentSignalRow[];
+    if (firstPurchaseReleaseDecision(rows, o.tier, { checkoutConfigId: o.checkoutConfigId, createdAtMs: o.createdAtMs }) !== "write") return;
+    // The user-scoped read cannot see a payment the webhook could not map to this learner (the generic
+    // mirror row and several held grants carry no user): look at the checkout's own signals too.
+    const redirect = latestRedirectOfTier(rows, o.tier);
+    const scoped = await checkoutScopedSignals(sb, redirect?.checkout_session_id, redirect?.created_at ?? new Date(0).toISOString());
+    if (scoped === null || (redirect && paymentSignalAfter(scoped, redirect.created_at))) {
+      if (scoped === null) Sentry.captureMessage(`Whop ${o.event} first-purchase release: checkout signal read failed (payment=${o.paymentId ?? "none"}); lock left to the 24 h ceiling`, "warning");
+      return;
+    }
     await logPaymentEvent(sb, {
       event: "checkout_failed",
       provider: "whop",
