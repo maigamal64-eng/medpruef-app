@@ -47,10 +47,23 @@ vi.mock("@/lib/email/zoho", () => ({
 
 type Json = Record<string, unknown>;
 const real = (name: string): Json => JSON.parse(readFileSync(join(FIX, "real", `${name}.json`), "utf8"));
-const prodCatalog = JSON.parse(readFileSync(join(FIX, "prod-catalog-2026-10-16.json"), "utf8")) as {
+const prodCatalog = JSON.parse(readFileSync(join(FIX, "prod-catalog-2026-11-22.json"), "utf8")) as {
   columns: Record<string, string[]>; functions: Record<string, string>;
   constraints: string[]; indexes: string[]; defaults: string[]; triggers: string[];
 };
+/**
+ * Production columns that exist through migrations outside the replay set (20270116 a_signup_source,
+ * applied to production, attribution only: nothing in the Whop grant or revoke path reads them). Each is
+ * listed in the report as a known difference; any other difference still fails the test.
+ */
+const KNOWN_PRODUCTION_ONLY_COLUMNS: Record<string, string[]> = { users: ["signup_source:text:YES", "signup_source_basis:text:YES"] };
+/**
+ * Constraint differences from the same cause (production also has 20270105 seed seats, 20270115 card trial and
+ * 20270116 signup source, none in the replay set). Matched by constraint name; every other constraint must be equal.
+ * subscriptions_tier_check: production also allows seed_seat and flex_month_trial, which no replayed path writes
+ * (card trial and seed seats are dark); a replay of those paths would need those migrations.
+ */
+const KNOWN_CONSTRAINT_NAMES = ["subscriptions_tier_check", "users_signup_source_basis_shape", "users_signup_source_shape"];
 const CATALOG_TABLES = ["subscriptions", "users", "processed_webhook_events", "payment_events", "webhook_attempts", "user_events", "referrals", "admin_audit_log", "trials"];
 /** April dump artifacts the shims cannot carry (the stack proof logs the same two). */
 const EXPECTED_SKIPPED = ["20260415020000_rls_lockdown.sql", "20260602062251_revoke_anon_exec_on_admin_rpcs.sql"];
@@ -272,9 +285,8 @@ describe.skipIf(!enabled)("Kassa replay: real Whop payloads through the int-8 fl
     }
     cluster = new LocalCluster(REPO);
     cluster.start();
-    const dark = cluster.buildTemplate("dark");
     template = cluster.buildTemplate("flip");
-    pg = new PgRest(cluster.info.pgBin, cluster.info.socketDir, cluster.info.port, dark);
+    pg = new PgRest(cluster.info.pgBin, cluster.info.socketDir, cluster.info.port, template);
     ({ POST } = await import("@/app/api/webhooks/whop/route"));
   }, 600_000);
 
@@ -298,15 +310,20 @@ describe.skipIf(!enabled)("Kassa replay: real Whop payloads through the int-8 fl
     const cols = (t: string) => pg.rows<{ c: string }>(`SELECT column_name || ':' || data_type || ':' || is_nullable AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = '${t}' ORDER BY column_name`).map((r) => r.c);
     const mismatched: string[] = [];
     const diffs: Record<string, { local_only: string[]; production_only: string[] }> = {};
+    const knownDiffs: Record<string, string[]> = {};
     for (const t of CATALOG_TABLES) {
       const local = cols(t);
       const prod = prodCatalog.columns[t];
-      if (JSON.stringify(local) !== JSON.stringify(prod)) {
+      const known = KNOWN_PRODUCTION_ONLY_COLUMNS[t] ?? [];
+      const d = { local_only: local.filter((c) => !prod.includes(c)), production_only: prod.filter((c) => !local.includes(c)) };
+      if (d.production_only.length && d.production_only.every((c) => known.includes(c))) knownDiffs[t] = d.production_only;
+      d.production_only = d.production_only.filter((c) => !known.includes(c));
+      if (d.local_only.length || d.production_only.length) {
         mismatched.push(t);
-        diffs[t] = { local_only: local.filter((c) => !prod.includes(c)), production_only: prod.filter((c) => !local.includes(c)) };
+        diffs[t] = d;
       }
     }
-    const fns = pg.rows<{ sig: string; md5: string }>(`SELECT p.oid::regprocedure::text AS sig, md5(pg_get_functiondef(p.oid)) AS md5 FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('grant_whop_paid_subscription', 'commit_whop_revoke', 'repair_whop_user_access', 'mentor_whop_lookup')`);
+    const fns = pg.rows<{ sig: string; md5: string }>(`SELECT p.oid::regprocedure::text AS sig, md5(pg_get_functiondef(p.oid)) AS md5 FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('grant_whop_paid_subscription', 'grant_whop_paid_subscription_pinned', 'grant_whop_paid_subscription_until', 'commit_whop_revoke', 'repair_whop_user_access', 'mentor_whop_lookup')`);
     const local = Object.fromEntries(fns.map((f) => [f.sig.replace(/^public\./, ""), f.md5]));
     const fnMismatch = Object.keys(prodCatalog.functions).filter((sig) => local[sig] !== prodCatalog.functions[sig]);
     const tableList = CATALOG_TABLES.map((t) => lit(t)).join(", ");
@@ -324,18 +341,26 @@ describe.skipIf(!enabled)("Kassa replay: real Whop payloads through the int-8 fl
       return xs;
     };
     const catalogDiffs: Record<string, { local_only: string[]; production_only: string[] }> = {};
+    const knownConstraintDiffs: string[] = [];
     const plainIndexDiffs = { local_only: catalog.indexes.filter((x) => !/ UNIQUE /.test(x) && !prodCatalog.indexes.includes(x)), production_only: prodCatalog.indexes.filter((x) => !/ UNIQUE /.test(x) && !catalog.indexes.includes(x)) };
     for (const k of ["constraints", "indexes", "defaults", "triggers"] as const) {
       const prod = norm(k, [...prodCatalog[k]]).sort();
       const local = norm(k, catalog[k]).sort();
       const d = { local_only: local.filter((x) => !prod.includes(x)), production_only: prod.filter((x) => !local.includes(x)) };
+      if (k === "constraints") {
+        const isKnown = (x: string) => KNOWN_CONSTRAINT_NAMES.some((n) => x.includes(` ${n} `));
+        const knownList = [...d.local_only.filter(isKnown), ...d.production_only.filter(isKnown)];
+        if (knownList.length) knownConstraintDiffs.push(...knownList);
+        d.local_only = d.local_only.filter((x) => !isKnown(x));
+        d.production_only = d.production_only.filter((x) => !isKnown(x));
+      }
       if (d.local_only.length || d.production_only.length) catalogDiffs[k] = d;
     }
     const skipped = cluster.info.tolerated.map((t) => t.file.replace(/^[a-z]+:/, ""));
-    const skippedOk = [...new Set(skipped)].sort().join(",") === [...EXPECTED_SKIPPED].sort().join(",") && skipped.length === EXPECTED_SKIPPED.length * 2;
+    const skippedOk = [...new Set(skipped)].sort().join(",") === [...EXPECTED_SKIPPED].sort().join(",") && skipped.length === EXPECTED_SKIPPED.length;
     const pass = mismatched.length === 0 && fnMismatch.length === 0 && Object.keys(catalogDiffs).length === 0 && skippedOk;
     const serverVersion = pg.rows<{ v: string }>("SELECT current_setting('server_version') AS v")[0]?.v;
-    results.push({ name: "schema fidelity (dark stage = production today)", pass, server_version: serverVersion, mismatched_tables: mismatched, column_diffs: diffs, catalog_diffs: catalogDiffs, plain_index_differences_info: plainIndexDiffs, mismatched_functions: fnMismatch, skipped_migrations: cluster.info.tolerated, drift_shims: cluster.info.driftShims });
+    results.push({ name: "schema fidelity (flip stage + 20270104 = production 22 Nov)", pass, server_version: serverVersion, mismatched_tables: mismatched, column_diffs: diffs, known_production_only_columns: knownDiffs, known_constraint_diffs: knownConstraintDiffs, catalog_diffs: catalogDiffs, plain_index_differences_info: plainIndexDiffs, mismatched_functions: fnMismatch, skipped_migrations: cluster.info.tolerated, drift_shims: cluster.info.driftShims });
     expect(diffs).toEqual({});
     expect(fnMismatch).toEqual([]);
     expect(catalogDiffs).toEqual({});

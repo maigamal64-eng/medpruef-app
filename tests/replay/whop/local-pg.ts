@@ -17,7 +17,8 @@ import { join, resolve } from "node:path";
 export type SchemaStage = "dark" | "flip";
 
 const BASE_EXTRA = new Set(["20261221090000", "20261224090000", "20261230090000"]);
-const FLIP_ORDER = ["20270102090000", "20270103090000"];
+// 20270104 (renew-early) was applied to production on 22 Nov 2026 02:41 Cairo: the flip stage is production today.
+const FLIP_ORDER = ["20270102090000", "20270103090000", "20270104090000"];
 /**
  * Production objects no migration file creates (drift, read 16 Oct). Added
  * after the migrations so the fidelity check can stay exact; each one is
