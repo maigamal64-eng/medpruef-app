@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(__dirname, "../../../src") } },
   css: { postcss: { plugins: [] } },
   test: {
-    include: ["tests/replay/whop/replay.test.ts"],
+    include: ["tests/replay/whop/replay.test.ts", "tests/replay/whop/renew-early.replay.test.ts"],
     environment: "node",
     globals: false,
     passWithNoTests: false,
