@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { answerLangRedirect, answerPathBlocked } from '@/lib/answer-pages/slugs'
+import { answerLangRedirect, answerPathBlocked, blogSlugUnknown } from '@/lib/answer-pages/slugs'
 import { resolveSittingSlug, sittingPagesEnabled } from '@/lib/sitting-pages'
 
 /**
@@ -153,7 +153,7 @@ export function middleware(req: NextRequest) {
   // page condition is off) serve the not-found page with a real 404 by
   // rewriting to a path no route matches. Every other blog URL passes.
   if (pathname.startsWith('/blog/')) {
-    if (answerPathBlocked(pathname)) return NextResponse.rewrite(new URL('/__answer-page-off', req.url))
+    if (answerPathBlocked(pathname) || blogSlugUnknown(pathname)) return NextResponse.rewrite(new URL('/__answer-page-off', req.url))
     // a-seo-articles-en-1019: one URL per language for the guides, a real 308.
     const other = answerLangRedirect(pathname, req.nextUrl.searchParams)
     return other ? NextResponse.redirect(new URL(other, req.url), 308) : NextResponse.next()

@@ -110,15 +110,28 @@ describe("edge gate (middleware)", () => {
     expect(answerPathBlocked("/blog", {})).toBe(false);
   });
 
+  it("answers an unknown blog slug with a real 404 (middleware rewrite), never a known one", async () => {
+    const { blogSlugUnknown } = await import("@/lib/answer-pages/slugs");
+    expect(blogSlugUnknown("/blog/twelve-week-study-plan-austria")).toBe(true);
+    expect(blogSlugUnknown("/blog/constructor")).toBe(true);
+    expect(blogSlugUnknown(`/blog/${ANSWER_PAGES[0].slug}`)).toBe(false);
+    expect(blogSlugUnknown("/blog/stichprobentest-twelve-week-study-plan-austria")).toBe(false);
+    expect(blogSlugUnknown("/blog/kenntnispruefung-wien-vollstaendiges-handbuch")).toBe(false);
+    expect(blogSlugUnknown("/blog")).toBe(false);
+  });
+
   it("middleware rewrites a blocked answer page to the 404 route", async () => {
     vi.stubEnv("ANSWER_PAGES_ENABLED", "");
     const { middleware } = await import("@/middleware");
     const { NextRequest } = await import("next/server");
     const res = middleware(new NextRequest(`https://medpruf.com/blog/${ANSWER_PAGES[0].slug}`));
     expect(res.headers.get("x-middleware-rewrite")).toContain("/__answer-page-off");
-    const pass = middleware(new NextRequest("https://medpruf.com/blog/kenntnispruefung-zweiter-versuch"));
+    const pass = middleware(new NextRequest("https://medpruf.com/blog/kenntnispruefung-wien-vollstaendiges-handbuch"));
     expect(pass.headers.get("x-middleware-rewrite")).toBeNull();
     expect(pass.headers.get("x-middleware-next")).toBe("1");
+    // An unknown slug is a real 404 too, not a streamed 200 not-found body.
+    const unknown = middleware(new NextRequest("https://medpruf.com/blog/twelve-week-study-plan-austria"));
+    expect(unknown.headers.get("x-middleware-rewrite")).toContain("/__answer-page-off");
   });
 
   it("Object prototype names are not answer slugs (no throw in middleware)", async () => {

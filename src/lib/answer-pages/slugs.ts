@@ -2,6 +2,7 @@
 // so middleware does not bundle the content. A unit test keeps this list
 // equal to pages.data.json.
 import { answerPagesEnabled } from "./flag";
+import { getPostBySlug } from "@/lib/blog";
 import { mentorIncludedCopyEnabled, mentorPublicCopyEnabled } from "@/lib/mentor-public/flag";
 
 type SlugGate = "mentor_public_copy" | "mentor_included_copy";
@@ -126,4 +127,18 @@ export function answerPathBlocked(pathname: string, env: Record<string, string |
   return ANSWER_SLUG_GATES[slug].some((c) => c === "mentor_public_copy"
     ? !mentorPublicCopyEnabled(env.NEXT_PUBLIC_MENTOR_PUBLIC_COPY)
     : !mentorIncludedCopyEnabled(env.NEXT_PUBLIC_MENTOR_INCLUDED_COPY, env.NEXT_PUBLIC_MENTOR_PUBLIC_COPY));
+}
+
+/**
+ * True when `pathname` is /blog/<slug> and the slug is neither an answer page nor a
+ * registered post. The page's own notFound() streams as HTTP 200 under the root
+ * loading.tsx (a soft 404), so middleware answers these with a real 404.
+ */
+export function blogSlugUnknown(pathname: string): boolean {
+  const match = /^\/blog\/([^/]+)\/?$/.exec(pathname);
+  if (!match) return false;
+  let slug = match[1];
+  try { slug = decodeURIComponent(slug); } catch { /* malformed escape: keep raw */ }
+  if (Object.prototype.hasOwnProperty.call(ANSWER_SLUG_GATES, slug)) return false;
+  return !getPostBySlug(slug);
 }

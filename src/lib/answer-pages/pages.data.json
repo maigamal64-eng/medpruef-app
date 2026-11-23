@@ -269,6 +269,10 @@
             {
               "de": "Die Prüfungsausschreibung steht auf der Seite Prüfungsausschreibungen und ist nur nach Login mit Ihren Zugangsdaten sichtbar. Sie nennt Ort und Zeit der Prüfung sowie Ihre Kandidat:innen-Nummer und erscheint spätestens 3 Wochen vor der jeweiligen Gesamtprüfung. Adressen und Zugänge der Prüfungsräume beschreibt ein eigenes PDF auf derselben Seite.",
               "en": "The announcement is on the Prüfungsausschreibungen page and is visible only after logging in with your university credentials. It gives the place and time of the exam and your candidate number and appears at least 3 weeks before each overall exam. A separate PDF on the same page describes the exam room addresses and entrances."
+            },
+            {
+              "de": "Ob Sie nach einzelnen nicht bestandenen Blöcken die ganze Prüfung wiederholen müssen, beantwortet [dieser Beitrag zur Wiederholung der SIP 4a und SIP 5a](/blog/sip4a-sip5a-bloecke-wiederholen-ganze-pruefung).",
+              "en": "Whether you must repeat the whole exam after failing only some blocks is answered in [this article on repeating the SIP 4a and SIP 5a](/blog/sip4a-sip5a-bloecke-wiederholen-ganze-pruefung)."
             }
           ],
           "links": [
@@ -347,6 +351,10 @@
             {
               "de": "Die Termine des Jahres listet das Merkblatt Nostrifizierung Humanmedizin der MedUni Wien. Die Medizinische Universität Innsbruck veröffentlicht dieselben Termine in einem eigenen PDF, mit Anmeldefristen.",
               "en": "The year's dates are listed in MedUni Vienna's Merkblatt Nostrifizierung Humanmedizin. The Medical University of Innsbruck publishes the same dates in its own PDF, with registration deadlines."
+            },
+            {
+              "de": "Wie Sie die Wochen bis zu Ihrem Termin einteilen können, beschreibt [ein Lernplan über zwölf Wochen für den Stichprobentest](/blog/stichprobentest-lernplan-zwoelf-wochen).",
+              "en": "One way to divide the weeks before your sitting is described in [a twelve-week study plan for the Stichprobentest](/blog/stichprobentest-lernplan-zwoelf-wochen)."
             }
           ],
           "links": [
@@ -1958,6 +1966,10 @@
             {
               "de": "Der Stichprobentest ist keine Prüfung im Sinne des Universitätsgesetzes, sondern eine Maßnahme im Ermittlungsverfahren der Nostrifizierung. Er dient als Beweismittel, wenn geprüft wird, ob ein ausländisches Studium gleichwertig ist.",
               "en": "The Stichprobentest is not an exam under the Universities Act but a step in the nostrification investigation procedure. It serves as evidence when assessing whether a foreign degree is equivalent."
+            },
+            {
+              "de": "Ob es für den Stichprobentest offizielle Beispielfragen oder einen Fragenkatalog gibt, klärt [dieser Beitrag zum offiziellen Übungsmaterial](/blog/stichprobentest-offizielle-fragen-uebungsmaterial).",
+              "en": "Whether official sample questions or a question catalogue exist for the Stichprobentest is covered in [this article on official practice material](/blog/stichprobentest-offizielle-fragen-uebungsmaterial)."
             }
           ],
           "claims": [
@@ -1996,6 +2008,10 @@
             {
               "de": "Die Wiener Fragenbank von MedPrüf enthält kuratierte Übungsfragen für SIP4a und SIP5a an der MedUni Wien, nicht für die Arztprüfung. Daneben gibt es Übungsfragen für den Stichprobentest sowie für Pharmakologie und Rezeptierkunde.",
               "en": "MedPrüf's Vienna question bank holds curated practice questions for SIP4a and SIP5a at MedUni Vienna, not for the Arztprüfung. There are also practice questions for the Stichprobentest and for pharmacology and Rezeptierkunde."
+            },
+            {
+              "de": "Wie Sie zwischen einem Vorbereitungskurs und dem Selbststudium mit einer Fragenbank abwägen können, beschreibt [dieser Beitrag zu Vorbereitungskurs oder Selbststudium](/blog/kenntnispruefung-vorbereitungskurs-oder-selbststudium-oesterreich).",
+              "en": "How to weigh a preparation course against self-study with a question bank is described in [this article on preparation course or self-study](/blog/kenntnispruefung-vorbereitungskurs-oder-selbststudium-oesterreich)."
             }
           ],
           "claims": [

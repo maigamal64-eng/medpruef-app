@@ -58,6 +58,14 @@ function linkLabel(href: string, lang: AnswerLang): string | null {
   return guidanceLink(href)?.label[lang] ?? null;
 }
 
+/** A paragraph with inline `[label](/blog/slug)` links (a-answer-crawl-links-1123), links in the reader's language. */
+function inlineLinks(text: string, lang: AnswerLang) {
+  return text.split(/(\[[^\]]+\]\(\/blog\/[a-z0-9-]+\))/).map((part, i) => {
+    const m = /^\[([^\]]+)\]\((\/blog\/[a-z0-9-]+)\)$/.exec(part);
+    return m ? <Link key={i} href={withLang(localAnswerHref(m[2], lang), lang)}>{m[1]}</Link> : part;
+  });
+}
+
 export default function AnswerPageView({ page, lang, now }: { page: AnswerPage; lang: AnswerLang; now: Date }) {
   const ui = ANSWER_UI[lang];
   const url = `${BASE}${answerPath(page, lang)}`;
@@ -97,7 +105,7 @@ export default function AnswerPageView({ page, lang, now }: { page: AnswerPage; 
         {page.sections.map((section, i) => shownIn(section, lang) && <section key={i} {...(section.only ? { "data-answer-only": section.only } : {})}>
           <h2>{fill(section.heading[lang])}</h2>
           {section.claims.some((id) => notConfirmed.has(id)) && <p className="not-prose mb-2 inline-block rounded-full border border-[var(--mp-border)] px-2 py-0.5 text-xs text-[var(--mp-fg-muted)]">{ui.notConfirmed}</p>}
-          {section.paragraphs.map((p, j) => <p key={j}>{fill(p[lang])}</p>)}
+          {section.paragraphs.map((p, j) => <p key={j}>{inlineLinks(fill(p[lang]), lang)}</p>)}
           {section.steps && <ol className="mb-3 list-decimal pl-5">{section.steps.map((s, j) => <li key={j}>{fill(s[lang])}</li>)}</ol>}
           {section.links && <ul>{section.links.map((l) => <li key={l.href}><a href={l.href.startsWith("/") ? withLang(localAnswerHref(l.href, lang), lang) : l.href} {...(l.href.startsWith("/") ? {} : { target: "_blank", rel: "noreferrer" })}>{l.label[lang]}</a></li>)}</ul>}
         </section>)}
