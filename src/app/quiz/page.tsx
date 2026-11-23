@@ -354,7 +354,7 @@ function QuizContent() {
   const [packMode, setPackMode] = useState(false);
   // Does this device hold a pack for this account and exam? Read once per session, never on the load path.
   const storedPackRef = useRef(createStoredPackCache(async (uid, exam) => {
-    await ensureOfflineOwner(uid);
+    if (await ensureOfflineOwner(uid)) storedPackRef.current.forget();
     return !isPackAccessExpired() && (await countQuestions(exam)) > 0;
   }));
 
@@ -612,8 +612,11 @@ function QuizContent() {
       try {
         // Content downloaded by another account on this device is never served,
         // and a paid pack waits for an online access check once its date passed.
-        await ensureOfflineOwner(userId);
-        if (isPackAccessExpired()) return { error: to("quiz_pack_expired", lang) };
+        if (await ensureOfflineOwner(userId)) storedPackRef.current.forget();
+        if (isPackAccessExpired()) {
+          storedPackRef.current.forget();
+          return { error: to("quiz_pack_expired", lang) };
+        }
         const rows = config.topics.length === 1
           ? await getQuestionsByTopic(config.examSource, config.topics[0])
           : await getAllQuestions(config.examSource);
@@ -685,9 +688,9 @@ function QuizContent() {
 
     // a-quiz-load-failed-honest: every failure says what it was (timeout,
     // parse, aborted, offline, network) with its elapsed time, error name and tier.
-    const startedAt = Date.now();
     // 5 s only when this device holds a pack that can serve; everyone else keeps the 8 s default.
     const hasStoredPack = packFallback && userId ? await storedPackRef.current.get(userId, config.examSource) : false;
+    const startedAt = Date.now();
     const deadlineMs = questionsDeadlineMs({ flag: packFallback, hasStoredPack, defaultMs: defaultTimeoutFor("/api/questions") });
     const failure = (error: unknown, phase: "fetch" | "parse", status?: number) => ({
       ...diag,
@@ -701,10 +704,17 @@ function QuizContent() {
       }),
       tier: tierAudienceRef.current,
     });
+    let fetchThrew = false;
     try {
       poolEmptyRef.current = false;
       const params = buildQueryParams(config, userId, seenIdsRef.current, effectiveMode);
-      const res = await fetch(`/api/questions?${params}`, deadlineMs !== defaultTimeoutFor("/api/questions") ? { timeoutMs: deadlineMs } : undefined);
+      let res: Response;
+      try {
+        res = await fetch(`/api/questions?${params}`, deadlineMs !== defaultTimeoutFor("/api/questions") ? { timeoutMs: deadlineMs } : undefined);
+      } catch (fetchError) {
+        fetchThrew = true;
+        throw fetchError;
+      }
       // Free-tier gate: 402 → pro-only practice mode. Client can't recover,
       // only upsell.
       if (res.status === 402) {
@@ -777,7 +787,7 @@ function QuizContent() {
         if (config.tags.length === 0 && !config.examYear && config.filter !== "flagged") setServerEmpty(true);
       }
     } catch (e) {
-      const moveReason = failureMovesToPack(e, failure(e, "fetch").reason);
+      const moveReason = failureMovesToPack(e, failure(e, "fetch").reason, fetchThrew);
       const fromPack = moveReason ? await toPack(moveReason) : null;
       if (fromPack) return fromPack;
       console.error(e);

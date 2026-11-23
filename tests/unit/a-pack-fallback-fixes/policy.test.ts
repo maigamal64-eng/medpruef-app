@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import {
-  answerTimeoutMs, createStoredPackCache, failureMovesToPack, PACK_ANSWER_TIMEOUT_MS, questionsDeadlineMs,
+  answerTimeoutMs, createStoredPackCache, failureMovesToPack, PACK_ANSWER_TIMEOUT_MS, PACK_KNOWN_TTL_MS, questionsDeadlineMs,
 } from "@/lib/quiz-pack-policy";
 import { classifyQuizLoadFailure } from "@/lib/quiz-load-diagnosis";
 import { QUIZ_FETCH_DEADLINE_MS } from "@/lib/quiz-pack-fallback";
@@ -97,5 +97,51 @@ describe("LOW-1 pack-shaped row fingerprint parity", () => {
       const options = buildMCQFromChoices(packRow.choices as StoredChoice[]);
       expect(answerKeyFingerprint(101, options)).toBe(server);
     }
+  });
+});
+
+describe("LOWs: cache refresh and fetch-only moves", () => {
+  it("LOW-1: a true answer expires after the TTL and is read again", async () => {
+    let t = 0;
+    let has = true;
+    const load = vi.fn(async () => has);
+    const c = createStoredPackCache(load, () => t);
+    expect(await c.get("u", "x")).toBe(true);
+    has = false;
+    t = PACK_KNOWN_TTL_MS - 1;
+    expect(await c.get("u", "x")).toBe(true);
+    t = PACK_KNOWN_TTL_MS + 1;
+    expect(await c.get("u", "x")).toBe(false);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+  it("LOW-1: forget() makes the next read fresh", async () => {
+    let has = true;
+    const load = vi.fn(async () => has);
+    const c = createStoredPackCache(load);
+    expect(await c.get("u", "x")).toBe(true);
+    has = false;
+    c.forget();
+    expect(await c.get("u", "x")).toBe(false);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+  it("LOW-1: the quiz page forgets on expiry and owner change", () => {
+    const src = readFileSync("src/app/quiz/page.tsx", "utf8");
+    expect(src).toMatch(/storedPackRef\.current\.forget\(\)/);
+  });
+  it("LOW-2: an error not thrown by the fetch never moves to the pack", () => {
+    expect(failureMovesToPack(new TypeError("x"), "network", false)).toBeNull();
+    expect(failureMovesToPack(new TypeError("x"), "network", true)).toBe("network");
+    expect(failureMovesToPack(new TypeError("x"), "network")).toBe("network");
+  });
+  it("LOW-4: the race timer is cleared when the read wins", async () => {
+    const spy = vi.spyOn(globalThis, "clearTimeout");
+    const c = createStoredPackCache(async () => true);
+    await c.get("u", "x");
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+  it("LOW-5: startedAt is set after the stored-pack wait", () => {
+    const src = readFileSync("src/app/quiz/page.tsx", "utf8");
+    expect(src.indexOf("const hasStoredPack")).toBeLessThan(src.indexOf("const startedAt = Date.now()"));
   });
 });
