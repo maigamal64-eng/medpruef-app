@@ -23,6 +23,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-wien-facts-review-1124: Wien guidance source review 24 Nov 2026; real ship date = the U0 night (Fri 27 Nov).
+    date: "2026-11-29",
+    tag: "fix",
+    title: { de: "Wien-Fristen: Quellen neu geprüft, Februar- und Märztermine aktualisiert", en: "Vienna deadlines: sources rechecked, February and March sittings updated" },
+    description: {
+      de: "Alle Angaben auf den Wien-Seiten wurden am 24. November 2026 mit den offiziellen Seiten und Formularen der MedUni Wien verglichen. Aktualisiert: Die nächsten SIP-Termine im Februar 2027 mit Prüfungsformat, der Hinweis zur Anmeldefrist für den 10. März 2027 (der Kalender nennt derzeit 25. Jänner bis 8. Februar 2027, vorläufig bis zur offiziellen Ausschreibung) und der Hinweis zu kommissionellen Antritten, der nicht mehr als Angabe des Formulars gezeigt wird.",
+      en: "All details on the Vienna pages were compared with the official MedUni Vienna pages and forms on 24 November 2026. Updated: the next SIP sittings in February 2027 with exam format, the note on the registration window for 10 March 2027 (the calendar currently lists 25 January to 8 February 2027, provisional until the official announcement), and the note on commission attempts, which is no longer shown as a statement of the form.",
+    },
+  },
+  {
     // a-open-answer-fix-1123, behind OPEN_ANSWER_SELF_GRADE_ENABLED (off): track-A retags it when the flag goes on.
     date: "2026-11-23",
     tag: "admin",
