@@ -24,6 +24,7 @@ import { t, getLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/tracker";
 import { trackFunnelEvent } from "@/lib/funnel-events";
 import { getStoredSession, storeSession } from "@/lib/auth";
+import { useQuizScreenLog } from "@/lib/hooks/useQuizScreenLog";
 import { useActiveExam } from "@/lib/hooks/useActiveExam";
 import ExamSelector from "@/components/ExamSelector";
 import ExamMismatchNotice from "@/components/ExamMismatchNotice";
@@ -1381,6 +1382,7 @@ function QuizContent() {
   // Legacy QuizSetup is kept for backward compat; it's no longer reachable
   // via the normal ?setup=1 path but remains importable for any future use.
   // No saved exam yet: the learner picks before any study starts (ONB-49).
+  useQuizScreenLog({ quizFinished, resumeGate, resumeOffer, loading, question, loadError });
   if (userId && examResolution.status === "needs-picker") {
     return (
       <>

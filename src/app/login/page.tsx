@@ -1,5 +1,6 @@
 "use client";
 
+import { armFirstQuiz } from "@/lib/first-quiz-gate";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import LanguagePicker from "@/components/LanguagePicker";
@@ -244,6 +245,7 @@ function LoginPage() {
     rememberKnownAccount(data.user?.email || (kind === "code" ? undefined : email));
     if (kind === "register" && !data.existing) {
       trackRegistration(data.user?.id);
+      armFirstQuiz(data.user?.id);
       trackFunnelEvent("registration_success", { source: entry.exam || getStoredExamSource(), intent: entry.intent || "free", method: "email", entry_page: "/login" }, { once: true });
     }
     // The referral claim never blocks or fails the sign-in; Home retries it.

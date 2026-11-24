@@ -104,6 +104,11 @@ export const CANONICAL_EVENTS = {
   // a-first-five-1104: topic practice rolled into the next topic with free questions (from, to are topic names).
   quiz_topic_roll: ['exam', 'from', 'to'],
   question_shown: ['ms', 'mode', 'exam'],
+  // a-first-quiz-fix-1124: the screen the learner is on, once per screen change per quiz mount
+  // (screen resume_offer|skeleton|question|empty|error, ms since the quiz mounted), and the screen
+  // they were on when the quiz unmounted. Emitted only for accounts created in the last 14 days.
+  quiz_screen: ['screen', 'ms'],
+  quiz_leave: ['screen', 'ms'],
   // a-fo-08: the quiz moved to (enter) or left (leave) the downloaded pack while online.
   quiz_pack_mode: ['state', 'reason'],
   // a-journey-engine: a Home moment was shown (moment is the journey code ask|m2..m6, exam the segment).

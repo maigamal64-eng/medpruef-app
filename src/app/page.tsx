@@ -1,4 +1,5 @@
 "use client";
+import { firstQuizHold } from "@/lib/first-quiz-gate";
 import { signupSourceHints } from "@/lib/signup-source/client";
 import PendingPaymentBanner from "@/components/PendingPaymentBanner";
 import PartialTranslationNote from "@/components/PartialTranslationNote";
@@ -402,7 +403,7 @@ export default function Home() {
                     try {
                       safeStorage.setItem("medpruef_onboarding", JSON.stringify({ completedAt: s.completed_at ?? s.skipped_at, ...(s.data ?? {}) }));
                     } catch {}
-                  } else if (s && s.completed_at === null) {
+                  } else if (s && s.completed_at === null && !firstQuizHold(stored.user.id)) {
                     setShowOnboarding(true);
                   }
                 })

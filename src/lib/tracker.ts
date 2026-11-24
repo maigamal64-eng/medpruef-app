@@ -27,6 +27,8 @@ export type TrackEventType = MentorClientEvent
   | "quiz_empty"
   | "quiz_topic_roll"
   | "question_shown"
+  | "quiz_screen"
+  | "quiz_leave"
   // a-journey-engine Home moments.
   | "moment_shown"
   // a-cram-card: Home cram card shown / tapped (the sitting named from it is a server-only row).
@@ -330,7 +332,7 @@ export async function endSession(): Promise<void> {
   }
 }
 
-export { flushEvents };
+export { flushEvents, flushBeacon };
 export function getSessionId(): string {
   return _sessionId;
 }
