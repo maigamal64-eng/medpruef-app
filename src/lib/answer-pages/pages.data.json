@@ -556,9 +556,13 @@
         "de": "Was braucht die Prüfungsanmeldung für SIP, Rezeptierkunde, Gerichtsmedizin und Stichprobentest?",
         "en": "What does exam registration for the SIP, Rezeptierkunde, Gerichtsmedizin and the Stichprobentest need?"
       },
+      "seo_title": {
+        "de": "Prüfungsanmeldung Wien: Schritte je Prüfung",
+        "en": "Exam registration Vienna: steps for each exam"
+      },
       "description": {
-        "de": "Die Anmeldeschritte je Prüfung: Formular, Absender-Konto, Frist, Vollständigkeit, Abmeldung und was bei Fernbleiben gilt.",
-        "en": "The registration steps per exam: form, sending account, window, completeness, withdrawal and what happens if you do not attend."
+        "de": "Anmeldeformular, Absender-Konto, Frist und Abmeldung für SIP, Rezeptierkunde, Gerichtsmedizin und Stichprobentest: die Schritte je Prüfung.",
+        "en": "Registration form, sending account, window and withdrawal for the SIP, Rezeptierkunde, Gerichtsmedizin and Stichprobentest: the steps per exam."
       },
       "answer": {
         "de": "Für SIP4a und SIP5a senden Sie das elektronisch ausgefüllte Formular innerhalb der Anmeldefrist von Ihrem MedUni-Wien-Studierendenkonto; unvollständige oder verspätete Anmeldungen werden nicht berücksichtigt. Rezeptierkunde und Gerichtsmedizin melden Sie getrennt an, jeweils mit eigenem Formular: Rezeptierkunde an nostrifikationspruefungsanmeldungen@meduniwien.ac.at, Gerichtsmedizin an studref-gerichtsmedizin@meduniwien.ac.at. Anmeldeschluss ist an einem Dienstag um 12 Uhr (Datum oben). Für den Stichprobentest melden Sie sich laut Medizinischer Universität Innsbruck an der Universität an, bei der Sie Ihren Nostrifizierungsantrag eingebracht haben.",
@@ -1369,9 +1373,13 @@
         "de": "Wann ist bekannt, ob die SIP als MC oder KAF stattfindet?",
         "en": "When is it known whether the SIP is held as MC or KAF?"
       },
+      "seo_title": {
+        "de": "SIP: MC oder KAF, wann steht das Format fest?",
+        "en": "SIP format: MC or KAF, when is it known?"
+      },
       "description": {
-        "de": "Wann das SIP-Fragenformat feststeht: Kalenderspalte, Prüfungsausschreibung, Zahl der richtigen Antworten und was offiziell offen ist.",
-        "en": "When the SIP question format is fixed: the calendar column, the announcement, the number of correct answers and what is officially open."
+        "de": "Wann feststeht, ob die SIP als MC oder KAF stattfindet: Kalenderspalte, Prüfungsausschreibung, Zahl der richtigen Antworten und was offen bleibt.",
+        "en": "When it is known whether the SIP is held as MC or KAF: the calendar column, the announcement, the number of correct answers and what stays open."
       },
       "answer": {
         "de": "Der SIP-Kalender der MedUni Wien hat eine Spalte Fragenformat; steht dort nicht schon ein festes Format, wird es erst in der Prüfungsausschreibung bekannt gegeben. Die Ausschreibung erscheint spätestens 3 Wochen vor der Prüfung, die Anmeldefrist endet normalerweise 4 Wochen davor. Ist das Format im Kalender offen, melden Sie sich deshalb in der Regel an, bevor es feststeht.",
@@ -2646,9 +2654,13 @@
         "de": "Wann kommt das Ergebnis, und wo steht das Feedback?",
         "en": "When does the result come, and where is the feedback?"
       },
+      "seo_title": {
+        "de": "SIP-Ergebnis: Wo es steht, wann Feedback kommt",
+        "en": "SIP result: where it appears, when feedback comes"
+      },
       "description": {
-        "de": "SIP4a, SIP5a, Rezeptierkunde, Stichprobentest: wann Ergebnisse erscheinen, wo das SIP-Feedback steht und was die offiziellen Quellen offenlassen.",
-        "en": "SIP4a, SIP5a, Rezeptierkunde, Stichprobentest: when results appear, where the SIP feedback is and what the official sources leave open."
+        "de": "Wo das SIP-Ergebnis erscheint, wann das Feedback abrufbar ist, dazu Rezeptierkunde und Stichprobentest und was die Quellen offenlassen.",
+        "en": "Where the SIP result appears, when the feedback is available, plus Rezeptierkunde and Stichprobentest and what the sources leave open."
       },
       "answer": {
         "de": "Die MedUni Wien veröffentlicht SIP-Ergebnisse, sobald sie vorliegen, und schickt automatisch eine E-Mail, wenn Ihr Ergebnis in Med.Campus steht. In den gelesenen Quellen nennt sie keinen Zeitpunkt, und Anfragen dazu beantwortet sie nicht. Das persönliche Feedback bei MC-Prüfungen ist spätestens 1 Woche nach der Ergebnisveröffentlichung abrufbar. Für den Stichprobentest nennen die gelesenen Quellen keinen Zeitpunkt für das Ergebnis.",
@@ -3792,9 +3804,13 @@
         "de": "Was fördert der ÖIF bei der Berufsanerkennung?",
         "en": "What does the ÖIF fund for professional recognition?"
       },
+      "seo_title": {
+        "de": "ÖIF Berufsanerkennung: Was wird gefördert?",
+        "en": "ÖIF recognition funding: what is covered?"
+      },
       "description": {
-        "de": "Welche Kosten der Österreichische Integrationsfonds (ÖIF) laut eigener Seite fördert. Wer gefördert wird, sagt der ÖIF; wir geben dazu keine Auskunft.",
-        "en": "Which costs the Austrian Integration Fund (ÖIF) says it funds. Who is funded is for the ÖIF to say; we give no information on that."
+        "de": "Welche Kosten der ÖIF bei der Berufsanerkennung laut eigener Seite fördert. Wer gefördert wird, sagt der ÖIF; wir geben dazu keine Auskunft.",
+        "en": "Which costs the Austrian Integration Fund (ÖIF) says it funds for recognition. Who is funded is for the ÖIF to say; we give no information."
       },
       "answer": {
         "de": "Der Österreichische Integrationsfonds (ÖIF) nennt auf seiner Seite Berufsanerkennung zwei Förderungen: eine für Kosten im Anerkennungs- oder Bewertungsverfahren (Gebühren, beglaubigte Übersetzungen, Verwaltungsabgaben, dazu Prüfungsgebühren für Deutschprüfungen zur Ausübung der Berufe Ärzt:in, Zahnärzt:in und Apotheker:in) und eine Refundierung bereits bezahlter Studienbeiträge unter bestimmten Voraussetzungen. Wer gefördert werden kann, beschreibt der ÖIF auf seiner Seite; die Förderung erfolgt nach Maßgabe seiner Förderrichtlinien. MedPrüf prüft das nicht und gibt dazu keine Auskunft.",

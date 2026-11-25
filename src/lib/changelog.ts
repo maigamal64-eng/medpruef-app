@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-answers-b5-1125 deliverable 1 (titles and descriptions). Real ship date 2026-11-29 (set by a-push-train-1129).
+    date: "2026-11-29",
+    tag: "improvement",
+    title: {
+      de: "Klarere Suchtitel für Nostrifizierung, Ärzteliste, Prüfungsanmeldung und Prüfungsformate",
+      en: "Clearer search titles for nostrification, the Ärzteliste, exam registration and exam formats",
+    },
+    description: {
+      de: "Zwölf Seiten sagen in der Google-Suche jetzt gleich, welche Frage sie beantworten, zum Beispiel Ablauf der Nostrifizierung, Ergebnis und Feedback der SIP, Wiederholung und Kommission.",
+      en: "Twelve pages now say in Google results which question they answer, for example the nostrification steps, SIP results and feedback, and repeats and the commission.",
+    },
+  },
+  {
     // changelog train a-push-train-1129: a-medic-daily-1126-r1; date set to real ship date.
     date: "2026-11-29",
     tag: "improvement",

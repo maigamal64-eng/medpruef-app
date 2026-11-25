@@ -66,6 +66,47 @@ export const GUIDANCE_SEO_COPY: Record<string, { de: { title: string; descriptio
       description: "Exam dates and registration deadlines for nostrification in Austria: SIP4a, SIP5a, Rezeptierkunde, Stichprobentest, with sources and open points.",
     },
   },
+  // a-answers-b5-1125 deliverable 1: next tier of the 28-day Search Console read (25 Nov 2026), same rules as above.
+  "/exam-formats": {
+    de: {
+      title: "Prüfungsformate Nostrifizierung: Regeln, Quellen",
+      description: "Format, Punkte und Regeln für SIP4a, SIP5a, Stichprobentest und Rezeptierkunde, dazu Gerichtsmedizin und FSP. Mit Quellen.",
+    },
+    en: {
+      title: "Nostrification exam formats: SIP, Stichprobentest",
+      description: "Format, scoring and rules for SIP4a, SIP5a, Stichprobentest and Rezeptierkunde, plus legal medicine and FSP. With sources.",
+    },
+  },
+  "/exam-formats/kommission": {
+    de: {
+      title: "Prüfung wiederholen und Kommission: MedUni Wien",
+      description: "Wie oft Ergänzungsprüfungen wiederholt werden dürfen und wann eine Kommission prüft: Rezeptierkunde, Gerichtsmedizin, SIP. MedUni Wien, mit Quellen.",
+    },
+    en: {
+      title: "Exam repeats and commission: MedUni Vienna",
+      description: "How often supplementary exams can be repeated and when a commission examines: Rezeptierkunde, Gerichtsmedizin, SIP at MedUni Vienna. With sources.",
+    },
+  },
+  "/exam-formats/gerichtsmedizin": {
+    de: {
+      title: "Gerichtsmedizin Wien: Abmeldung und Kommission",
+      description: "Abmeldung und Kommission bei der Gerichtsmedizin-Prüfung der MedUni Wien. Format und Bestehensgrenze nennen die Quellen für Wien nicht. Mit Quellen.",
+    },
+    en: {
+      title: "Legal medicine Vienna: withdrawal, commission",
+      description: "Withdrawal and commission for the Gerichtsmedizin (legal medicine) exam at MedUni Vienna. The sources do not confirm its Vienna format. With sources.",
+    },
+  },
+  "/graz-innsbruck": {
+    de: {
+      title: "Graz und Innsbruck: Nostrifizierung, Quellen",
+      description: "Nostrifizierung der Humanmedizin in Graz und Innsbruck: datierte Quellen und was MedPrüf dort abdeckt und was nicht.",
+    },
+    en: {
+      title: "Graz and Innsbruck: nostrification, sources",
+      description: "Nostrification of medical degrees in Graz and Innsbruck: dated sources and what MedPrüf covers there and what it does not.",
+    },
+  },
 };
 
 export const SEO_COPY = {

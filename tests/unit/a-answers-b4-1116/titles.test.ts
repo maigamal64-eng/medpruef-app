@@ -15,7 +15,8 @@ describe("a-answers-b4-1116 deliverable 1: search titles and descriptions", () =
   const entries = Object.entries(GUIDANCE_SEO_COPY).flatMap(([path, v]) => (["de", "en"] as const).map((lang) => ({ path, lang, ...v[lang] })));
 
   it("covers the five guidance routes in DE and EN", () => {
-    expect(Object.keys(GUIDANCE_SEO_COPY).sort()).toEqual(["/exam-formats/sip4a", "/exam-formats/sip5a", "/pruefungskalender", "/wien-route", "/wien-route/sip-regeln"]);
+    // a-answers-b5-1125 added four more routes (its own test pins them); the five of this batch stay.
+    expect(Object.keys(GUIDANCE_SEO_COPY)).toEqual(expect.arrayContaining(["/exam-formats/sip4a", "/exam-formats/sip5a", "/pruefungskalender", "/wien-route", "/wien-route/sip-regeln"]));
   });
 
   it.each(entries)("$path $lang: title under 60 with the suffix, description under 155, no banned wording", ({ title, description }) => {

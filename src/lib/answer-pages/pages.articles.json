@@ -172,9 +172,13 @@
         "de": "Nostrifizierung Medizin in Wien: Wie läuft das Verfahren Schritt für Schritt ab?",
         "en": "Nostrification in Austria: how do you get a foreign medical degree recognised in Vienna?"
       },
+      "seo_title": {
+        "de": "Nostrifizierung MedUni Wien: Ablauf in Schritten",
+        "en": "Nostrification at MedUni Vienna: the steps"
+      },
       "description": {
-        "de": "Antrag, Ermittlungsverfahren mit Stichprobentest, Bescheid und Ergänzungsprüfungen: der Ablauf an der MedUni Wien mit Links zu den offiziellen Seiten.",
-        "en": "For doctors with a third-country degree: documents, Stichprobentest, Bescheid and the exams that follow at MedUni Vienna, with the official links."
+        "de": "So läuft die Nostrifizierung an der MedUni Wien ab: Antrag, Stichprobentest, Bescheid und Ergänzungsprüfungen. Mit Links zu den Quellen.",
+        "en": "How nostrification of a foreign medical degree works at MedUni Vienna: application, Stichprobentest, Bescheid and supplementary exams. With source links."
       },
       "answer": {
         "de": "Die Nostrifizierung ist die Anerkennung eines ausländischen Studienabschlusses als Abschluss eines österreichischen Studiums. An der MedUni Wien hat das Verfahren drei Stufen: den Antrag mit vollständigen Unterlagen, das Ermittlungsverfahren mit einem allfälligen Stichprobentest und den Nostrifizierungsbescheid. Ist die Gleichwertigkeit grundsätzlich gegeben, legt der Bescheid fest, welche Ergänzungsprüfungen Sie ablegen; Rezeptierkunde und Gerichtliche Medizin sind laut Merkblatt in jedem Fall vorzuschreiben.",
@@ -2676,8 +2680,12 @@
         "de": "Deutsch für die Nostrifizierung: Wann brauchen Sie C1 und wann die Sprachprüfung der Ärztekammer?",
         "en": "German for doctors in Austria: when do you need C1, and when the Medical Chamber's language exam?"
       },
+      "seo_title": {
+        "de": "C1 oder Ärztekammer-Sprachprüfung: Was gilt wann?",
+        "en": "German for doctors: C1 or the Chamber exam?"
+      },
       "description": {
-        "de": "C1-Nachweis für den Nostrifizierungsantrag, anerkannte Sprachdiplome und die Sprachprüfung Deutsch der Ärztekammer: zwei Schritte, zwei Stellen.",
+        "de": "C1-Nachweis für den Nostrifizierungsantrag an der MedUni Wien, anerkannte Sprachdiplome und die Sprachprüfung Deutsch der Ärztekammer.",
         "en": "C1 proof for the nostrification application, the language diplomas MedUni Vienna accepts, and the Medical Chamber's language exam: two steps, two bodies."
       },
       "answer": {
@@ -3771,9 +3779,13 @@
         "de": "Nostrifizierung in Innsbruck: Welche Prüfungen folgen nach dem Stichprobentest?",
         "en": "Nostrification in Innsbruck: which exams come after the Stichprobentest?"
       },
+      "seo_title": {
+        "de": "Ergänzungsprüfungen Innsbruck: Fächer und Format",
+        "en": "Innsbruck supplementary exams: subjects, format"
+      },
       "description": {
-        "de": "Ergänzungsprüfungen an der Medizinischen Universität Innsbruck je nach Ergebnis des Stichprobentests: Fächer, Fragenzahl, Format und Anmeldung.",
-        "en": "Innsbruck after the Stichprobentest: which supplementary exams follow your result, how many questions each has, the format and how to register."
+        "de": "Welche Ergänzungsprüfungen in Innsbruck nach dem Stichprobentest folgen, je nach Ergebnis: Fächer, Fragenzahl, Format und Anmeldung.",
+        "en": "Which supplementary exams follow the Stichprobentest in Innsbruck, by result: subjects, number of questions, format and how to register."
       },
       "answer": {
         "de": "An der Medizinischen Universität Innsbruck hängt es vom Stichprobentest ab, welche Prüfungen Ihr Bescheid vorschreibt. Laut ihren Informationsblättern schreibt der Bescheid bei sechs oder mehr positiven Fachbereichen Prüfungen nur für die negativen Fachbereiche vor, bei fünf oder weniger die Prüfungen des Regelstudiums, jeweils allenfalls mit einer wissenschaftlichen Arbeit. Nach einem positiven Stichprobentest sind Rezeptierkunde und Gerichtliche Medizin laut Universität jedenfalls vorzuschreiben. Angemeldet wird per E-Mail an die Nostrifizierungsstelle der Universität.",
@@ -4609,9 +4621,13 @@
         "de": "Nach der Nostrifizierung: Wie kommen Sie in die Ärzteliste und zur Berufsberechtigung?",
         "en": "After nostrification: how do you get into the Ärzteliste and the right to practise in Austria?"
       },
+      "seo_title": {
+        "de": "Ärzteliste: Eintragung nach der Nostrifizierung",
+        "en": "Medical licence Austria: Ärzteliste entry"
+      },
       "description": {
-        "de": "Was die Österreichische Ärztekammer für die Eintragung in die Ärzteliste verlangt: Unterlagen, Deutschnachweis und der Weg als Ärztin oder Arzt in Ausbildung.",
-        "en": "What the Austrian Medical Chamber asks for before you work as a doctor: the Ärzteliste entry, documents, proof of German and starting as a doctor in training."
+        "de": "Was die Ärztekammer für die Eintragung in die Ärzteliste verlangt: Unterlagen, Deutschnachweis und der Weg als Ärztin oder Arzt in Ausbildung.",
+        "en": "What the Austrian Medical Chamber asks for the Ärzteliste entry after nostrification: documents, proof of German and starting as a doctor in training."
       },
       "answer": {
         "de": "Wer Medizin außerhalb des EWR studiert hat, muss laut Österreichischer Ärztekammer in der Regel zuerst den Abschluss an einer österreichischen Universität nostrifizieren. Erst danach ist die Eintragung in die Ärzteliste möglich, die vor jeder ärztlichen Tätigkeit in Österreich vorgeschrieben ist. Für die Eintragung prüft die Österreichische Ärztekammer unter anderem Vertrauenswürdigkeit, gesundheitliche Eignung, ausreichende Deutschkenntnisse und einen rechtmäßigen Aufenthalt mit Zugang zum Arbeitsmarkt. Liegen der Nostrifizierungsbescheid und die übrigen Voraussetzungen vor, kann nach der Eintragung die ärztliche Tätigkeit als Ärztin oder Arzt in Ausbildung aufgenommen werden.",
