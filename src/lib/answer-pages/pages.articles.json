@@ -5,7 +5,7 @@
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf",
       "label": "MedUni Wien, Merkblatt Nostrifizierung Humanmedizin",
       "edition": "Merkblatt, Fassung vom 1. 9. 2026",
-      "read_on": "2026-11-10",
+      "read_on": "2026-11-25",
       "sha256": "58baf982c4b29cf5bdad8bfc4b4535c0c892cb49fd6048c5c6b5154bd1b4e36d"
     },
     "art-ermittlung": {
@@ -33,7 +33,7 @@
       "url": "https://www.i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf",
       "label": "Medizinische Universität Innsbruck, Termine Stichprobentest",
       "edition": "PDF, Termine des Folgejahres",
-      "read_on": "2026-11-10",
+      "read_on": "2026-11-25",
       "sha256": "f39d44f35c634a7edf66daaf14350da60c0985119687a8bfdd246c116db3cd11"
     },
     "art-imed-nach": {
@@ -47,7 +47,7 @@
       "url": "https://www.i-med.ac.at/studium/studierende/dokumente_pruefungen/stichprobentest-e-pruefungen-2021_22.pdf",
       "label": "Medizinische Universität Innsbruck, Stichprobentest e-Prüfungen: Fragenformate",
       "edition": "PDF, Ausgabe 2021/22",
-      "read_on": "2026-11-10",
+      "read_on": "2026-11-25",
       "sha256": "a4613b7f216e52dbd7d13d33e37ccd3e9e8d286eae27cf2151d0f39d2e3f43eb"
     },
     "art-sip-kalender": {
@@ -7182,7 +7182,7 @@
         "/graz-innsbruck",
         "/pruefungskalender"
       ],
-      "checked_on": "2026-11-10",
+      "checked_on": "2026-11-25",
       "article": {
         "published_on": "2026-11-11"
       },
