@@ -6,9 +6,8 @@
 --   idx_users_telegram_id                 idx_scan 1   16 kB   duplicate of unique users_telegram_id_key (same column, same 1 scan); the unique one stays
 -- Kept on purpose: users_referred_by_idx (0 scans) backs the referred_by foreign key; unique, primary and constraint indexes.
 -- Rollback: reports/backlog-out/a-fo-14-profile-1125/rollback-fo14.sql (CREATE INDEX CONCURRENTLY IF NOT EXISTS, outside a transaction).
-set lock_timeout = '2s';
-
 begin;
+set local lock_timeout = '2s';
 DROP INDEX IF EXISTS public.idx_users_onboarding_completed_at;
 DROP INDEX IF EXISTS public.idx_users_telegram_chat_id_confirmed;
 DROP INDEX IF EXISTS public.idx_users_telegram_id;
