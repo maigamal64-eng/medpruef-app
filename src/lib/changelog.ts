@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-answers-b6-1127 deliverable 1 (links). Real ship date 2026-11-29 (set by a-push-train-1129).
+    date: "2026-11-29",
+    tag: "improvement",
+    title: {
+      de: "Direkte Links zu Antworten auf den Seiten SIP4a, Stichprobentest und Nostrifizierung Wien",
+      en: "Direct links to answers on the SIP4a, Stichprobentest and Vienna nostrification pages",
+    },
+    description: {
+      de: "Die Seiten zu SIP4a, Stichprobentest und zum Ablauf der Nostrifizierung in Wien verweisen jetzt direkt auf die passenden kurzen Antworten, zum Beispiel zu Wohnsitz, C1-Zertifikat, Wiederholung und Vorbereitung.",
+      en: "The SIP4a and Stichprobentest pages and the guide to the Vienna nostrification route now link straight to the matching short answers, for example on residence, the C1 certificate, retakes and preparation.",
+    },
+  },
+  {
     // a-answers-b5-1125 deliverable 1 (titles and descriptions). Real ship date 2026-11-29 (set by a-push-train-1129).
     date: "2026-11-29",
     tag: "improvement",

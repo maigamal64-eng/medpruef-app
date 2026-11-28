@@ -255,6 +255,20 @@
                 "de": "Infoblatt der Anlaufstelle für Personen mit im Ausland erworbenen Qualifikationen (PDF)",
                 "en": "Information sheet of the advice centres for qualifications from abroad (PDF, in German)"
               }
+            },
+            {
+              "href": "/blog/nostrifizierung-wohnsitz-zustellungsbevollmaechtigter",
+              "label": {
+                "de": "Antrag: Brauche ich einen Wohnsitz in Österreich?",
+                "en": "Application: do I need a residence in Austria?"
+              }
+            },
+            {
+              "href": "/blog/deutsch-c1-zertifikat-nostrifizierung-wie-alt",
+              "label": {
+                "de": "Sprachnachweis: Wie alt darf das C1-Zertifikat sein?",
+                "en": "Language certificate: how old may the C1 certificate be?"
+              }
             }
           ],
           "claims": [
@@ -330,6 +344,20 @@
                 "de": "SIP, Stichprobentest, Kenntnisprüfung: Was ist der Unterschied?",
                 "en": "SIP, Stichprobentest, Kenntnisprüfung: what is the difference?"
               }
+            },
+            {
+              "href": "/blog/stichprobentest-offizielle-fragen-uebungsmaterial",
+              "label": {
+                "de": "Stichprobentest: Gibt es offizielle Beispielfragen?",
+                "en": "Stichprobentest: are there official sample questions?"
+              }
+            },
+            {
+              "href": "/blog/kenntnispruefung-vorbereitungskurs-oder-selbststudium-oesterreich",
+              "label": {
+                "de": "Vorbereitung: Kurs oder Selbststudium?",
+                "en": "Preparation: course or self-study?"
+              }
             }
           ],
           "claims": [
@@ -388,6 +416,20 @@
               "label": {
                 "de": "Prüfungstermine und Anmeldefristen",
                 "en": "Exam dates and registration deadlines"
+              }
+            },
+            {
+              "href": "/blog/nostrifizierung-pruefung-wiederholen-wie-oft",
+              "label": {
+                "de": "Ergänzungsprüfungen: Wie oft darf ich wiederholen?",
+                "en": "Supplementary exams: how often may I retake?"
+              }
+            },
+            {
+              "href": "/blog/sip4a-sip5a-bloecke-wiederholen-ganze-pruefung",
+              "label": {
+                "de": "SIP 4a und 5a: Muss ich die ganze Prüfung wiederholen?",
+                "en": "SIP 4a and 5a: do I have to repeat the whole exam?"
               }
             }
           ],
