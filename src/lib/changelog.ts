@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-answers-b6-1127 deliverable 4. Real ship date 2026-11-29 (set by a-push-train-1129).
+    date: "2026-11-29",
+    tag: "admin",
+    title: {
+      de: "IndexNow: Submit-Schritt für Inhalts-Pushes",
+      en: "IndexNow: submit step for content pushes",
+    },
+    description: {
+      de: "Neues Skript scripts/indexnow-submit.mjs meldet neue und geänderte Seiten an Bing und andere IndexNow-Suchmaschinen. Standard ist ein Probelauf, gesendet wird nur mit --live. Der Schlüssel liegt seit September in public/.",
+      en: "New script scripts/indexnow-submit.mjs reports new and changed pages to Bing and other IndexNow search engines. The default is a dry run; it sends only with --live. The key has been in public/ since September.",
+    },
+  },
+  {
     // a-answers-b6-1127 deliverable 3. Real ship date 2026-11-29 (set by a-push-train-1129).
     date: "2026-11-29",
     tag: "admin",
