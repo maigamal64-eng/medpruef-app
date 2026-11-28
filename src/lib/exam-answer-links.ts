@@ -19,7 +19,7 @@ export const EXAM_ANSWER_HEADING: Bilingual = {
 export const EXAM_ANSWER_LINKS: Record<string, readonly ExamAnswerLink[]> = {
   sip4a: [
     { slug: "sip4a-sip5a-bloecke-wiederholen-ganze-pruefung", lead: { de: "Nur einzelne Blöcke nicht bestanden?", en: "Failed only some blocks?" } },
-    { slug: "nostrifizierung-pruefung-wiederholen-wie-oft", lead: { de: "Wie viele Versuche es gibt:", en: "How many attempts there are:" } },
+    { slug: "nostrifizierung-pruefung-wiederholen-wie-oft", lead: { de: "Wie oft Sie eine Prüfung wiederholen dürfen:", en: "How often you may retake an exam:" } },
     { slug: "kenntnispruefung-vorbereitungskurs-oder-selbststudium-oesterreich", lead: { de: "Kurs oder Selbststudium mit Fragenbank:", en: "Course or self-study with a question bank:" } },
   ],
   stichprobentest: [

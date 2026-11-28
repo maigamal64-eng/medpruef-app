@@ -16,14 +16,14 @@ export const SIP4A_ANKI_COPY = {
       en: "Anyone searching for “SIP 4a Anki” usually wants to know whether multiple-choice cards are enough. The rules above name two question forms: MC with five options, and KAF, which means short answers you write yourself without choices. A pure MC card deck practises only the first form.",
     },
     {
-      de: "Das Übungsangebot von MedPrüf für die SIP4a besteht aus kuratierten Multiple-Choice-Übungsfragen mit SIP4a/SIP5a-basierten Quellen. Es sind keine offiziellen Prüfungsfragen, die Sammlung deckt die Prüfung nicht vollständig ab, und einen manuell bewerteten KAF-Modus gibt es nicht.",
-      en: "MedPrüf's practice for SIP4a consists of curated multiple-choice practice questions with SIP4a/SIP5a-based sources. They are not official exam questions, the collection does not cover the exam completely, and there is no manually graded KAF mode.",
+      de: "Das Übungsangebot von MedPrüf besteht aus kuratierten Multiple-Choice-Übungsfragen mit SIP4a/SIP5a-basierten Quellen. Es sind keine offiziellen Prüfungsfragen, die Sammlung deckt die Prüfung nicht vollständig ab, und einen manuell bewerteten KAF-Modus gibt es nicht.",
+      en: "MedPrüf's practice consists of curated multiple-choice practice questions with SIP4a/SIP5a-based sources. They are not official exam questions, the collection does not cover the exam completely, and there is no manually graded KAF mode.",
     },
     {
       de: "Karten aus anderen Quellen bewerten wir nicht. Unabhängig vom Medium gilt: Für Nostrifikantinnen und Nostrifikanten sind der Bescheid und die aktuelle Ausschreibung maßgeblich, wie in der Regel „Bestehen und Teilwiederholung“ oben.",
       en: "We do not assess cards from other sources. Whatever the medium, the same holds: for nostrification applicants the Bescheid and the current exam notice govern, as in the rule “Passing and repeating parts” above.",
     },
   ] satisfies Bilingual[],
-  cta: { de: "Kostenlos mit SIP4a- und SIP5a-Fragen üben", en: "Practise free with SIP4a and SIP5a questions" } satisfies Bilingual,
+  cta: { de: "Kostenlose Probe: SIP4a/SIP5a-basierte Übungsfragen", en: "Free sample: SIP4a/SIP5a-based practice questions" } satisfies Bilingual,
   ctaHref: "/kenntnispruefung-wien?utm_source=exam_formats&utm_medium=site&utm_campaign=sip4a_anki",
 } as const;
