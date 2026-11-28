@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-answers-b6-1127 deliverable 2 (SIP 4a and Anki). Real ship date 2026-11-29 (set by a-push-train-1129).
+    date: "2026-11-29",
+    tag: "improvement",
+    title: {
+      de: "SIP4a-Seite: neuer Abschnitt zu SIP 4a und Karten-Decks",
+      en: "SIP4a page: new section on SIP 4a and card decks",
+    },
+    description: {
+      de: "Die SIP4a-Seite erklärt, was ein reines MC-Kartendeck abdeckt, welche Frageformen die Regeln nennen und was das Übungsangebot von MedPrüf ist und nicht ist.",
+      en: "The SIP4a page explains what a pure MC card deck covers, which question forms the rules name, and what MedPrüf's practice is and is not.",
+    },
+  },
+  {
     // a-answers-b6-1127 deliverable 1 (links). Real ship date 2026-11-29 (set by a-push-train-1129).
     date: "2026-11-29",
     tag: "improvement",

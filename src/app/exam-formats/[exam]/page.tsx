@@ -5,6 +5,7 @@ import { FORMAT_COPY } from "@/lib/i18n-lb-formats";
 import { RuleCard, RulesShell, SittingCard } from "@/components/exam-rules/RulesSurface";
 import FormatLanguageSync from "@/components/exam-rules/FormatLanguageSync";
 import ExamAnswerLinks from "@/components/exam-rules/ExamAnswerLinks";
+import Sip4aAnkiSection from "@/components/exam-rules/Sip4aAnkiSection";
 import { guidanceMetadata } from "@/lib/seo/gsc";
 
 // searchParams keeps DE/EN request-rendered.
@@ -36,6 +37,7 @@ export default async function ExamRulesPage({ params, searchParams }: { params: 
       <h2 id="exam-rules" className="mb-5 text-xl font-bold">{t.details}</h2>
       <div className="grid gap-5 md:grid-cols-2">{rulesForExam(exam).map((rule) => <RuleCard key={rule.id} rule={rule} lang={lang} />)}</div>
     </section>
+    {exam === "sip4a" && <Sip4aAnkiSection lang={lang} />}
     <ExamAnswerLinks exam={exam} lang={lang} />
     <section aria-labelledby="exam-sittings" className="mt-10">
       <h2 id="exam-sittings" className="mb-5 text-xl font-bold">{t.sittings}</h2>
