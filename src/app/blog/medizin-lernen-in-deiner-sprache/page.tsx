@@ -24,7 +24,7 @@ import { safetyNetLine } from "./safety-net";
  * Every product fact is SoT-verified (10,000+ curated practice
  * questions, explanations in 7 languages RU/AR/EN/FR/TR/UK/SR, UI in
  * DE/EN/RU/UK/TR, 150/exam free sample, KAF-Modus, SM-2, flash-notes,
- * Prüfungs-Kohorte 129 EUR with Pass-Until-You-Pass, entry 19 EUR/month).
+ * the plan line-up comes from safetyNetLine, never printed in this file).
  * Exam facts per SoT: Kenntnisprüfung Wien 28 Sep 2026 (registration
  * closes 28 Jul 2026, 795 EUR/attempt); Stichprobentest 23 Sep 2026 in
  * Graz (registration 26 Aug 2026). Austrian framing, no em dashes.
@@ -187,9 +187,7 @@ export default function MedizinLernenInDeinerSprachePost() {
                     <LifeBuoy className="w-5 h-5 text-[var(--mp-viridian)]" aria-hidden />
                     Die Absicherung, wenn ein Termin nicht reicht
                   </h2>
-                  <p className="mp-body text-[var(--mp-fg)] leading-relaxed">
-                    {safetyNetLine("de") ?? "Die sechsmonatige Prüfungs-Kohorte kostet 129 €. Verlängerungen richten sich nach den veröffentlichten Pass-Until-You-Pass-Bedingungen. Der Einstieg beginnt bei 19 € im Monat, und 150 Fragen pro Prüfung kannst du vorher gratis testen, ohne Kreditkarte."}
-                  </p>
+                  {safetyNetLine("de") && <p className="mp-body text-[var(--mp-fg)] leading-relaxed">{safetyNetLine("de")}</p>}
                   <p className="mp-body text-[var(--mp-fg)] leading-relaxed mt-3">
                     Dein Nostrifizierungsweg dauert oft zwölf bis achtzehn
                     Monate. Diese Wartezeit ist kein verlorenes Jahr, sie ist
@@ -332,9 +330,7 @@ export default function MedizinLernenInDeinerSprachePost() {
                     <LifeBuoy className="w-5 h-5 text-[var(--mp-viridian)]" aria-hidden />
                     The safety net if one sitting is not enough
                   </h2>
-                  <p className="mp-body text-[var(--mp-fg)] leading-relaxed">
-                    {safetyNetLine("en") ?? "The six-month Exam Cohort costs 129 €. Extensions follow the published Pass-Until-You-Pass conditions. Entry starts at 19 € a month, and you can try 150 questions per exam free, no credit card."}
-                  </p>
+                  {safetyNetLine("en") && <p className="mp-body text-[var(--mp-fg)] leading-relaxed">{safetyNetLine("en")}</p>}
                   <p className="mp-body text-[var(--mp-fg)] leading-relaxed mt-3">
                     Your nostrification path often takes twelve to eighteen
                     months. That waiting period is not a lost year, it is your

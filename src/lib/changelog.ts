@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-answers-b6-1127 deliverable 3. Real ship date 2026-11-29 (set by a-push-train-1129).
+    date: "2026-11-29",
+    tag: "admin",
+    title: {
+      de: "Blogartikel Lernen in deiner Sprache: alte Preiszeile aus dem Code entfernt",
+      en: "Learning in your language article: old plan line removed from the code",
+    },
+    description: {
+      de: "Der Absatz zur Absicherung erscheint nur noch, wenn die Preislogik die Zeile liefert. Die alte, nie angezeigte Ersatzzeile mit dem früheren Tarif ist entfernt.",
+      en: "The safety-net paragraph now shows only when the pricing code supplies the line. The old fallback line with the former plan, which was never shown, is removed.",
+    },
+  },
+  {
     // a-answers-b6-1127 deliverable 2 (SIP 4a and Anki). Real ship date 2026-11-29 (set by a-push-train-1129).
     date: "2026-11-29",
     tag: "improvement",
