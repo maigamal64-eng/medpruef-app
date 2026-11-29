@@ -23,6 +23,56 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // changelog train a-push-train-1129: a-medic-daily-1126-r1; date set to real ship date.
+    date: "2026-11-29",
+    tag: "improvement",
+    title: { de: "Kenntnisprüfung Wien: 30 von 40 Übungsfragen aus der Inneren Medizin überarbeitet", en: "Kenntnisprüfung Wien: 30 of 40 practice questions in internal medicine revised" },
+    description: {
+      de: "Vierzig Übungsfragen aus der Inneren Medizin wurden in zwei unabhängigen fachlichen Prüfdurchgängen kontrolliert. 10 sind unverändert bestätigt. Bei 25 Fragen wurden die Erklärungen neu geschrieben, unter anderem zur medikamentös bedingten Hyperkaliämie, zur Mitralstenose, zum katheterinterventionellen Aortenklappenersatz, zur idiopathischen Lungenfibrose, zur oberen gastrointestinalen Blutung und zur TNM-Klassifikation beim Mammakarzinom. Bei 5 Fragen wurde der Fragetext präzisiert: Beim Bauchaortenaneurysma gilt jetzt auch die Abdomensonographie als richtige Antwort, nach Kammerflimmern mit schmalem QRS-Komplex ist nur der ICD richtig, und bei der Hepatitis B wurde eine Antwortmöglichkeit ersetzt. Die übrigen betreffen die schwere Hypertriglyceridämie und die Abklärung von anfallsweisem Herzrasen.",
+      en: "Forty practice questions from internal medicine were checked in two independent review passes. 10 were confirmed unchanged. 25 explanations were rewritten, among them those on drug-induced hyperkalaemia, mitral stenosis, transcatheter aortic valve implantation, idiopathic pulmonary fibrosis, upper gastrointestinal bleeding and TNM staging of breast cancer. In 5 questions the question text was sharpened: for abdominal aortic aneurysm, abdominal ultrasound now also counts as a correct answer, after ventricular fibrillation with a narrow QRS complex only the ICD is correct, and for hepatitis B one answer option was replaced. The others concern severe hypertriglyceridaemia and the work-up of paroxysmal palpitations.",
+    },
+  },
+  {
+    // changelog train a-push-train-1129: a-medic-daily-1125-r1; date set to real ship date.
+    date: "2026-11-29",
+    tag: "improvement",
+    title: { de: "Kenntnisprüfung Wien: 35 von 40 Übungsfragen aus der Inneren Medizin überarbeitet", en: "Kenntnisprüfung Wien: 35 of 40 practice questions in internal medicine revised" },
+    description: {
+      de: "Vierzig Übungsfragen aus der Inneren Medizin wurden in zwei unabhängigen fachlichen Prüfdurchgängen kontrolliert. 5 sind unverändert bestätigt. Bei 30 Fragen wurden die Erklärungen neu geschrieben, unter anderem zum Bauchaortenaneurysma, zur chronischen lymphatischen Leukämie, zur Polymyalgia rheumatica, zum Cushing-Syndrom, zum Herpes zoster und zum jodhaltigen Kontrastmittel bei Struma. Bei 5 Fragen wurde der Fragetext präzisiert oder bereinigt, bei den Lungenfunktionsbefunden der COPD auch eine Antwortmöglichkeit und die richtigen Antworten, damit genau die richtigen Antworten gelten. Die übrigen betreffen die schwere Hyperkalzämie, den Schilddrüsenknoten, die Wahl des P2Y12-Hemmers beim akuten Koronarsyndrom und das Gilbert-Meulengracht-Syndrom.",
+      en: "Forty practice questions from internal medicine were checked in two independent review passes. 5 were confirmed unchanged. 30 explanations were rewritten, among them those on abdominal aortic aneurysm, chronic lymphocytic leukaemia, polymyalgia rheumatica, Cushing syndrome, herpes zoster and iodinated contrast in goitre. In 5 questions the question text was sharpened or cleaned up, and for the lung function findings in COPD an answer option and the correct answers were corrected too, so that exactly the right answers hold. The others concern severe hypercalcaemia, a thyroid nodule, the choice of P2Y12 inhibitor in acute coronary syndrome and Gilbert syndrome.",
+    },
+  },
+  {
+    // changelog train a-push-train-1129: a-medic-daily-1124-r1; date set to real ship date.
+    date: "2026-11-29",
+    tag: "improvement",
+    title: { de: "Kenntnisprüfung Wien: 29 von 40 Übungsfragen aus Chirurgie und Innerer Medizin überarbeitet", en: "Kenntnisprüfung Wien: 29 of 40 practice questions in surgery and internal medicine revised" },
+    description: {
+      de: "Vierzig Übungsfragen aus Chirurgie und Innerer Medizin wurden in zwei unabhängigen fachlichen Prüfdurchgängen kontrolliert. 11 sind unverändert bestätigt. Bei 20 Fragen wurden die Erklärungen neu geschrieben, unter anderem zur COPD-Einteilung nach GOLD, zum systemischen Lupus erythematodes, zum Lagetyp im EKG und zum Staging von Lymphomen. Bei 9 Fragen wurden Fragetext, Antwortmöglichkeiten oder die richtige Antwort korrigiert, damit genau die richtigen Antworten vertretbar sind, etwa beim Blutzuckerziel nach dem Essen bei Typ-1-Diabetes nach der aktuellen österreichischen Leitlinie, bei der eröffneten Wundinfektion ohne Allgemeinsymptome, bei der Ösophagusvarizenblutung, beim Magengeschwür, beim Vitamin-B12-Mangel und beim Horner-Syndrom.",
+      en: "Forty practice questions from surgery and internal medicine were checked in two independent review passes. 11 were confirmed unchanged. 20 explanations were rewritten, among them those on COPD staging by GOLD, systemic lupus erythematosus, the ECG axis and lymphoma staging. In 9 questions the question text, the answer options or the correct answer were corrected so that exactly the right answers hold, for example the blood glucose target after meals in type 1 diabetes under the current Austrian guideline, an opened wound infection without general symptoms, oesophageal variceal bleeding, gastric ulcer, vitamin B12 deficiency and Horner syndrome.",
+    },
+  },
+  {
+    // changelog train a-push-train-1129: a-medic-daily-1122-r1; date set to real ship date.
+    date: "2026-11-29",
+    tag: "fix",
+    title: { de: "Kenntnisprüfung Wien: 29 von 40 Übungsfragen mit Abbildung überarbeitet, eine Lösung korrigiert", en: "Kenntnisprüfung Wien: 29 of 40 practice questions with pictures revised, one answer corrected" },
+    description: {
+      de: "Vierzig Übungsfragen mit Abbildung aus Frauenheilkunde, Chirurgie, Kinderheilkunde, Notfall- und Intensivmedizin, Augenheilkunde, Neurologie, Innerer Medizin, Psychiatrie und Dermatologie wurden in zwei unabhängigen fachlichen Prüfdurchgängen kontrolliert, jeweils mit Blick auf das Bild. 10 sind fachlich bestätigt, bei einer davon wird das Bild später ersetzt. Bei 23 Fragen wurden die Erklärungen neu geschrieben, unter anderem zur Kardioversion bei Vorhofflimmern, zum Brugada-Syndrom, zur Duodenalatresie und zur Schokoladenzyste. Bei einer Frage zum Rhythmus auf dem Defibrillatorstreifen war die Lösung falsch: Der Streifen zeigt Kammerflimmern, nicht eine Asystolie. Bei 5 weiteren Fragen wurden Frage oder Antwortmöglichkeiten präzisiert, damit nur die richtige Antwort vertretbar ist: zur verminderten Oszillation im CTG nach der FIGO-Klassifikation, zur traumatischen Optikusneuropathie, zur medianen Episiotomie, zur Bildgebung beim Subduralhämatom und zur Sicherung der Diagnose Meningitis. Eine Frage wird in einer späteren Runde geprüft.",
+      en: "Forty practice questions with pictures from gynaecology and obstetrics, surgery, paediatrics, emergency and intensive care medicine, ophthalmology, neurology, internal medicine, psychiatry and dermatology were checked in two independent review passes, each against its picture. 10 were confirmed, and in one of them the picture will be replaced later. 23 explanations were rewritten, among them those on cardioversion in atrial fibrillation, Brugada syndrome, duodenal atresia and the chocolate cyst. In one question on the rhythm on a defibrillator strip the answer was wrong: the strip shows ventricular fibrillation, not asystole. In 5 more questions the question or the answer options were made more precise so that only the correct answer is defensible: on reduced CTG variability under the FIGO classification, traumatic optic neuropathy, the median episiotomy, imaging of a subdural haematoma and confirming the diagnosis of meningitis. One question will be checked in a later round.",
+    },
+  },
+  {
+    // changelog train a-push-train-1129: a-medic-pua-glyphs-1124; date set to real ship date.
+    date: "2026-11-29",
+    tag: "fix",
+    title: { de: "Stichprobentest (Innsbruck): fehlende Zeichen in Antworten wiederhergestellt", en: "Stichprobentest (Innsbruck): missing characters in answer options restored" },
+    description: {
+      de: "In rund 200 Übungsfragen des Stichprobentests (Innsbruck) fehlten in einzelnen Antworten Bindestriche, Klammern, Plus-, Gleichheits- und Vergleichszeichen oder wurden als Kästchen angezeigt. Die Zeichen stehen jetzt wieder so da, wie sie in der Vorlage gedruckt sind, zum Beispiel ACE-Hemmer oder BMI ≥ 25 kg/m2. Inhalte und richtige Antworten sind unverändert.",
+      en: "In about 200 Stichprobentest (Innsbruck) practice questions, some answer options were missing hyphens, brackets, plus, equals or comparison signs, or showed a box. The characters now appear as printed in the source, for example ACE-Hemmer or BMI ≥ 25 kg/m2. Content and correct answers are unchanged.",
+    },
+  },
+  {
     // a-wien-facts-review-1124: Wien guidance source review 24 Nov 2026; real ship date = the U0 night (Fri 27 Nov).
     date: "2026-11-29",
     tag: "fix",
