@@ -23,6 +23,32 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-first-quiz-fix-1124: NEXT_PUBLIC_FIRST_QUIZ_HOLD on in production 30 Nov 2026 (a-first-quiz-flip-1130).
+    date: "2026-11-30",
+    tag: "improvement",
+    title: {
+      de: "Der erste Start im Quiz bleibt ungestört",
+      en: "Your first quiz stays uninterrupted",
+    },
+    description: {
+      de: "In der ersten Minute nach der Registrierung öffnet sich vor Ihrer ersten Frage kein Einrichtungsschritt mehr; er kommt danach.",
+      en: "In the first minute after sign-up no setup step opens before your first question; it comes after.",
+    },
+  },
+  {
+    // a-medic-daily-1129-r1: 28 rows applied 29 Nov 2026 13:47 Cairo; Lektor PASS on changelog.json sha256 2c66267d.
+    date: "2026-11-29",
+    tag: "fix",
+    title: {
+      de: "Kenntnisprüfung Wien: 28 Übungsfragen aus der Chirurgie überarbeitet",
+      en: "Kenntnisprüfung Wien: 28 practice questions in surgery revised",
+    },
+    description: {
+      de: "40 Übungsfragen aus den chirurgischen Fächern wurden in zwei unabhängigen fachlichen Prüfdurchgängen kontrolliert; 12 blieben unverändert. Bei 23 Fragen wurden die Erklärungen neu geschrieben, jeweils mit Bezug auf die aktuelle Leitlinie. Acht Fragen haben jetzt angepasste Antworten: Bei beidseitigen Leistenhernien gelten TAPP und TEP als gleichwertig, bei der kindlichen Oberschenkelfraktur unter zwei Jahren Overhead-Extension und Becken-Bein-Gips, die Instabilität der Halswirbelsäule nennt den Grenzwert von 3,5 mm, die Laugenverätzung verzichtet auf routinemäßige Antibiotika, und die Fragen zur Gonarthrose, zum Aortenaneurysma, zur Kreuzbandruptur und zur Prostatahyperplasie wurden präzisiert. Bei weiteren Fragen wurde die Fragestellung genauer gefasst oder überflüssige Datumsangaben aus dem Fragetext entfernt.",
+      en: "40 practice questions in surgery were checked in two independent review passes; 12 stayed unchanged. For 23 questions the explanations were rewritten, each with reference to the current guideline. Eight questions now have adjusted answers: for bilateral inguinal hernias TAPP and TEP count as equivalent, for femoral fractures in children under two both overhead extension and the hip spica cast, cervical spine instability names the 3.5 mm threshold, caustic lye ingestion no longer includes routine antibiotics, and the questions on knee osteoarthritis, aortic aneurysm, cruciate ligament rupture and prostatic hyperplasia were made more precise. In other questions the wording was made more precise or stray dates were removed from the question text.",
+    },
+  },
+  {
     // a-answers-b6-1127 deliverable 4. Real ship date 2026-11-29 (set by a-push-train-1129).
     date: "2026-11-29",
     tag: "admin",
@@ -148,6 +174,19 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    // a-c1-stp-card-1119 (C1): STP_DEADLINE_CARD_ENABLED on since 25 Nov 2026 02:42 Cairo; text a-push-train-1129/c1.json (Steward PASS sha256 3252c065), retagged 30 Nov.
+    date: "2026-11-25",
+    tag: "feature",
+    title: {
+      de: "Startseite: beide veröffentlichten Fristen des Stichprobentests",
+      en: "Home: both published Stichprobentest deadlines",
+    },
+    description: {
+      de: "Wer für einen Stichprobentest lernt, sieht auf der Startseite beide veröffentlichten Fristen mit der jeweiligen Quelle und den Hinweis, die Frist bei der Universität zu bestätigen, bei der der Antrag eingereicht wurde. Kostenlose Konten sehen dazu den Tarif, der bis zum Termin reicht. Ohne gewählten Termin fragt die Karte danach.",
+      en: "Learners preparing for a Stichprobentest see both published deadlines on Home with their sources and a note to confirm the deadline with the university where they filed. Free accounts also see the plan that covers the sitting. With no sitting chosen, the card asks for it.",
+    },
+  },
+  {
     // a-open-answer-fix-1123, behind OPEN_ANSWER_SELF_GRADE_ENABLED (off): track-A retags it when the flag goes on.
     date: "2026-11-23",
     tag: "admin",
@@ -164,16 +203,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     description: {
       de: "Wer zuletzt Kenntnisprüfung geübt hat und auf der Startseite Pharmakologie offen hat, landete bei einem Fach ohne Fragen (\"Alles gesehen\"). Jetzt öffnet der Link die Fragenbank ohne Fach. Der Test-Builder blendet Prüfungsjahr und \"Diese Woche\" für Pharmakologie aus, weil diese Fragen kein Prüfungsjahr haben.",
       en: "If you last practised Kenntnisprüfung and had Pharmacology open on Home, the link opened a topic with no questions (\"All seen\"). Now it opens the bank without a topic. The test builder hides exam year and \"This week\" for Pharmacology, whose questions carry no exam year.",
-    },
-  },
-  {
-    // a-c1-stp-card-1119 (C1), behind STP_DEADLINE_CARD_ENABLED (off).
-    date: "2026-11-23",
-    tag: "admin",
-    title: { de: "Startseite: beide veröffentlichten Fristen des Stichprobentests (noch aus)", en: "Home: both published Stichprobentest deadlines (still off)" },
-    description: {
-      de: "Hinter STP_DEADLINE_CARD_ENABLED (aus): Wer für einen Stichprobentest lernt, sieht auf der Startseite beide veröffentlichten Fristen mit der jeweiligen Quelle und den Hinweis, die Frist bei der Universität zu bestätigen, bei der der Antrag eingereicht wurde. Kostenlose Konten sehen dazu den Tarif, der bis zum Termin reicht. Ohne gewählten Termin fragt die Karte ab dem 28. November danach. Keine Datenbankänderung.",
-      en: "Behind STP_DEADLINE_CARD_ENABLED (off): learners preparing for a Stichprobentest see both published deadlines on Home with their sources and a note to confirm the deadline with the university where they filed. Free accounts also see the plan that covers the sitting. With no sitting chosen, the card asks for it from 28 November. No database change.",
     },
   },
   {
