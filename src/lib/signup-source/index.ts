@@ -47,7 +47,7 @@ export const LANDING_PATH_RE =
   /^\/([a-z0-9][a-z0-9._~-]{0,79}(\/[a-z0-9][a-z0-9._~-]{0,79}){0,2})?$/;
 const LANDING_PATH_MAX = 120;
 /** Prefixes whose second segment is a code or token: only the first is kept. */
-const CODE_PREFIXES = new Set(["gratis", "go", "ref", "invite", "login", "tg-welcome", "auth", "r"]);
+const CODE_PREFIXES = new Set(["gratis", "go", "g", "ref", "invite", "login", "tg-welcome", "auth", "r", "history"]);
 
 /** A pathname (never a URL) reduced to a storable first-landing path, else null. */
 export function sanitizeLandingPath(raw: unknown): string | null {

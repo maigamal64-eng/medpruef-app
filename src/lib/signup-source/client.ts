@@ -10,8 +10,9 @@
 import { refHostFromReferrer, sanitizeLandingPath } from "./index";
 
 const REF_HOST_KEY = "medpruef_first_ref_host";
-/** Written by login/page.tsx and LandingClient from ?ref=; claimed after signup. */
+/** First page (pathname only) this browser opened, a-first-path-1201. */
 const LANDING_PATH_KEY = "medpruef_first_landing_path";
+/** Written by login/page.tsx and LandingClient from ?ref=; claimed after signup. */
 const REF_CODE_KEY = "medpruef_ref_code";
 
 /** Store the first external referrer host, once. */

@@ -22,7 +22,7 @@ function warnOnce(reason: string, err: unknown, phase = "signup_source"): void {
   const clock = `${phase}:${reason}`;
   if ((lastWarn.get(clock) ?? 0) > now - WARN_EVERY_MS) return;
   lastWarn.set(clock, now);
-  captureServerError(err instanceof Error ? err : new Error(`signup_source ${reason}`), {
+  captureServerError(err instanceof Error ? err : new Error(`${phase} ${reason}`), {
     route: "/api/auth",
     phase,
     reason,

@@ -54,7 +54,7 @@ describe("sanitizeLandingPath", () => {
     expect(sanitizeLandingPath(`/${"a".repeat(130)}`)).toBeNull();
   });
   it("cuts code and token prefixes to the first segment", () => {
-    for (const p of ["gratis", "go", "ref", "invite", "login", "tg-welcome", "auth", "r"]) {
+    for (const p of ["gratis", "go", "g", "ref", "invite", "login", "tg-welcome", "auth", "r", "history"]) {
       expect(sanitizeLandingPath(`/${p}/abc123`)).toBe(`/${p}`);
     }
     expect(sanitizeLandingPath("/gratis/abc123")).toBe("/gratis");
@@ -65,6 +65,7 @@ describe("sanitizeLandingPath", () => {
     expect(sanitizeLandingPath("/api/x")).toBeNull();
     expect(sanitizeLandingPath("/admin")).toBeNull();
     expect(sanitizeLandingPath("/admin/users")).toBeNull();
+    expect(sanitizeLandingPath("/history/0f8fa3c2-1111-4222-8333-444455556666")).toBe("/history");
     expect(sanitizeLandingPath("https://medpruf.com/blog/x")).toBeNull();
     expect(sanitizeLandingPath("blog/x")).toBeNull();
     expect(sanitizeLandingPath("/blog/%E0%A4%A")).toBeNull();
