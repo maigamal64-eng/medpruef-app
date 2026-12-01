@@ -127,7 +127,7 @@ describe("captureFirstLandingPath", () => {
 
 describe("migration CHECK mirrors LANDING_PATH_RE", () => {
   it("same regex source and same length cap", () => {
-    const sql = fs.readFileSync("supabase/migrations/20270120090000_a_first_landing_path.sql", "utf8");
+    const sql = fs.readFileSync("supabase/migrations/20270121090000_a_first_landing_path.sql", "utf8");
     const m = sql.match(/first_landing_path ~ '([^']+)'/);
     expect(m?.[1]).toBe(LANDING_PATH_RE.source.split("\\/").join("/"));
     expect(sql).toContain("length(first_landing_path) <= 120");

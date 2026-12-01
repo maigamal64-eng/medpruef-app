@@ -41,7 +41,7 @@ export function signupSourceEnabled(env: Env = process.env): boolean {
 /**
  * First landing path (a-first-path-1201): the pathname of the first page a
  * browser opened, stored once per account. Mirrored by the DB CHECK
- * users_first_landing_path_shape (migration 20270120090000).
+ * users_first_landing_path_shape (migration 20270121090000).
  */
 export const LANDING_PATH_RE =
   /^\/([a-z0-9][a-z0-9._~-]{0,79}(\/[a-z0-9][a-z0-9._~-]{0,79}){0,2})?$/;
