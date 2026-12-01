@@ -281,6 +281,11 @@ export default function PrivacyPage() {
           {TELEGRAM_BRIDGE_ON && (
             <li>{t ? BRIDGE_PRIVACY.dataBullet.de : BRIDGE_PRIVACY.dataBullet.en}</li>
           )}
+          <li>
+            {t
+              ? "Wenn Sie auf der Seite zur deutschen Kenntnisprüfung Ihren Beruf angeben (Ärztin oder Arzt, Zahnärztin oder Zahnarzt, Apothekerin oder Apotheker): diese Angabe und die Sprache der Seite. Die Angabe ist freiwillig. Wir verwenden sie nur, um zu zählen, für welche Berufe wir Prüfungsvorbereitung anbieten sollten. Wir speichern sie selbst, ohne Dienste Dritter, und ordnen sie Ihrem Konto zu, sobald Sie eines haben."
+              : "If you state your profession on the Kenntnisprüfung page for Germany (doctor, dentist or pharmacist): that answer and the page language. Providing it is optional. We use it only to count for which professions we should offer exam preparation. We store it ourselves, without third-party services, and link it to your account once you have one."}
+          </li>
         </ul>
 
         <h3>{t ? "2.3 Zahlungsdaten" : "2.3 Payment data"}</h3>

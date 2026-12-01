@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { deKpEnabled } from "@/lib/de-kp";
 import { deKpCopy } from "@/lib/de-kp/copy";
+import { ProfessionCarry } from "@/components/de-kp/DeKpProfessionPoll";
 
 /**
  * Own layout for the Germany surface (spec 6.3): own title, description and
@@ -22,5 +23,5 @@ export function generateMetadata(): Metadata {
 }
 
 export default function DeKpLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <>{deKpEnabled() && <ProfessionCarry lang="de" />}{children}</>;
 }

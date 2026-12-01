@@ -25,6 +25,11 @@ export interface DeKpLandingCopy {
   switchTo: string; switchHref: string; switchLang: string;
 }
 
+export interface DeKpProfessionCopy {
+  heading: string; question: string; doctor: string; dentist: string; pharmacist: string; caption: string;
+  thanksDoctor: string; thanksDentist: string; thanksPharmacist: string;
+}
+
 export interface DeKpHubCopy {
   title: string; intro: string; subjects: { innere: string; chirurgie: string; notfall: string };
   free: string; locked: string; start: string; resume: string; again: string; count: string;
@@ -59,6 +64,7 @@ export interface DeKpCopy {
   login: DeKpLoginCopy;
   plan: DeKpPlanCopy;
   landing: DeKpLandingCopy;
+  profession: DeKpProfessionCopy;
   hub: DeKpHubCopy;
   runner: DeKpRunnerCopy;
   examName: string;
@@ -136,6 +142,17 @@ const DE: DeKpCopy = {
     switchTo: "English",
     switchHref: "?lang=en",
     switchLang: "en",
+  },
+  profession: {
+    heading: "Ihr Beruf (freiwillig)",
+    question: "Als was möchten Sie in Deutschland arbeiten?",
+    doctor: "Ärztin oder Arzt",
+    dentist: "Zahnärztin oder Zahnarzt",
+    pharmacist: "Apothekerin oder Apotheker",
+    caption: "Freiwillig. Ihre Antwort wird gezählt und Ihrem Konto zugeordnet, sobald Sie eines haben.",
+    thanksDoctor: "Danke. Die Fälle hier sind für Ärztinnen und Ärzte gemacht.",
+    thanksDentist: "Danke. Die Fälle sind heute für Ärztinnen und Ärzte gemacht. Wir zählen, wie viele Zahnärztinnen und Zahnärzte sich melden, bevor wir über ein eigenes Angebot entscheiden.",
+    thanksPharmacist: "Danke. Die Fälle sind heute für Ärztinnen und Ärzte gemacht. Wir zählen, wie viele Apothekerinnen und Apotheker sich melden, bevor wir über ein eigenes Angebot entscheiden.",
   },
   hub: {
     title: "Fälle",
@@ -239,6 +256,17 @@ const EN: DeKpCopy = {
     switchTo: "Deutsch",
     switchHref: "?lang=de",
     switchLang: "de",
+  },
+  profession: {
+    heading: "Your profession (optional)",
+    question: "What do you want to work as in Germany?",
+    doctor: "Doctor",
+    dentist: "Dentist",
+    pharmacist: "Pharmacist",
+    caption: "Optional. Your answer is counted and linked to your account once you have one.",
+    thanksDoctor: "Thank you. The cases here are made for doctors.",
+    thanksDentist: "Thank you. Today the cases are made for doctors. We count how many dentists get in touch before we decide on a track of their own.",
+    thanksPharmacist: "Thank you. Today the cases are made for doctors. We count how many pharmacists get in touch before we decide on a track of their own.",
   },
   hub: {
     title: "Cases",

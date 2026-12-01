@@ -78,9 +78,9 @@ describe("events (spec 7)", () => {
     expect(sanitizeEventData("de_kp_case_step_done", { case: "fall-eins", step: "bericht", answer: "Freitext", text: "x" })).toEqual({ case: "fall-eins", step: "bericht" });
     expect(sanitizeEventData("de_kp_case_complete", { case: "fall-eins", free: true, critical_missed: "2+", email: "user-12c2d785@example.com" })).toEqual({ case: "fall-eins", free: true, critical_missed: "2+" });
   });
-  it("only the landing view is anonymous; the waitlist has no event", () => {
+  it("only the landing view and the profession answer (a-profession-poll-1202) are anonymous; the waitlist has no event", () => {
     expect(FUNNEL_EVENTS).toContain("de_kp_landing_view");
-    expect(FUNNEL_EVENTS.filter((e) => e.startsWith("de_kp")).length).toBe(1);
+    expect(FUNNEL_EVENTS.filter((e) => e.startsWith("de_kp"))).toEqual(["de_kp_landing_view", "de_kp_profession_answer"]);
     expect(isAllowedEvent("de_kp_waitlist")).toBe(false);
   });
 });

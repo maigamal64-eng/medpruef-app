@@ -23,6 +23,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-03",
+    tag: "improvement",
+    title: { de: "Kenntnisprüfung Deutschland: Frage zu Ihrem Beruf", en: "Kenntnisprüfung Germany: a question about your profession" },
+    description: {
+      de: "Auf der Seite zur Kenntnisprüfung in Deutschland können Sie jetzt freiwillig angeben, ob Sie Ärztin oder Arzt, Zahnärztin oder Zahnarzt oder Apothekerin oder Apotheker sind. Die Fälle bleiben unverändert; die Angabe hilft uns zu entscheiden, welche Berufe wir künftig mitdenken.",
+      en: "On the Kenntnisprüfung in Germany page you can now say, optionally, whether you are a doctor, a dentist or a pharmacist. The cases stay the same; your answer helps us decide which professions to plan for.",
+    },
+  },
+  {
     // a-changelog-sweep-1201: pharma batches 3, 4 and 5 (30 new questions each; result files pharma-widen-0N.run/pharma-widen-0N-result.json: topic counts 30/30/30). No draft existed; text written from the three result files and release.md.
     date: "2026-12-01",
     tag: "improvement",

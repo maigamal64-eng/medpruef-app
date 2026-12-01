@@ -4,6 +4,7 @@ import { trackFunnelEvent } from "@/lib/funnel-events";
 import { trackEvent } from "@/lib/tracker";
 import { criticalBucket } from "./case-run";
 import { DE_KP_EXAM_KEY } from "./index";
+import type { Profession } from "./profession";
 
 export const DE_KP_SURFACE = "de_kp_landing";
 
@@ -27,4 +28,12 @@ export function trackPaywall(surface: string): void {
 }
 export function trackCheckoutStarted(tier: string): void {
   trackEvent("checkout_started", { source: "de_kp", tier });
+}
+/** Profession poll (a-profession-poll-1202): the word and the page language only. Anonymous, answered on the landing. */
+export function trackProfessionAnswer(lang: string, profession: Profession): void {
+  trackFunnelEvent("de_kp_profession_answer", { profession, lang });
+}
+/** Signed carry, through the tracker after sign-up; the row takes the account from the signature. */
+export function trackProfessionCarry(lang: string, profession: Profession): void {
+  trackEvent("de_kp_profession", { profession, lang });
 }

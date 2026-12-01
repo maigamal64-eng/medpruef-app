@@ -20,7 +20,8 @@ export type FunnelEventName =
   | "partner_request_sent"
   | "card_trial_cta_view"
   | "card_trial_cta_click"
-  | "de_kp_landing_view";
+  | "de_kp_landing_view"
+  | "de_kp_profession_answer";
 
 const SESSION_KEY = "medpruef_funnel_session";
 const SENT_KEY_PREFIX = "medpruef_funnel_sent:";

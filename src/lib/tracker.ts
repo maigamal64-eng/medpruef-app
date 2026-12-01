@@ -94,6 +94,7 @@ export type TrackEventType = MentorClientEvent
   | "de_kp_case_start"
   | "de_kp_case_step_done"
   | "de_kp_case_complete"
+  | "de_kp_profession"
   | "offline_state"
   | "page_view"
   | "question_start"

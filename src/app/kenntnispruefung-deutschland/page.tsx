@@ -13,6 +13,7 @@ import { paidCaseCount } from "@/lib/de-kp/plans";
 import { readLandingCases } from "@/lib/de-kp/landing-read";
 import { monthTerms } from "@/lib/de-kp/plans";
 import { cardTrialCopyEnabled } from "@/lib/card-trial";
+import { ProfessionPoll } from "@/components/de-kp/DeKpProfessionPoll";
 import { FreeCaseCta, LandingViewTracker, PlanCtas } from "@/components/de-kp/DeKpCtas";
 
 export const dynamic = "force-dynamic";
@@ -64,6 +65,8 @@ export default async function DeKpLanding({ searchParams }: { searchParams: Prom
           <FreeCaseCta lang={lang} slug={freeSlug} label={freeSlug ? c.freeCta : c.freeCtaNoCase} />
           <p className="text-xs text-[var(--mp-fg-muted)]">{copy.practiceLabel}</p>
         </section>
+
+        <ProfessionPoll lang={lang} />
 
         <section aria-labelledby="plans" className="space-y-3">
           <h2 id="plans" className="font-display text-lg font-bold">{c.plansHeading}</h2>

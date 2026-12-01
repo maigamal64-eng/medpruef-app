@@ -150,6 +150,10 @@ export const CANONICAL_EVENTS = {
   de_kp_case_start: ['case', 'free', 'source'],
   de_kp_case_step_done: ['case', 'step'],
   de_kp_case_complete: ['case', 'free', 'critical_missed'],
+  // a-profession-poll-1202: the optional profession word (doctor, dentist, pharmacist) and the page language.
+  // de_kp_profession is signed (tracker, after sign-up); the _answer twin is anonymous (funnel endpoint).
+  de_kp_profession: ['profession', 'lang'],
+  de_kp_profession_answer: ['profession', 'lang'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type CanonicalEvent = keyof typeof CANONICAL_EVENTS;
@@ -169,7 +173,7 @@ export const LEGACY_EVENTS = [
 export const FUNNEL_EVENTS = [
   'landing_view', 'cta_click', 'registration_view', 'registration_success', 'first_answer', 'checkout_intent', 'purchase_success', 'study_plan_built',
   'calendar_subscribe_click', 'code_entered_pre_signup', 'selftest_start', 'selftest_finish', 'selftest_register_click', 'partner_page_view', 'partner_request_sent',
-  'card_trial_cta_view', 'card_trial_cta_click', 'de_kp_landing_view',
+  'card_trial_cta_view', 'card_trial_cta_click', 'de_kp_landing_view', 'de_kp_profession_answer',
 ] as const satisfies readonly CanonicalEvent[];
 
 const CANONICAL = new Set<string>(Object.keys(CANONICAL_EVENTS));
@@ -192,6 +196,8 @@ const MAX_WORDS = 8;
  */
 const ARRAY_KEYS = new Set(['topics']);
 const MAX_ARRAY_ITEMS = 12;
+
+const PROFESSION_WORDS: readonly string[] = ['doctor', 'dentist', 'pharmacist'];
 
 export type SanitizedValue = string | number | boolean | string[];
 
@@ -228,7 +234,10 @@ export function sanitizeEventData(name: string, data: Record<string, unknown> | 
       continue;
     }
     const value = cleanValue(key, raw);
-    if (value !== null) out[key] = value;
+    if (value === null) continue;
+    // a-profession-poll-1202: the profession is an enum; any other word is dropped, never stored.
+    if (key === 'profession' && (name === 'de_kp_profession' || name === 'de_kp_profession_answer') && !PROFESSION_WORDS.includes(String(value))) continue;
+    out[key] = value;
   }
   return out;
 }
