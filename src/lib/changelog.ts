@@ -23,6 +23,253 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-changelog-sweep-1201: pharma batches 3, 4 and 5 (30 new questions each; result files pharma-widen-0N.run/pharma-widen-0N-result.json: topic counts 30/30/30). No draft existed; text written from the three result files and release.md.
+    date: "2026-12-01",
+    tag: "improvement",
+    title: {
+      de: "90 weitere Pharmakologie-Fragen: von Arzneimittelsicherheit bis Antiinfektiva",
+      en: "90 more pharmacology questions: from drug safety to anti-infectives",
+    },
+    description: {
+      de: "Neu im Pharmakologie-Fragenpool: 90 weitere Übungsfragen in drei Schritten (jeweils 30), jeweils mit Erklärung und Quellenangabe. Die Themen: Arzneimittelsicherheit in Schwangerschaft und Kindheit, Herz-Kreislauf und Gerinnung, Pharmakokinetik und Pharmakodynamik, Niere und Flüssigkeitshaushalt, Endokrinologie und Stoffwechsel, Antiinfektiva, Gastroenterologie sowie Gicht und Eisenmangel, Neurologie und Schmerztherapie, Toxikologie und Antidote sowie Suchtgiftverschreibungen. Seit dem 24. November sind damit 150 neue Fragen dazugekommen.",
+      en: "New in the pharmacology bank: 90 more practice questions in three steps (30 each), each with an explanation and its source. The topics: drug safety in pregnancy and childhood, heart and circulation and coagulation, pharmacokinetics and pharmacodynamics, kidney and fluid balance, endocrinology and metabolism, anti-infectives, gastroenterology as well as gout and iron deficiency, neurology and pain therapy, toxicology and antidotes, and narcotic prescriptions. That makes 150 new questions since 24 November.",
+    },
+  },
+  {
+    // a-medic-fix-1130: draft text as Lektor-passed (sha256 ce39aeb1), real apply date, tag fix.
+    date: "2026-12-01",
+    tag: "fix",
+    title: {
+      de: "14 Übungsfragen geprüft, zwei Gynäkologie-Fragen wieder verfügbar",
+      en: "14 practice questions checked, two gynaecology questions back",
+    },
+    description: {
+      de: "Wir haben 14 Übungsfragen fachlich geprüft, ausgehend von Ihren Meldungen und unserer laufenden Kontrolle. Zwei Fragen aus der Gynäkologie für die Kenntnisprüfung Wien sind neu aufgebaut wieder verfügbar: die Frage zum Sliding Sign spielt jetzt im ersten Trimenon und zeigt ein passendes Ultraschallbild, und die CTG-Frage nennt die FIGO-Tabelle der Leitlinie und hat genau eine richtige Antwort. Bei den Übungsfragen zum Stichprobentest (Innsbruck) haben wir in fünf Fragen fehlende oder fehlerhafte Zeichen korrigiert, bei einer Frage zu Stomakomplikationen die richtige Antwort ergänzt und sechs Erklärungen mit aktuellen Quellen neu geschrieben oder ergänzt. Zwei Fragen ohne eindeutige richtige Antwort sind vorerst aus dem Fragenpool genommen.",
+      en: "We checked 14 practice questions, based on your reports and our ongoing review. Two gynaecology questions for the Kenntnisprüfung Wien are back, rebuilt: the sliding sign question is now set in the first trimester with a matching ultrasound image, and the CTG question names the FIGO table of the guideline and has exactly one correct answer. In the Stichprobentest (Innsbruck) practice questions we corrected missing or broken characters in five questions, added the correct answer to a question on stoma complications and rewrote or added six explanations with current sources. Two questions without one clear correct answer are out of the question bank for now.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: KP week of 2026-11-30, 2 rounds (2 jobs, see closes.json).
+    date: "2026-12-01",
+    tag: "fix",
+    title: {
+      de: "Kenntnisprüfung Wien: 27 Übungsfragen überarbeitet",
+      en: "Kenntnisprüfung Wien: 27 practice questions revised",
+    },
+    description: {
+      de: "In 2 Runden wurden 51 Übungsfragen fachlich geprüft, 27 wurden überarbeitet und 24 unverändert bestätigt. Zu den Themen gehören Helicobacter und Kreuzbandruptur. Die Zahlen sind die Summe der einzelnen Runden.",
+      en: "In 2 rounds, 51 practice questions were checked by subject experts and 27 were revised; 24 were confirmed unchanged. Topics include Helicobacter and cruciate ligament rupture. The figures are the sum of the individual rounds.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: KP week of 2026-11-23, 3 rounds (3 jobs, see closes.json).
+    date: "2026-11-28",
+    tag: "fix",
+    title: {
+      de: "Kenntnisprüfung Wien: 53 Übungsfragen überarbeitet",
+      en: "Kenntnisprüfung Wien: 53 practice questions revised",
+    },
+    description: {
+      de: "In 3 Runden wurden 85 Übungsfragen fachlich geprüft, 53 wurden überarbeitet. Zu den Themen gehören Tako-Tsubo-Syndrom, Ovarialtorsion und Hepatitis C. Die Zahlen sind die Summe der einzelnen Runden.",
+      en: "In 3 rounds, 85 practice questions were checked by subject experts and 53 were revised. Topics include takotsubo syndrome, ovarian torsion and hepatitis C. The figures are the sum of the individual rounds.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: pw02 draft text with the words eigene/original removed (SoT section 0 provenance line), apply date 2026-11-26 (pharma-widen-02 applied).
+    date: "2026-11-26",
+    tag: "improvement",
+    title: {
+      de: "30 weitere Pharmakologie-Fragen zu Pharmakokinetik und Arzneiformen",
+      en: "30 more pharmacology questions on pharmacokinetics and dosage forms",
+    },
+    description: {
+      de: "Neu im Pharmakologie-Fragenpool: 30 weitere Übungsfragen zu Pharmakokinetik und Pharmakodynamik, Arzneiformen und magistraler Rezeptur sowie Suchtgiftverschreibungen, jeweils mit Erklärung und Quellenangabe. Zwei neue Themen stehen in der Themenauswahl. Seit dem 24. November sind damit 60 neue Fragen dazugekommen.",
+      en: "New in the pharmacology bank: 30 more practice questions on pharmacokinetics and pharmacodynamics, dosage forms and magistral preparation, and narcotic prescriptions, each with an explanation and its source. Two new topics are in the topic picker. That makes 60 new questions since 24 November.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: pw01 draft text with the words eigene/original removed (SoT section 0 provenance line), apply date 2026-11-24 (pharma-widen-01 applied).
+    date: "2026-11-24",
+    tag: "improvement",
+    title: {
+      de: "30 neue Pharmakologie-Fragen zum österreichischen Rezeptrecht",
+      en: "30 new pharmacology questions on Austrian prescription law",
+    },
+    description: {
+      de: "Neu im Pharmakologie-Fragenpool: 30 Übungsfragen zu Rezeptrecht, e-Rezept und Suchtgiftverschreibungen nach österreichischem Recht, jeweils mit Erklärung und Quellenangabe. Zwei neue Themen stehen in der Themenauswahl.",
+      en: "New in the pharmacology bank: 30 practice questions on prescription law, e-prescriptions and narcotic prescriptions under Austrian law, each with an explanation and its source. Two new topics are in the topic picker.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: KP week of 2026-11-16, 5 rounds (5 jobs, see closes.json).
+    date: "2026-11-22",
+    tag: "fix",
+    title: {
+      de: "Kenntnisprüfung Wien: 107 Übungsfragen überarbeitet",
+      en: "Kenntnisprüfung Wien: 107 practice questions revised",
+    },
+    description: {
+      de: "In 5 Runden wurden insgesamt 107 Übungsfragen überarbeitet. Zu den Themen gehören QTc-Zeit, Schulterdystokie und Kolposkopie. Die Zahlen sind die Summe der einzelnen Runden.",
+      en: "In 5 rounds, 107 practice questions were revised in total. Topics include QTc interval, shoulder dystocia and colposcopy. The figures are the sum of the individual rounds.",
+    },
+  },
+  {
+    // a-medic-live-errors-1119: draft text as Lektor-passed (sha256 1acfd9e9), real apply date, tag fix.
+    date: "2026-11-20",
+    tag: "fix",
+    title: {
+      de: "11 Übungsfragen korrigiert, darunter zwei Pharmakologie-Karten",
+      en: "11 practice questions corrected, including two pharmacology cards",
+    },
+    description: {
+      de: "27 Übungsfragen mit bekannten oder vermuteten Fehlern wurden in zwei unabhängigen fachlichen Prüfdurchgängen kontrolliert; 16 sind unverändert bestätigt. In der Pharmakologie zeigt die Karte zum Ames-Test jetzt nur noch den eigenen Befund in Worten statt der verschmolzenen Nachbarfragen, und die Rasburicase-Karte ist sprachlich bereinigt. Im Stichprobentest (Innsbruck) wurden Erklärungen und Antworten zur Wernicke-Enzephalopathie, zur Notfall-ERCP bei Pankreatitis, zum fiebernden Säugling, zur Neugeborenen-Reanimation und zur gestauten Daumenreplantation präzisiert. Drei Fragen, die nach Ihren Meldungen vorübergehend herausgenommen waren, sind überarbeitet wieder verfügbar: instabile Tachykardie, Blutung in der Frühschwangerschaft und Blutung am ersten Tag nach der Geburt. Bei der Frage zur Blutgasanalyse nach Durchfall nennt die Erklärung jetzt die Hyperkaliämie als Ursache der Bradykardie.",
+      en: "27 practice questions with known or suspected errors were checked in two independent review passes; 16 were confirmed unchanged. In pharmacology, the Ames test card now shows only its own finding in words instead of the merged neighbouring questions, and the rasburicase card was cleaned up. In the Stichprobentest (Innsbruck) bank, explanations and answers on Wernicke encephalopathy, emergency ERCP in pancreatitis, the febrile infant, newborn resuscitation and the congested thumb replant were made more precise. Three questions that were taken out after your reports are back in revised form: unstable tachycardia, bleeding in early pregnancy and bleeding on the first day after birth. In the blood gas question after diarrhoea, the explanation now names hyperkalaemia as the cause of the bradycardia.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: KP week of 2026-11-09, 3 rounds (3 jobs, see closes.json).
+    date: "2026-11-13",
+    tag: "fix",
+    title: {
+      de: "Kenntnisprüfung Wien: 74 Übungsfragen überarbeitet",
+      en: "Kenntnisprüfung Wien: 74 practice questions revised",
+    },
+    description: {
+      de: "In 3 Runden wurden 120 Übungsfragen fachlich geprüft, 74 wurden überarbeitet und 45 unverändert bestätigt. Zu den Themen gehören Pseudokrupp, Herzinsuffizienz und Anti-D-Prophylaxe. Die Zahlen sind die Summe der einzelnen Runden.",
+      en: "In 3 rounds, 120 practice questions were checked by subject experts and 74 were revised; 45 were confirmed unchanged. Topics include croup, heart failure and anti-D prophylaxis. The figures are the sum of the individual rounds.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: KP week of 2026-11-02, 2 rounds (2 jobs, see closes.json).
+    date: "2026-11-03",
+    tag: "fix",
+    title: {
+      de: "Kenntnisprüfung Wien: 54 Übungsfragen überarbeitet",
+      en: "Kenntnisprüfung Wien: 54 practice questions revised",
+    },
+    description: {
+      de: "In 2 Runden wurden 80 Übungsfragen fachlich geprüft, 54 wurden überarbeitet und 26 unverändert bestätigt. 1 Fragen wurden vorerst entfernt. Zu den Themen gehören Mastoiditis und Hörsturz. Die Zahlen sind die Summe der einzelnen Runden.",
+      en: "In 2 rounds, 80 practice questions were checked by subject experts and 54 were revised; 26 were confirmed unchanged. 1 questions were removed for now. Topics include mastoiditis and sudden hearing loss. The figures are the sum of the individual rounds.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: STP week of 2026-10-26, 18 rounds (18 jobs, see closes.json).
+    date: "2026-11-01",
+    tag: "fix",
+    title: {
+      de: "Stichprobentest (Innsbruck): 490 Übungsfragen überarbeitet",
+      en: "Stichprobentest (Innsbruck): 490 practice questions revised",
+    },
+    description: {
+      de: "In 18 Runden wurden insgesamt 490 Übungsfragen überarbeitet. Einzelne Fragen wurden vorerst aus dem Fragenpool genommen. Zu den Themen gehören Narbenhernie, HELLP-Syndrom und Alzheimer Demenz. Die Zahlen sind die Summe der einzelnen Runden.",
+      en: "In 18 rounds, 490 practice questions were revised in total. A few questions were taken out of the question pool for now. Topics include incisional hernia, HELLP syndrome and Alzheimer dementia. The figures are the sum of the individual rounds.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: KP week of 2026-10-26, 27 rounds (27 jobs, see closes.json).
+    date: "2026-11-01",
+    tag: "fix",
+    title: {
+      de: "Kenntnisprüfung Wien: 585 Übungsfragen überarbeitet",
+      en: "Kenntnisprüfung Wien: 585 practice questions revised",
+    },
+    description: {
+      de: "In 27 Runden wurden 1077 Übungsfragen fachlich geprüft, 585 wurden überarbeitet und 482 unverändert bestätigt. 2 Fragen wurden vorerst entfernt. Zu den Themen gehören Neurologie, Dermatologie und Otosklerose. Die Zahlen sind die Summe der einzelnen Runden.",
+      en: "In 27 rounds, 1077 practice questions were checked by subject experts and 585 were revised; 482 were confirmed unchanged. 2 questions were removed for now. Topics include neurology, dermatology and otosclerosis. The figures are the sum of the individual rounds.",
+    },
+  },
+  {
+    // a-medic-reads-126: draft text as Lektor-passed (sha256 19fd1759), real apply date, tag fix.
+    date: "2026-10-31",
+    tag: "fix",
+    title: {
+      de: "Bildfragen im kostenlosen Probe-Kontingent: 12 von 22 Erklärungen überarbeitet",
+      en: "Image questions in the free sample: 12 of 22 explanations revised",
+    },
+    description: {
+      de: "22 Übungsfragen aus dem kostenlosen Probe-Kontingent (Kenntnisprüfung Wien und Stichprobentest Innsbruck), die meisten mit Bild wie EKG, Röntgen, Fundus- oder Hautbefund, wurden in zwei unabhängigen fachlichen Prüfdurchgängen kontrolliert, jeweils mit Blick auf das Bild selbst. 10 sind unverändert bestätigt. Bei 12 Fragen wurden die Erklärungen neu geschrieben, darunter Erklärungen, die nur aus einer Zeile, englischem Text oder Buchstabenverweisen bestanden, und fachliche Ungenauigkeiten (zum Beispiel zur Koniotomie und zum Zentralarterienverschluss). Bei den Bildfragen beschreibt die Erklärung jetzt, was im Bild zu sehen ist.",
+      en: "22 practice questions from the free sample (Kenntnisprüfung Wien and Stichprobentest Innsbruck), most with a picture such as an ECG, X-ray, fundus or skin finding, were checked in two independent review passes, each looking at the picture itself. 10 were confirmed unchanged. 12 explanations were rewritten, including explanations that were a single line, English text or letter references, and factual inaccuracies (for example on cricothyroidotomy and central retinal artery occlusion). For the picture questions, the explanation now describes what the picture shows.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: KP week of 2026-10-19, 69 rounds (69 jobs, see closes.json).
+    date: "2026-10-25",
+    tag: "fix",
+    title: {
+      de: "Kenntnisprüfung Wien: 1171 Übungsfragen überarbeitet",
+      en: "Kenntnisprüfung Wien: 1171 practice questions revised",
+    },
+    description: {
+      de: "In 69 Runden wurden insgesamt 1171 Übungsfragen überarbeitet. 5 Fragen wurden vorerst entfernt. Zu den Themen gehören Neurologie, Kinder- und Jugendheilkunde und Dermatologie und Venerologie. Die Zahlen sind die Summe der einzelnen Runden.",
+      en: "In 69 rounds, 1171 practice questions were revised in total. 5 questions were removed for now. Topics include neurology, paediatrics and dermatology and venereology. The figures are the sum of the individual rounds.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: STP week of 2026-10-19, 14 rounds (14 jobs, see closes.json).
+    date: "2026-10-20",
+    tag: "fix",
+    title: {
+      de: "Stichprobentest (Innsbruck): 392 Übungsfragen überarbeitet",
+      en: "Stichprobentest (Innsbruck): 392 practice questions revised",
+    },
+    description: {
+      de: "In 14 Runden wurden insgesamt 392 Übungsfragen überarbeitet. Einzelne Fragen wurden vorerst aus dem Fragenpool genommen. Zu den Themen gehören Singultus, Herpesenzephalitis und Karpaltunnelsyndrom. Die Zahlen sind die Summe der einzelnen Runden.",
+      en: "In 14 rounds, 392 practice questions were revised in total. A few questions were taken out of the question pool for now. Topics include hiccups, herpes encephalitis and carpal tunnel syndrome. The figures are the sum of the individual rounds.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: PHARMA week of 2026-10-19, 6 rounds (6 jobs, see closes.json).
+    date: "2026-10-20",
+    tag: "fix",
+    title: {
+      de: "Pharmakologie: 76 Lernkarten überarbeitet",
+      en: "Pharmacology: 76 flashcards revised",
+    },
+    description: {
+      de: "In 6 Runden wurden 240 Lernkarten fachlich geprüft, 76 wurden überarbeitet und 100 unverändert bestätigt. 64 Karten wurden vorerst entfernt. Zu den Themen gehören Paracetamol, Metformin und Sumatriptan. Die Zahlen sind die Summe der einzelnen Runden.",
+      en: "In 6 rounds, 240 flashcards were checked by subject experts and 76 were revised; 100 were confirmed unchanged. 64 cards were removed for now. Topics include paracetamol, metformin and sumatriptan. The figures are the sum of the individual rounds.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: STP week of 2026-10-12, 1 rounds (1 jobs, see closes.json).
+    date: "2026-10-18",
+    tag: "fix",
+    title: {
+      de: "Stichprobentest (Innsbruck): 2 Übungsfragen überarbeitet",
+      en: "Stichprobentest (Innsbruck): 2 practice questions revised",
+    },
+    description: {
+      de: "In einer Runde wurden insgesamt 2 Übungsfragen überarbeitet.",
+      en: "In one round, 2 practice questions were revised in total.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: PHARMA week of 2026-10-12, 1 rounds (1 jobs, see closes.json).
+    date: "2026-10-18",
+    tag: "fix",
+    title: {
+      de: "Pharmakologie: 9 Lernkarten überarbeitet",
+      en: "Pharmacology: 9 flashcards revised",
+    },
+    description: {
+      de: "In einer Runde wurden 40 Lernkarten fachlich geprüft, 9 wurden überarbeitet und 21 unverändert bestätigt. 10 Karten wurden vorerst entfernt. Zu den Themen gehört Erythropoetin.",
+      en: "In one round, 40 flashcards were checked by subject experts and 9 were revised; 21 were confirmed unchanged. 10 cards were removed for now. One topic is erythropoietin.",
+    },
+  },
+  {
+    // a-changelog-sweep-1201: KP week of 2026-10-12, 5 rounds (5 jobs, see closes.json).
+    date: "2026-10-18",
+    tag: "fix",
+    title: {
+      de: "Kenntnisprüfung Wien: 81 Übungsfragen überarbeitet",
+      en: "Kenntnisprüfung Wien: 81 practice questions revised",
+    },
+    description: {
+      de: "In 5 Runden wurden insgesamt 81 Übungsfragen überarbeitet. Einzelne Fragen wurden vorerst aus dem Fragenpool genommen. Zu den Themen gehören Dermatomyositis, Hirntoddiagnostik und Katarakt. Die Zahlen sind die Summe der einzelnen Runden.",
+      en: "In 5 rounds, 81 practice questions were revised in total. A few questions were taken out of the question pool for now. Topics include dermatomyositis, brain death diagnosis and cataract. The figures are the sum of the individual rounds.",
+    },
+  },
+  {
     // a-first-quiz-fix-1124: NEXT_PUBLIC_FIRST_QUIZ_HOLD on in production 30 Nov 2026 (a-first-quiz-flip-1130).
     date: "2026-11-30",
     tag: "improvement",
