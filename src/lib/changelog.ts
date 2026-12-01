@@ -23,7 +23,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    date: "2026-12-01",
+    date: "2026-12-02",
     tag: "improvement",
     title: { de: "Kenntnisprüfung Deutschland: Frage zu Ihrem Beruf", en: "Kenntnisprüfung Germany: a question about your profession" },
     description: {
