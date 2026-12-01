@@ -7,10 +7,11 @@
  * when nothing stronger is stored. Same moment and same host rule as the
  * landing beacon's ref_host.
  */
-import { refHostFromReferrer } from "./index";
+import { refHostFromReferrer, sanitizeLandingPath } from "./index";
 
 const REF_HOST_KEY = "medpruef_first_ref_host";
 /** Written by login/page.tsx and LandingClient from ?ref=; claimed after signup. */
+const LANDING_PATH_KEY = "medpruef_first_landing_path";
 const REF_CODE_KEY = "medpruef_ref_code";
 
 /** Store the first external referrer host, once. */
@@ -25,14 +26,28 @@ export function captureFirstRefHost(): void {
   }
 }
 
+/** Store the pathname of the first page this browser opened, once (a-first-path-1201). */
+export function captureFirstLandingPath(): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (window.localStorage.getItem(LANDING_PATH_KEY)) return;
+    const path = sanitizeLandingPath(window.location.pathname);
+    if (path) window.localStorage.setItem(LANDING_PATH_KEY, path);
+  } catch {
+    /* best-effort */
+  }
+}
+
 /** The fields every /api/auth call adds so a new account records its source. */
-export function signupSourceHints(): { refHost?: string; pendingReferral?: true } {
+export function signupSourceHints(): { refHost?: string; pendingReferral?: true; landingPath?: string } {
   if (typeof window === "undefined") return {};
   try {
-    const out: { refHost?: string; pendingReferral?: true } = {};
+    const out: { refHost?: string; pendingReferral?: true; landingPath?: string } = {};
     const host = window.localStorage.getItem(REF_HOST_KEY);
     if (host) out.refHost = host.slice(0, 120);
     if (window.localStorage.getItem(REF_CODE_KEY)) out.pendingReferral = true;
+    const landing = sanitizeLandingPath(window.localStorage.getItem(LANDING_PATH_KEY));
+    if (landing) out.landingPath = landing;
     return out;
   } catch {
     return {};

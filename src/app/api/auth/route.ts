@@ -15,8 +15,8 @@ import { emailConfirmEnabled } from "@/lib/email-confirm/flag";
 import { requestMailLang, sendConfirmMail, trialCanStart } from "@/lib/email-confirm/server";
 import { deriveFirstTouch, initDataStartParam } from "@/lib/first-touch";
 import { recordSignup } from "@/lib/first-touch/server";
-import { deriveSignupSource } from "@/lib/signup-source";
-import { writeSignupSource } from "@/lib/signup-source/server";
+import { deriveSignupSource, sanitizeLandingPath } from "@/lib/signup-source";
+import { writeFirstLandingPath, writeSignupSource } from "@/lib/signup-source/server";
 import { afterResponse } from "@/lib/after-response";
 import { scheduleIntercomContactSync } from "@/lib/intercom/sync";
 import { marketingConsentEnabled, parseOptIn, setMarketingConsent } from "@/lib/marketing-consent";
@@ -375,6 +375,8 @@ export async function POST(req: NextRequest) {
           refHost: body.refHost,
           userAgent: req.headers.get("user-agent"),
         }));
+        // a-first-path-1201: the first page this browser opened (FIRST_LANDING_PATH_ENABLED).
+        await writeFirstLandingPath(sb, user.id as string, sanitizeLandingPath(body.landingPath));
       });
 
       // a-email-confirm-trial: one confirmation mail with a signed link, sent
@@ -629,6 +631,8 @@ export async function POST(req: NextRequest) {
           refHost: body.refHost,
           userAgent: req.headers.get("user-agent"),
         }));
+        // a-first-path-1201: the first page this browser opened (FIRST_LANDING_PATH_ENABLED).
+        await writeFirstLandingPath(sb, user.id as string, sanitizeLandingPath(body.landingPath));
       });
     }
 

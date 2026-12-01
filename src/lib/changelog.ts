@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-first-path-1201: flag FIRST_LANDING_PATH_ENABLED, default off; date set at push.
+    date: "2026-12-14",
+    tag: "admin",
+    title: {
+      de: "Erste Landingseite je Registrierung",
+      en: "First landing page per sign-up",
+    },
+    description: {
+      de: "Intern: zu jeder neuen Registrierung wird der Pfad der ersten geöffneten Seite gespeichert (ohne Query, ohne Referrer), damit Antwortseiten an Registrierungen gemessen werden.",
+      en: "Internal: each new sign-up stores the path of the first page opened (no query, no referrer), so answer pages are judged on sign-ups.",
+    },
+  },
+  {
     // a-gm-night-prep-1211 (P1 of the GM activation, from 05cc3ead): matched exactly by scripts/release/lib/steps.mjs
     // gm.changelogTitle. Learner-visible once deployed, so it ships only in the run night's release commit. If the run
     // stops and GM rolls back, tag it admin (patch in reports/backlog-out/a-gm-night-prep-1211/changelog-admin.patch).

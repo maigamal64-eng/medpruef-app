@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { arrivalPathKey, captureAttributionFromUrl, referrerSource } from "@/lib/attribution";
-import { captureFirstRefHost } from "@/lib/signup-source/client";
+import { captureFirstLandingPath, captureFirstRefHost } from "@/lib/signup-source/client";
 
 /**
  * Mounts once in the root layout. On first load with campaign params in the
@@ -25,6 +25,7 @@ export default function AttributionCapture() {
   useEffect(() => {
     captureAttributionFromUrl();
     captureFirstRefHost();
+    captureFirstLandingPath();
 
     try {
       const p = new URLSearchParams(window.location.search);

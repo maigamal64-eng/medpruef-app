@@ -38,6 +38,45 @@ export function signupSourceEnabled(env: Env = process.env): boolean {
   return env.SIGNUP_SOURCE_ENABLED === "true";
 }
 
+/**
+ * First landing path (a-first-path-1201): the pathname of the first page a
+ * browser opened, stored once per account. Mirrored by the DB CHECK
+ * users_first_landing_path_shape (migration 20270120090000).
+ */
+export const LANDING_PATH_RE =
+  /^\/([a-z0-9][a-z0-9._~-]{0,79}(\/[a-z0-9][a-z0-9._~-]{0,79}){0,2})?$/;
+const LANDING_PATH_MAX = 120;
+/** Prefixes whose second segment is a code or token: only the first is kept. */
+const CODE_PREFIXES = new Set(["gratis", "go", "ref", "invite", "login", "tg-welcome", "auth", "r"]);
+
+/** A pathname (never a URL) reduced to a storable first-landing path, else null. */
+export function sanitizeLandingPath(raw: unknown): string | null {
+  if (typeof raw !== "string" || raw.length > 2000) return null;
+  const cut = raw.split(/[?#]/)[0];
+  if (!cut.startsWith("/")) return null;
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(cut);
+  } catch {
+    // A bad escape inside a code or token prefix must not hide the prefix.
+    const first = cut.split("/").filter(Boolean)[0]?.toLowerCase();
+    if (first && CODE_PREFIXES.has(first)) return `/${first}`;
+    return null;
+  }
+  let segs = decoded.toLowerCase().split("/").filter(Boolean);
+  if (segs.length === 0) return "/";
+  if (segs[0] === "api" || segs[0] === "admin") return null;
+  if (CODE_PREFIXES.has(segs[0])) segs = segs.slice(0, 1);
+  const out = `/${segs.join("/")}`;
+  if (out.length > LANDING_PATH_MAX || !LANDING_PATH_RE.test(out)) return null;
+  return out;
+}
+
+/** Server-side runtime flag, default OFF: only the literal "true" writes users.first_landing_path. */
+export function firstLandingPathEnabled(env: Env = process.env): boolean {
+  return env.FIRST_LANDING_PATH_ENABLED === "true";
+}
+
 const SLUG = "[a-z0-9][a-z0-9_-]{0,79}";
 const CHANNEL = "[a-z0-9]{1,24}";
 

@@ -10,20 +10,21 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { captureServerError } from "@/lib/sentry-capture";
-import { SIGNUP_SOURCE_RE, signupSourceEnabled, type SignupSource } from "./index";
+import { SIGNUP_SOURCE_RE, firstLandingPathEnabled, signupSourceEnabled, type SignupSource } from "./index";
 
 export type SignupSourceWrite = "written" | "exists" | "noop" | "failed";
 
 const WARN_EVERY_MS = 60 * 60 * 1000;
 const lastWarn = new Map<string, number>();
 
-function warnOnce(reason: string, err: unknown): void {
+function warnOnce(reason: string, err: unknown, phase = "signup_source"): void {
   const now = Date.now();
-  if ((lastWarn.get(reason) ?? 0) > now - WARN_EVERY_MS) return;
-  lastWarn.set(reason, now);
+  const clock = `${phase}:${reason}`;
+  if ((lastWarn.get(clock) ?? 0) > now - WARN_EVERY_MS) return;
+  lastWarn.set(clock, now);
   captureServerError(err instanceof Error ? err : new Error(`signup_source ${reason}`), {
     route: "/api/auth",
-    phase: "signup_source",
+    phase,
     reason,
   });
 }
@@ -53,6 +54,34 @@ export async function writeSignupSource(
     return "failed";
   } catch (e) {
     warnOnce("threw", e);
+    return "failed";
+  }
+}
+
+/**
+ * Writes `users.first_landing_path` (a-first-path-1201): its own flag
+ * (FIRST_LANDING_PATH_ENABLED, default OFF, no database call when off) and its
+ * own UPDATE, so a missing column can never break the signup_source write.
+ */
+export async function writeFirstLandingPath(
+  sb: SupabaseClient,
+  userId: string,
+  path: string | null,
+  env: Record<string, string | undefined> = process.env,
+): Promise<SignupSourceWrite> {
+  if (!userId || !path || !firstLandingPathEnabled(env)) return "noop";
+  try {
+    const { data, error } = await sb
+      .from("users")
+      .update({ first_landing_path: path })
+      .eq("id", userId)
+      .is("first_landing_path", null)
+      .select("id");
+    if (!error) return Array.isArray(data) && data.length === 0 ? "exists" : "written";
+    warnOnce(`update_${error.code ?? "error"}`, new Error(`first_landing_path update failed: ${error.code ?? "unknown"}`), "first_landing_path");
+    return "failed";
+  } catch (e) {
+    warnOnce("threw", e, "first_landing_path");
     return "failed";
   }
 }
