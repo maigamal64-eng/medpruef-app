@@ -32,6 +32,16 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    // a-image-lane-1201: Content Medic image round applied in the 2 Dec 04:13 content night (22 of 22 files, record applied-2026-12-02.json); text from handover changelog.json, Lektor PASS e16fe53a.
+    date: "2026-12-02",
+    tag: "fix",
+    title: { de: "17 Übungsfragen überarbeitet: Bilder bereinigt", en: "17 practice questions revised: pictures cleaned up" },
+    description: {
+      de: "Wir haben bei 17 Übungsfragen für die Kenntnisprüfung Wien die Bilder geprüft. Bei 14 Fragen haben wir Abbildungen entfernt, die die Antwort verraten oder nicht zur Frage gehören; die Fragen lassen sich auch ohne Bild beantworten. Bei drei Fragen (Ultraschall bei Zwillingsschwangerschaft, EKG bei Vorhofflimmern, EKG bei Vergiftung) zeigt das Bild jetzt nur noch den Befund ohne Beschriftung, das Vorhofflimmern-EKG ist ein frei lizenziertes Bild. Bei fünf Fragen haben wir zusätzlich Fragestellung, Antwortmöglichkeiten oder Erklärung angepasst, unter anderem bei der Frage zum tastbaren Knoten der Brust mit Bezug auf die S3-Leitlinie Mammakarzinom.",
+      en: "We checked the pictures of 17 practice questions for the Kenntnisprüfung Wien. In 14 questions we removed images that gave the answer away or did not belong to the question; the questions can be answered without a picture. In three questions (ultrasound of a twin pregnancy, ECG of atrial fibrillation, ECG in a poisoning) the image now shows only the finding without labels, and the atrial fibrillation ECG is a freely licensed image. In five questions we also adjusted the question, the answer options or the explanation, among them the question on a palpable breast lump with reference to the S3 guideline on breast cancer.",
+    },
+  },
+  {
     // a-changelog-sweep-1201: pharma batches 3, 4 and 5 (30 new questions each; result files pharma-widen-0N.run/pharma-widen-0N-result.json: topic counts 30/30/30). No draft existed; text written from the three result files and release.md.
     date: "2026-12-01",
     tag: "improvement",
