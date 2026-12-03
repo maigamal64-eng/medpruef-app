@@ -18,10 +18,13 @@ describe("profession poll isolation", () => {
     for (const f of FILES) expect(read(f)).not.toMatch(/gtag|clarity|reddit-capi|dataLayer/i);
   });
   it("leaves the auth route, signup-source and AttributionCapture byte-identical to 2e39e353", () => {
+    // Compare up to the poll's own last commit, not the working tree: later units (fo14 added a migration on 3 Dec) are not the poll's change.
     let changed: string[];
     try {
       execSync("git rev-parse --verify 2e39e353^{commit}", { cwd: root, stdio: "ignore" });
-      changed = execSync("git diff --name-only 2e39e353", { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+      const last = execSync(`git log -1 --format=%H -- ${[...FILES, "src/lib/de-kp/events.ts"].join(" ")}`, { cwd: root, encoding: "utf8" }).trim();
+      if (!last) return;
+      changed = execSync(`git diff --name-only 2e39e353 ${last}`, { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
     } catch {
       return; // git or the base commit is not available here
     }
