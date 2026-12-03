@@ -5,127 +5,127 @@
     "source-01": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP4a_Nostrifikanten.pdf",
       "label": "MedUni Wien, Prüfungsanmeldung SIP 4a für Nostrifikant:innen (official form)",
-      "edition": "registration form, read 2026-10-11",
-      "verifiedOn": "2026-10-11",
+      "edition": "registration form, read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "9b6a4149bb4bafbd04862d37b160d8848789f77e19bd5e435d06d2ad7f177698"
     },
     "source-02": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
       "label": "MedUni Wien, Prüfungsanmeldung SIP 5a für Nostrifikant:innen (official form)",
-      "edition": "registration form, read 2026-10-11",
-      "verifiedOn": "2026-10-11",
+      "edition": "registration form, read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "d8fcbfc7c696b19423bde094fd75f9f33fa9e9c87a5b74854c0099c9ffe275d4"
     },
     "source-03": {
       "url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "label": "MedUni Wien, Prüfungskalender (SIP)",
-      "edition": "page read 2026-10-11",
-      "verifiedOn": "2026-10-11",
-      "sha256": "e45ff54b4024b1d44a9701c18ac54d6a85d6bcc2959ed7b7512717afa55042f3"
+      "edition": "page read 2026-12-03",
+      "verifiedOn": "2026-12-03",
+      "sha256": "d43452b76d08f6549aafd036c669ad57d6ead59218950a9447a476b05dc37ba7"
     },
     "source-04": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf",
       "label": "MedUni Wien, Merkblatt Nostrifizierung Humanmedizin",
-      "edition": "Merkblatt edition 1 Sep 2026, read 2026-10-11",
-      "verifiedOn": "2026-10-11",
+      "edition": "Merkblatt edition 1 Sep 2026, read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "58baf982c4b29cf5bdad8bfc4b4535c0c892cb49fd6048c5c6b5154bd1b4e36d"
     },
     "source-05": {
       "url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsausschreibungen/",
       "label": "MedUni Wien, SIP-Ausschreibungen (page behind a login; archive copies of the 2026 SIP4a and SIP5a calls read)",
-      "edition": "Ausschreibung documents read 2026-10-11",
-      "verifiedOn": "2026-10-11",
-      "sha256": "efde7d40b90196325c295c9a53a0fd816eb13be94f07ec19d1eb01f9b899eff9"
+      "edition": "login page re-read 2026-12-03 (page hash varies per fetch); Ausschreibung documents read 2026-10-11",
+      "verifiedOn": "2026-12-03",
+      "sha256": "88fc987ab9ad9c2fd7e9ed3d7c1b146882610023957ac36b2492238dfebf0baf"
     },
     "source-06": {
       "url": "https://teachingcenter.meduniwien.ac.at/fileadmin/content/OE/teachingcenter/dokumente/AS/Pruefungsmethodik/Kurzanleitung_Multiple-Choice-Fragen_MC_v14.pdf",
       "label": "MedUni Wien Teaching Center, Kurzanleitung Multiple-Choice-Prüfungsfragen für SIP",
-      "edition": "version 14, read 2026-10-11",
-      "verifiedOn": "2026-10-11",
+      "edition": "version 14, read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "2637acaf06bac0fe167a652a9a6f86b5a0a81297e08c12a91f96643a0db0bf8c"
     },
     "source-07": {
       "url": "https://teachingcenter.meduniwien.ac.at/fileadmin/content/OE/teachingcenter/dokumente/AS/Pruefungsmethodik/Kurzanleitung_Kurzantwortfragen_KAF_v11.pdf",
       "label": "MedUni Wien Teaching Center, Kurzanleitung Kurzantwortfragen (KAF) für SIP",
-      "edition": "version 11, read 2026-10-11",
-      "verifiedOn": "2026-10-11",
+      "edition": "version 11, read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "c29f77de96d98c8db3cb00736fab23939e81c3972d74aea02fde5f68341046d8"
     },
     "source-08": {
       "url": "https://www.i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf",
       "label": "i-med (Innsbruck), Termine Stichprobentest 2027",
-      "edition": "PDF dated 27 Aug 2026, read 2026-10-11",
-      "verifiedOn": "2026-10-11",
+      "edition": "PDF dated 27 Aug 2026, read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "f39d44f35c634a7edf66daaf14350da60c0985119687a8bfdd246c116db3cd11"
     },
     "source-09": {
       "url": "https://www.i-med.ac.at/studium/studierende/dokumente_pruefungen/stichprobentest-e-pruefungen-2021_22.pdf",
       "label": "i-med (Innsbruck), Stichprobentest e-Prüfungen, Fragenformate und Ablauf",
-      "edition": "Undated format guide, filename 2021_22, fetched 2026-10-11",
-      "verifiedOn": "2026-10-11",
+      "edition": "Undated format guide, filename 2021_22, fetched 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "a4613b7f216e52dbd7d13d33e37ccd3e9e8d286eae27cf2151d0f39d2e3f43eb"
     },
     "source-11": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/RezeptierkundeFormular__1.2023_.pdf",
       "label": "MedUni Wien, Prüfungsanmeldung Rezeptierkunde für Nostrifizierungswerber:innen (official form)",
-      "edition": "registration form version 2023, read 2026-10-11",
-      "verifiedOn": "2026-10-11",
+      "edition": "registration form version 2023, read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "9ce9e44f52d46559b77a76c343b23d3e1a46778e9d28d213a926d76d6226a473"
     },
     "source-12": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/WS26Pr%C3%BCf_modus_EW_03062026.pdf",
       "label": "MedUni Wien, Prüfungstermine Gerichtsmedizin und Rezeptierkunde WS 2026/27",
-      "edition": "PDF dated 03.06.2026, read 2026-10-11",
-      "verifiedOn": "2026-10-11",
+      "edition": "PDF dated 03.06.2026, read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "cb78af4c3dc2d64d948bb55510325217adb123737a59c300c8e88564f716829f"
     },
     "source-13": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/GerichtsmedizinFormular__1.2023_.pdf",
       "label": "MedUni Wien, Prüfungsanmeldung Gerichtsmedizin für Nostrifizierungswerber:innen (official form)",
-      "edition": "registration form version 2023, read 2026-10-11",
-      "verifiedOn": "2026-10-11",
+      "edition": "registration form version 2023, read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "75ca919d9575822f31581268103238d4364e6e97a9134bb380b851c9cbeeb80a"
     },
     "source-14": {
       "url": "https://www.i-med.ac.at/studium/services/information-ueber-den-ablauf-der-pruefungen-nach-positivem-stichprobentest-humanmedizin.pdf",
       "label": "i-med (Innsbruck), Information über den Ablauf der Prüfungen nach positivem Stichprobentest Humanmedizin",
-      "edition": "PDF read 2026-10-11",
-      "verifiedOn": "2026-10-11",
+      "edition": "PDF read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "1f85bc2d7da0cc075058f937c0c8d643018c397f6e7d1161c51597f98fe285dd"
     },
     "source-15": {
       "url": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/pruefungen/",
       "label": "MedUni Wien, Nostrifizierung, Prüfungen",
-      "edition": "page read 2026-10-11",
-      "verifiedOn": "2026-10-11",
-      "sha256": "79ca406e3de4d8fc70337bdb6c3dffe1c6607bd75ca2e3551c284aeccbfb5b21"
+      "edition": "page read 2026-12-03",
+      "verifiedOn": "2026-12-03",
+      "sha256": "e25ab12261b187192c660f92dbc4d9fe3da461c8d96ebaa5827dbafa38694a1d"
     },
     "source-16": {
       "url": "https://www.arztakademie.at/sprachpruefung",
       "label": "Österreichische Ärztekammer, Sprachprüfung Deutsch",
-      "edition": "page read today",
-      "verifiedOn": "2026-10-11",
-      "sha256": "a24edc8d92489e68d45b8ccec52a0b9b99ca370757265ebf41d02b7db7f30ee3"
+      "edition": "page read 2026-12-03; page hash varies per fetch (session tokens)",
+      "verifiedOn": "2026-12-03",
+      "sha256": "db39f7978184e98477ca77e32b88f1492be280f6308b94ce2659379acb90b3e0"
     },
     "source-17": {
       "url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/",
       "label": "MedUni Wien, Prüfungen und Prüfungsergebnisse",
-      "edition": "public page read 2026-10-11",
-      "verifiedOn": "2026-10-11",
-      "sha256": "8a66fcccdf3629466a26c3d287d3c1457224a345c94537b366258eb5568fbcb2"
+      "edition": "public page read 2026-12-03",
+      "verifiedOn": "2026-12-03",
+      "sha256": "1c9b42de0f0ab77a96888b02d24226a5a788f818f4a06de8fdb4131203992f68"
     },
     "source-18": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/allg-info-pruefungen-2025_01.pdf",
       "label": "MedUni Wien, General exam information, signed February 2025",
       "edition": "General exam information, signed 14 February 2025",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sha256": "982cf511e0cc0bf2f35898246e9dcf2206876cfc19cbead78bb70fe8fe44667d"
     },
     "source-19": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/allg-info-beurteilungkriterien-2026.pdf",
       "label": "MedUni Wien, Bestehensgrenze SIP, 2026",
       "edition": "SIP assessment criteria, signed 14 January 2021, currently linked as 2026 PDF",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sha256": "e845b214f896741082d47b84c0a9ad945978866669d791a84de2fb4c4e90e65c"
     },
     "practice": {
@@ -138,22 +138,22 @@
     "source-20": {
       "url": "https://www.arztakademie.at/sprachpruefung-ablauf",
       "label": "Österreichische Ärztekammer, Sprachprüfung, Ablauf",
-      "edition": "public page read 2026-10-11",
-      "verifiedOn": "2026-10-11",
-      "sha256": "cac2833956edbbf5e42f5f1707a34311039e2e6dba5864575b5d92e875a2e31b"
+      "edition": "public page read 2026-12-03; page hash varies per fetch (session tokens)",
+      "verifiedOn": "2026-12-03",
+      "sha256": "66b16d0f99f5faaaa8f1b7ad412f1ac99a9b453baedfdcc6455b039dda47f832"
     },
     "source-21": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/Kandidatenausschreibung-Rezeptierkunde_2026-10-01_Neu.pdf",
       "label": "MedUni Wien, Kandidatenausschreibung Rezeptierkunde für Nostrifizierungswerber:innen, Termin 1. Oktober 2026",
-      "edition": "Ausschreibung for the sitting of 1 Oct 2026, read 2026-10-12",
-      "verifiedOn": "2026-10-12",
+      "edition": "Ausschreibung for the sitting of 1 Oct 2026, read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "25eabc5e7aa9a1cb1580ce07b60900578da69265850b58e125a8c4d372bd31a5"
     },
     "source-22": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/Pharmakologie-Block-9-21-Nostrifikation-U__bersicht_GZ13092018.pdf",
       "label": "MedUni Wien, Prüfung zur Rezeptierkunde: Lernunterlagen Blöcke 9 bis 21 für Nostrifizierungswerber:innen",
-      "edition": "overview GZ 13 Sep 2018, read 2026-10-12",
-      "verifiedOn": "2026-10-12",
+      "edition": "overview GZ 13 Sep 2018, read 2026-12-03",
+      "verifiedOn": "2026-12-03",
       "sha256": "34f689a8a1c207d721836890ba8538f5c5f9f19a812b72613e892587bc72d9cd"
     }
   },
@@ -1025,7 +1025,8 @@
       "note": {
         "de": "MC oder KAF laut Kalender; verbindliches Format und Dauer stehen in der Ausschreibung.",
         "en": "Calendar: MC or KAF. The announcement confirms the format and duration."
-      }
+      },
+      "archived": true
     },
     {
       "examKey": "sip4a",
@@ -1034,7 +1035,7 @@
       "status": "official",
       "expectedBy": null,
       "expectedByStatus": "not_confirmed",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-03",
       "sourceUrl": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "sourceLabel": "MedUni Wien, Prüfungskalender (SIP)",
@@ -1050,7 +1051,7 @@
       "status": "not_confirmed",
       "expectedBy": "2027-02-17",
       "expectedByStatus": "official",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-03",
       "sourceUrl": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "sourceLabel": "MedUni Wien, Prüfungskalender (SIP)",
@@ -1066,7 +1067,7 @@
       "status": "not_confirmed",
       "expectedBy": "2027-04-06",
       "expectedByStatus": "official",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-03",
       "sourceUrl": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "sourceLabel": "MedUni Wien, Prüfungskalender (SIP)",
@@ -1082,7 +1083,7 @@
       "status": "not_confirmed",
       "expectedBy": "2027-06-09",
       "expectedByStatus": "official",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-03",
       "sourceUrl": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "sourceLabel": "MedUni Wien, Prüfungskalender (SIP)",
@@ -1098,7 +1099,7 @@
       "status": "not_confirmed",
       "expectedBy": "2027-08-11",
       "expectedByStatus": "official",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-03",
       "sourceUrl": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "sourceLabel": "MedUni Wien, Prüfungskalender (SIP)",
@@ -1121,7 +1122,8 @@
       "note": {
         "de": "MC oder KAF laut Kalender; verbindliches Format und Dauer stehen in der Ausschreibung.",
         "en": "Calendar: MC or KAF. The announcement confirms the format and duration."
-      }
+      },
+      "archived": true
     },
     {
       "examKey": "sip5a",
@@ -1130,7 +1132,7 @@
       "status": "not_confirmed",
       "expectedBy": "2027-01-25",
       "expectedByStatus": "official",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-03",
       "sourceUrl": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "sourceLabel": "MedUni Wien, Prüfungskalender (SIP)",
@@ -1146,7 +1148,7 @@
       "status": "not_confirmed",
       "expectedBy": "2027-02-17",
       "expectedByStatus": "official",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-03",
       "sourceUrl": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "sourceLabel": "MedUni Wien, Prüfungskalender (SIP)",
@@ -1162,7 +1164,7 @@
       "status": "not_confirmed",
       "expectedBy": "2027-04-07",
       "expectedByStatus": "official",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-03",
       "sourceUrl": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "sourceLabel": "MedUni Wien, Prüfungskalender (SIP)",
@@ -1178,7 +1180,7 @@
       "status": "official",
       "expectedBy": null,
       "expectedByStatus": "not_confirmed",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-03",
       "sourceUrl": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "sourceLabel": "MedUni Wien, Prüfungskalender (SIP)",
@@ -1194,7 +1196,7 @@
       "status": "not_confirmed",
       "expectedBy": "2027-09-02",
       "expectedByStatus": "official",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-03",
       "sourceUrl": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "sourceLabel": "MedUni Wien, Prüfungskalender (SIP)",
@@ -1210,7 +1212,7 @@
       "status": "not_confirmed",
       "expectedBy": null,
       "expectedByStatus": "not_confirmed",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-08",
       "sourceUrl": "https://www.i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf",
       "sourceLabel": "i-med (Innsbruck), Termine Stichprobentest 2027",
@@ -1226,7 +1228,7 @@
       "status": "not_confirmed",
       "expectedBy": null,
       "expectedByStatus": "not_confirmed",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-08",
       "sourceUrl": "https://www.i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf",
       "sourceLabel": "i-med (Innsbruck), Termine Stichprobentest 2027",
@@ -1242,7 +1244,7 @@
       "status": "not_confirmed",
       "expectedBy": null,
       "expectedByStatus": "not_confirmed",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-08",
       "sourceUrl": "https://www.i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf",
       "sourceLabel": "i-med (Innsbruck), Termine Stichprobentest 2027",
@@ -1265,7 +1267,8 @@
       "note": {
         "de": "Der Kalender nennt den Beginn der Prüfungswoche; Format und Dauer des Termins sind damit nicht bestätigt. Der frühere Termin bestätigt sie nicht automatisch.",
         "en": "The calendar gives the start of the exam week; it does not confirm the format or duration of this sitting. The earlier sitting does not confirm them automatically."
-      }
+      },
+      "archived": true
     },
     {
       "examKey": "rezeptierkunde",
@@ -1274,7 +1277,7 @@
       "status": "not_confirmed",
       "expectedBy": null,
       "expectedByStatus": "not_confirmed",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-12",
       "sourceUrl": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/WS26Pr%C3%BCf_modus_EW_03062026.pdf",
       "sourceLabel": "MedUni Wien, Prüfungstermine Gerichtsmedizin und Rezeptierkunde WS 2026/27",
@@ -1297,7 +1300,8 @@
       "note": {
         "de": "Der Kalender nennt den Beginn der Prüfungswoche; Format und Dauer des Termins sind damit nicht bestätigt. Der frühere Termin bestätigt sie nicht automatisch.",
         "en": "The calendar gives the start of the exam week; it does not confirm the format or duration of this sitting. The earlier sitting does not confirm them automatically."
-      }
+      },
+      "archived": true
     },
     {
       "examKey": "gerichtsmedizin",
@@ -1306,7 +1310,7 @@
       "status": "not_confirmed",
       "expectedBy": null,
       "expectedByStatus": "not_confirmed",
-      "verifiedOn": "2026-10-11",
+      "verifiedOn": "2026-12-03",
       "sourceId": "source-12",
       "sourceUrl": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/WS26Pr%C3%BCf_modus_EW_03062026.pdf",
       "sourceLabel": "MedUni Wien, Prüfungstermine Gerichtsmedizin und Rezeptierkunde WS 2026/27",

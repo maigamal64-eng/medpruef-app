@@ -34,6 +34,8 @@ export interface SittingFormat {
   sourceUrl: string;
   sourceLabel: string;
   durationMin?: number;
+  /** The sitting has taken place and its format sat in a login-only notice we cannot read; kept so every official sitting still pairs with a record. */
+  archived?: true;
   note: Localized;
 }
 export interface ExamFormatProfile {
@@ -91,8 +93,8 @@ const DATE_LOCALE: Record<FormatLanguage, string> = { de: "de-AT", en: "en-GB" }
 export function formatDisplayDate(iso: string, lang: FormatLanguage): string {
   return new Intl.DateTimeFormat(DATE_LOCALE[lang], { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Vienna" }).format(new Date(`${iso}T12:00:00Z`));
 }
-/** Fail the dated data gate if an unresolved format is left more than the allowed grace after its sitting. */
+/** Fail the dated data gate if an unresolved format is left more than the allowed grace after its sitting. An archived record (sitting over, notice not publicly readable) is exempt. */
 export function staleUnannouncedFormats(now = new Date(), data: ExamFormatData = EXAM_FORMAT_DATA): SittingFormat[] {
   const today = Date.parse(`${viennaToday(now)}T00:00:00Z`);
-  return data.sittings.filter((record) => record.format === "not_announced" && today > Date.parse(`${record.date}T00:00:00Z`) + data.graceDays * 86_400_000);
+  return data.sittings.filter((record) => record.format === "not_announced" && !(record.archived && record.date < viennaToday(now)) && today > Date.parse(`${record.date}T00:00:00Z`) + data.graceDays * 86_400_000);
 }

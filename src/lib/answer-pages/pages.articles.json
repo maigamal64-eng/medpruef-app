@@ -5,42 +5,42 @@
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf",
       "label": "MedUni Wien, Merkblatt Nostrifizierung Humanmedizin",
       "edition": "Merkblatt, Fassung vom 1. 9. 2026",
-      "read_on": "2026-11-25",
+      "read_on": "2026-12-03",
       "sha256": "58baf982c4b29cf5bdad8bfc4b4535c0c892cb49fd6048c5c6b5154bd1b4e36d"
     },
     "art-ermittlung": {
       "url": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/ermittlungsverfahren/",
       "label": "MedUni Wien, Nostrifizierung: Ermittlungsverfahren",
       "edition": "Webseite",
-      "read_on": "2026-10-19",
-      "sha256": "73480fec498f930c618334724e734c62f1cfec1eb3a8a663068da1abe5b35d20"
+      "read_on": "2026-12-03",
+      "sha256": "abe64d66cf8d2b94b19b5b836e45e2c3ade83dd6f75257efc6e0911bf8f46484"
     },
     "art-nostri": {
       "url": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/",
       "label": "MedUni Wien, Nostrifizierung",
       "edition": "Webseite",
-      "read_on": "2026-10-19",
-      "sha256": "a72e193923b0c4e7391994d97821fb542f4bc70c227e01db1d44a63ca64b2e8f"
+      "read_on": "2026-12-03",
+      "sha256": "ce5d40c0377881218b078df5bdcec36c8bd66d40e575cb645d877f8e46de7ebd"
     },
     "art-pruefungen": {
       "url": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/pruefungen/",
       "label": "MedUni Wien, Nostrifizierung: Prüfungen",
       "edition": "Webseite",
-      "read_on": "2026-10-19",
-      "sha256": "b734391be0f386945dd32def487e300e160dd0a92dc8e38f6c1fb89644b6f41c"
+      "read_on": "2026-12-03",
+      "sha256": "e25ab12261b187192c660f92dbc4d9fe3da461c8d96ebaa5827dbafa38694a1d"
     },
     "art-imed-stp": {
       "url": "https://www.i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf",
       "label": "Medizinische Universität Innsbruck, Termine Stichprobentest",
       "edition": "PDF, Termine des Folgejahres",
-      "read_on": "2026-11-25",
+      "read_on": "2026-12-03",
       "sha256": "f39d44f35c634a7edf66daaf14350da60c0985119687a8bfdd246c116db3cd11"
     },
     "art-imed-nach": {
       "url": "https://www.i-med.ac.at/studium/services/information-ueber-den-ablauf-der-pruefungen-nach-positivem-stichprobentest-humanmedizin.pdf",
       "label": "Medizinische Universität Innsbruck, Ablauf der Prüfungen nach positivem Stichprobentest",
       "edition": "PDF",
-      "read_on": "2026-10-19",
+      "read_on": "2026-12-03",
       "sha256": "1f85bc2d7da0cc075058f937c0c8d643018c397f6e7d1161c51597f98fe285dd"
     },
     "art-imed-formate": {
@@ -54,106 +54,106 @@
       "url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "label": "MedUni Wien, Prüfungskalender (SIP)",
       "edition": "Webseite",
-      "read_on": "2026-10-19",
-      "sha256": "a9e5be78e9fcfa33a44eb087d33d759fc03adf333e97feae0a253b1f6d18177a"
+      "read_on": "2026-12-03",
+      "sha256": "d43452b76d08f6549aafd036c669ad57d6ead59218950a9447a476b05dc37ba7"
     },
     "art-rig": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/WS26Pr%C3%BCf_modus_EW_03062026.pdf",
       "label": "MedUni Wien, Prüfungstermine Gerichtsmedizin und Rezeptierkunde für NostrifizierungswerberInnen",
       "edition": "PDF, Wintersemester 2026/27",
-      "read_on": "2026-10-19",
+      "read_on": "2026-12-03",
       "sha256": "cb78af4c3dc2d64d948bb55510325217adb123737a59c300c8e88564f716829f"
     },
     "art-rez-ausschreibung": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/Kandidatenausschreibung-Rezeptierkunde_2026-10-01_Neu.pdf",
       "label": "MedUni Wien, KandidatInnen-Ausschreibung Prüfung Rezeptierkunde",
       "edition": "Ausschreibung für den Termin am 1. 10. 2026 (Text ohne KandidatInnenliste gespeichert)",
-      "read_on": "2026-10-19",
+      "read_on": "2026-12-03",
       "sha256": "25eabc5e7aa9a1cb1580ce07b60900578da69265850b58e125a8c4d372bd31a5"
     },
     "art-pharma-bloecke": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/Pharmakologie-Block-9-21-Nostrifikation-U__bersicht_GZ13092018.pdf",
       "label": "MedUni Wien, Prüfung zur Rezeptierkunde: Lernunterlagen für NostrifizierungswerberInnen",
       "edition": "PDF, GZ 13. 9. 2018",
-      "read_on": "2026-10-19",
+      "read_on": "2026-12-03",
       "sha256": "34f689a8a1c207d721836890ba8538f5c5f9f19a812b72613e892587bc72d9cd"
     },
     "art-oeak-sprach": {
       "url": "https://www.arztakademie.at/sprachpruefung",
       "label": "Österreichische Akademie der Ärzte, Sprachprüfung Deutsch",
       "edition": "Webseite",
-      "read_on": "2026-10-19",
-      "sha256": "2955246d83ab6142ba338eef55eeaa75a5b8e1dd21a2bc997edc5f07e8b87fa9"
+      "read_on": "2026-12-03",
+      "sha256": "f4d66f85221b94a842d8a500e310182ac05748a69888e70bfd05e5fd99bec762"
     },
     "art-oeak-ablauf": {
       "url": "https://www.arztakademie.at/sprachpruefung-ablauf",
       "label": "Österreichische Akademie der Ärzte, Sprachprüfung Deutsch: Prüfungsablauf",
       "edition": "Webseite",
-      "read_on": "2026-10-19",
-      "sha256": "19392b39502c210ba5a4fc2326b5d247375706002757d19bffa876927d12bef6"
+      "read_on": "2026-12-03",
+      "sha256": "9ad11cf41b6201ce371bf836839cf64ad954972379f8b450b7d61ca6b91828bb"
     },
     "art-anlauf": {
       "url": "https://media.anlaufstelle-anerkennung.at/Infoblatt_Nostrifizierung_Humanmedizin.pdf",
       "label": "Anlaufstelle für Personen mit im Ausland erworbenen Qualifikationen, Infoblatt Nostrifizierung Humanmedizin",
       "edition": "Infoblatt, Stand September 2026",
-      "read_on": "2026-10-19",
+      "read_on": "2026-12-03",
       "sha256": "593e084ea9cf2a3b61b52332efd0fb692206de96c19b2fec78a813d66a61241c"
     },
     "art-imed-ablauf": {
       "url": "https://www.i-med.ac.at/studium/services/nostrifizierungsablauf.html",
       "label": "Medizinische Universität Innsbruck, Nostrifizierungsablauf (FAQ)",
       "edition": "Webseite",
-      "read_on": "2026-10-19",
-      "sha256": "fa056c010caf64a13b632db544737246f2fa8099e1b4d341b8f9760c1b80fea4"
+      "read_on": "2026-12-03",
+      "sha256": "0f4ffc6d57edcaed2f6db5ad9a3e6a453eb756fd442b13f19708eaa470a2820d"
     },
     "art-imed-neg": {
       "url": "https://www.i-med.ac.at/studium/services/information-ueber-den-ablauf-der-pruefungen-nach-negativem-stichprobentest-humanmedizin-3.pdf",
       "label": "Medizinische Universität Innsbruck, Ablauf der Prüfungen nach negativem Stichprobentest",
       "edition": "PDF",
-      "read_on": "2026-10-19",
+      "read_on": "2026-12-03",
       "sha256": "5a5980c097bdccab268371d018b91303b4ab0a3c5862ab5b3bbdefc613692e43"
     },
     "art-mw-allg": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/allg-info-pruefungen-2025_01.pdf",
       "label": "MedUni Wien, Curriculumdirektion Humanmedizin: Allgemeine Information zum Prüfungswesen",
       "edition": "PDF, Fassung der Curriculumdirektion",
-      "read_on": "2026-10-19",
+      "read_on": "2026-12-03",
       "sha256": "982cf511e0cc0bf2f35898246e9dcf2206876cfc19cbead78bb70fe8fe44667d"
     },
     "art-mw-beurteilung": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/allg-info-beurteilungkriterien-2026.pdf",
       "label": "MedUni Wien, Beurteilungskriterien und Bestehensgrenzen der Gesamtprüfungen (SIP)",
       "edition": "PDF, Fassung der Curriculumdirektion",
-      "read_on": "2026-10-19",
+      "read_on": "2026-12-03",
       "sha256": "e845b214f896741082d47b84c0a9ad945978866669d791a84de2fb4c4e90e65c"
     },
     "art-oeak-info": {
       "url": "https://www.aerztekammer.at/documents/261766/417644/Infoblatt_Informationen+zur+Aufnahme+der+%C3%A4rztlichen+T%C3%A4tigkeit+in+%C3%96sterreich.pdf/0e7dd1e1-64a0-5462-3b7f-e1cc6cd9c482",
       "label": "Österreichische Ärztekammer, Informationen zur Aufnahme der ärztlichen Tätigkeit in Österreich",
       "edition": "Infoblatt (PDF)",
-      "read_on": "2026-10-19",
+      "read_on": "2026-12-03",
       "sha256": "ec329a227a3717aa84c3555dc399972acbd263b11571ed40395e0273e5849740"
     },
     "art-sip4a-form": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP4a_Nostrifikanten.pdf",
       "label": "MedUni Wien, Prüfungsanmeldung SIP 4a für Nostrifikant:innen",
       "edition": "Anmeldeformular (PDF)",
-      "read_on": "2026-10-19",
+      "read_on": "2026-12-03",
       "sha256": "9b6a4149bb4bafbd04862d37b160d8848789f77e19bd5e435d06d2ad7f177698"
     },
     "art-sip5a-form": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
       "label": "MedUni Wien, Prüfungsanmeldung SIP 5a für Nostrifikant:innen",
       "edition": "Anmeldeformular (PDF)",
-      "read_on": "2026-10-19",
+      "read_on": "2026-12-03",
       "sha256": "d8fcbfc7c696b19423bde094fd75f9f33fa9e9c87a5b74854c0099c9ffe275d4"
     },
     "art-usp-arzt": {
       "url": "https://www.usp.gv.at/themen/brancheninformationen/gesundheitswesen/aerzte/aerzte-qualifikation-anerkennung.html",
       "label": "Unternehmensserviceportal des Bundes, Ärzte: Qualifikation und Anerkennung",
       "edition": "Webseite",
-      "read_on": "2026-10-19",
-      "sha256": "568ffea0fd3ab04494adfb13722ea7cfa060be48fdb877de9df6cd988e77fd7e"
+      "read_on": "2026-12-03",
+      "sha256": "0f7d777252147a6f9ec9ff9569f05cfd6d7b6006a52bd215b4fab64c4b00a7e1"
     }
   },
   "pages": [
@@ -836,7 +836,7 @@
           "id": "a.oeak-who",
           "source_id": "art-oeak-sprach",
           "status": "official",
-          "quote": "Ärztinnen und Ärzte, die die Aufnahme in die Ärzteliste beantragen."
+          "quote": "Zur Prüfung tritt an, wer die Aufnahme in die Ärzteliste beantragt."
         },
         {
           "id": "a.aerzteliste",
@@ -857,7 +857,7 @@
           "quote": "Humanmediziner*innen mit Berufsqualifikationen aus einem Drittstaat"
         }
       ],
-      "checked_on": "2026-10-19"
+      "checked_on": "2026-12-03"
     },
     {
       "id": "artikel-stichprobentest",
@@ -1810,7 +1810,7 @@
           "quote": "Anmeldeformular für zu absolvierende Prüfungsteile im Rahmen der SIP 4a"
         }
       ],
-      "checked_on": "2026-10-19"
+      "checked_on": "2026-12-03"
     },
     {
       "id": "artikel-rezeptierkunde-gerichtsmedizin",
@@ -2230,7 +2230,7 @@
           "quote": "(im Krankheitsfall bis zum Prüfungstag). Dies kann per Mail an: nostrifikationspruefungsanmeldungen@meduniwien.ac.at erfolgen. Wir machen darauf aufmerksam, dass bei Nichtbeachtung die gesetzlich vorgesehene Sperrfrist zur Anwendung kommt."
         }
       ],
-      "checked_on": "2026-10-19"
+      "checked_on": "2026-12-03"
     },
     {
       "id": "artikel-pharmakologie",
@@ -2705,7 +2705,7 @@
           "quote": "ANSWER_UI.sampleText: explanations can be translated into the learner's language (machine translated, daily limit for free accounts)"
         }
       ],
-      "checked_on": "2026-10-19"
+      "checked_on": "2026-12-03"
     },
     {
       "id": "artikel-deutsch-c1",
@@ -3085,7 +3085,7 @@
           "id": "d.oeak-who",
           "source_id": "art-oeak-sprach",
           "status": "official",
-          "quote": "Ärztinnen und Ärzte, die die Aufnahme in die Ärzteliste beantragen."
+          "quote": "Zur Prüfung tritt an, wer die Aufnahme in die Ärzteliste beantragt."
         },
         {
           "id": "d.oeak-degree",
@@ -3184,7 +3184,7 @@
           "quote": "Im späteren Verlauf, zwecks Antritts zur Sprachprüfung Deutsch und Eintragung in die Ärzteliste, ist ein Zertifikat mit mind. B2 Deutschkenntnissen notwendig."
         }
       ],
-      "checked_on": "2026-10-19"
+      "checked_on": "2026-12-03"
     },
     {
       "id": "artikel-sip4a-sip5a",
@@ -3804,7 +3804,7 @@
           "quote": "abzulegenden Ergänzungsprüfungen werden in deutscher Sprache abgenommen."
         }
       ],
-      "checked_on": "2026-10-19"
+      "checked_on": "2026-12-03"
     },
     {
       "id": "artikel-innsbruck-ergaenzung",
@@ -4255,7 +4255,7 @@
           "quote": "müssen zuerst ihren Studienabschluss an einer österreichischen Universität nostrifizieren, d.h. gleichwertig stellen lassen, bevor sie sich in die Ärzteliste eintragen lassen und in Österreich die ärztliche Tätigkeit aufnehmen können."
         }
       ],
-      "checked_on": "2026-10-19"
+      "checked_on": "2026-12-03"
     },
     {
       "id": "artikel-dauer-kosten",
@@ -4645,7 +4645,7 @@
           "quote": "Die Dokumente, soweit sie nicht in deutscher oder englischer Sprache vorgelegt werden, sind gemeinsam mit einer autorisierten Übersetzung"
         }
       ],
-      "checked_on": "2026-10-19"
+      "checked_on": "2026-12-03"
     },
     {
       "id": "artikel-aerzteliste",
@@ -5233,7 +5233,7 @@
           "quote": "Dienstantrittszuweisung"
         }
       ],
-      "checked_on": "2026-10-19"
+      "checked_on": "2026-12-03"
     },
     {
       "id": "artikel-facharzt-anrechnung",
@@ -5637,7 +5637,7 @@
           "quote": "theoretische und praktische ÖÄK-Prüfung (Lizenzierungsprüfung)"
         }
       ],
-      "checked_on": "2026-10-19"
+      "checked_on": "2026-12-03"
     },
     {
       "id": "artikel-lernen-neben-beruf",
@@ -5947,7 +5947,7 @@
           "quote": "abzulegenden Ergänzungsprüfungen werden in deutscher Sprache abgenommen."
         }
       ],
-      "checked_on": "2026-10-19"
+      "checked_on": "2026-12-03"
     },
     {
       "id": "guide-sip-exam-week",
