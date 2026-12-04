@@ -23,6 +23,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-04",
+    tag: "admin",
+    title: { de: "Fristenerinnerung: abgelaufenes Startdatum entfernt", en: "Deadline reminder copy: past start date removed" },
+    description: {
+      de: "In den Einwilligungs- und Bestätigungstexten der Fristenerinnerung steht nicht mehr, dass die Erinnerungen nicht vor dem 2. Dezember 2026 beginnen. Höchstens zweimal pro Frist und nur solange die Anmeldung offen ist, bleibt unverändert.",
+      en: "The consent and confirmation copy of the deadline reminders no longer says that reminders start no earlier than 2 December 2026. At most twice per deadline and only while registration is open is unchanged.",
+    },
+  },
+  {
     date: "2026-12-02",
     tag: "improvement",
     title: { de: "Kenntnisprüfung Deutschland: Frage zu Ihrem Beruf", en: "Kenntnisprüfung Germany: a question about your profession" },

@@ -8,7 +8,7 @@ const COPY = {
   de: {
     subject: { exam: "MedPrüf: Fristerinnerungen bestätigen", study: "MedPrüf: Lernerinnerungen bestätigen" },
     body: {
-      exam: "Bitte bestätigen Sie, dass wir Sie per E-Mail an die offiziellen Anmeldefristen Ihrer Prüfung erinnern dürfen (höchstens zweimal pro Frist, nur solange die Anmeldung offen ist, nicht vor dem 2. Dezember 2026).",
+      exam: "Bitte bestätigen Sie, dass wir Sie per E-Mail an die offiziellen Anmeldefristen Ihrer Prüfung erinnern dürfen (höchstens zweimal pro Frist und nur solange die Anmeldung offen ist).",
       study: "Bitte bestätigen Sie, dass wir Ihnen Lernerinnerungen an diese E-Mail-Adresse senden dürfen (höchstens eine pro Tag, zu der von Ihnen gewählten Uhrzeit).",
     },
     button: "Bestätigen",
@@ -17,7 +17,7 @@ const COPY = {
   en: {
     subject: { exam: "MedPrüf: confirm deadline reminders", study: "MedPrüf: confirm study reminders" },
     body: {
-      exam: "Please confirm that we may email you about the official registration deadlines of your exam (at most twice per deadline, only while registration is open, not before 2 December 2026).",
+      exam: "Please confirm that we may email you about the official registration deadlines of your exam (at most twice per deadline and only while registration is open).",
       study: "Please confirm that we may send study reminders to this email address (at most one a day, at the time you chose).",
     },
     button: "Confirm",

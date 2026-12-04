@@ -11,15 +11,15 @@ describe("reminder consent copy on int-8", () => {
     for (const lang of ["de", "en"] as const) {
       const { htmlBody } = renderReminderConfirmation("exam", lang, "https://medpruf.com/x");
       expect(htmlBody).not.toMatch(/14, 7, 3/);
-      expect(htmlBody).toMatch(lang === "de" ? /höchstens zweimal pro Frist.*nicht vor dem 2\. Dezember 2026/ : /at most twice per deadline.*not before 2 December 2026/);
+      expect(htmlBody).toMatch(lang === "de" ? /höchstens zweimal pro Frist und nur solange die Anmeldung offen ist\)/ : /at most twice per deadline and only while registration is open\)/);
     }
   });
 
   it("confirm page, opt-in lead and the staged changelog entry carry the same promise", async () => {
-    expect(await resultPage("de", "exam", "confirmed").text()).toContain("Danke. Wir erinnern Sie vor jedem Anmeldeschluss höchstens zweimal, nicht vor dem 2. Dezember 2026.");
-    expect(await resultPage("en", "exam", "confirmed").text()).toContain("Thank you. We will remind you at most twice before each registration deadline, and not before 2 December 2026.");
-    expect(examReminderCopy("de").lead("SIP4a und SIP5a (Wien)")).toBe("Wir erinnern Sie per E-Mail an die offiziellen Anmeldefristen für SIP4a und SIP5a (Wien): höchstens zweimal pro Frist, nur solange die Anmeldung offen ist, und nicht vor dem 2. Dezember 2026.");
-    expect(examReminderCopy("en").lead("SIP4a and SIP5a (Vienna)")).toBe("We email you about the official registration deadlines for SIP4a and SIP5a (Vienna): at most twice per deadline, only while registration is open, and not before 2 December 2026.");
+    expect(await resultPage("de", "exam", "confirmed").text()).toContain("Danke. Wir erinnern Sie vor jedem Anmeldeschluss höchstens zweimal.");
+    expect(await resultPage("en", "exam", "confirmed").text()).toContain("Thank you. We will remind you at most twice before each registration deadline.");
+    expect(examReminderCopy("de").lead("SIP4a und SIP5a (Wien)")).toBe("Wir erinnern Sie per E-Mail an die offiziellen Anmeldefristen für SIP4a und SIP5a (Wien): höchstens zweimal pro Frist und nur solange die Anmeldung offen ist.");
+    expect(examReminderCopy("en").lead("SIP4a and SIP5a (Vienna)")).toBe("We email you about the official registration deadlines for SIP4a and SIP5a (Vienna): at most twice per deadline and only while registration is open.");
     const entry = CHANGELOG.find((e) => e.title.de === "Anmeldefristen per E-Mail");
     expect(entry?.description.de).toContain("höchstens zweimal pro Frist, die erste Erinnerung nicht vor dem 2. Dezember 2026.");
     expect(entry?.description.en).toContain("at most twice per deadline, the first reminder not before 2 December 2026.");
