@@ -81,7 +81,7 @@ https://medpruf.com/pricing.
 
 ## Maker and related surfaces
 
-- Maker: [name], AI Systems Engineer ([name]), based in Egypt (GMT+2).
+- Maker: [name], founder of [name], based in Egypt (GMT+2).
 - Email: user-b7e46e80@example.com. Telegram bot: @MedPruefBot.
 - https://example.com (parent company), https://example.com (personal
   site), https://github.com/user (code).

@@ -57,7 +57,7 @@ Public pages with official sources, Vienna local time and a check date on every 
 
 ## Who / contact
 
-- **Maker:** [name], AI Systems Engineer ([name]), based in Egypt
+- **Maker:** [name], founder of [name], based in Egypt
   (GMT+2), building MedPrüf solo.
 - **Email:** user-b7e46e80@example.com
 - **Telegram bot:** @MedPruefBot
