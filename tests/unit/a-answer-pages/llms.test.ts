@@ -8,7 +8,7 @@ import { ANSWER_PAGES, answerPath } from "@/lib/answer-pages/registry";
 // 075058bd...) by a-answer-pages; re-pinned by a-lektor-copy-1a F01 (15 Oct 2026), which
 // corrected the provenance, exam-name and free-sample claims; re-pinned by a-maker-line-1205 (5 Dec 2026):
 // maker title "founder of [name]" (canonical title, [name]'s yes 5 Dec). Change it only with a Lektor read.
-const PUBLIC_LLMS_SHA = "1b8accfe089eec4fb81e43576a43a12d0585f90bde37f00c862c12b59443e683";
+const PUBLIC_LLMS_SHA = "6578c3f5d607bedc8d4b2d3320b58c16bcba0887ec97758e4779dc53c491e407";
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 describe("llms.txt route body", () => {

@@ -86,8 +86,8 @@ https://medpruf.com/pricing.
 
 - Maker: [name], founder of [name], based in Egypt (GMT+2).
 - Email: user-b7e46e80@example.com. Telegram bot: @MedPruefBot.
-- https://example.com (parent company), https://example.com (personal
-  site), https://github.com/user (code).
+- https://example.com ([name], the name the maker works under),
+  https://example.com (personal site), https://github.com/user (code).
 
 ## Agent-discovery surface
 

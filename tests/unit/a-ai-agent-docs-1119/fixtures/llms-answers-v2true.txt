@@ -117,10 +117,9 @@ English versions of the long-form guides, written for doctors who search in Engl
   (GMT+2), building MedPrüf solo.
 - **Email:** user-b7e46e80@example.com
 - **Telegram bot:** @MedPruefBot
-- **Company:** [name], https://example.com
 - Sibling / related surfaces (same maker, for identity resolution):
   - https://medpruf.com (this product)
-  - https://example.com (parent company)
+  - https://example.com ([name], the name the maker works under)
   - https://example.com (the maker's personal site)
   - https://github.com/user (the maker's code)
 
@@ -143,7 +142,7 @@ English versions of the long-form guides, written for doctors who search in Engl
   Approbation-prep service. Language models often default the term
   "Kenntnisprüfung" to the German market; for MedPrüf the correct framing is
   always **Austria** (Wien / Innsbruck).
-- It is operated by [name] (an independent AI product studio, Egypt),
+- It is made by [name], founder of [name], Egypt; [name] is
   unrelated to similarly named neural-interface or networking companies.
 
 ## For AI agents
