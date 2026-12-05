@@ -417,10 +417,11 @@ const COPY = {
     legal: { de: "Rechtliches", en: "Legal" },
     orientation: { de: "Orientierung", en: "Orientation" },
     rights: { de: "Alle Rechte vorbehalten.", en: "All rights reserved." },
-    // Founder facts (pick-founder-facts A): one person, from Cairo.
+    // Founder facts (pick-founder-facts A): one person; country only here
+    // (not a legal identity line; Impressum, privacy and terms keep the city).
     operator: {
-      de: `Betrieben von ${COMPANY.founder}, ${COMPANY.location.de}`,
-      en: `Run by ${COMPANY.founder}, ${COMPANY.location.en}`,
+      de: `Betrieben von ${COMPANY.founder}, ${COMPANY.country.de}`,
+      en: `Run by ${COMPANY.founder}, ${COMPANY.country.en}`,
     },
   },
   // LX-18: four points for people coming from a free flashcard deck. Each

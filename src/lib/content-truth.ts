@@ -307,6 +307,9 @@ export const COMPANY = {
   // Trade name shown on /impressum ("Betrieben durch"); not a company.
   operator_brand: "[name]",
   location: { de: "Kairo, Ägypten", en: "Cairo, Egypt" },
+  // Country only, for public brand lines that are not a legal identity line
+  // (canonical facts: location is country-only on public surfaces).
+  country: { de: "Ägypten", en: "Egypt" },
   // Single-line composition for footers and email signatures.
   one_line: {
     de: "MedPrüf · [name] · Kairo, Ägypten",
