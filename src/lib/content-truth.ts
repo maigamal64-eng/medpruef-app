@@ -313,9 +313,11 @@ export const COMPANY = {
     en: "MedPrüf · [name] · Cairo, Egypt",
   },
   // One founder statement for About, FAQ "Wer baut MedPrüf?" and JSON-LD.
+  // Canonical maker title and country only ([name]'s yes on the public texts
+  // page, 5 Dec 2026); the legal identity lines above keep the city.
   statement: {
-    de: "MedPrüf wird von einer Person entwickelt und betrieben: [name], aus Kairo (Ägypten). MedPrüf ist derzeit kein eingetragenes Unternehmen.",
-    en: "MedPrüf is built and run by one person: [name], from Cairo (Egypt). MedPrüf is currently not a registered company.",
+    de: "MedPrüf wird von einer Person entwickelt und betrieben: [name], Gründer von [name], ansässig in Ägypten. MedPrüf ist derzeit kein eingetragenes Unternehmen.",
+    en: "MedPrüf is built and run by one person: [name], founder of [name], based in Egypt. MedPrüf is currently not a registered company.",
   },
 } as const;
 
