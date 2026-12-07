@@ -1,6 +1,6 @@
 import { isPaidTier } from "@/lib/free-tier";
 import { pendingCheckout, type PaymentSignalRow } from "@/lib/checkout-pending";
-import { abandonedReturnReleasedFor } from "@/lib/checkout-lock-server";
+import { unpaidCheckoutReleasedFor } from "@/lib/checkout-lock-server";
 import { loadRenewalDetail } from "@/lib/renewal-state";
 import { extensionAvailability, switchTiersFor, whopSwitchCancelEnabled } from "@/lib/whop-extension";
 import { NextRequest, NextResponse } from "next/server";
@@ -165,8 +165,8 @@ export async function POST(req: NextRequest) {
       .in('event', ['checkout_redirected', 'grant_succeeded', 'grant_failed', 'webhook_received', 'checkout_failed']).order('created_at', { ascending: false }).limit(100);
     if (recentError) return NextResponse.json({ error: 'Payment status unavailable', code: 'PAYMENT_STATUS_UNAVAILABLE' }, { status: 503 });
     let pending = pendingCheckout(recentEvents ?? []);
-    // a-lock-dedupe-1119: the same abandoned-return rule as the status route, so the page and the guard agree.
-    if (pending && await abandonedReturnReleasedFor(sb, userId, (recentEvents ?? []) as PaymentSignalRow[], pending, '/api/whop/checkout')) pending = null;
+    // a-lock-dedupe-1119, a-lock-rebase-1208: the same unpaid-redirect rule as the status route, so the page and the guard agree.
+    if (pending && await unpaidCheckoutReleasedFor(sb, (recentEvents ?? []) as PaymentSignalRow[], pending)) pending = null;
     if (pending) return NextResponse.json({ code: 'CHECKOUT_PENDING', tier: pending.tier, error: 'Previous checkout is still being checked' }, { status: 409 });
 
     const site = process.env.NEXT_PUBLIC_SITE_URL || "https://medpruf.com";

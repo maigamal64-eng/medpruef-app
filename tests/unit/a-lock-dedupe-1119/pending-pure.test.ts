@@ -1,7 +1,7 @@
 /** a-lock-dedupe-1119: pure rules for the first-purchase release and the abandoned-return release. */
 import { describe, expect, it } from "vitest";
 import {
-  CHECKOUT_SETTLE_MS, abandonedReturnReleased, firstPurchaseReleaseDecision, paymentSignalAfter, pendingCheckout,
+  CHECKOUT_SETTLE_MS, firstPurchaseReleaseDecision, paymentSignalAfter, pendingCheckout, unpaidRedirectReleased,
   type PaymentSignalRow,
 } from "@/lib/checkout-pending";
 import { isFirstPaymentDecline } from "@/lib/decline-help-mail";
@@ -61,29 +61,28 @@ describe("firstPurchaseReleaseDecision", () => {
   });
 });
 
-describe("abandonedReturnReleased (status route, on read)", () => {
+describe("unpaidRedirectReleased (status route, on read)", () => {
   const events = [redirect];
-  it("not before the settle window, even when the learner came back", () => {
-    expect(abandonedReturnReleased(events, true, T0 + CHECKOUT_SETTLE_MS - 1)).toBe(false);
+  it("not before the settle window", () => {
+    expect(unpaidRedirectReleased(events, T0 + CHECKOUT_SETTLE_MS - 1)).toBe(false);
   });
-  it("after the settle window with a return and no payment signal: released", () => {
-    expect(abandonedReturnReleased(events, true, T0 + CHECKOUT_SETTLE_MS)).toBe(true);
+  it("after the settle window with no payment signal: released", () => {
+    expect(unpaidRedirectReleased(events, T0 + CHECKOUT_SETTLE_MS)).toBe(true);
     expect(pendingCheckout(events, T0 + CHECKOUT_SETTLE_MS, 48 * 3600_000)).not.toBeNull();
   });
-  it("no return event: not released (the learner may still be paying)", () => {
-    expect(abandonedReturnReleased(events, false, T0 + 3600_000)).toBe(false);
-    expect(abandonedReturnReleased(events, null, T0 + 3600_000)).toBe(false);
+  it("a-lock-rebase-1208: no return needed, an unpaid redirect past the settle window is released", () => {
+    expect(unpaidRedirectReleased(events, T0 + 3600_000)).toBe(true);
   });
   it("a captured or pending payment after the redirect blocks the release", () => {
-    expect(abandonedReturnReleased([redirect, hook("payment.pending", 3)], true, T0 + 3600_000)).toBe(false);
-    expect(abandonedReturnReleased([redirect, { event: "grant_failed", created_at: at(3) }], true, T0 + 3600_000)).toBe(false);
+    expect(unpaidRedirectReleased([redirect, hook("payment.pending", 3)], T0 + 3600_000)).toBe(false);
+    expect(unpaidRedirectReleased([redirect, { event: "grant_failed", created_at: at(3) }], T0 + 3600_000)).toBe(false);
   });
   it("judged on the latest redirect only", () => {
     const later: PaymentSignalRow = { ...redirect, created_at: at(30) };
-    expect(abandonedReturnReleased([redirect, hook("payment.succeeded", 3), later], true, T0 + 60 * 60_000)).toBe(true);
-    expect(abandonedReturnReleased([redirect, later], true, T0 + 35 * 60_000)).toBe(false);
+    expect(unpaidRedirectReleased([redirect, hook("payment.succeeded", 3), later], T0 + 60 * 60_000)).toBe(true);
+    expect(unpaidRedirectReleased([redirect, later], T0 + 35 * 60_000)).toBe(false);
   });
   it("no redirect: false", () => {
-    expect(abandonedReturnReleased([], true, T0)).toBe(false);
+    expect(unpaidRedirectReleased([], T0)).toBe(false);
   });
 });

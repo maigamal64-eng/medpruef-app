@@ -1,4 +1,5 @@
-import { pendingCheckout } from "@/lib/checkout-pending";
+import { pendingCheckout, type PaymentSignalRow } from "@/lib/checkout-pending";
+import { unpaidCheckoutReleasedFor } from "@/lib/checkout-lock-server";
 import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { requireUser } from "@/lib/auth-guard";
@@ -198,11 +199,13 @@ export async function POST(req: NextRequest) {
     }
 
     const { data: recentEvents, error: recentError } = await sb.from('payment_events')
-      .select('event,created_at,tier,reason').eq('user_id', userId)
+      .select('event,created_at,tier,reason,checkout_session_id,metadata').eq('user_id', userId)
       .gte('created_at', new Date(Date.now() - 30 * 60_000).toISOString())
-      .in('event', ['checkout_redirected', 'grant_succeeded', 'checkout_failed']).order('created_at', { ascending: false }).limit(100);
+      .in('event', ['checkout_redirected', 'grant_succeeded', 'grant_failed', 'webhook_received', 'checkout_failed']).order('created_at', { ascending: false }).limit(100);
     if (recentError) return NextResponse.json({ error: 'Payment status unavailable', code: 'PAYMENT_STATUS_UNAVAILABLE' }, { status: 503 });
-    const pending = pendingCheckout(recentEvents ?? []);
+    let pending = pendingCheckout(recentEvents ?? []);
+    // a-lock-rebase-1208: the same unpaid-redirect rule as the status route and the checkout POST guard.
+    if (pending && await unpaidCheckoutReleasedFor(sb, (recentEvents ?? []) as PaymentSignalRow[], pending)) pending = null;
     if (pending) return NextResponse.json({ code: 'CHECKOUT_PENDING', tier: pending.tier, error: 'Previous checkout is still being checked' }, { status: 409 });
 
     const site = process.env.NEXT_PUBLIC_SITE_URL || "https://medpruf.com";

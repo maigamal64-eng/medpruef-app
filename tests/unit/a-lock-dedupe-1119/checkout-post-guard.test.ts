@@ -1,4 +1,4 @@
-/** a-lock-dedupe-1119: POST /api/whop/checkout applies the same abandoned-return rule as the status route. */
+/** a-lock-dedupe-1119: POST /api/whop/checkout applies the same unpaid-redirect rule as the status route. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { createFakeSupabase, type FakeCall, type FakeResult } from "../helpers/fake-supabase";
@@ -47,9 +47,9 @@ describe("POST guard", () => {
     ledger = [redirect(20)];
     expect((await post()).status).toBe(200);
   });
-  it("20 minutes after but never came back: still 409", async () => {
+  it("a-lock-rebase-1208: 20 minutes after and never came back: free too (no return needed)", async () => {
     ledger = [redirect(20)]; returned = false;
-    expect((await post()).status).toBe(409);
+    expect((await post()).status).toBe(200);
   });
   it("20 minutes after with a payment of that checkout in flight: 409", async () => {
     ledger = [redirect(20)];

@@ -51,17 +51,18 @@ describe("status route, abandoned return", () => {
     expect(body.pending).toBeNull();
     expect(h.calls.flat().filter((c) => (c as FakeCall).op !== "select")).toHaveLength(0);
   });
-  it("did not come back: still pending", async () => {
+  it("a-lock-rebase-1208: did not come back: released too (no checkout_return needed)", async () => {
     ledger = [redirectRow(60)]; returned = false;
-    expect((await call()).pending).not.toBeNull();
+    expect((await call()).pending).toBeNull();
   });
   it("a payment.pending webhook after the redirect: still pending (pending capture)", async () => {
     ledger = [redirectRow(60), { event: "webhook_received", created_at: ago(55), tier: null, reason: null, metadata: { whop_event: "payment.pending" } }];
     expect((await call()).pending).not.toBeNull();
   });
-  it("a failed return read keeps the lock (never release on a guess)", async () => {
+  it("a-lock-rebase-1208: the return is no longer read at all", async () => {
     ledger = [redirectRow(60)]; returnReadFails = true;
-    expect((await call()).pending).not.toBeNull();
+    expect((await call()).pending).toBeNull();
+    expect(h.calls.flat().filter((c) => (c as FakeCall).table === "user_events")).toHaveLength(0);
   });
   it("a card_declined release row still answers pending null as before", async () => {
     ledger = [redirectRow(60), { event: "checkout_failed", created_at: ago(58), tier: "flex_month", reason: "card_declined", metadata: {} }];

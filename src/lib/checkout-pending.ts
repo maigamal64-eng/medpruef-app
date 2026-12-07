@@ -92,13 +92,13 @@ export function firstPurchaseReleaseDecision(
 }
 
 /**
- * a-lock-dedupe-1119 rule 2: the learner came back from Whop (`returned`),
- * the settle window since the latest redirect has run, and no payment is
- * captured or pending: the lock releases itself on read. `returned` null
- * (unreadable) or false never releases.
+ * a-lock-dedupe-1119 rule 2, widened by a-lock-rebase-1208: an unpaid redirect
+ * releases itself on read once the settle window since the latest redirect has
+ * run and no payment is captured or pending for it. A return to medpruf.com is
+ * no longer needed: a learner who closed the Whop tab writes no checkout_return
+ * and was locked to the 24 h ceiling.
  */
-export function abandonedReturnReleased(events: readonly PaymentSignalRow[], returned: boolean | null, now = Date.now()): boolean {
-  if (returned !== true) return false;
+export function unpaidRedirectReleased(events: readonly PaymentSignalRow[], now = Date.now()): boolean {
   const latest = [...events].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const redirect = latest.find(row => row.event === 'checkout_redirected');
   if (!redirect || now - Date.parse(redirect.created_at) < CHECKOUT_SETTLE_MS) return false;
