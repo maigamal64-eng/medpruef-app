@@ -13,7 +13,7 @@ import { createFakeSupabase, eqVal, type FakeCall, type FakeResult } from "../he
 
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/webhook-logger", () => ({ logWebhookAttempt: vi.fn() }));
-vi.mock("@/lib/paymentEvents", () => ({ logPaymentEvent: vi.fn() }));
+vi.mock("@/lib/paymentEvents", async (orig) => ({ ...(await orig<typeof import("@/lib/paymentEvents")>()), logPaymentEvent: vi.fn() }));
 vi.mock("@/lib/reddit-capi", () => ({ sendRedditConversion: vi.fn() }));
 const mail = vi.hoisted(() => ({ send: vi.fn() }));
 vi.mock("@/lib/email/zoho", () => ({ sendZohoEmail: mail.send }));

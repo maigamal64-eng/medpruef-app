@@ -20,7 +20,7 @@ vi.mock("@/lib/after-response", () => ({
 }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/webhook-logger", () => ({ logWebhookAttempt: vi.fn() }));
-vi.mock("@/lib/paymentEvents", () => ({ logPaymentEvent: vi.fn() }));
+vi.mock("@/lib/paymentEvents", async (orig) => ({ ...(await orig<typeof import("@/lib/paymentEvents")>()), logPaymentEvent: vi.fn() }));
 vi.mock("@/lib/reddit-capi", () => ({ sendRedditConversion: h.capi }));
 vi.mock("@/lib/email/zoho", () => ({ sendZohoEmail: h.zoho }));
 vi.mock("@/lib/referral-exam-reward", () => ({ qualifyReferralOnActivity: h.qualify, isReferralExamRewardEnabled: () => true }));

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { createFakeSupabase, eqVal, type FakeCall, type FakeResult } from "../helpers/fake-supabase";
 import { dunningFirstKey } from "@/lib/decline-help-mail";
+import { hashEmail } from "@/lib/paymentEvents";
 
 const h = vi.hoisted(() => ({ handler: (() => ({})) as (c: unknown) => unknown, send: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
@@ -138,5 +139,14 @@ describe("dunning-held: one first-purchase mail per learner per Vienna day", () 
     await call();
     expect([...claims.keys()].some((k) => k.startsWith("dunning-first:"))).toBe(false);
     expect([...claims.keys()].some((k) => k.startsWith("decline-help:"))).toBe(true);
+  });
+});
+
+describe("a-lock-rebase-1208 dunning b: the cron's sent row carries a hash, never the address", () => {
+  it("whop_dunning_email from a held mail has to_hash and no raw recipient", async () => {
+    held("pay_1"); await call();
+    const row = events.find((e) => e.event_type === "whop_dunning_email")!;
+    expect(row.event_data!.to_hash).toBe(hashEmail("learner@example.com"));
+    expect(JSON.stringify(row)).not.toContain("learner@example.com");
   });
 });

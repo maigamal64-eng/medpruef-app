@@ -5,7 +5,7 @@ import * as Sentry from "@sentry/nextjs";
 import { stopSwitchedRenewal } from "@/lib/whop-switch";
 import { getServiceClient } from "@/lib/supabase";
 import { logWebhookAttempt } from "@/lib/webhook-logger";
-import { logPaymentEvent } from "@/lib/paymentEvents";
+import { hashEmail, logPaymentEvent } from "@/lib/paymentEvents";
 import {
   referralPayoutCents,
   REFERRAL_ANNUAL_CAP_CENTS,
@@ -2338,6 +2338,8 @@ async function handlePaymentRecovery(
       await recordEvent(sb, mappedUserId, "whop_dunning_email", {
         event,
         payment_id: mailPaymentId,
+        // a-lock-rebase-1208 (dunning b): the recipient as payment_events' one-way hash, never the address.
+        to_hash: hashEmail(recipient),
         membership_id: f.membershipId,
         ok: true,
         reason: null,

@@ -24,7 +24,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/webhook-logger", () => ({ logWebhookAttempt: vi.fn() }));
-vi.mock("@/lib/paymentEvents", () => ({ logPaymentEvent: h.logPaymentEvent }));
+vi.mock("@/lib/paymentEvents", async (orig) => ({ ...(await orig<typeof import("@/lib/paymentEvents")>()), logPaymentEvent: h.logPaymentEvent }));
 vi.mock("@/lib/reddit-capi", () => ({ sendRedditConversion: vi.fn() }));
 vi.mock("@/lib/email/zoho", () => ({ sendZohoEmail: h.sendZohoEmail }));
 vi.mock("@/lib/supabase", () => ({
@@ -37,6 +37,7 @@ vi.mock("@/lib/supabase", () => ({
 }));
 
 import { suppressionKey } from "@/lib/mail-suppression";
+import { hashEmail } from "@/lib/paymentEvents";
 import { POST } from "@/app/api/webhooks/whop/route";
 
 const V1_HEX = "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90";
@@ -333,3 +334,16 @@ describe("a-trial-checkout-1104: first-purchase hold", () => {
   });
 });
 
+
+describe("a-lock-rebase-1208 dunning b: the sent row carries a hash, never the address", () => {
+  it("whop_dunning_email has to_hash (payment_events style) and no raw recipient", async () => {
+    await deliverV1("payment.failed", { ...failedCharge, billing_reason: "subscription_cycle" });
+    const rows = dunningRows("whop_dunning_email");
+    expect(rows).toHaveLength(1);
+    const data = (rows[0].payload as { event_data: Record<string, unknown> }).event_data;
+    expect(data.to_hash).toBe(hashEmail("learner@example.com"));
+    expect(data.to_hash).toMatch(/^[0-9a-f]{32}$/);
+    expect(data).not.toHaveProperty("to");
+    expect(JSON.stringify(rows[0].payload)).not.toContain("learner@example.com");
+  });
+});

@@ -21,7 +21,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/webhook-logger", () => ({ logWebhookAttempt: vi.fn() }));
-vi.mock("@/lib/paymentEvents", () => ({ logPaymentEvent: vi.fn() }));
+vi.mock("@/lib/paymentEvents", async (orig) => ({ ...(await orig<typeof import("@/lib/paymentEvents")>()), logPaymentEvent: vi.fn() }));
 vi.mock("@/lib/reddit-capi", () => ({ sendRedditConversion: vi.fn() }));
 vi.mock("@/lib/email/zoho", () => ({ sendZohoEmail: h.sendZohoEmail }));
 vi.mock("@/lib/supabase", () => ({

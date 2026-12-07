@@ -3,6 +3,7 @@ import { getServiceClient } from "@/lib/supabase";
 import { safeEqual } from "@/lib/security/timing-safe";
 import { captureServerError } from "@/lib/sentry-capture";
 import { sendUnlessSuppressed } from "@/lib/mail-suppression";
+import { hashEmail } from "@/lib/paymentEvents";
 import { buildDeclineHelpMail, declineHelpKey, dunningFirstKey } from "@/lib/decline-help-mail";
 import { buildDunningMail } from "@/lib/dunning-mail";
 import { WHOP_MANAGE_URL } from "@/lib/billing-copy";
@@ -133,7 +134,8 @@ export async function GET(req: NextRequest) {
       await sb.from("user_events").insert({
         user_id: userId,
         event_type: state === "sent" ? "whop_dunning_email" : "whop_dunning_email_failed",
-        event_data: { payment_id: paymentId, ok: state === "sent", outcome: state, link_kind: isDecline ? "decline_help" : recoveryUrl ? "recovery_url" : "manage_url", held: true },
+        // a-lock-rebase-1208 (dunning b): the recipient as payment_events' one-way hash, never the address.
+        event_data: { payment_id: paymentId, ok: state === "sent", outcome: state, link_kind: isDecline ? "decline_help" : recoveryUrl ? "recovery_url" : "manage_url", held: true, ...(state === "sent" ? { to_hash: hashEmail(email) } : {}) },
       });
       if (state === "sent") out.sent += 1; else out.failed += 1;
     }
