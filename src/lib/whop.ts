@@ -79,6 +79,18 @@ export function expectedPlanPriceCents(tier: string, planId: string | null | und
   return TIERS[tier]?.priceCents ?? null;
 }
 
+/**
+ * a-new-prices-1207 (kr-3): the amount a payment shows as "Charged" and sends
+ * as the conversion value. What Whop captured when the payment says so (EUR
+ * or no currency named), else the price of the plan id, else the tier price.
+ * Display and conversion only: no grant or guard reads this.
+ */
+export function displayChargedCents(a: { tier: string; planId: string | null | undefined; capturedCents?: number | null; currency?: string | null }): number | null {
+  const eur = !a.currency || a.currency.trim().toLowerCase() === "eur";
+  if (eur && typeof a.capturedCents === "number" && Number.isFinite(a.capturedCents) && a.capturedCents >= 0) return a.capturedCents;
+  return expectedPlanPriceCents(a.tier, a.planId) ?? TIERS[a.tier]?.priceCents ?? null;
+}
+
 export function tierDurationMonths(tier: string): number {
   return TIERS[tier]?.durationMonths ?? 1;
 }

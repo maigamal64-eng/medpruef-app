@@ -389,3 +389,99 @@ describe("checkout verify step 3b payment_events fallback", () => {
     expect(sentry.captureMessage.mock.calls.filter((c) => String(c[0]).includes("fallback refused"))).toHaveLength(1);
   });
 });
+
+// a-new-prices-1207 (kr-3): the receipt's "Charged" amount and the conversion
+// value come from what Whop captured, else the price of the plan id.
+describe("checkout verify charged amount (kr-3)", () => {
+  const recent = () => new Date(Date.now() - 3600_000).toISOString();
+  const UID = "22222222-2222-4222-8222-222222222222";
+  const treq = (tier: string) => new NextRequest("https://x/api/whop/checkout/verify", { method: "POST", body: JSON.stringify({ tier }) });
+  const stub = (plan: string, pay: Record<string, unknown>) => {
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      const body = input.includes("/memberships")
+        ? { data: [{ id: "mem_syntheticc1", status: "active", plan: { id: plan }, metadata: { medpruef_user_id: UID }, created_at: recent() }], page_info: { end_cursor: "c", has_next_page: false } }
+        : { data: [{ id: "pay_syntheticc1", status: "paid", membership: { id: "mem_syntheticc1" }, currency: "eur", created_at: recent(), ...pay }], page_info: { end_cursor: "c", has_next_page: false } };
+      return new Response(JSON.stringify(body), { status: 200 });
+    }));
+  };
+  beforeEach(async () => {
+    vi.stubEnv("WHOP_API_KEY", "k_synthetic");
+    vi.stubEnv("WHOP_COMPANY_ID", "biz_synthetic");
+    vi.stubEnv("WHOP_PLAN_HALF_YEAR", "plan_synth_old_hy");
+    vi.stubEnv("WHOP_PLAN_GUARANTEE_TICKET", "plan_synth_old_gt");
+    vi.stubEnv("WHOP_PLAN_HALF_YEAR_119", "plan_synth_new_hy");
+    vi.stubEnv("WHOP_PLAN_GUARANTEE_TICKET_199", "plan_synth_new_gt");
+    h.owner = { tier: "free", role: "user", tier_expires_at: null, email: "synthetic@example.test" };
+    const { sendRedditConversion } = await import("@/lib/reddit-capi");
+    vi.mocked(sendRedditConversion).mockClear();
+    vi.mocked(hashEmail).mockReturnValue("hash_synthetic");
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.mocked(hashEmail).mockReset(); });
+  const conv = async () => {
+    const { sendRedditConversion } = await import("@/lib/reddit-capi");
+    return vi.mocked(sendRedditConversion).mock.calls.map((c) => c[0].valueDecimal);
+  };
+
+  it("ledger path: old plans show their own price, new plans the catalogue price (no captured field)", async () => {
+    // Env points the tier at the old plan: tierToWhopPlan prefers the 119 env, so unset it for the old-plan case.
+    vi.stubEnv("WHOP_PLAN_HALF_YEAR_119", ""); vi.stubEnv("WHOP_PLAN_GUARANTEE_TICKET_199", "");
+    stub("plan_synth_old_hy", {});
+    expect(await (await POST(treq("half_year"))).json()).toMatchObject({ granted: true, amount_cents: 10000 });
+    expect(await conv()).toEqual([100]);
+  });
+
+  it("ledger path: the old Ticket plan shows 179", async () => {
+    vi.stubEnv("WHOP_PLAN_HALF_YEAR_119", ""); vi.stubEnv("WHOP_PLAN_GUARANTEE_TICKET_199", "");
+    stub("plan_synth_old_gt", {});
+    expect(await (await POST(treq("guarantee_ticket"))).json()).toMatchObject({ granted: true, amount_cents: 17900 });
+    expect(await conv()).toEqual([179]);
+  });
+
+  it("ledger path: the new 6 Monate plan shows 119", async () => {
+    stub("plan_synth_new_hy", {});
+    expect(await (await POST(treq("half_year"))).json()).toMatchObject({ granted: true, amount_cents: 11900 });
+    expect(await conv()).toEqual([119]);
+  });
+
+  it("ledger path: the new Ticket plan shows 199", async () => {
+    stub("plan_synth_new_gt", {});
+    expect(await (await POST(treq("guarantee_ticket"))).json()).toMatchObject({ granted: true, amount_cents: 19900 });
+    expect(await conv()).toEqual([199]);
+  });
+
+  it("ledger path: a captured amount wins, including a legacy price, and amount_after_fees is never used", async () => {
+    stub("plan_synth_new_hy", { final_amount: 27, amount_after_fees: 25.5 });
+    expect(await (await POST(treq("half_year"))).json()).toMatchObject({ granted: true, amount_cents: 2700 });
+    expect(await conv()).toEqual([27]);
+  });
+
+  it("ledger path: only a fee-adjusted field falls back to the plan price", async () => {
+    stub("plan_synth_new_hy", { amount_after_fees: 112 });
+    expect(await (await POST(treq("half_year"))).json()).toMatchObject({ granted: true, amount_cents: 11900 });
+  });
+
+  it("payment_events fallback path: plan price, and a captured amount, per plan", async () => {
+    const hits = (plan: string, pay: Record<string, unknown>) => {
+      h.owner = { tier: "free", role: "user", tier_expires_at: null, email: "synthetic@example.test" };
+      h.subs = [];
+      h.fallbackRows = [{ id: 901, event: "webhook_received", payment_id: "pay_syntheticc2", tier: null, amount_cents: 1, metadata: { event: "payment.succeeded", whop_event: "payment.succeeded" }, created_at: recent() }];
+      vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+        if (/\/payments\/pay_syntheticc2/.test(input)) return new Response(JSON.stringify({ id: "pay_syntheticc2", status: "paid", plan: { id: plan }, membership: { id: "mem_syntheticc2" }, currency: "eur", created_at: recent(), ...pay }), { status: 200 });
+        return new Response(JSON.stringify({ data: [], page_info: { end_cursor: null, has_next_page: false }, total_count: 0 }), { status: 200 });
+      }));
+    };
+    vi.stubEnv("WHOP_PLAN_HALF_YEAR_119", ""); vi.stubEnv("WHOP_PLAN_GUARANTEE_TICKET_199", "");
+    hits("plan_synth_old_hy", { final_amount: 100 });
+    expect(await (await POST(treq("half_year"))).json()).toMatchObject({ granted: true, amount_cents: 10000 });
+    h.calls.length = 0;
+    hits("plan_synth_old_gt", { amount_after_fees: 170 });
+    expect(await (await POST(treq("guarantee_ticket"))).json()).toMatchObject({ granted: true, amount_cents: 17900 });
+    vi.stubEnv("WHOP_PLAN_HALF_YEAR_119", "plan_synth_new_hy");
+    hits("plan_synth_new_hy", { final_amount: 27 });
+    expect(await (await POST(treq("half_year"))).json()).toMatchObject({ granted: true, amount_cents: 2700 });
+    vi.stubEnv("WHOP_PLAN_GUARANTEE_TICKET_199", "plan_synth_new_gt");
+    hits("plan_synth_new_gt", { final_amount: 199 });
+    expect(await (await POST(treq("guarantee_ticket"))).json()).toMatchObject({ granted: true, amount_cents: 19900 });
+    expect(await conv()).toEqual([100, 179, 27, 199]);
+  });
+});

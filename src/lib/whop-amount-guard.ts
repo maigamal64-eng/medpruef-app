@@ -78,6 +78,21 @@ export function chargedAmountCents(payment: unknown): number | null {
   return null;
 }
 
+/**
+ * a-new-prices-1207 (kr-3): what Whop captured for the payment, in cents, for
+ * the receipt's "Charged" line and the conversion value only. Gross fields
+ * only (final_amount, total, amount, subtotal): never amount_after_fees, a
+ * net figure that would show less than the buyer paid. null when none exists.
+ */
+export function capturedChargeCents(payment: unknown): number | null {
+  const d = payment && typeof payment === "object" ? (payment as Record<string, unknown>) : {};
+  for (const k of ["final_amount", "total", "amount", "subtotal"]) {
+    const n = num(d[k]);
+    if (n !== null) return Math.round(n * 100);
+  }
+  return null;
+}
+
 export interface AmountCheckInput {
   tier: string;
   /** What the buyer paid in cents (lowest Whop amount field), null when unreadable. */

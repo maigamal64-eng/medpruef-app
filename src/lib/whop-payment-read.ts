@@ -14,7 +14,7 @@ import { paidAmountCents } from "@/lib/mentor/credits/grant-payment";
 import { whopMembershipIdOrNull } from "@/lib/whop-ids";
 import { whopHeaders } from "@/lib/whop-api";
 import { WHOP_FETCH_TIMEOUT_MS } from "@/lib/whop-timeouts";
-import { chargedAmountCents } from "@/lib/whop-amount-guard";
+import { chargedAmountCents, capturedChargeCents } from "@/lib/whop-amount-guard";
 
 export type PaymentFetcher = (paymentId: string, apiKey: string) => Promise<unknown>;
 
@@ -29,6 +29,8 @@ export type PaymentGrantCheck =
       currency: string | null;
       /** Gross charge for the amount guard (chargedAmountCents), null when absent. */
       chargedCents: number | null;
+      /** Gross captured amount for display and conversion (capturedChargeCents), null when absent. */
+      capturedCents: number | null;
     }
   | {
       ok: false;
@@ -74,7 +76,7 @@ export function judgePaymentForGrant(
   const amountCents = paidAmountCents(p);
   if (amountCents === null || !(amountCents > 0)) return { ok: false, reason: "zero_amount" };
   const currency = typeof p.currency === "string" && p.currency.trim() !== "" ? p.currency.trim() : null;
-  return { ok: true, membershipId: whopMembershipIdOrNull(f.membershipId), amountCents, currency, chargedCents: chargedAmountCents(p) };
+  return { ok: true, membershipId: whopMembershipIdOrNull(f.membershipId), amountCents, currency, chargedCents: chargedAmountCents(p), capturedCents: capturedChargeCents(p) };
 }
 
 export async function checkWhopPaymentForGrant(args: {

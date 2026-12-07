@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { requireUser } from "@/lib/auth-guard";
 import { getServiceClient } from "@/lib/supabase";
-import { tierToWhopPlan, TIERS, paginateWhopLedger, whopPlanQuery, dedupeById, extractWhopPayment, looksRefunded } from "@/lib/whop";
+import { tierToWhopPlan, TIERS, displayChargedCents, paginateWhopLedger, whopPlanQuery, dedupeById, extractWhopPayment, looksRefunded } from "@/lib/whop";
 import { GRANTABLE_TIERS } from "@/lib/pricing-v2/offer";
 import { accessIsReverseTrialOnly } from "@/lib/pricing-v2/reverse-trial-server";
 import { extendOrInsertWhopSubscription, MEMBERSHIP_REQUIRED, reconcileUserTierPro, releaseWhopClaim } from "@/lib/whop-grant";
@@ -20,7 +20,7 @@ import { rewardReferrerOnFirstCharge } from "@/lib/referral-mentor-credits";
 import { mentorOpenForAccount } from "@/lib/mentor/access-account";
 import { afterResponse } from "@/lib/after-response";
 import { paidAmountCents } from "@/lib/mentor/credits/grant-payment";
-import { alertAmountMismatch, chargedAmountCents, decideAmountGuard, AMOUNT_MISMATCH_EVENT } from "@/lib/whop-amount-guard";
+import { alertAmountMismatch, chargedAmountCents, capturedChargeCents, decideAmountGuard, AMOUNT_MISMATCH_EVENT } from "@/lib/whop-amount-guard";
 import { PENDING_REVOKE_USER } from "@/lib/whop-pending-revoke";
 import { sendRedditConversion } from "@/lib/reddit-capi";
 
@@ -155,6 +155,8 @@ interface PlanPayment {
   currency: string | null;
   /** Gross charge for the amount guard (chargedAmountCents); null when absent. */
   chargedCents: number | null;
+  /** Gross captured amount for display and conversion only; null when absent. */
+  capturedCents: number | null;
 }
 
 function parsePayment(p: unknown): PlanPayment | null {
@@ -181,6 +183,7 @@ function parsePayment(p: unknown): PlanPayment | null {
     amountCents: paidAmountCents(d),
     currency: str(d.currency),
     chargedCents: chargedAmountCents(d),
+    capturedCents: capturedChargeCents(d),
   };
 }
 
@@ -348,11 +351,12 @@ export async function POST(req: NextRequest) {
           amountCents: resolved.amountCents ?? null,
           currency: resolved.currency ?? null,
           chargedCents: resolved.chargedCents ?? null,
+          capturedCents: resolved.capturedCents ?? null,
           membershipId: resolved.membershipId ?? null,
           source: resolved.source,
         });
         return NextResponse.json(
-          { ...granted, amount_cents: TIERS[tier]?.priceCents ?? null, tier },
+          { ...granted, amount_cents: displayChargedCents({ tier, planId, capturedCents: resolved.capturedCents, currency: resolved.currency }), tier },
           { status: 200 }
         );
       }
@@ -584,12 +588,13 @@ export async function POST(req: NextRequest) {
       await rewardReferrerOnFirstCharge(sb, { refereeId: userId, paymentId, amountCents: paidCents, via: "checkout_verify", referrerAdmitted: (id) => mentorOpenForAccount(sb, id) });
     });
 
-    if (tierDef?.priceCents != null && tierDef.priceCents > 0) {
+    const shownCents = displayChargedCents({ tier, planId, capturedCents: payment.capturedCents, currency: payment.currency });
+    if (shownCents != null && shownCents > 0) {
       void sendRedditConversion({
         trackingType: "Purchase",
         conversionId: paymentId,
         email: buyerEmail,
-        valueDecimal: tierDef.priceCents / 100,
+        valueDecimal: shownCents / 100,
         currency: "EUR",
         externalId: userId,
       });
@@ -599,7 +604,7 @@ export async function POST(req: NextRequest) {
       granted: true,
       tier,
       payment_ref: paymentId,
-      amount_cents: tierDef?.priceCents ?? null,
+      amount_cents: shownCents,
       tier_expires_at: grant.expiresAt,
     });
   } catch (err) {
@@ -610,7 +615,7 @@ export async function POST(req: NextRequest) {
 }
 
 type EmailResolution =
-  | { kind: "resolved_payment"; paymentId: string; eventRowId: number | null; amountCents?: number | null; currency?: string | null; chargedCents?: number | null; membershipId?: string | null; source: "checkout_verify_email" | "checkout_verify_fallback" }
+  | { kind: "resolved_payment"; paymentId: string; eventRowId: number | null; amountCents?: number | null; currency?: string | null; chargedCents?: number | null; capturedCents?: number | null; membershipId?: string | null; source: "checkout_verify_email" | "checkout_verify_fallback" }
   | { kind: "payment_unmatched"; paymentId: string | null; cause: string }
   | { kind: "membership_payment_pending" }
   | { kind: "none" };
@@ -676,7 +681,7 @@ async function resolveMembershipByEmailMatch(
               p.createdAtMs >= cutoff
           );
         if (payment) {
-          return { kind: "resolved_payment", paymentId: payment.id, eventRowId: null, amountCents: payment.amountCents, currency: payment.currency, chargedCents: payment.chargedCents, source: "checkout_verify_email" };
+          return { kind: "resolved_payment", paymentId: payment.id, eventRowId: null, amountCents: payment.amountCents, currency: payment.currency, chargedCents: payment.chargedCents, capturedCents: payment.capturedCents, source: "checkout_verify_email" };
         }
         if (payments.truncated) {
           Sentry.captureMessage(
@@ -769,6 +774,7 @@ async function resolveMembershipByEmailMatch(
             amountCents: check.amountCents,
             currency: check.currency,
             chargedCents: check.chargedCents,
+            capturedCents: check.capturedCents,
             membershipId: check.membershipId,
             source: "checkout_verify_fallback",
           };
@@ -897,6 +903,8 @@ async function grantFromPaymentEventRow(
     currency?: string | null;
     /** Gross charge Whop reports (amount guard, chargedAmountCents). */
     chargedCents?: number | null;
+    /** Gross captured amount (display and conversion value only). */
+    capturedCents?: number | null;
     /** Which resolution found the payment (amount guard alert). */
     source?: string;
   }
@@ -1085,12 +1093,13 @@ async function grantFromPaymentEventRow(
       ok: true,
     },
   });
-  if (tierDef?.priceCents != null && tierDef.priceCents > 0) {
+  const shownCents = displayChargedCents({ tier: args.tier, planId: args.planId, capturedCents: args.capturedCents, currency: args.currency });
+  if (shownCents != null && shownCents > 0) {
     void sendRedditConversion({
       trackingType: "Purchase",
       conversionId: args.paymentId,
       email: args.buyerEmail,
-      valueDecimal: tierDef.priceCents / 100,
+      valueDecimal: shownCents / 100,
       currency: "EUR",
       externalId: args.userId,
     });
