@@ -23,6 +23,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-lock-rebase-1208 (a-lock-dedupe-1119 rebased on main, plus the gap fix): real ship date.
+    date: "2026-12-08",
+    tag: "fix",
+    title: { de: "Zahlung nach Ablehnung oder Abbruch schneller erneut möglich", en: "Pay again sooner after a declined or abandoned payment" },
+    description: {
+      de: "Lehnt Ihre Bank die erste Zahlung ab, sind die Tarife auf der Preisseite sofort wieder frei. Haben Sie die Whop-Seite ohne Zahlung verlassen, sind sie nach 10 Minuten wieder frei, auch wenn Sie nicht zu MedPrüf zurückgekehrt sind. Bisher blieben sie bis zu 24 Stunden gesperrt. Ist eine Zahlung eingegangen oder noch in Bearbeitung, bleibt die Prüfung aktiv, damit Sie nicht doppelt zahlen.",
+      en: "If your bank declines your first payment, the plans on the pricing page are open again right away. If you left the Whop page without paying, they are open again after 10 minutes, even if you did not come back to MedPrüf. Until now they could stay locked for up to 24 hours. If a payment arrived or is still being processed, the check stays on so you do not pay twice.",
+    },
+  },
+  {
     // a-new-prices-1207: track-A sets the real date of the push when it ships.
     date: "2026-12-07",
     tag: "improvement",
