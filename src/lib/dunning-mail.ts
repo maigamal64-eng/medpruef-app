@@ -16,6 +16,20 @@ export function isFirstPurchaseDunning(input: { billingReason: string | null; us
   return (input.billingReason ?? "").toLowerCase() === "subscription_create" && (input.userTier ?? "free").toLowerCase() === "free";
 }
 
+/**
+ * a-lock-rebase-1208 (dunning a): a declined FIRST payment (Whop billing_reason subscription_create or
+ * one_time) of a learner on the free tier gets no dunning mail at all: there is no membership to manage and
+ * the learner is still retrying on /pricing (4b1afdf6 got 4 mails on 6 Dec). A decline with no billing
+ * reason keeps its mail (it may be a renewal of a learner whose tier already lapsed). The card-trial
+ * decline-help note is separate and unchanged. Free tier is the proxy for "no paid period now"; a lapsed
+ * payer buying a new plan also has no live membership to fix, so the same rule fits.
+ */
+export function isUnpaidFirstPurchaseDecline(input: { billingReason: string | null; userTier: string | null }): boolean {
+  if ((input.userTier ?? "free").toLowerCase() !== "free") return false;
+  const reason = (input.billingReason ?? "").toLowerCase();
+  return reason === "subscription_create" || reason === "one_time";
+}
+
 export function buildDunningMail(opts: {
   isDe: boolean;
   firstName: string | null;

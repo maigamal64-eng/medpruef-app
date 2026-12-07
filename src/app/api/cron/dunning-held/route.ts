@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
       .lte("payload->>hold_until", nowIso)
       .limit(MAX_PER_RUN);
     if (error) throw error;
-    const out = { due: (rows ?? []).length, sent: 0, skipped_paid: 0, expired: 0, failed: 0, deduped: 0 };
+    const out = { due: (rows ?? []).length, sent: 0, skipped_paid: 0, expired: 0, failed: 0, deduped: 0, skipped_first_purchase: 0 };
     for (const row of (rows ?? []) as Array<{ event_id: string; payload: Record<string, unknown> }>) {
       const paymentId = row.event_id.slice("recover:".length);
       const claimedAt = typeof row.payload.claimed_at === "string" ? row.payload.claimed_at : nowIso;
@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
         if (claimed) await markDunningClaim(sb, paymentId, "no_recipient", { reason: "held_no_user", nowIso });
         continue;
       }
-      const stop = async (reason: string, counter: "skipped_paid" | "expired") => {
+      const stop = async (reason: string, counter: "skipped_paid" | "expired" | "skipped_first_purchase") => {
         out[counter] += 1;
         await markDunningClaim(sb, paymentId, "no_recipient", { reason, nowIso });
         await sb.from("user_events").insert({ user_id: userId, event_type: "whop_dunning_email_skipped", event_data: { payment_id: paymentId, reason } });
@@ -81,6 +81,9 @@ export async function GET(req: NextRequest) {
       const isDe = !((u?.language_code as string | null) ?? "").toLowerCase().startsWith("en");
       const firstName = (u?.first_name as string | null) ?? null;
       const isDecline = claimed.held_kind === "decline_help";
+      // a-lock-rebase-1208 (dunning a): a first-purchase dunning claim held before the deploy is not mailed
+      // either (new ones are never held: the webhook records them as no_recipient first_purchase_no_mail).
+      if (!isDecline && claimed.first_purchase === true) { await stop("first_purchase_no_mail", "skipped_first_purchase"); continue; }
       if (isDecline) {
         // Same one-note-per-learner-per-day rule as the live path.
         const dayKey = declineHelpKey(userId);

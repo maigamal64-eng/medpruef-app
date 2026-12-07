@@ -193,12 +193,12 @@ describe("a-trial-decline-mail-1103", () => {
     expect(dunningRows("whop_decline_help_skipped")).toHaveLength(1);
   });
 
-  it("with a recovery_url a first purchase gets the first-purchase mail with that link (a-lock-dedupe-1119)", async () => {
+  it("a-lock-rebase-1208: with a recovery_url a free learner's first purchase gets no dunning mail (still retrying)", async () => {
     on();
-    await deliverV1("payment.failed", { ...failedCharge, recovery_url: "https://whop.com/recover/abc" });
-    const mail = h.sendZohoEmail.mock.calls[0][0] as { subject: string; htmlBody: string };
-    expect(mail.subject).toBe("Ihre MedPrüf-Zahlung wurde nicht abgeschlossen");
-    expect(mail.htmlBody).toContain("https://whop.com/recover/abc");
+    const res = await deliverV1("payment.failed", { ...failedCharge, recovery_url: "https://whop.com/recover/abc" });
+    expect(await res.json()).toMatchObject({ mail: "skipped_first_purchase" });
+    expect(h.sendZohoEmail).not.toHaveBeenCalled();
+    expect(dunningRows("whop_dunning_email_skipped")).toHaveLength(1);
   });
 
   it("a renewal (subscription_cycle) keeps the existing dunning mail", async () => {
@@ -211,16 +211,14 @@ describe("a-trial-decline-mail-1103", () => {
   it("a declined direct paid purchase (not the trial plan) never gets the trial copy", async () => {
     on();
     await deliverV1("payment.failed", { ...failedCharge, plan: { id: "plan_unknown_paid" } });
-    const mail = h.sendZohoEmail.mock.calls[0][0] as { subject: string; htmlBody: string };
-    // a-lock-dedupe-1119: a first purchase now gets the first-purchase copy, still never the trial copy.
-    expect(mail.subject).toBe("Ihre MedPrüf-Zahlung wurde nicht abgeschlossen");
-    expect(mail.htmlBody).not.toContain("Testphase");
+    // a-lock-rebase-1208: a free learner's first purchase gets no mail at all, so never the trial copy either.
+    expect(h.sendZohoEmail).not.toHaveBeenCalled();
   });
 
-  it("flag off: the existing mail, never the decline-help copy", async () => {
+  it("flag off: no decline-help copy, and (a-lock-rebase-1208) no dunning mail for a free learner's first purchase", async () => {
     await deliverV1("payment.failed", failedCharge);
-    const mail = h.sendZohoEmail.mock.calls[0][0] as { subject: string };
-    expect(mail.subject).toBe("Ihre MedPrüf-Zahlung wurde nicht abgeschlossen");
+    expect(h.sendZohoEmail).not.toHaveBeenCalled();
+    expect(claims.get("recover:pay_redacted40c16d8d")).toMatchObject({ mail: "no_recipient", mail_reason: "first_purchase_no_mail", mail_attempts: 0 });
   });
 
   it("a suppressed address gets nothing", async () => {
@@ -286,11 +284,12 @@ describe("a-trial-checkout-1104: first-purchase hold", () => {
     expect(h.logPaymentEvent.mock.calls.some((c2) => (c2[1] as { reason?: string }).reason === "card_declined")).toBe(true);
   });
 
-  it("flag on, a first charge on a paid plan (not the trial) is held as a plain dunning mail", async () => {
+  it("a-lock-rebase-1208: flag on, a free learner's first charge on a paid plan is not held and not mailed", async () => {
     hold();
     await deliverV1("payment.failed", { ...failedCharge, plan: { id: "plan_unknown_paid" } });
     expect(h.sendZohoEmail).not.toHaveBeenCalled();
-    expect(claimOf("pay_redacted40c16d8d")!.held_kind).toBe("dunning");
+    expect(claimOf("pay_redacted40c16d8d")).toMatchObject({ mail: "no_recipient", mail_reason: "first_purchase_no_mail" });
+    expect(dunningRows("whop_dunning_email_held")).toHaveLength(0);
   });
 
   it("flag on, a renewal keeps today's behaviour: mailed at once", async () => {
@@ -300,9 +299,9 @@ describe("a-trial-checkout-1104: first-purchase hold", () => {
     expect(claimOf("pay_redacted40c16d8d")!.mail).toBe("sent");
   });
 
-  it("flag off: first purchase mails at once as before", async () => {
+  it("a-lock-rebase-1208: flag off, a free learner's first purchase is not mailed either", async () => {
     await deliverV1("payment.failed", failedCharge);
-    expect(h.sendZohoEmail).toHaveBeenCalledTimes(1);
+    expect(h.sendZohoEmail).not.toHaveBeenCalled();
   });
 
   it("a redelivery of a held payment is a duplicate and sends nothing", async () => {
@@ -310,18 +309,27 @@ describe("a-trial-checkout-1104: first-purchase hold", () => {
     await deliverV1("payment.failed", failedCharge);
     await deliverV1("payment.failed", failedCharge);
     expect(h.sendZohoEmail).not.toHaveBeenCalled();
-    expect(claimOf("pay_redacted40c16d8d")!.mail).toBe("held");
+    // a-lock-rebase-1208: a free learner's first purchase is recorded no_recipient, never held.
+    expect(claimOf("pay_redacted40c16d8d")!.mail).toBe("no_recipient");
   });
 
   it("a held mail the cron could not send (not_sent) is retried at once on Whop's next delivery, not held again", async () => {
     hold();
-    await deliverV1("payment.failed", failedCharge);
+    await deliverV1("payment.failed", { ...failedCharge, billing_reason: "subscription_cycle" });
     claims.set("recover:pay_redacted40c16d8d", { ...claimOf("pay_redacted40c16d8d")!, mail: "not_sent", mail_attempts: 1, mail_reason: "auth_failed" });
-    const res = await deliverV1("payment.failed", failedCharge);
+    h.sendZohoEmail.mockClear();
+    const res = await deliverV1("payment.failed", { ...failedCharge, billing_reason: "subscription_cycle" });
     expect(res.status).toBe(200);
     expect(await res.json()).not.toMatchObject({ mail: "held" });
     expect(h.sendZohoEmail).toHaveBeenCalledTimes(1);
     expect(claimOf("pay_redacted40c16d8d")!.mail).toBe("sent");
+  });
+  it("a-lock-rebase-1208: a free learner's first-purchase claim left not_sent before the deploy is not retaken (no mail, duplicate)", async () => {
+    claims.set("recover:pay_redacted40c16d8d", { claimed_at: new Date().toISOString(), user_id: LEARNER, mail: "not_sent", mail_attempts: 1, mail_reason: "auth_failed" });
+    const res = await deliverV1("payment.failed", failedCharge);
+    expect(await res.json()).toMatchObject({ duplicate: true });
+    expect(h.sendZohoEmail).not.toHaveBeenCalled();
+    expect(claimOf("pay_redacted40c16d8d")!.mail).toBe("not_sent");
   });
 });
 

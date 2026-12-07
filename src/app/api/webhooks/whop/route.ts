@@ -40,7 +40,7 @@ import {
 } from "@/lib/whop-grant";
 import { sendUnlessSuppressed, type GuardedSendResult } from "@/lib/mail-suppression";
 import { buildDeclineHelpMail, declineHelpEnabled, declineHelpKey, firstPurchaseHoldEnabled, FIRST_PURCHASE_HOLD_MS, isDeclineHelpCase, isFirstPaymentDecline, isFirstPurchaseFailure } from "@/lib/decline-help-mail";
-import { buildDunningMail, isFirstPurchaseDunning } from "@/lib/dunning-mail";
+import { buildDunningMail, isFirstPurchaseDunning, isUnpaidFirstPurchaseDecline } from "@/lib/dunning-mail";
 import { CARD_DECLINED_REASON, firstPurchaseReleaseDecision, latestRedirectOfTier, paymentSignalAfter, type PaymentSignalRow } from "@/lib/checkout-pending";
 import { checkoutScopedSignals } from "@/lib/checkout-lock-server";
 import { classifyDunningSend, dunningClaimKey, markDunningClaim, retakeDunningClaim } from "@/lib/whop-dunning-claim";
@@ -2096,7 +2096,10 @@ async function handlePaymentRecovery(
   const isTrialPlan = isCardTrialTier(failedTier);
   const trialDeclined = isDeclineHelpCase({ enabled: true, recoveryUrl, billingReason, userTier, isTrialPlan });
   const declineHelp = isDeclineHelpCase({ enabled: declineHelpEnabled(), recoveryUrl, billingReason, userTier, isTrialPlan });
-  const holdFirst = hasRecipient && firstPurchaseHoldEnabled() && isFirstPurchaseFailure({ billingReason, userTier });
+  // a-lock-rebase-1208 (dunning a): no dunning mail for a declined first payment of a free learner
+  // (nothing to manage, still retrying); the card-trial decline-help note keeps its own path.
+  const skipFirstMail = hasRecipient && !declineHelp && isUnpaidFirstPurchaseDecline({ billingReason, userTier });
+  const holdFirst = hasRecipient && !skipFirstMail && firstPurchaseHoldEnabled() && isFirstPurchaseFailure({ billingReason, userTier });
   const holdUntilIso = new Date(Date.now() + FIRST_PURCHASE_HOLD_MS).toISOString();
   // a-lock-dedupe-1119: a first purchase of a learner who has not paid gets first-purchase copy
   // (nothing charged, retry from /pricing), not the renewal text; the held claim carries the flag.
@@ -2112,8 +2115,9 @@ async function handlePaymentRecovery(
           event,
           user_id: userId,
           membership_id: f.membershipId,
-          mail: hasRecipient ? (holdFirst ? "held" : "pending") : "no_recipient",
-          mail_attempts: hasRecipient ? 1 : 0,
+          mail: hasRecipient && !skipFirstMail ? (holdFirst ? "held" : "pending") : "no_recipient",
+          mail_attempts: hasRecipient && !skipFirstMail ? 1 : 0,
+          ...(skipFirstMail ? { mail_reason: "first_purchase_no_mail" } : {}),
           ...(holdFirst
             ? {
                 hold_until: holdUntilIso,
@@ -2132,7 +2136,7 @@ async function handlePaymentRecovery(
       .maybeSingle();
     if (claimErr) {
       if ((claimErr as { code?: string }).code === "23505") {
-        if (hasRecipient && (await retakeDunningClaim(sb, f.paymentId, new Date().toISOString()))) {
+        if (hasRecipient && !skipFirstMail && (await retakeDunningClaim(sb, f.paymentId, new Date().toISOString()))) {
           isMailRetry = true;
         } else {
           return NextResponse.json({ ok: true, duplicate: true });
@@ -2247,6 +2251,12 @@ async function handlePaymentRecovery(
       "warning"
     );
     return NextResponse.json({ ok: true, ignored: "unmapped_recovery_event" });
+  }
+
+  if (skipFirstMail) {
+    // Recorded once per failed payment (the claim is final, a redelivery is a duplicate).
+    await recordEvent(sb, userId, "whop_dunning_email_skipped", { event, payment_id: f.paymentId, reason: "first_purchase_no_mail" });
+    return NextResponse.json({ ok: true, handled: event, mail: "skipped_first_purchase" });
   }
 
   const isDe = !(languageCode ?? "").toLowerCase().startsWith("en");

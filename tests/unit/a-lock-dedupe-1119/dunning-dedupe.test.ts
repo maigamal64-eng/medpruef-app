@@ -16,9 +16,11 @@ let claims: Map<string, Record<string, unknown>>;
 let events: Array<{ event_type: string; event_data?: Record<string, unknown> }>;
 let dayClaimWriteFails: boolean;
 
+// a-lock-rebase-1208 (dunning a): a free learner's first-purchase claim is never held any more (no mail at
+// all); the held dunning claims left are a paid learner's first charge of a new plan, deduped per Vienna day.
 function held(id: string, extra: Record<string, unknown> = {}) {
   const now = Date.now();
-  claims.set(`recover:${id}`, { claimed_at: new Date(now - 31 * 60_000).toISOString(), hold_until: new Date(now - 60_000).toISOString(), mail: "held", mail_attempts: 1, user_id: USER, held_kind: "dunning", user_tier: "free", first_purchase: true, recovery_url: null, decline_code: "insufficient_funds", ...extra });
+  claims.set(`recover:${id}`, { claimed_at: new Date(now - 31 * 60_000).toISOString(), hold_until: new Date(now - 60_000).toISOString(), mail: "held", mail_attempts: 1, user_id: USER, held_kind: "dunning", user_tier: "pro", first_purchase: false, recovery_url: null, decline_code: "insufficient_funds", ...extra });
 }
 
 function handler(c: FakeCall): FakeResult | undefined {
@@ -119,11 +121,14 @@ describe("dunning-held: one first-purchase mail per learner per Vienna day", () 
     expect(h.send).not.toHaveBeenCalled();
     expect(claims.get("recover:pay_1")!.mail).toBe("held");
   });
-  it("sends the first-purchase copy for a first_purchase hold and the renewal copy for an old hold without the flag", async () => {
-    held("pay_1"); await call();
-    expect((h.send.mock.calls[0][0] as { htmlBody: string }).htmlBody).toContain("utm_campaign=dunning_first");
-    expect((h.send.mock.calls[0][0] as { htmlBody: string }).htmlBody).not.toMatch(/whop/i);
-    h.send.mockClear(); claims.clear();
+  it("a-lock-rebase-1208: a first_purchase hold from before the deploy is not mailed; a hold without the flag gets the renewal copy", async () => {
+    held("pay_1", { first_purchase: true, user_tier: "free" });
+    const res = await call();
+    expect(res).toMatchObject({ sent: 0, skipped_first_purchase: 1 });
+    expect(h.send).not.toHaveBeenCalled();
+    expect(claims.get("recover:pay_1")).toMatchObject({ mail: "no_recipient", mail_reason: "first_purchase_no_mail" });
+    expect(events.filter((e) => e.event_type === "whop_dunning_email_skipped")).toHaveLength(1);
+    claims.clear();
     vi.setSystemTime(new Date("2026-11-21T12:00:00Z"));
     held("pay_9", { first_purchase: undefined }); await call();
     expect((h.send.mock.calls[0][0] as { subject: string }).subject).toBe("Aktion erforderlich: Ihre MedPrüf-Zahlung");
