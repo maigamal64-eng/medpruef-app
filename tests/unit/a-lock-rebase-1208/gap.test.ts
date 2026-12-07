@@ -80,6 +80,24 @@ describe("status route", () => {
     expect((await call()).pending).toBeNull();
     expect(h.calls.flat().filter((c) => (c as FakeCall).op !== "select")).toHaveLength(0);
   });
+  it("review M2: a released redirect younger than 24 h is reported as released (quiet verify line, buttons free)", async () => {
+    ledger = [redirect(11, "first_3mo_27")];
+    const body = await call();
+    expect(body.pending).toBeNull();
+    expect(body.released).toMatchObject({ tier: "first_3mo_27", reference: "ch_1", expired: false });
+  });
+  it("review M2: past 24 h nothing is reported any more", async () => {
+    ledger = [redirect(25 * 60, "first_3mo_27")];
+    const body = await call();
+    expect(body.pending).toBeNull();
+    expect(body.released).toBeNull();
+  });
+  it("review M2: a declined first purchase is not reported as released (the decline row releases, nothing to check)", async () => {
+    ledger = [redirect(20), { event: "checkout_failed", created_at: ago(19), tier: "flex_month", reason: "card_declined", metadata: {} }];
+    const body = await call();
+    expect(body.pending).toBeNull();
+    expect(body.released).toBeNull();
+  });
   it("a payment captured for the checkout but not mapped to the learner keeps it pending", async () => {
     ledger = [redirect(40)];
     scoped = [hook("payment.succeeded", 35)];

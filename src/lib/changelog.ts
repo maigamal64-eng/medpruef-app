@@ -28,8 +28,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     tag: "fix",
     title: { de: "Zahlung nach Ablehnung oder Abbruch schneller erneut möglich", en: "Pay again sooner after a declined or abandoned payment" },
     description: {
-      de: "Lehnt Ihre Bank die erste Zahlung ab, sind die Tarife auf der Preisseite sofort wieder frei. Haben Sie die Whop-Seite ohne Zahlung verlassen, sind sie nach 10 Minuten wieder frei, auch wenn Sie nicht zu MedPrüf zurückgekehrt sind. Bisher blieben sie bis zu 24 Stunden gesperrt. Ist eine Zahlung eingegangen oder noch in Bearbeitung, bleibt die Prüfung aktiv, damit Sie nicht doppelt zahlen.",
-      en: "If your bank declines your first payment, the plans on the pricing page are open again right away. If you left the Whop page without paying, they are open again after 10 minutes, even if you did not come back to MedPrüf. Until now they could stay locked for up to 24 hours. If a payment arrived or is still being processed, the check stays on so you do not pay twice.",
+      de: "Lehnt Ihre Bank die erste Zahlung ab, sind die Tarife auf der Preisseite sofort wieder frei. Haben Sie die Whop-Seite ohne Zahlung verlassen, sind sie nach 10 Minuten wieder frei, auch wenn Sie nicht zu MedPrüf zurückgekehrt sind. Bisher blieben sie bis zu 24 Stunden gesperrt. Sehen wir zu diesem Kauf bereits eine Zahlung, bleibt die Sperre bis zu 24 Stunden, damit Sie nicht doppelt zahlen. Haben Sie bezahlt und noch keinen Zugang, können Sie Ihre Zahlung weiterhin über die Schaltfläche zum Prüfen kontrollieren.",
+      en: "If your bank declines your first payment, the plans on the pricing page are open again right away. If you left the Whop page without paying, they are open again after 10 minutes, even if you did not come back to MedPrüf. Until now they could stay locked for up to 24 hours. If we already see a payment for this purchase, the lock stays for up to 24 hours so you do not pay twice. If you paid and have no access yet, you can still check your payment with the check button.",
     },
   },
   {
