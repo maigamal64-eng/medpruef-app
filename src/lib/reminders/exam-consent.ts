@@ -8,6 +8,7 @@ import { sendUnlessSuppressed } from "@/lib/mail-suppression";
 import { checkRateLimit, callerIdentity, rateKey } from "@/lib/rate-limit";
 import { assertDb, CONFIRMATION_COOLDOWN_MS, enabled, noStore, SITE } from "./common";
 import { renderReminderConfirmation } from "@/lib/email/reminder-confirm-template";
+import { provenDestination } from "./study-consent";
 import { confirmFormPage, linkLang, readConfirmForm, resultPage } from "./link-page";
 import { normalizeEmail, signReminderToken, unsubscribeCredential, verifyReminderToken } from "./tokens";
 
@@ -27,9 +28,11 @@ export async function subscribeExamReminder(req: NextRequest) {
     const userId = resolveOptionalUser(req);
     let linkedUserId: string | null = null;
     if (userId) {
-      const user = await db.from("users").select("id").eq("id", userId).maybeSingle();
+      const user = await db.from("users").select("id,email,email_status,email_verified_at").eq("id", userId).maybeSingle();
       assertDb(user.error);
-      if (user.data) linkedUserId = userId;
+      // a-reminder-claim-fix-1206: a new row is owned by the session only for
+      // its own, mailbox-proven address; any other address stays ownerless.
+      if (user.data && provenDestination(user.data) === email) linkedUserId = userId;
     }
     const source = typeof body?.source === "string" ? body.source.trim().slice(0, 40) : "landing";
     // The open signup form keeps its b19 gate: no confirmation mail while the

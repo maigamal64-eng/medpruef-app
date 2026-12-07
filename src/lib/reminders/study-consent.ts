@@ -12,6 +12,17 @@ type EmailOwner = { email?: string | null; email_status?: string | null };
 export function deliverableDestination(owner: EmailOwner | null): string | null {
   return owner?.email && owner.email_status !== "bounced" ? normalizeEmail(owner.email) : null;
 }
+/**
+ * a-reminder-claim-fix-1206: the destination for anything that hands an
+ * existing subscription row to an account. Needs mailbox proof, not just a
+ * deliverable address: users.email_verified_at is written only by the signed
+ * confirm-email link and the link-email verify (provenEmailFields) and cleared
+ * on an address change. email_status alone is not proof (it can read 'valid'
+ * without a confirmation).
+ */
+export function provenDestination(owner: (EmailOwner & { email_verified_at?: string | null }) | null): string | null {
+  return owner?.email_verified_at ? deliverableDestination(owner) : null;
+}
 export async function requestStudyConsent(db: ReminderDb, userId: string, hour = 9) {
   const owner = await db.from("users").select("email,email_status,language_code").eq("id", userId).maybeSingle();
   assertDb(owner.error);

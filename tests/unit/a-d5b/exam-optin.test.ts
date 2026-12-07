@@ -18,7 +18,7 @@ const SECRET = "[secret]";
 const token = "00000000-0000-4000-8000-000000000001";
 const accountEmail = "learner@example.invalid";
 const now = new Date("2026-11-05T09:00:00Z");
-const owner = { email: "  Learner@Example.invalid ", email_status: "valid", language_code: "de", active_exam: "kenntnispruefung" };
+const owner = { email: "  Learner@Example.invalid ", email_status: "valid", email_verified_at: "2026-10-01T00:00:00Z", language_code: "de", active_exam: "kenntnispruefung" };
 const pendingRow = { id: 7, exam_type: "kenntnispruefung", confirmation_token: token, confirmed: false, consent_email: null, consent_version: null, consent_confirmed_at: null, unsubscribed_at: null, confirmation_sent_at: null };
 
 interface World { owner?: Record<string, unknown> | null; row?: Record<string, unknown> | null; rows?: Record<string, unknown>[]; recent?: boolean; claim?: boolean; suppressed?: boolean }
@@ -135,6 +135,41 @@ describe("in-app opt-in (option A: confirmation decoupled from the dated sender)
     expect(claim?.payload).toEqual({ user_id: me() });
     expect(claim?.filters).toContainEqual({ kind: "is", column: "user_id", value: null });
     expect(h.send.mock.calls[0][0].to).toBe(accountEmail);
+  });
+  it("an unproven account never claims a null-owned or foreign unconsented row (a-reminder-claim-fix-1206)", async () => {
+    for (const unproven of [{ email_verified_at: null }, { email_verified_at: null, email_status: "unverified" }, { email_verified_at: undefined }]) {
+      for (const holder of [null, "someone-else"]) {
+        const { calls } = world({ owner: { ...owner, ...unproven }, row: { ...pendingRow, user_id: holder } });
+        const res = await POST(req("POST"));
+        expect(res.status).toBe(409); expect(await res.json()).toEqual({ error: "managed_elsewhere" });
+        expect(calls.filter((c) => c.op !== "select")).toEqual([]);
+        expect(h.send).not.toHaveBeenCalled();
+      }
+    }
+  });
+  it("a proven account claims a foreign-owned unconsented row with a compare-and-set on the old owner", async () => {
+    const { calls } = world({ row: { ...pendingRow, user_id: "someone-else" } });
+    expect((await POST(req("POST"))).status).toBe(200);
+    const claim = calls.find((c) => c.op === "update" && (c.payload as Record<string, unknown>).user_id !== undefined);
+    expect(claim?.payload).toEqual({ user_id: me() });
+    expect(claim?.filters).toContainEqual({ kind: "eq", column: "user_id", value: "someone-else" });
+  });
+  it("an active row owned elsewhere stays managed_elsewhere for a proven and an unproven account", async () => {
+    for (const proof of [{}, { email_verified_at: null }]) {
+      const { calls } = world({ owner: { ...owner, ...proof }, row: { ...pendingRow, user_id: "someone-else", confirmed: true, consent_version: 1, consent_email: accountEmail } });
+      const res = await POST(req("POST"));
+      expect(res.status).toBe(409); expect(await res.json()).toEqual({ error: "managed_elsewhere" });
+      expect(calls.filter((c) => c.op !== "select")).toEqual([]);
+    }
+  });
+  it("an unproven account still opts in its own new row and its own existing row", async () => {
+    const unproven = { ...owner, email_verified_at: null };
+    const fresh = world({ owner: unproven });
+    expect((await POST(req("POST"))).status).toBe(200);
+    expect(fresh.calls.find((c) => c.op === "insert")?.payload).toMatchObject({ user_id: me() });
+    const own = world({ owner: unproven, row: pendingRow });
+    expect((await POST(req("POST"))).status).toBe(200);
+    expect(own.calls.some((c) => c.op === "update" && (c.payload as Record<string, unknown>).user_id !== undefined)).toBe(false);
   });
   it("a withheld confirmation frees the slot so the card never shows a dead pending link", async () => {
     const { calls } = world({ suppressed: true });
@@ -260,5 +295,23 @@ describe("pure rules", () => {
       if (lang === "de") for (const s of strings) expect(s).not.toMatch(/\b(du|dich|dir|dein|deine)\b/i);
     }
     expect(examReminderCopy("ru")).toBe(examReminderCopy("en"));
+  });
+});
+
+describe("open signup form never hands an address to an account that does not prove it (a-reminder-claim-fix-1206)", () => {
+  const post = (email: string) => subscribeExamReminder(new NextRequest("https://medpruf.com/api/reminders", { method: "POST", body: JSON.stringify({ email, exam_type: "all" }) }));
+  const linked = async (account: Record<string, unknown> | null, email: string) => {
+    h.optional.mockReturnValue("session-user");
+    const { calls } = world({ owner: account });
+    expect((await post(email)).status).toBe(200);
+    return calls.find((c) => c.table === "exam_reminders" && c.op === "insert")?.payload as { user_id: string | null };
+  };
+  it("links a proven account only to its own address", async () => {
+    expect((await linked(owner, accountEmail)).user_id).toBe("session-user");
+    expect((await linked(owner, "stranger@example.invalid")).user_id).toBeNull();
+  });
+  it("leaves the row ownerless for an unproven account or an unknown session", async () => {
+    expect((await linked({ ...owner, email_verified_at: null }, accountEmail)).user_id).toBeNull();
+    expect((await linked(null, accountEmail)).user_id).toBeNull();
   });
 });

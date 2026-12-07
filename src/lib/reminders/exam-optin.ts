@@ -13,7 +13,7 @@ import { OFFICIAL_KEYS_BY_BANK, asPuypExamType, type PuypExamType } from "@/lib/
 import { isUiLanguage, renderLang } from "@/lib/language-model";
 import { assertDb, type ReminderDb } from "./common";
 import { examConsentActive, subscribeExamAddress, type ConfirmationMail } from "./exam-consent";
-import { deliverableDestination } from "./study-consent";
+import { deliverableDestination, provenDestination } from "./study-consent";
 
 /** The signed confirm link lives 24 hours (signReminderToken), so a pending state does too. */
 export const CONFIRM_LINK_MS = 24 * 60 * 60_000;
@@ -40,11 +40,11 @@ export function reminderBankFor(activeExam: unknown): PuypExamType | null {
   return OFFICIAL_KEYS_BY_BANK[bank].some((key) => key !== "stichprobentest") ? bank : null;
 }
 
-type Owner = { email?: string | null; email_status?: string | null; language_code?: string | null; active_exam?: string | null };
+type Owner = { email?: string | null; email_status?: string | null; email_verified_at?: string | null; language_code?: string | null; active_exam?: string | null };
 type Row = { exam_type: string; confirmed: unknown; unsubscribed_at: unknown; consent_version: unknown; consent_email: unknown; confirmation_sent_at: unknown };
 
 async function loadOwner(db: ReminderDb, userId: string): Promise<Owner | null> {
-  const owner = await db.from("users").select("email,email_status,language_code,active_exam").eq("id", userId).maybeSingle();
+  const owner = await db.from("users").select("email,email_status,email_verified_at,language_code,active_exam").eq("id", userId).maybeSingle();
   assertDb(owner.error);
   return owner.data as Owner | null;
 }
@@ -106,9 +106,13 @@ export async function startExamOptIn(db: ReminderDb, userId: string, now = Date.
   const row = existing.data as { id: number; user_id: string | null; confirmed: unknown; unsubscribed_at: unknown; consent_version: unknown; consent_email: unknown } | null;
   if (row && row.user_id !== userId) {
     // An active subscription this account does not own stays with its link
-    // (its mails carry the opt-out). A row without consent may be taken over:
-    // the confirmation only ever reaches the address itself.
+    // (its mails carry the opt-out). A row without consent may be taken over by a
+    // proven account: the confirmation only ever reaches the address itself.
     if (examConsentActive(row, email)) return { ok: false, reason: "managed_elsewhere" };
+    // a-reminder-claim-fix-1206: only a mailbox-proven account may take a row it
+    // did not create. An unproven sign-up with someone else's address gets the
+    // same answer as an active row and changes nothing (no claim, no mail).
+    if (!provenDestination(owner)) return { ok: false, reason: "managed_elsewhere" };
     let claim = db.from("exam_reminders").update({ user_id: userId }).eq("id", row.id);
     claim = row.user_id === null ? claim.is("user_id", null) : claim.eq("user_id", row.user_id);
     const claimed = await claim.select("id").maybeSingle();
