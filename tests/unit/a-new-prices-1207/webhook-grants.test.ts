@@ -107,6 +107,11 @@ describe("old plan ids still grant, with no amount-mismatch event", () => {
     expect(inserted().tier).toBe("half_year");
     expect(mismatchRows()).toHaveLength(0);
     (globalThis as { __fakeCalls?: unknown[][] }).__fakeCalls = [];
+    // 80 percent of the offer's own price: held if it were checked against 119.
+    res = await deliver(payment("pay_OFFER_H80", { medpruef_user_id: USER, tier: "half_year" }, "plan_YJ2Oat856QCC4", 80));
+    expect((await res.json()).activated).toBe(true);
+    expect(mismatchRows()).toHaveLength(0);
+    (globalThis as { __fakeCalls?: unknown[][] }).__fakeCalls = [];
     res = await deliver(payment("pay_OFFER_T", { medpruef_user_id: USER, tier: "guarantee_ticket" }, "plan_znhiLWEaEp8mt", 179));
     expect((await res.json()).activated).toBe(true);
     expect(inserted().tier).toBe("guarantee_ticket");
