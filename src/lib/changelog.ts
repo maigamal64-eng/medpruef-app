@@ -24,7 +24,7 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     // a-new-prices-1207: track-A sets the real date of the push when it ships.
-    date: "2026-12-09",
+    date: "2026-12-07",
     tag: "improvement",
     title: { de: "Garantie-Ticket: neuer Preis für neue Käufe", en: "Guarantee Ticket: new price for new purchases" },
     description: {
