@@ -82,8 +82,9 @@ export async function GET(req: NextRequest) {
       const isDe = !((u?.language_code as string | null) ?? "").toLowerCase().startsWith("en");
       const firstName = (u?.first_name as string | null) ?? null;
       const isDecline = claimed.held_kind === "decline_help";
-      // a-lock-rebase-1208 (dunning a): a first-purchase dunning claim held before the deploy is not mailed
-      // either (new ones are never held: the webhook records them as no_recipient first_purchase_no_mail).
+      // a-lock-rebase-1208 (dunning a), defensive: a dunning hold that carries first_purchase is not mailed. With
+      // this rule live the webhook never holds one (it records no_recipient first_purchase_no_mail first); holds
+      // written before the deploy carry no first_purchase field (main never wrote it) and keep their mail.
       if (!isDecline && claimed.first_purchase === true) { await stop("first_purchase_no_mail", "skipped_first_purchase"); continue; }
       if (isDecline) {
         // Same one-note-per-learner-per-day rule as the live path.
