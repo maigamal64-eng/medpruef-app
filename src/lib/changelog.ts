@@ -277,9 +277,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    // a-c1-stp-card-1119 (C1): STP_DEADLINE_CARD_ENABLED on since 25 Nov 2026 02:42 Cairo; text a-push-train-1129/c1.json (Steward PASS sha256 3252c065), retagged 30 Nov.
+    // a-c1-stp-card-1119 (C1): STP_DEADLINE_CARD_ENABLED on 25 Nov 2026 02:42 Cairo, switched off 7 Dec (full read: 0 C1 checkout clicks in 13 days); back to admin; text a-push-train-1129/c1.json (Steward PASS sha256 3252c065).
     date: "2026-11-25",
-    tag: "feature",
+    tag: "admin",
     title: {
       de: "Startseite: beide veröffentlichten Fristen des Stichprobentests",
       en: "Home: both published Stichprobentest deadlines",
