@@ -197,7 +197,7 @@ export const TIERS = {
   },
   half_year: {
     id: "half_year",
-    price_cents: 10000,
+    price_cents: 11900,
     duration_months: 6,
     puyp_eligible: false,
     available: true,
@@ -208,7 +208,7 @@ export const TIERS = {
   // (src/lib/pricing-v2/ticket.ts), never the 70 % PUYP flow.
   guarantee_ticket: {
     id: "guarantee_ticket",
-    price_cents: 17900,
+    price_cents: 19900,
     duration_months: 12,
     puyp_eligible: false,
     available: true,

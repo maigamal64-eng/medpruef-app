@@ -21,7 +21,7 @@ afterEach(() => {
 
 describe("offer: prices, tiers and the flag", () => {
   it("the four v2 prices and maximum grants come from TIERS, both ledgers agree, none is PUYP", () => {
-    expect([TIERS.flex_month.price_cents, TIERS.sitting_pass.price_cents, TIERS.half_year.price_cents, TIERS.guarantee_ticket.price_cents]).toEqual([2400, 5900, 10000, 17900]);
+    expect([TIERS.flex_month.price_cents, TIERS.sitting_pass.price_cents, TIERS.half_year.price_cents, TIERS.guarantee_ticket.price_cents]).toEqual([2400, 5900, 11900, 19900]);
     for (const t of V2_TIERS) {
       expect(NP_TIERS[t].priceCents).toBe(TIERS[t].price_cents);
       expect(NP_TIERS[t].durationMonths).toBe(TIERS[t].duration_months);
@@ -68,16 +68,18 @@ describe("offer: prices, tiers and the flag", () => {
     expect(recommendTier(at(59), NOW)).toBe("flex_month");
     expect(recommendTier(at(60), NOW)).toBe("sitting_pass");
     expect(recommendTier(at(91), NOW)).toBe("sitting_pass");
-    // Past the pass's 3 months: four monthly charges (96) beat 6 months (100).
+    // Past the pass's 3 months: four monthly charges (96) beat 6 months (119).
     expect(recommendTier(at(92), NOW)).toBe("flex_month");
     expect(recommendTier(at(120), NOW)).toBe("half_year");
     expect(recommendTier(at(179), NOW)).toBe("half_year");
     // The 180-day renewal lands before the sitting: without the guard it is a
-    // second charge (200), so seven monthly charges (168) are cheaper ...
+    // second charge (238), so seven monthly charges (168) are cheaper ...
     expect(recommendTier(at(180), NOW)).toBe("flex_month");
     // ... with the guard running it does not charge.
     expect(recommendTier(at(180), NOW, { guard: true })).toBe("half_year");
-    expect(recommendTier(at(211), NOW)).toBe("guarantee_ticket");
+    // a-new-prices-1207: eight monthly charges (192) still beat the ticket (199).
+    expect(recommendTier(at(211), NOW)).toBe("flex_month");
+    expect(recommendTier(at(240), NOW)).toBe("guarantee_ticket");
   });
 });
 

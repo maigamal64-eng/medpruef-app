@@ -41,7 +41,7 @@ describe("golden trial cases follow the flip truth", () => {
   it("card cases grade 24 EUR after the trial and never the Telegram trial", () => {
     for (const c of trialCases.filter(isCardCase)) {
       expect([...(c.expect.must_eur ?? []), ...(c.expect.allow_eur ?? [])], c.id).toContain(24);
-      for (const n of [...(c.expect.must_eur ?? []), ...(c.expect.allow_eur ?? [])]) expect([0, 24, 59, 100, 179], c.id).toContain(n);
+      for (const n of [...(c.expect.must_eur ?? []), ...(c.expect.allow_eur ?? [])]) expect([0, 24, 59, 119, 199], c.id).toContain(n);
       expect(c.expect.forbid_terms ?? [], c.id).toContain("Telegram");
     }
   });

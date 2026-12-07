@@ -852,7 +852,7 @@ async function amountHeld(
   sb: ReturnType<typeof getServiceClient>,
   a: { paymentId: string; userId: string; buyerEmail: string | null; tier: string; planId: string; paidCents: number | null; currency: string | null; source: string },
 ): Promise<boolean> {
-  const decision = decideAmountGuard({ tier: a.tier, paidCents: a.paidCents, currency: a.currency });
+  const decision = decideAmountGuard({ tier: a.tier, planId: a.planId, paidCents: a.paidCents, currency: a.currency });
   if (!decision.mismatch) return false;
   const held = decision.action === "hold";
   const { alerted } = await alertAmountMismatch(sb, {

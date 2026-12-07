@@ -35,7 +35,7 @@
 import { whopMoneyMajor } from "@/lib/whop-api";
 import * as Sentry from "@sentry/nextjs";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { TIERS } from "@/lib/whop";
+import { expectedPlanPriceCents } from "@/lib/whop";
 import { amountProblem, MIN_PAID_RATIO } from "@/lib/mentor/credits/grant-payment";
 import { PENDING_REVOKE_USER } from "@/lib/whop-pending-revoke";
 
@@ -84,6 +84,8 @@ export interface AmountCheckInput {
   paidCents: number | null;
   /** ISO currency as Whop reported it; null or empty = not reported (tolerated, the plan pins EUR). */
   currency: string | null;
+  /** Whop plan id of the payment, when known: the expected amount is per plan id (a-new-prices-1207). */
+  planId?: string | null;
   /** The EUR 0 start of the card trial: never checked. */
   trialStart?: boolean;
 }
@@ -95,7 +97,7 @@ export type AmountCheck =
 /** Pure rule: may this Pro payment grant its tier? */
 export function checkProPaymentAmount(input: AmountCheckInput): AmountCheck {
   if (input.trialStart) return { ok: true };
-  const price = TIERS[input.tier]?.priceCents ?? null;
+  const price = expectedPlanPriceCents(input.tier, input.planId);
   const currency = input.currency && input.currency.trim() !== "" ? input.currency.trim() : null;
   const problem = amountProblem(input.paidCents, currency, price);
   if (!problem) return { ok: true };

@@ -37,7 +37,7 @@ export const ONE_TIME_TIERS: ReadonlySet<string> = new Set(["sitting_pass", "gua
 const ONE_TIME_WHOP_PLAN_IDS: ReadonlySet<string> = new Set([
   "plan_redacted324decbc", "plan_redacted07253e20", "plan_redacted8dbd8718",
   // Offer v2 one-time plans (a-pricing-v2), env-driven like the renewing ones.
-  ...envPlanIds(["WHOP_PLAN_SITTING_PASS", "WHOP_PLAN_GUARANTEE_TICKET"]),
+  ...envPlanIds(["WHOP_PLAN_SITTING_PASS", "WHOP_PLAN_GUARANTEE_TICKET", "WHOP_PLAN_GUARANTEE_TICKET_199"]),
 ]);
 
 export type BillingCadence = "auto_renews" | "one_time" | "unknown";

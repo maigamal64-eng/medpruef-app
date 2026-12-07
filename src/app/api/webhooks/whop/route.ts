@@ -750,7 +750,7 @@ export async function POST(req: NextRequest) {
     // sends one: a EUR 0 trial-plan RENEWAL (100 percent coupon) is checked.
     const billingReason = str(rec(data).billing_reason);
     const guardTrialStart = isTrialStart && (!billingReason || billingReason === "subscription_create");
-    const amountGuard = decideAmountGuard({ tier, paidCents, currency: rawCurrency, trialStart: guardTrialStart });
+    const amountGuard = decideAmountGuard({ tier, planId: f.planId, paidCents, currency: rawCurrency, trialStart: guardTrialStart });
     if (amountGuard.mismatch) {
       await alertAmountMismatch(sb, {
         paymentId: f.paymentId, userId, tier, planId: f.planId, paidCents, currency: rawCurrency,

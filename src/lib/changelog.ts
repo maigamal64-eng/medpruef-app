@@ -23,6 +23,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-new-prices-1207: track-A sets the real date of the push when it ships.
+    date: "2026-12-09",
+    tag: "improvement",
+    title: { de: "Garantie-Ticket: neuer Preis für neue Käufe", en: "Guarantee Ticket: new price for new purchases" },
+    description: {
+      de: "Das Garantie-Ticket kostet bei neuen Käufen 199 € einmalig für 12 Monate. Bereits gekaufte Tickets und ihre Verlängerungsjahre bleiben unverändert.",
+      en: "The Guarantee Ticket costs 199 € once for 12 months for new purchases. Tickets already bought and their renewal years stay unchanged.",
+    },
+  },
+  {
     date: "2026-12-04",
     tag: "admin",
     title: { de: "Fristenerinnerung: abgelaufenes Startdatum entfernt", en: "Deadline reminder copy: past start date removed" },

@@ -261,7 +261,7 @@ export const TIERS: Record<string, TierDefinition> = {
   },
   half_year: {
     id: "half_year",
-    priceCents: 10000,
+    priceCents: 11900,
     currency: "EUR",
     durationMonths: 6,
     humanName: "6 months (renews until your exam date has passed)",
@@ -272,7 +272,7 @@ export const TIERS: Record<string, TierDefinition> = {
   },
   guarantee_ticket: {
     id: "guarantee_ticket",
-    priceCents: 17900,
+    priceCents: 19900,
     currency: "EUR",
     durationMonths: 12,
     humanName: "Guarantee Ticket (12 months, Mentor included)",

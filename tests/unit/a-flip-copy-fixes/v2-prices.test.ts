@@ -128,7 +128,7 @@ describe("blog safety-net paragraph", () => {
     process.env[V2] = "true";
     for (const lang of ["de", "en"] as const) {
       const line = safetyNetLine(lang)!;
-      expect(line).toMatch(/Garantie-Ticket kostet 179|Guarantee Ticket costs 179/);
+      expect(line).toMatch(/Garantie-Ticket kostet 199|Guarantee Ticket costs 199/);
       expect(line).toMatch(/24(\.00)? €/);
       expect(line).not.toMatch(/129|\b19\b/);
     }

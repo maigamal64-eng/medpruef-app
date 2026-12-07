@@ -99,19 +99,19 @@ describe("flag on: the audit strings, byte for byte", () => {
     v2();
     for (const lang of ["de", "en"] as const) {
       const off = faqPaymentPlans(lang, false);
-      expect(off).not.toMatch(/6-Monats|6-month|100 €/);
-      expect(off).toMatch(/24 €/); expect(off).toMatch(/59 €/); expect(off).toMatch(/179 €/);
-      expect(faqPaymentPlans(lang, true)).toMatch(/100 €/);
+      expect(off).not.toMatch(/6-Monats|6-month|119 €/);
+      expect(off).toMatch(/24 €/); expect(off).toMatch(/59 €/); expect(off).toMatch(/199 €/);
+      expect(faqPaymentPlans(lang, true)).toMatch(/119 €/);
       const terms = billingSurfaceText(lang === "de" ? "surface_31" : "surface_32", lang, { halfYear: false });
-      expect(terms).not.toMatch(/6-Monats|6-month|100 €|Beide Abos|Both subscriptions/);
+      expect(terms).not.toMatch(/6-Monats|6-month|119 €|Beide Abos|Both subscriptions/);
       expect(terms).not.toMatch(/\{\w+\}/);
       expect(terms).not.toMatch(EM);
-      expect(billingSurfaceText(lang === "de" ? "surface_31" : "surface_32", lang, { halfYear: true })).toMatch(/100 €/);
+      expect(billingSurfaceText(lang === "de" ? "surface_31" : "surface_32", lang, { halfYear: true })).toMatch(/119 €/);
     }
     // Default reads the server env: not ready today, ready once the flags are live.
     expect(billingSurfaceText("surface_27", "de")).not.toMatch(/6-Monats/);
     halfYearLive();
-    expect(billingSurfaceText("surface_27", "de")).toMatch(/6-Monats-Tarif \(100 €/);
+    expect(billingSurfaceText("surface_27", "de")).toMatch(/6-Monats-Tarif \(119 €/);
   });
   it("item 7: exam-result points at the Guarantee Ticket; a ticket holder is sent to the renewal page", () => {
     v2();
@@ -144,7 +144,7 @@ describe("flag on: the audit strings, byte for byte", () => {
     expect(pharma).toContain("Garantie-Ticket: Auf Nachweis eines nicht bestandenen Ergebnisses oder einer Anmeldung zu einem Prüfungstermin nach dem Ende des Tickets verlängern wir es kostenlos um ein Jahr, höchstens zweimal.");
     expect(src("src/app/pharmakologie-pruefung-wien/opengraph-image.tsx")).toMatch(/pricingV2Enabled\(\) \? "Garantie-Ticket\." : "Prüfungs-Kohorte\."/);
     v2();
-    expect(safetyNetLine("de")).toMatch(/Garantie-Ticket kostet 179 €/);
+    expect(safetyNetLine("de")).toMatch(/Garantie-Ticket kostet 199 €/);
     expect(retiredPriceHits(`${safetyNetLine("de")} ${safetyNetLine("en")}`)).toEqual([]);
   });
   it("item 8: the AI-chat 402 reads the neutral line", () => {

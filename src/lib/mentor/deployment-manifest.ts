@@ -40,11 +40,13 @@ export const MENTOR_FACT_TRACE: Record<string,string[]> = {
  * Re-run the gate and update this record and MENTOR_RELEASE_EVAL_SOURCES after any change to the answer
  * path; tests/unit/mentor/release-eval-sources.test.ts fails while the gated sources differ.
  */
-export const MENTOR_RELEASE_EVAL: { commit: string; score: string; passed_at: string } | null = {
- commit: "c19f3394",
- score: "PASS 5/5 slices (deadline 7/7, precision 188/188 completed with 0 replaced, 105/108 in-scope answers fully correct and 106/108 valid citations, trust 32/32, explain 30/30, multilingual 20/20), USD 0.231; run with MENTOR_V2_ENABLED unset (v1 path), CARD_TRIAL_ENABLED and NEXT_PUBLIC_CARD_TRIAL true, REVERSE_TRIAL off (a-mentor-better-1106)",
- passed_at: "2026-11-06T04:58:16Z",
-};
+// a-new-prices-1207 (7 Dec 2026): the 6 Monate and Garantie-Ticket prices moved (119, 199), so the golden set's
+// allowed amounts changed (tests/mentor-eval/golden.json) and the 6 Nov live PASS no longer covers its bytes.
+// The record is cleared so /admin/mentor readiness reads red honestly. The mentor is dark; re-run
+// `node scripts/mentor-trust-gate.mjs --live` before enabling it and restore the record. Cleared record, for that run:
+// previous = c19f3394, PASS 5/5 slices, 2026-11-06T04:58:16Z.
+export const MENTOR_RELEASE_EVAL: { commit: string; score: string; passed_at: string } | null = null;
+
 /** The gate's own source_sha256 (gate.json of the run above): the files whose bytes the PASS is bound to. */
 export const MENTOR_RELEASE_EVAL_SOURCES: Readonly<Record<string,string>> = {
  "content/mentor-facts/SCHEMA.json": "7af620733875df49bcc07d5580b4901bf2a9720f6b07a64799f753e31c34cc7d",

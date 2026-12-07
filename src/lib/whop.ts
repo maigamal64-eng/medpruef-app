@@ -45,10 +45,38 @@ export function whopPlanToTier(planId: string | null | undefined): string | null
   add(process.env.WHOP_PLAN_SITTING_PASS, "sitting_pass");
   add(process.env.WHOP_PLAN_HALF_YEAR, "half_year");
   add(process.env.WHOP_PLAN_GUARANTEE_TICKET, "guarantee_ticket");
+  // a-new-prices-1207: the 119 and 199 plans for new buyers map to the same
+  // tiers; the old plan ids above stay mapped (open offers, renewals).
+  add(process.env.WHOP_PLAN_HALF_YEAR_119, "half_year");
+  add(process.env.WHOP_PLAN_GUARANTEE_TICKET_199, "guarantee_ticket");
   // a-card-trial-build-1024: the hidden 3-day trial plan (24 EUR every 30 days
   // after it). Renewals carry no metadata, so this plan id is their tier signal.
   add(process.env.WHOP_PLAN_FLEX_TRIAL, "flex_month_trial");
   return map[planId] ?? null;
+}
+
+/**
+ * a-new-prices-1207: the price a payment on this plan id is checked against,
+ * per plan id and never per tier. The OLD half_year and Guarantee Ticket plans
+ * (env ids, plus the two plan ids behind the open EUR 100 / 179 offer) keep
+ * their own price; every other plan expects the catalogue price of its tier.
+ * Pure data: no grant, renewal or access rule reads this.
+ */
+const LEGACY_PLAN_PRICE_CENTS: ReadonlyArray<{ tier: string; cents: number; ids: readonly string[]; envs: readonly string[] }> = [
+  { tier: "half_year", cents: 10000, ids: ["plan_YJ2Oat856QCC4"], envs: ["WHOP_PLAN_HALF_YEAR"] },
+  { tier: "guarantee_ticket", cents: 17900, ids: ["plan_znhiLWEaEp8mt"], envs: ["WHOP_PLAN_GUARANTEE_TICKET"] },
+];
+
+export function expectedPlanPriceCents(tier: string, planId: string | null | undefined): number | null {
+  const plan = planId?.trim();
+  if (plan) {
+    for (const legacy of LEGACY_PLAN_PRICE_CENTS) {
+      if (legacy.tier !== tier) continue;
+      const ids = [...legacy.ids, ...legacy.envs.map((e) => process.env[e]?.trim()).filter((v): v is string => Boolean(v))];
+      if (ids.includes(plan)) return legacy.cents;
+    }
+  }
+  return TIERS[tier]?.priceCents ?? null;
 }
 
 export function tierDurationMonths(tier: string): number {
@@ -548,8 +576,10 @@ export function tierToWhopPlan(tier: string): string | null {
     notes_pro_trial: process.env.WHOP_PLAN_NOTES_TRIAL,
     flex_month: process.env.WHOP_PLAN_FLEX_MONTH,
     sitting_pass: process.env.WHOP_PLAN_SITTING_PASS,
-    half_year: process.env.WHOP_PLAN_HALF_YEAR,
-    guarantee_ticket: process.env.WHOP_PLAN_GUARANTEE_TICKET,
+    // a-new-prices-1207: new buyers use the 119 / 199 plans once their env is
+    // set; unset falls back to the old plan ids, so the code deploys first.
+    half_year: process.env.WHOP_PLAN_HALF_YEAR_119?.trim() || process.env.WHOP_PLAN_HALF_YEAR,
+    guarantee_ticket: process.env.WHOP_PLAN_GUARANTEE_TICKET_199?.trim() || process.env.WHOP_PLAN_GUARANTEE_TICKET,
     flex_month_trial: process.env.WHOP_PLAN_FLEX_TRIAL,
   };
   // Environment values can acquire trailing whitespace when copied through a

@@ -43,14 +43,14 @@ describe("flag on: the v2 offer everywhere", () => {
     }
     expect(billingSurfaceText("surface_0", "de")).toMatch(/ab 24 € pro Monat/);
     // a-v2-copy-surfaces-1021: the 6-month clause only while that plan is on sale.
-    expect(billingSurfaceText("surface_27", "de", { halfYear: true })).toMatch(/Prüfungspass \(59 €.*6-Monats-Tarif \(100 €.*Garantie-Ticket \(179 €/);
-    expect(billingSurfaceText("surface_27", "de", { halfYear: false })).toMatch(/Prüfungspass \(59 €.*Garantie-Ticket \(179 €/);
+    expect(billingSurfaceText("surface_27", "de", { halfYear: true })).toMatch(/Prüfungspass \(59 €.*6-Monats-Tarif \(119 €.*Garantie-Ticket \(199 €/);
+    expect(billingSurfaceText("surface_27", "de", { halfYear: false })).toMatch(/Prüfungspass \(59 €.*Garantie-Ticket \(199 €/);
     expect(billingSurfaceText("surface_27", "de", { halfYear: false })).not.toMatch(/6-Monats/);
     // The card trial keeps its own Whop plan price.
     expect(billingSurfaceText("surface_11", "de")).toMatch(/19 € pro Monat/);
     for (const lang of ["de", "en"] as const) {
       const sum = billingPlansSummary(lang);
-      expect(sum).toMatch(/24 €/); expect(sum).toMatch(/59 €/); expect(sum).toMatch(/100 €/); expect(sum).toMatch(/179 €/);
+      expect(sum).toMatch(/24 €/); expect(sum).toMatch(/59 €/); expect(sum).toMatch(/119 €/); expect(sum).toMatch(/199 €/);
       expect(sum).not.toMatch(EM);
     }
     expect(billingFreeOffer("de")).toMatch(/Pro ab 24 € pro Monat/);
@@ -69,14 +69,14 @@ describe("flag on: the v2 offer everywhere", () => {
     const v2 = renderLlmsTxt(READY_ALL, true);
     expect(v2).toContain(v2PaidSentence(READY_ALL));
     expect(v2).not.toContain("€129");
-    expect(renderLlmsFullTxt(true, READY_ALL)).toContain("Guarantee Ticket at €179");
+    expect(renderLlmsFullTxt(true, READY_ALL)).toContain("Guarantee Ticket at €199");
     expect(v2PaidSentence(READY_ALL)).not.toMatch(/mentor/i);
   });
 
   it("JSON-LD lists the four v2 plans at their prices, without the Mentor", () => {
     // a-flip-jsonld-privacy-1018: only plans checkout can sell are listed; make all four ready.
     const offers = v2JsonLdOffers({ HALF_YEAR_AUTO_STOP_ENABLED: "true", HALF_YEAR_AUTO_STOP_DRY_RUN: "false", HALF_YEAR_REMINDER_EMAILS_ENABLED: "true", TICKET_RENEWAL_ENABLED: "true", TICKET_REMINDER_EMAILS_ENABLED: "true", AI_FEATURES_ENABLED: "true", MENTOR_ENABLED: "true", MENTOR_ACCESS_SCOPE: "signed_in", MENTOR_INCLUDED_RAISE_ENABLED: "true" });
-    expect(offers.map((o) => [o.name, o.price])).toEqual([["Monthly plan", "24"], ["Sitting Pass", "59"], ["6 months", "100"], ["Guarantee Ticket", "179"]]);
+    expect(offers.map((o) => [o.name, o.price])).toEqual([["Monthly plan", "24"], ["Sitting Pass", "59"], ["6 months", "119"], ["Guarantee Ticket", "199"]]);
     expect(JSON.stringify(offers)).not.toMatch(/mentor/i);
   });
 });
@@ -91,9 +91,9 @@ describe("plan cards and confirm lines", () => {
         if (lang === "de") expect(all).not.toMatch(DU);
       }
     }
-    expect(planFacts("half_year", "de").renewal).toMatch(/alle 180 Tage mit 100 €.*Prüfungstermin vorbei.*verlängert er sich nicht mehr.*7 Tage vor jeder Verlängerung/);
+    expect(planFacts("half_year", "de").renewal).toMatch(/alle 180 Tage mit 119 €.*Prüfungstermin vorbei.*verlängert er sich nicht mehr.*7 Tage vor jeder Verlängerung/);
     expect(planFacts("sitting_pass", "de").renewal).toMatch(/mindestens 30 Tage, höchstens 3 Monate/);
-    expect(planFacts("guarantee_ticket", "de").perMonth).toBe("entspricht rund 14,92 € pro Monat");
+    expect(planFacts("guarantee_ticket", "de").perMonth).toBe("entspricht rund 16,58 € pro Monat");
     expect(CADENCE_DAYS.half_year).toBe(180);
   });
   it("the Sitting Pass confirm sheet names its end from the chosen sitting", () => {

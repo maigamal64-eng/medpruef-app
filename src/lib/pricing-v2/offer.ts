@@ -5,10 +5,10 @@
  *   flex_month        24 EUR per 30 days, renews until cancelled
  *   sitting_pass      59 EUR once, until the day after the learner's chosen
  *                     official sitting, at least 30 days, at most 3 months
- *   half_year         100 EUR per 6 months, renews, but the renewal stops by
+ *   half_year         119 EUR per 6 months (100 for payers before 8 Dec 2026), renews, but the renewal stops by
  *                     itself once the learner's exam date has passed; a
  *                     reminder goes 7 days before every renewal
- *   guarantee_ticket  179 EUR once, 12 months, Mentor credits included
+ *   guarantee_ticket  199 EUR once (179 for payers before 8 Dec 2026), 12 months, Mentor credits included
  *                     (the Cohort level per 30-day slice) and up to two
  *                     free renewal years on proof
  *

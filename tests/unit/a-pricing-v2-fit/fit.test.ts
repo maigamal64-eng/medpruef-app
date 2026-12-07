@@ -30,8 +30,8 @@ describe("truth table (acceptance cases)", () => {
     expect(fit.recommended).toBe("sitting_pass");
     expect(fit.plans.sitting_pass).toMatchObject({ covers: true, charges: 1, totalCents: 5900 });
     expect(fit.plans.flex_month).toMatchObject({ charges: 3, totalCents: 7200 });
-    expect(fit.plans.half_year).toMatchObject({ charges: 1, totalCents: 10000, guardedRenewalAt: null });
-    expect(fit.plans.guarantee_ticket).toMatchObject({ charges: 1, totalCents: 17900, needsRenewalYear: false });
+    expect(fit.plans.half_year).toMatchObject({ charges: 1, totalCents: 11900, guardedRenewalAt: null });
+    expect(fit.plans.guarantee_ticket).toMatchObject({ charges: 1, totalCents: 19900, needsRenewalYear: false });
   });
 
   it("3 Feb sitting bought 10 Dec: Monthly with 2 charges (48)", () => {
@@ -44,7 +44,7 @@ describe("truth table (acceptance cases)", () => {
     const now = bought("2026-11-06");
     const fit = sittingFit(STP_MAY, now, { guard: false });
     expect(fit.recommended).toBe("half_year");
-    expect(fit.plans.half_year).toMatchObject({ charges: 1, totalCents: 10000, guardedRenewalAt: null });
+    expect(fit.plans.half_year).toMatchObject({ charges: 1, totalCents: 11900, guardedRenewalAt: null });
     // The rule the cron applies: the renewal 180 days later is on/after the first day after the sitting.
     const renewal = new Date(now.getTime() + 180 * DAY);
     expect(renewal.getTime()).toBeGreaterThanOrEqual(sittingCoveredFrom(STP_MAY.lastDay).getTime());
@@ -62,15 +62,15 @@ describe("truth table (acceptance cases)", () => {
 
     const guarded = sittingFit(STP_MAY, now, { guard: true });
     expect(guarded.recommended).toBe("half_year");
-    expect(guarded.plans.half_year).toMatchObject({ charges: 1, totalCents: 10000, guardedRenewalAt: renewal.toISOString() });
+    expect(guarded.plans.half_year).toMatchObject({ charges: 1, totalCents: 11900, guardedRenewalAt: renewal.toISOString() });
     expect(guarded.plans.half_year.accessUntil).toBe(dayAfterEnd(STP_MAY.lastDay).toISOString());
     expect(fitLines(guarded.plans.half_year, "de").join(" ")).toContain("Die Verlängerung am 3. Mai 2027 fiele in die 14 Tage vor Ihrem Termin. Deshalb entfällt sie, und Ihr Zugang läuft ohne weitere Abbuchung bis einschließlich 5. Mai 2027.");
 
     // Guard not running: the totals show the renewal (2 charges, 200), and
     // the highlight moves to the cheaper cover.
     const plain = sittingFit(STP_MAY, now, { guard: false });
-    expect(plain.plans.half_year).toMatchObject({ charges: 2, totalCents: 20000, guardedRenewalAt: null });
-    expect(fitLines(plain.plans.half_year, "de")).toEqual(["Bis zu Ihrem Termin: 2 Abbuchungen, zusammen 200 €."]);
+    expect(plain.plans.half_year).toMatchObject({ charges: 2, totalCents: 23800, guardedRenewalAt: null });
+    expect(fitLines(plain.plans.half_year, "de")).toEqual(["Bis zu Ihrem Termin: 2 Abbuchungen, zusammen 238 €."]);
     expect(plain.recommended).toBe("flex_month");
     expect(plain.plans.flex_month).toMatchObject({ charges: 7, totalCents: 16800 });
   });
@@ -99,7 +99,7 @@ describe("fit rules", () => {
   it("a sitting beyond the ticket's 12 months is covered by a renewal year, said plainly", () => {
     const fit = sittingFit({ date: "2027-09-22", lastDay: "2027-09-22" }, bought("2026-09-01"), { guard: true });
     expect(fit.plans.guarantee_ticket.needsRenewalYear).toBe(true);
-    expect(fitLines(fit.plans.guarantee_ticket, "de")[0]).toMatch(/Verlängerungsjahr ohne Abbuchung.*einmalig 179 €\.$/);
+    expect(fitLines(fit.plans.guarantee_ticket, "de")[0]).toMatch(/Verlängerungsjahr ohne Abbuchung.*einmalig 199 €\.$/);
   });
 
   it("copy: price last, Sie, no em dash, no break-even wording", () => {

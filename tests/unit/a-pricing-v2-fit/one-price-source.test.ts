@@ -33,7 +33,7 @@ const V2 = ["flex_month", "sitting_pass", "half_year", "guarantee_ticket"] as co
 const euroDe = (c: number) => `${c / 100} €`;
 const euroAgent = (c: number) => `€${c / 100}`;
 // Today's real amounts must have gone from every surface.
-const OLD_V2 = ["24", "59", "100", "179"];
+const OLD_V2 = ["24", "59", "119", "199"];
 
 beforeEach(() => vi.stubEnv("NEXT_PUBLIC_PRICING_V2", "true"));
 afterEach(() => vi.unstubAllEnvs());
