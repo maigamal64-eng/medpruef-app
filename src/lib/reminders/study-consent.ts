@@ -6,9 +6,9 @@ import { normalizeEmail, signReminderToken, verifyReminderToken } from "./tokens
 import { sendUnlessSuppressed } from "@/lib/mail-suppression";
 
 type EmailOwner = { email?: string | null; email_status?: string | null };
-// The emailed study-confirm link is the destination proof. users.email_verified_at
-// is never set in production today, so it cannot gate opt-in; bounced addresses
-// are excluded.
+// The emailed study-confirm link is the destination proof for the study nudge, so
+// a deliverable address (not bounced) is enough here. Handing an existing exam
+// reminder row to an account needs mailbox proof: see provenDestination.
 export function deliverableDestination(owner: EmailOwner | null): string | null {
   return owner?.email && owner.email_status !== "bounced" ? normalizeEmail(owner.email) : null;
 }
