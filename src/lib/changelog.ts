@@ -23,9 +23,9 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    // a-round-end-review-1208: PLACEHOLDER date; track-A sets the real date at the flag flip (NEXT_PUBLIC_ROUND_END_REVIEW).
+    // a-round-end-review-1208: admin (hidden) while NEXT_PUBLIC_ROUND_END_REVIEW is off; at the flip track-A sets tag feature and the real date (one-file commit).
     date: "2026-12-10",
-    tag: "feature",
+    tag: "admin",
     title: { de: "Nach der Runde direkt die Fehler wiederholen", en: "Review your mistakes right after a round" },
     description: {
       de: "Wenn in einer Runde Fragen nicht gesessen haben, führt das Rundenende jetzt zuerst zu „Fehler wiederholen“. Ein neues Quiz starten Sie weiterhin mit einem Tipp.",
