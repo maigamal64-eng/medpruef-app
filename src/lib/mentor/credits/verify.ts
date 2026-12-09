@@ -125,6 +125,11 @@ export async function verifyMentorCheckoutDetailed(
   const planId = mentorWhopPlanId(purchase.package_id, env);
   if (!planId) return { status: "pending" };
   const plans = [{ pkg: purchase.package_id, plan: planId }];
+  // Whop v1 refuses a memberships list without company_id: no company id, no scan.
+  if (!deps.companyId?.trim()) {
+    Sentry.captureMessage("WHOP_COMPANY_ID not set — mentor checkout verify unavailable", "error");
+    return { status: "pending" };
+  }
 
   // Memberships on the mentor plans whose metadata names this user.
   const renewals = new Map<string, string>();
@@ -135,7 +140,7 @@ export async function verifyMentorCheckoutDetailed(
       const res = await ledger({
         apiKey: deps.apiKey,
         endpoint: "memberships",
-        query: whopPlanQuery(plan),
+        query: whopPlanQuery(plan, deps.companyId) as string,
         cutoffMs: cutoff,
         tag: "mentor_verify.memberships",
       });

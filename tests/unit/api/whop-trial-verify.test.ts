@@ -36,6 +36,7 @@ async function load() {
   process.env.NOTES_TRIAL_ENABLED = "true";
   process.env.WHOP_PLAN_NOTES_TRIAL = "plan_trial";
   process.env.WHOP_API_KEY = "k";
+  process.env.WHOP_COMPANY_ID = "biz_synthetic";
   vi.resetModules();
   return (await import("@/app/api/whop/trial/verify/route")).POST;
 }
@@ -127,6 +128,7 @@ describe("/api/whop/trial/verify: 3-day card trial (a-card-trial-build-1024)", (
     process.env.NEXT_PUBLIC_CARD_TRIAL = cardOn ? "true" : "";
     process.env.WHOP_PLAN_FLEX_TRIAL = "plan_flex";
     process.env.WHOP_API_KEY = "k";
+  process.env.WHOP_COMPANY_ID = "biz_synthetic";
     vi.resetModules();
     return (await import("@/app/api/whop/trial/verify/route")).POST;
   }

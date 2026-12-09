@@ -23,6 +23,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-verify-company-1208: the Whop memberships check carries the company id again.
+    date: "2026-12-09",
+    tag: "fix",
+    title: { de: "\"Zahlung prüfen\" funktioniert wieder", en: "\"Check payment\" works again" },
+    description: {
+      de: "Haben Sie bezahlt und ist Ihr Zugang noch nicht freigeschaltet, prüft die Schaltfläche \"Zahlung prüfen\" Ihre Zahlung jetzt wieder zuverlässig und schaltet Ihren Zugang frei, sobald die Zahlung bestätigt ist.",
+      en: "If you have paid and your access is not unlocked yet, the \"Check payment\" button checks your payment reliably again and unlocks your access once the payment is confirmed.",
+    },
+  },
+  {
     // a-lock-rebase-1208 (a-lock-dedupe-1119 rebased on main, plus the gap fix): real ship date.
     date: "2026-12-08",
     tag: "fix",

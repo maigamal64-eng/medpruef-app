@@ -30,7 +30,7 @@ function stubFetch(respond: (url: URL, n: number) => unknown) {
     })
   );
 }
-const base = { apiKey: "k_synthetic", endpoint: "memberships", query: whopPlanQuery("plan_redacted84073781"), tag: "test.memberships" };
+const base = { apiKey: "k_synthetic", endpoint: "memberships", query: whopPlanQuery("plan_redacted84073781", "biz_synthetic"), tag: "test.memberships" };
 
 beforeEach(() => {
   urls.length = 0;

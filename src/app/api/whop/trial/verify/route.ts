@@ -111,13 +111,19 @@ function isUsableTrialMembership(m: Membership, userId: string, planId: string):
 async function fetchTrialMemberships(
   planId: string,
   userId: string,
-): Promise<{ list: unknown[]; truncated: boolean }> {
+): Promise<{ list: unknown[]; truncated: boolean } | null> {
   const apiKey = process.env.WHOP_API_KEY || process.env.WHOP_APP_API_KEY;
   if (!apiKey) throw new Error("WHOP_API_KEY / WHOP_APP_API_KEY not set");
+  // Whop v1 refuses a memberships list without company_id: null = unavailable.
+  const query = whopPlanQuery(planId);
+  if (!query) {
+    Sentry.captureMessage("WHOP_COMPANY_ID not set — trial verify unavailable", "error");
+    return null;
+  }
   const { rows, truncated } = await paginateWhopLedger({
     apiKey,
     endpoint: "memberships",
-    query: whopPlanQuery(planId),
+    query,
     match: (row) => isUsableTrialMembership(parseMembership(row), userId, planId),
     tag: "trial_verify.memberships",
   });
@@ -165,7 +171,9 @@ export async function POST(req: NextRequest) {
       configured += 1;
       let list: unknown[];
       try {
-        ({ list } = await fetchTrialMemberships(candidatePlan, userId));
+        const scan = await fetchTrialMemberships(candidatePlan, userId);
+        if (!scan) return NextResponse.json({ granted: false, reason: "provider_unavailable" }, { status: 200 });
+        list = scan.list;
       } catch (err) {
         // Whop read failed — not fatal; the webhook is the backstop. Log + let the
         // success page keep polling.

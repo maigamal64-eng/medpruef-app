@@ -448,9 +448,19 @@ export function dedupeById<T extends { id: string }>(rows: T[]): T[] {
   });
 }
 
-/** Whop membership-list filter for one plan (`plan_id` is ignored by v1). */
-export function whopPlanQuery(planId: string): string {
-  return `plan_ids=${encodeURIComponent(planId.trim())}`;
+/**
+ * Whop membership-list filter for one plan (`plan_id` is ignored by v1).
+ * v1 answers HTTP 400 "not authorized" to a memberships list without
+ * `company_id`, so a missing or blank company id returns null: callers treat
+ * it like a missing API key, never as a plan-only query.
+ */
+export function whopPlanQuery(
+  planId: string,
+  companyId: string | null | undefined = process.env.WHOP_COMPANY_ID,
+): string | null {
+  const company = companyId?.trim();
+  if (!company) return null;
+  return `company_id=${encodeURIComponent(company)}&plan_ids=${encodeURIComponent(planId.trim())}`;
 }
 
 /**

@@ -194,12 +194,12 @@ function parsePayment(p: unknown): PlanPayment | null {
 /** Paginated membership scan for a plan (Fix 4: no more single 50-row page). */
 async function fetchPlanMemberships(
   apiKey: string,
-  planId: string
+  query: string
 ): Promise<{ rows: unknown[]; truncated: boolean }> {
   return paginateWhopLedger({
     apiKey,
     endpoint: "memberships",
-    query: whopPlanQuery(planId),
+    query,
     cutoffMs: Date.now() - PAYMENT_WINDOW_MS,
     tag: "checkout_verify.memberships",
   });
@@ -310,9 +310,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ granted: false, reason: "plan_not_configured" }, { status: 200 });
     }
 
+    // Whop v1 refuses a memberships list without company_id: no company id,
+    // no scan (same answer as a missing key).
+    const planQuery = whopPlanQuery(planId);
+    if (!planQuery) {
+      Sentry.captureMessage("WHOP_COMPANY_ID not set — checkout verify unavailable", "error");
+      return NextResponse.json({ granted: false, reason: "provider_unavailable" }, { status: 200 });
+    }
+
     // 1. Find THIS user's membership on the tier's plan. Metadata match first;
     //    then the email fallback (Fix 3a). Never grant off an ambiguous tie.
-    const list = await fetchPlanMemberships(apiKey, planId).catch((err) => {
+    const list = await fetchPlanMemberships(apiKey, planQuery).catch((err) => {
       console.error("[whop/checkout/verify] memberships fetch", err);
       Sentry.captureException(err, { tags: { route: "whop/checkout/verify", step: "fetch_memberships" } });
       return null;

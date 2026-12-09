@@ -35,6 +35,7 @@ const pendingRow = (paymentId: string) => ({
 
 beforeEach(() => {
   vi.stubEnv("WHOP_API_KEY", "synthetic_key");
+  vi.stubEnv("WHOP_COMPANY_ID", "biz_synthetic");
   vi.stubEnv("WHOP_PLAN_FIRST_MONTH_19", "plan_m19");
   vi.stubEnv("WHOP_PENDING_REVOKE", "true");
   vi.stubEnv("WHOP_ATOMIC_GRANTS_ENABLED", "false");
