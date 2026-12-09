@@ -34,7 +34,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     // a-hub-oesterreich-1208: PLACEHOLDER date, track-A sets the real ship date when it pushes.
-    date: "2026-12-10",
+    date: "2026-12-09",
     tag: "feature",
     title: { de: "Neu: Überblick zur Kenntnisprüfung in Österreich", en: "New: overview of the Kenntnisprüfung route in Austria" },
     description: {
