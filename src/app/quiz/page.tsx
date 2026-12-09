@@ -11,6 +11,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ResultCard } from "@/components/ui/ResultCard";
 import ActivationFirstWin from "@/components/activation/ActivationFirstWin";
 import RoundEndFeedbackAsk from "@/components/feedback/RoundEndFeedbackAsk";
+import RoundEndReview from "./_parts/RoundEndReview";
+import { roundEndReviewEnabled, showRoundEndReview } from "./_parts/round-end-review-rule";
 import { roundQualifies } from "@/lib/feedback-ask/rules";
 import { ts } from "@/lib/i18n-study";
 import { BrandedLoader } from "@/components/Logo";
@@ -1645,6 +1647,7 @@ function QuizContent() {
                   studyBack={studyBack}
                   starter={searchParams.get("starter") === "1"}
                   examType={config.examSource}
+                  topics={config.topics}
                   signedIn={Boolean(userId) && !userId.startsWith("guest_")}
                 />
               ) : resumeGate === "offered" && resumeOffer ? (
@@ -2151,6 +2154,7 @@ function FinalCompletionCard({
   studyBack,
   starter = false,
   examType = null,
+  topics = [],
   signedIn = false,
 }: {
   lang: Lang;
@@ -2167,13 +2171,16 @@ function FinalCompletionCard({
   starter?: boolean;
   /** a-feedback-at-pause: the bank, carried on the answer's context. */
   examType?: string | null;
+  /** a-round-end-review-1208: the selected topics (the mistakes link carries one topic only). */
+  topics?: readonly string[];
   /** a-feedback-at-pause: a signed-in account (never a guest). */
   signedIn?: boolean;
 }) {
   const accuracy = questionCount > 0 ? Math.round((correctCount / questionCount) * 100) : 0;
   const graded = questionCount;
   // a-activation-48h: a starter round's end shows the first-win block (flag on) instead of the share prompt.
-  const { activation: activationOn, feedbackAsk } = useUserTier();
+  const { activation: activationOn, feedbackAsk, tier } = useUserTier();
+  const reviewFirst = showRoundEndReview({ enabled: roundEndReviewEnabled(), graded, correct: correctCount }) && Boolean(examType);
   // a-feedback-at-pause (FEEDBACK_ASK_ENABLED): one optional question after a finished set. The card
   // holds at most one extra block: while the ask decides, the share prompt waits; it shows only if the ask steps aside.
   const askable = feedbackAsk && signedIn && roundQualifies({ graded, targetCount, questionCount, starterFirstWin: starter && activationOn });
@@ -2196,14 +2203,17 @@ function FinalCompletionCard({
     : `${questionCount} of ${targetCount} questions answered`;
 
   const primary = (
+    <>
+    {reviewFirst && examType && <RoundEndReview lang={lang} examSource={examType} topics={topics} signedIn={signedIn} tier={tier} />}
     <div className="flex flex-col sm:flex-row gap-3">
-      <button onClick={onRestart} className="mp-btn mp-btn--primary mp-btn--cta flex-1">
+      <button onClick={onRestart} className={`mp-btn ${reviewFirst ? "mp-btn--secondary" : "mp-btn--primary mp-btn--cta"} flex-1`}>
         {lang === "de" ? "Neues Quiz starten" : "Start new quiz"}
       </button>
       <Link href={studyBack?.href ?? "/"} className="mp-btn mp-btn--secondary flex-1">
         {studyBack ? ts(`back_${studyBack.key}`, lang) : t("back_home", lang)}
       </Link>
     </div>
+    </>
   );
 
   if (graded === 0) {

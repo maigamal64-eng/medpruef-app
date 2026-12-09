@@ -737,6 +737,8 @@ const translations = {
   'a23_quiz_next_hint': { de: 'N oder Pfeil nach rechts: nächste Frage', en: 'N or right arrow: next question' },
   'a23_quiz_session_goal': { de: '{n} von {total} in dieser Sitzung', en: '{n} of {total} in this session' },
   'a23_quiz_session_mistakes': { de: '{n} von {total} offenen Fehlern', en: '{n} of {total} open mistakes' },
+  'round_end_review_cta': { de: 'Fehler wiederholen', en: 'Review your mistakes' },
+  'round_end_review_hint': { de: 'Gehen Sie Ihre offenen Fehler durch.', en: 'Go back over your open mistakes.' },
   'a23_quiz_session_open': { de: '{n} in dieser Sitzung beantwortet', en: '{n} answered in this session' },
   'a23_expl_header': { de: 'Erklärung', en: 'Explanation' },
   'a23_expl_helpful': { de: 'Hilfreich?', en: 'Helpful?' },

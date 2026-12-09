@@ -111,6 +111,8 @@ export const CANONICAL_EVENTS = {
   quiz_leave: ['screen', 'ms'],
   // a-fo-08: the quiz moved to (enter) or left (leave) the downloaded pack while online.
   quiz_pack_mode: ['state', 'reason'],
+  // a-round-end-review-1208: the round-end "Review your mistakes" tap; tier = free|pro|admin, signedIn boolean, examSource = the bank.
+  round_end_review_click: ['signedIn', 'tier', 'examSource'],
   // a-journey-engine: a Home moment was shown (moment is the journey code ask|m2..m6, exam the segment).
   moment_shown: ['moment', 'exam', 'surface'],
   // a-cram-card: variant sip_named|sip_bank|rezgm_a|rezgm_b; target plan|pricing|part|simulation|official. The sitting named from the card is the server-only sitting_set row (source cram_card, /api/user/exam-preference).

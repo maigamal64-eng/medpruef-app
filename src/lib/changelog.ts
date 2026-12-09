@@ -23,6 +23,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-round-end-review-1208: PLACEHOLDER date; track-A sets the real date at the flag flip (NEXT_PUBLIC_ROUND_END_REVIEW).
+    date: "2026-12-10",
+    tag: "feature",
+    title: { de: "Nach der Runde direkt die Fehler wiederholen", en: "Review your mistakes right after a round" },
+    description: {
+      de: "Wenn in einer Runde Fragen nicht gesessen haben, führt das Rundenende jetzt zuerst zu „Fehler wiederholen“. Ein neues Quiz starten Sie weiterhin mit einem Tipp.",
+      en: "When some questions did not land in a round, the round end now leads with “Review your mistakes”. Starting a new quiz is still one tap away.",
+    },
+  },
+  {
     // a-verify-company-1208: the Whop memberships check carries the company id again.
     date: "2026-12-09",
     tag: "fix",

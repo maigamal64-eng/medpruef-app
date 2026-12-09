@@ -139,6 +139,7 @@ export type TrackEventType = MentorClientEvent
   | "referral_code_copied"
   | "referral_share_prompt_shown"
   | "referral_share_prompt_clicked"
+  | "round_end_review_click"
   // Direct social-share deeplink clicks from /referrals (Telegram /
   // WhatsApp / X) — added 2026-04-28 to measure which channel
   // actually drives signed-up referrals after the pricing reset.
