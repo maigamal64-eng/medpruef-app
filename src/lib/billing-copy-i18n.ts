@@ -165,6 +165,35 @@ export function trialLineFor(
 }
 
 /**
+ * The visitor (not yet registered) trial sentence on /pricing. With a valid
+ * charge date it states the first charge "if you start today"; without one
+ * (or for an invalid term) it keeps the undated sentence. German and English
+ * only: every other money language renders the English block until its gate
+ * opens (moneyCopyLang), so no translated key is needed here.
+ */
+export function visitorTrialLineFor(
+  lang: MoneyCopyLang,
+  data: { priceAfterCents: number; trialDays: number; chargeAt?: string | null },
+): string {
+  const l = (["de", "en"] as const).find((x) => x === lang) ?? "en";
+  const amount = billingAmount(data.priceAfterCents, l);
+  const zero = billingAmount(0, l);
+  const date = data.chargeAt ? moneyDate(data.chargeAt, l as MoneyCopyLang) : null;
+  const days = data.trialDays;
+  const copy = {
+    de: {
+      dated: `${days} Tage Pro mit vollem Zugang. Karte nötig, heute ${zero}. Wenn Sie heute starten, werden am ${date} ${amount} abgebucht, danach alle 30 Tage, wenn Sie nicht vorher kündigen.`,
+      undated: `${days} Tage Pro mit vollem Zugang. Karte nötig, heute ${zero}. Danach ${amount} alle 30 Tage, wenn Sie nicht vorher kündigen.`,
+    },
+    en: {
+      dated: `${days} days of Pro with full access. Card required, ${zero} today. If you start today, ${amount} is charged on ${date}, then every 30 days, unless you cancel before.`,
+      undated: `${days} days of Pro with full access. Card required, ${zero} today. Then ${amount} every 30 days unless you cancel before.`,
+    },
+  };
+  return copy[l][date ? "dated" : "undated"];
+}
+
+/**
  * RenewalPrompt lines for a one-time plan (pick-renewal-copy A): the neutral
  * access-ending sentence and the action label. `date` is already formatted
  * in the money language (moneyLocale).

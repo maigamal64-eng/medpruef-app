@@ -30,7 +30,7 @@ import { createActionGate } from "@/lib/account-request";
 import { featureFromGate, type Feature } from "@/lib/entitlements";
 import { gateSentence } from "@/lib/entitlement-copy";
 import { buildAuthHref, parseAuthEntry } from "@/lib/auth-entry";
-import { billingAccountSentence, billingAmount, BILLING_SUPPORT_EMAIL, SUPPORT_REPLY_PROMISE, WHOP_MANAGE_URL } from "@/lib/billing-copy";
+import { billingAccountSentence, BILLING_SUPPORT_EMAIL, SUPPORT_REPLY_PROMISE, WHOP_MANAGE_URL } from "@/lib/billing-copy";
 import { claimsFor, claimText } from "@/lib/learning-claims";
 import { FREE_TIER } from "@/lib/content-truth";
 import { referralRewardBullets, referralDisclosure } from "@/lib/referral-copy";
@@ -54,6 +54,7 @@ import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import UpcomingExams from "@/components/UpcomingExams";
 import TrialActivation from "@/components/TrialActivation";
+import { moneyCopyLang, visitorTrialLineFor } from "@/lib/billing-copy-i18n";
 import CheckoutStallPrompt from "@/components/CheckoutStallPrompt";
 import { CHECKOUT_RETURN_READ_BUILD, markCheckoutLeft, pricingPromptArmed, RETURN_EVENT } from "@/lib/checkout-return-marker";
 import SupportContactForm from "@/components/SupportContactForm";
@@ -783,14 +784,11 @@ function VisitorTrialTile({ lang, exam }: { lang: Lang; exam: ExamSourceId }) {
     return () => controller.abort();
   }, []);
   if (!enabled || !terms) return null;
-  const amount = billingAmount(terms.price_after_cents, lang);
   return (
     <article aria-labelledby="visitor-trial" className="rounded-[var(--mp-r-card)] border border-[var(--mp-border-subtle)] bg-[var(--mp-surface-raised)] p-5">
       <h2 id="visitor-trial" className="mp-h3 mb-1">{de ? "Pro-Test" : "Pro trial"}</h2>
       <p className="text-sm text-[var(--mp-fg-muted)] m-0">
-        {de
-          ? `${terms.trial_days} Tage Pro mit vollem Zugang. Karte nötig, heute ${billingAmount(0, lang)}. Danach ${amount} alle 30 Tage, wenn Sie nicht vorher kündigen.`
-          : `${terms.trial_days} days of Pro with full access. Card required, ${billingAmount(0, lang)} today. Then ${amount} every 30 days unless you cancel before.`}
+        {visitorTrialLineFor(moneyCopyLang(lang), { trialDays: terms.trial_days, priceAfterCents: terms.price_after_cents, chargeAt: terms.charge_at ?? null })}
       </p>
       <Link href={buildAuthHref({ intent: "trial", exam, next: "/pricing" })} onClick={() => trackCardTrialClick("pricing_visitor", terms.tier ?? null)} className="mp-btn mp-btn--secondary min-h-12 mt-3 inline-flex">
         {de ? `Pro ${terms.trial_days} Tage testen` : `Try Pro for ${terms.trial_days} days`}

@@ -33,6 +33,16 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    // a-k2-trial-date-1208: date placeholder, track-A sets it at push.
+    date: "2026-12-10",
+    tag: "improvement",
+    title: { de: "Pro-Test: Abbuchungsdatum schon vor der Registrierung sichtbar", en: "Pro trial: see the first charge date before you register" },
+    description: {
+      de: "Auf der Preisseite nennt der Pro-Test jetzt das Datum und den Betrag der ersten Abbuchung, wenn Sie heute starten.",
+      en: "On the pricing page the Pro trial now shows the date and amount of the first charge if you start today.",
+    },
+  },
+  {
     // a-hub-oesterreich-1208: PLACEHOLDER date, track-A sets the real ship date when it pushes.
     date: "2026-12-09",
     tag: "feature",
