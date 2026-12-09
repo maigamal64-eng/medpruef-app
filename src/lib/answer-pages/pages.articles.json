@@ -154,6 +154,20 @@
       "edition": "Webseite",
       "read_on": "2026-12-03",
       "sha256": "0f7d777252147a6f9ec9ff9569f05cfd6d7b6006a52bd215b4fab64c4b00a7e1"
+    },
+    "art-antrag": {
+      "url": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/antragstellung/",
+      "label": "MedUni Wien, Nostrifizierung: Antragstellung",
+      "edition": "Webseite",
+      "read_on": "2026-12-08",
+      "sha256": null
+    },
+    "art-oeak-web": {
+      "url": "https://www.aerztekammer.at/aerztliche-taetigkeit-in-oesterreich",
+      "label": "Österreichische Ärztekammer, Ärztliche Tätigkeit in Österreich",
+      "edition": "Webseite",
+      "read_on": "2026-12-08",
+      "sha256": null
     }
   },
   "pages": [
@@ -4273,19 +4287,19 @@
         "en": "Nostrifying a medical degree in Austria: how long does it take and what does it cost?"
       },
       "description": {
-        "de": "Wovon die Dauer der Nostrifizierung abhängt und welche Gebühren und Kosten von Antrag bis Ärzteliste anfallen, mit Links zu den offiziellen Beträgen.",
-        "en": "What decides how long nostrification takes, and which fees and costs come up between your application and the Ärzteliste, with links to the official amounts."
+        "de": "Die offiziellen Beträge der Nostrifizierung in einer Tabelle, jeweils mit Quelle, und was die Dauer bestimmt.",
+        "en": "The official amounts for nostrifying a medical degree in one table, each with its source, and what decides how long it takes."
       },
       "answer": {
-        "de": "Eine feste Dauer gibt es nicht: Sie hängt laut Infoblatt der Anlaufstellen von der Zahl der vorgeschriebenen Prüfungen ab, und die MedUni Wien setzt dafür eine Frist von bis zu acht Semestern. Kosten fallen in mehreren Schritten an: Beglaubigungen und Übersetzungen, die Nostrifizierungstaxe beim Antrag, der Studienbeitrag als außerordentliche:r Studierende:r und später die Gebühr der Sprachprüfung der Ärztekammer. Die aktuellen Beträge nennen die offiziellen Stellen; MedPrüf gibt sie hier nicht wieder, weil sie sich ändern.",
-        "en": "There is no fixed length. The advice centres' information sheet says it depends on how many exams you are prescribed, and MedUni Vienna gives you up to eight semesters to complete them. Costs come at several points: certified copies and translations, the nostrification fee (Nostrifizierungstaxe) when you apply, the tuition fee each semester as a non-degree student, and later the fee for the Medical Chamber's language exam. The official bodies publish the current amounts; MedPrüf does not repeat them here because they change."
+        "de": "Eine offizielle Gesamtdauer gibt es nicht: Der Bescheid setzt eine Frist. Bei den Kosten nennt die MedUni Wien einen Betrag: Die Nostrifizierungstaxe beträgt EUR 150, wird im Voraus bezahlt und verfällt, wenn der Antrag abgewiesen oder zurückgezogen wird. Für alle übrigen Posten (Semesterbeiträge, Beglaubigungen, Übersetzung, Sprachprüfung, Wiederholungen, Ärzteliste) ist ein aktueller offizieller Betrag nicht gefunden; die Tabelle unten verlinkt die Stelle, die ihn festlegt.",
+        "en": "There is no official total duration: the Bescheid sets a deadline. On costs, MedUni Vienna names one amount: the nostrification fee (Nostrifizierungstaxe) is EUR 150, paid in advance and forfeited if the application is rejected or withdrawn. For every other item (semester contributions, legalisation, translation, language exam, repeats, Ärzteliste) no current official amount was found; the table below links the body that sets it."
       },
       "answer_claims": [
         "k.dauer",
         "k.frist8",
-        "k.uebersetzung",
-        "k.taxe",
+        "k.taxe-150",
         "k.studienbeitrag",
+        "k.uebersetzung",
         "k.sprach-fee"
       ],
       "sections": [
@@ -4306,6 +4320,10 @@
             {
               "de": "Unvollständige Anträge verlängern das Verfahren: Sie führen zu einem Verbesserungsauftrag, und wird er nicht fristgerecht erfüllt, wird der Antrag zurückgewiesen.",
               "en": "An incomplete application costs time. The university sends you a request to complete it (Verbesserungsauftrag), and if you miss its deadline, the application is rejected."
+            },
+            {
+              "de": "Offiziell festgelegt ist nur Folgendes: Der Bescheid setzt eine Frist für die vorgeschriebenen Leistungen, den Stichprobentest legen Sie grundsätzlich zum nächstmöglichen Termin ab, und Rezeptierkunde und Gerichtliche Medizin sind immer vorgeschrieben. Eine offizielle Gesamtdauer gibt es nicht.",
+              "en": "Only this is officially fixed: the Bescheid sets a deadline for the prescribed work, you sit the Stichprobentest as a rule at the next possible sitting, and Rezeptierkunde and forensic medicine (Gerichtliche Medizin) are always prescribed. There is no official total duration."
             }
           ],
           "links": [
@@ -4329,7 +4347,10 @@
             "k.dreimal",
             "k.dauer",
             "k.frist8",
-            "k.incomplete"
+            "k.incomplete",
+            "k.bescheid-frist",
+            "k.stp-naechster",
+            "k.rez-gm-stets"
           ]
         },
         {
@@ -4368,6 +4389,201 @@
             "k.taxe",
             "k.docs-oeak",
             "k.docs-c1"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Offizielle Beträge im Überblick",
+            "en": "The official amounts at a glance"
+          },
+          "paragraphs": [
+            {
+              "de": "Die Tabelle nennt nur Beträge, die eine offizielle Stelle veröffentlicht, jeweils mit Quelle und Lesedatum. Wo kein aktueller offizieller Betrag gefunden wurde, steht das so da, und die Zeile verlinkt die Stelle, bei der Sie ihn erfahren.",
+              "en": "The table lists only amounts that an official body publishes, each with its source and read date. Where no current official amount was found it says so, and the row links the body where you can find out."
+            }
+          ],
+          "table": {
+            "head": [
+              {
+                "de": "Posten",
+                "en": "Item"
+              },
+              {
+                "de": "Offizieller Betrag",
+                "en": "Official amount"
+              },
+              {
+                "de": "Wer legt ihn fest",
+                "en": "Who sets it"
+              },
+              {
+                "de": "Quelle und Lesedatum",
+                "en": "Source and read date"
+              }
+            ],
+            "rows": [
+              {
+                "item": {
+                  "de": "Nostrifizierungstaxe MedUni Wien",
+                  "en": "Nostrification fee, MedUni Vienna"
+                },
+                "amount": {
+                  "de": "EUR 150, im Voraus zu zahlen, verfällt bei Abweisung oder Rückzug des Antrags",
+                  "en": "EUR 150, paid in advance, forfeited if the application is rejected or withdrawn"
+                },
+                "set_by": {
+                  "de": "MedUni Wien",
+                  "en": "MedUni Vienna"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/antragstellung/",
+                  "label": {
+                    "de": "MedUni Wien, Antragstellung",
+                    "en": "MedUni Vienna, application"
+                  },
+                  "read_on": "2026-12-08"
+                }
+              },
+              {
+                "item": {
+                  "de": "ÖH-Beitrag und Studienbeitrag pro Semester (außerordentliche:r Studierende:r)",
+                  "en": "ÖH contribution and tuition per semester (non-degree student)"
+                },
+                "amount": {
+                  "de": "Aktueller offizieller Betrag nicht gefunden",
+                  "en": "No current official amount found"
+                },
+                "set_by": {
+                  "de": "Universität, nach Gesetz und Status der Person",
+                  "en": "The university, by law and by your status"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/antragstellung/",
+                  "label": {
+                    "de": "MedUni Wien, Antragstellung",
+                    "en": "MedUni Vienna, application"
+                  },
+                  "read_on": "2026-12-08"
+                }
+              },
+              {
+                "item": {
+                  "de": "Beglaubigungen und Apostille",
+                  "en": "Legalisation and apostille"
+                },
+                "amount": {
+                  "de": "Aktueller offizieller Betrag nicht gefunden",
+                  "en": "No current official amount found"
+                },
+                "set_by": {
+                  "de": "Außenministerium bzw. ausstellende Stelle",
+                  "en": "Foreign ministry or the issuing body"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/antragstellung/",
+                  "label": {
+                    "de": "MedUni Wien, Antragstellung",
+                    "en": "MedUni Vienna, application"
+                  },
+                  "read_on": "2026-12-08"
+                }
+              },
+              {
+                "item": {
+                  "de": "Übersetzung durch eine gerichtlich beeidigte Person",
+                  "en": "Translation by a court-sworn translator"
+                },
+                "amount": {
+                  "de": "Aktueller offizieller Betrag nicht gefunden (Marktpreis, kein amtlicher Betrag)",
+                  "en": "No current official amount found (a market rate, not an official amount)"
+                },
+                "set_by": {
+                  "de": "Die Übersetzerin oder der Übersetzer",
+                  "en": "The translator"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/antragstellung/",
+                  "label": {
+                    "de": "MedUni Wien, Antragstellung",
+                    "en": "MedUni Vienna, application"
+                  },
+                  "read_on": "2026-12-08"
+                }
+              },
+              {
+                "item": {
+                  "de": "Deutsch-Sprachprüfung (mindestens C1)",
+                  "en": "German language exam (at least C1)"
+                },
+                "amount": {
+                  "de": "Aktueller offizieller Betrag nicht gefunden",
+                  "en": "No current official amount found"
+                },
+                "set_by": {
+                  "de": "Anbieter der Prüfung",
+                  "en": "The exam provider"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf",
+                  "label": {
+                    "de": "MedUni Wien, Merkblatt Humanmedizin",
+                    "en": "MedUni Vienna, Merkblatt for human medicine"
+                  },
+                  "read_on": "2026-12-08"
+                }
+              },
+              {
+                "item": {
+                  "de": "Wiederholung einer Ergänzungsprüfung",
+                  "en": "Repeat of a supplementary exam"
+                },
+                "amount": {
+                  "de": "Aktueller offizieller Betrag nicht gefunden (laut Satzung bis zu vier Wiederholungen je Prüfung)",
+                  "en": "No current official amount found (the statute allows up to four repeats per exam)"
+                },
+                "set_by": {
+                  "de": "MedUni Wien",
+                  "en": "MedUni Vienna"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf",
+                  "label": {
+                    "de": "MedUni Wien, Merkblatt Humanmedizin",
+                    "en": "MedUni Vienna, Merkblatt for human medicine"
+                  },
+                  "read_on": "2026-12-08"
+                }
+              },
+              {
+                "item": {
+                  "de": "Eintragung in die Ärzteliste",
+                  "en": "Entry in the Ärzteliste"
+                },
+                "amount": {
+                  "de": "Aktueller offizieller Betrag nicht gefunden",
+                  "en": "No current official amount found"
+                },
+                "set_by": {
+                  "de": "Österreichische Ärztekammer",
+                  "en": "Austrian Medical Chamber"
+                },
+                "source": {
+                  "href": "https://www.aerztekammer.at/aerztliche-taetigkeit-in-oesterreich",
+                  "label": {
+                    "de": "Österreichische Ärztekammer",
+                    "en": "Austrian Medical Chamber"
+                  },
+                  "read_on": "2026-12-08"
+                }
+              }
+            ]
+          },
+          "claims": [
+            "k.taxe-150",
+            "k.studienbeitrag",
+            "k.uebersetzung",
+            "k.wiederholung",
+            "k.oeak-eintragung"
           ]
         },
         {
@@ -4436,6 +4652,36 @@
             "k.anrechnung-fee",
             "k.anrechnung-cond",
             "k.foerderung"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Optionale Kosten",
+            "en": "Optional costs"
+          },
+          "paragraphs": [
+            {
+              "de": "Dazu können freiwillige Ausgaben kommen, etwa Vorbereitungskurse, Übungsplattformen oder Coaching. Keine davon ist für das Verfahren vorgeschrieben. Hier steht dafür kein Betrag, weil sie je Anbieter verschieden sind.",
+              "en": "Voluntary spending may come on top, such as preparation courses, practice platforms or coaching. None of it is required for the procedure. No amount is given here because they differ by provider."
+            }
+          ],
+          "claims": [
+            "k.optional"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Ein Beispiel",
+            "en": "A worked example"
+          },
+          "paragraphs": [
+            {
+              "de": "Taxe EUR 150, die übrigen Posten hängen von Ihrem Fall ab. Eine Gesamtsumme lässt sich seriös nicht angeben, weil für die übrigen Posten kein aktueller offizieller Betrag gefunden wurde.",
+              "en": "Fee EUR 150, the other items depend on your case. A total cannot honestly be given, because no current official amount was found for the other items."
+            }
+          ],
+          "claims": [
+            "k.taxe-150"
           ]
         }
       ],
@@ -4643,9 +4889,45 @@
           "source_id": "art-merkblatt",
           "status": "official",
           "quote": "Die Dokumente, soweit sie nicht in deutscher oder englischer Sprache vorgelegt werden, sind gemeinsam mit einer autorisierten Übersetzung"
+        },
+        {
+          "id": "k.taxe-150",
+          "source_id": "art-antrag",
+          "status": "official",
+          "quote": "Die Taxe für die Nostrifizierung eines ausländischen Studienabschlusses beträgt 150 Euro. Die Taxe ist im Voraus zu entrichten. Sie verfällt, wenn der Antrag auf Nostrifizierung abgewiesen oder zurückgezogen wird."
+        },
+        {
+          "id": "k.wiederholung",
+          "source_id": "art-merkblatt",
+          "status": "official",
+          "quote": "negativ beurteilte Prüfungen viermal wiederholt werden (5 Antritte)"
+        },
+        {
+          "id": "k.rez-gm-stets",
+          "source_id": "art-merkblatt",
+          "status": "official",
+          "quote": "unabhängig von den Ergebnissen des Stichprobentests die Ablegung der Ergänzungsprüfung aus den Fachbereichen Rezeptierkunde (Pharmakologie) und Gerichtliche Medizin stets"
+        },
+        {
+          "id": "k.stp-naechster",
+          "source_id": "art-merkblatt",
+          "status": "official",
+          "quote": "den Stichprobentest grundsätzlich zum nächstmöglichen Termin nach Antragstellung zu absolvieren"
+        },
+        {
+          "id": "k.oeak-eintragung",
+          "source_id": "art-oeak-web",
+          "status": "official",
+          "quote": "Sie stellen keine Eintragung in die Ärzteliste dar."
+        },
+        {
+          "id": "k.optional",
+          "source_id": "product",
+          "status": "product",
+          "quote": "Optional practice costs carry no amount and no MedPrüf price on this page (kr-1 spec section 6); prices only on /pricing."
         }
       ],
-      "checked_on": "2026-12-03"
+      "checked_on": "2026-12-08"
     },
     {
       "id": "artikel-aerzteliste",

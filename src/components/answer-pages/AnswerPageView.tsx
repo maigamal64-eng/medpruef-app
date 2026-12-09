@@ -15,6 +15,7 @@ import { PUBLIC_PLAN_PATH, publicPlanEnabled } from "@/lib/study-plan-public";
 import { answerReminderLineEnabled } from "@/lib/reminder-lines/flag";
 import { answerPageHasReminderLine } from "@/lib/reminder-lines/rules";
 import type { AnswerLang, AnswerPage } from "@/lib/answer-pages/types";
+import { HUB_GUIDE_SLUGS, HUB_OVERVIEW_LINK } from "@/lib/seo/kenntnispruefung-oesterreich-copy";
 
 const BASE = "https://medpruf.com";
 const card = "not-prose my-3 rounded-2xl border border-[var(--mp-border)] bg-[var(--mp-surface-raised)] p-4 sm:p-5";
@@ -99,6 +100,9 @@ export default function AnswerPageView({ page, lang, now }: { page: AnswerPage; 
         <section aria-labelledby="answer-short">
           <h2 id="answer-short">{page.article ? ui.articleAnswerHeading : ui.answerHeading}</h2>
           <p className="!text-[15px] !text-[var(--mp-fg)]">{fill(page.answer[lang])}</p>
+          {(HUB_GUIDE_SLUGS as readonly string[]).includes(page.slug) && <p className="text-sm" data-answer-hub-link>
+            <Link href="/kenntnispruefung-oesterreich" className="underline underline-offset-2">{HUB_OVERVIEW_LINK[lang]}</Link>
+          </p>}
         </section>
         {/* a-guides-examweek-1029: exam-week guides offer the free start in the first screen. */}
         {page.exam_week && sample}
@@ -106,6 +110,17 @@ export default function AnswerPageView({ page, lang, now }: { page: AnswerPage; 
           <h2>{fill(section.heading[lang])}</h2>
           {section.claims.some((id) => notConfirmed.has(id)) && <p className="not-prose mb-2 inline-block rounded-full border border-[var(--mp-border)] px-2 py-0.5 text-xs text-[var(--mp-fg-muted)]">{ui.notConfirmed}</p>}
           {section.paragraphs.map((p, j) => <p key={j}>{inlineLinks(fill(p[lang]), lang)}</p>)}
+          {section.table && <div className="not-prose my-3 overflow-x-auto rounded-2xl border border-[var(--mp-border)] bg-[var(--mp-surface-raised)]">
+            <table className="w-full min-w-[560px] text-start text-sm" data-answer-table>
+              <thead><tr className="border-b border-[var(--mp-border)]">{section.table.head.map((h, k) => <th key={k} scope="col" className="p-3 text-start font-semibold">{h[lang]}</th>)}</tr></thead>
+              <tbody>{section.table.rows.map((r, k) => <tr key={k} className="border-b border-[var(--mp-border)] align-top last:border-0">
+                <th scope="row" className="p-3 text-start font-semibold">{r.item[lang]}</th>
+                <td className="p-3">{r.amount[lang]}</td>
+                <td className="p-3">{r.set_by[lang]}</td>
+                <td className="p-3"><a href={r.source.href} target="_blank" rel="noreferrer">{r.source.label[lang]}</a>{", "}{ui.read}{" "}{formatGuidanceDate(r.source.read_on, lang)}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>}
           {section.steps && <ol className="mb-3 list-decimal pl-5">{section.steps.map((s, j) => <li key={j}>{fill(s[lang])}</li>)}</ol>}
           {section.links && <ul>{section.links.map((l) => <li key={l.href}><a href={l.href.startsWith("/") ? withLang(localAnswerHref(l.href, lang), lang) : l.href} {...(l.href.startsWith("/") ? {} : { target: "_blank", rel: "noreferrer" })}>{l.label[lang]}</a></li>)}</ul>}
         </section>)}

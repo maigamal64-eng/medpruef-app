@@ -14,7 +14,7 @@ const hubHref = (l: SeoLink, lang: "de" | "en") => (lang === "en" && l.hrefEn ? 
  * similar-sounding exam abroad. Rendered by the server layouts only while
  * SEO_GSC_COPY_ENABLED is on.
  */
-export function SeoScopeLine() {
+export function SeoScopeLine({ hub = false }: { hub?: boolean }) {
   const lang = renderLang(useLang());
   const c = SEO_COPY.scope[lang];
   return (
@@ -24,7 +24,29 @@ export function SeoScopeLine() {
         <Link href={withEn("/was-ist-was", lang)} className="inline-flex min-h-11 items-center font-semibold text-[var(--mp-fg)] underline underline-offset-4 sm:min-h-0">
           {c.link}
         </Link>
+        {hub && <HubBackLink inline />}
       </p>
+    </aside>
+  );
+}
+
+const HUB_BACK = {
+  de: "Welcher Weg gilt für Sie?",
+  en: "Which route applies to you?",
+} as const;
+
+/** kr-1: the one link from the Vienna practice page back to the Austria-first hub. */
+export function HubBackLink({ inline = false }: { inline?: boolean }) {
+  const lang = renderLang(useLang());
+  const link = (
+    <Link href="/kenntnispruefung-oesterreich" data-hub-back className="inline-flex min-h-11 items-center font-semibold text-[var(--mp-fg)] underline underline-offset-4 sm:min-h-0">
+      {HUB_BACK[lang]}
+    </Link>
+  );
+  if (inline) return <>{" "}{link}</>;
+  return (
+    <aside className="border-b border-[var(--mp-border)] bg-[var(--mp-surface-raised)]">
+      <p className="mx-auto max-w-5xl px-4 py-2 text-sm lg:px-8">{link}</p>
     </aside>
   );
 }

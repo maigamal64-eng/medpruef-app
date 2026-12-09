@@ -42,7 +42,19 @@ export interface AnswerSection {
   /** Ordered list items, rendered after the paragraphs. */
   steps?: Bilingual[];
   links?: AnswerLink[];
+  /**
+   * Source-stamped table (kr-1, itemised costs): one row per item with its official amount,
+   * who sets it, and its source link with the date it was read. A row with no confirmed amount
+   * says so in the amount cell; the table never carries a MedPrüf price.
+   */
+  table?: AnswerTable;
   claims: string[];
+}
+
+export interface AnswerTable {
+  /** Four column heads: item, amount, who sets it, source and read date. */
+  head: Bilingual[];
+  rows: { item: Bilingual; amount: Bilingual; set_by: Bilingual; source: { href: string; label: Bilingual; read_on: string } }[];
 }
 
 export type AnswerFaq =

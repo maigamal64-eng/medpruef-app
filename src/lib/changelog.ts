@@ -33,6 +33,16 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    // a-hub-oesterreich-1208: PLACEHOLDER date, track-A sets the real ship date when it pushes.
+    date: "2026-12-10",
+    tag: "feature",
+    title: { de: "Neu: Überblick zur Kenntnisprüfung in Österreich", en: "New: overview of the Kenntnisprüfung route in Austria" },
+    description: {
+      de: "Eine neue Seite erklärt den österreichischen Weg über die Nostrifizierung: welcher Weg für Ihren Abschluss gilt, die acht Schritte, den Stichprobentest mit seinen Terminen und den Unterschied zum Verfahren in Deutschland, jeweils mit Link zur offiziellen Quelle und Lesedatum. Der Ratgeber zu Dauer und Kosten hat jetzt eine Tabelle mit den offiziellen Beträgen.",
+      en: "A new page explains the Austrian route through nostrification: which route applies to your degree, the eight steps, the Stichprobentest with its dates, and how it differs from the procedure in Germany, each with a link to the official source and the date it was read. The guide on duration and costs now has a table of the official amounts.",
+    },
+  },
+  {
     // a-verify-company-1208: the Whop memberships check carries the company id again.
     date: "2026-12-09",
     tag: "fix",

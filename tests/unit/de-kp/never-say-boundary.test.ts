@@ -77,6 +77,8 @@ describe("KP-DE never-say boundary", () => {
       "src/lib/agent-docs/germany.ts",
       // landing lead refresh (a-kp-landing-lead-1113): one line telling readers the Germany procedure is separate
       "src/components/seo/KenntnispruefungFunnel.tsx",
+      // Austria hub (a-hub-oesterreich-1208, kr-1): the contrast block, the direct answer and the first FAQ answer name the German procedure as a separate one
+      "src/lib/seo/kenntnispruefung-oesterreich-copy.ts",
     ]);
     const hits = files.filter(({ p, r }) => !inGermany(r) && /Deutschland|German exam|DACH/.test(read(p))).map((f) => f.r);
     expect(hits.filter((r) => !BASELINE.has(r))).toEqual([]);

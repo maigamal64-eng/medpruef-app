@@ -8,6 +8,7 @@ import { answerPath, visibleAnswerPages } from "@/lib/answer-pages/registry";
 import { sittingSitemapPaths } from "@/lib/sitting-pages";
 import { PARTNER_PATH, partnerKitEnabled } from "@/lib/partner-kit";
 import { deKpEnabled } from "@/lib/de-kp";
+import { HUB_READ_ON } from "@/lib/seo/kenntnispruefung-oesterreich-copy";
 
 /**
  * Dynamic sitemap (served at /sitemap.xml). a-release-int-6 deleted the stale
@@ -82,6 +83,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${base}/kenntnispruefung-wien`,
       lastModified: seoSprintDate,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    // Austria-first hub (kr-1). lastModified is the read date of its official sources.
+    {
+      url: `${base}/kenntnispruefung-oesterreich`,
+      lastModified: new Date(`${HUB_READ_ON}T00:00:00Z`),
       changeFrequency: "weekly",
       priority: 0.8,
     },

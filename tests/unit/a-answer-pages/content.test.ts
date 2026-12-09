@@ -23,6 +23,9 @@ function strings(page: AnswerPage): { path: string; lang: "de" | "en"; text: str
     s.paragraphs.forEach((p, j) => add(`sections[${i}].p[${j}]`, p, s.only));
     s.steps?.forEach((p, j) => add(`sections[${i}].steps[${j}]`, p, s.only));
     s.links?.forEach((l, j) => add(`sections[${i}].links[${j}]`, l.label, s.only));
+    // a-hub-oesterreich-1208 (kr-1): the itemised cost table is learner-visible text too.
+    s.table?.head.forEach((h, j) => add(`sections[${i}].table.head[${j}]`, h, s.only));
+    s.table?.rows.forEach((r, j) => { add(`sections[${i}].table[${j}].item`, r.item, s.only); add(`sections[${i}].table[${j}].amount`, r.amount, s.only); add(`sections[${i}].table[${j}].set_by`, r.set_by, s.only); add(`sections[${i}].table[${j}].source`, r.source.label, s.only); });
   });
   page.faq.forEach((f, i) => { if (f.kind === "text") { add(`faq[${i}].q`, f.q, f.only); add(`faq[${i}].a`, f.a, f.only); } });
   return out;
@@ -104,7 +107,8 @@ describe("answer page content (Lektor guards in code)", () => {
       expect(text, where).not.toMatch(/[–—]/);
       expect(text, where).not.toMatch(MONTHS);
       expect(text, where).not.toMatch(DATE_LIKE);
-      expect(text, where).not.toMatch(PRICE);
+      // The one official amount a guide may name is the MedUni Wien Nostrifizierungstaxe (kr-1, spec section 6); no other amount, never a MedPrüf price.
+      expect(text.replace(/\bEUR 150\b/g, ""), where).not.toMatch(PRICE);
       expect(text, where).not.toMatch(INTERNAL);
       expect(text, where).not.toMatch(PROMISE);
       expect(text, where).not.toMatch(GERMANY);

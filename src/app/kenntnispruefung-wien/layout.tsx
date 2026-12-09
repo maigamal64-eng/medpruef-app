@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pageCopy, seoCopyEnabled, seoLinkHub } from "@/lib/seo/gsc";
-import { SeoLinkHub, SeoScopeLine } from "@/components/seo/GscSeo";
+import { HubBackLink, SeoLinkHub, SeoScopeLine } from "@/components/seo/GscSeo";
 import { FREE_TIER } from "@/lib/content-truth";
 
 /**
@@ -124,7 +124,7 @@ export default function KenntnispruefungWienLayout({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildCourseSchema()) }}
       />
-      {seoCopyEnabled() && <SeoScopeLine />}
+      {seoCopyEnabled() ? <SeoScopeLine hub /> : <HubBackLink />}
       {children}
       <SeoLinkHub {...seoLinkHub("kenntnispruefung")} />
     </>

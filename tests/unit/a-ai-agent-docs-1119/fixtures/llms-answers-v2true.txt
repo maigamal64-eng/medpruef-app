@@ -41,6 +41,7 @@ Public pages with official sources, Vienna local time and a check date on every 
 - [/pruefungskalender](https://medpruf.com/pruefungskalender): published sittings and registration deadlines for SIP4a/SIP5a, Rezeptierkunde, Gerichtsmedizin and the Stichprobentest
 - [/exam-formats](https://medpruf.com/exam-formats): format, scoring and rules per exam with official sources
 - [/was-ist-was](https://medpruf.com/was-ist-was): what the exam names mean (SPT, SIP4a, SIP5a, KMP, FSP)
+- [/kenntnispruefung-oesterreich](https://medpruf.com/kenntnispruefung-oesterreich): the Austrian route for a degree from outside the EEA (nostrification, Stichprobentest, supplementary exams, Ärzteliste), with official sources
 - [/graz-innsbruck](https://medpruf.com/graz-innsbruck): nostrification guidance for Graz and Innsbruck
 - [/gerichtsmedizin](https://medpruf.com/gerichtsmedizin): legal medicine, what is officially published
 - [/umfang](https://medpruf.com/umfang): what MedPrüf covers and does not cover
