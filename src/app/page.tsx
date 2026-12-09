@@ -5,7 +5,8 @@ import PendingPaymentBanner from "@/components/PendingPaymentBanner";
 import PartialTranslationNote from "@/components/PartialTranslationNote";
 import { buildQuizHref } from "@/lib/quiz-links";
 
-import { loadHomeTopicsWithRetry, HomeTopicsFailure, miniAppAuthFailure, type HomeTopic } from "@/lib/home-topics-request";
+import { miniAppAuthFailure, type HomeTopic } from "@/lib/home-topics-request";
+import { runHomeTopicsRead } from "@/lib/home-topics-read";
 import { Alert, Button } from "@/components/ui";
 import { startTopicProgressRequest, type TopicProgressRow } from "@/lib/topic-progress-request";
 
@@ -18,7 +19,7 @@ import { trackEvent } from "@/lib/tracker";
 import FreeWallCard from "@/components/FreeWallCard";
 import { freeSampleUsedUp, freeWallUpgradeEnabled, upgradeHref } from "@/lib/free-wall";
 import { homeWallText } from "@/lib/i18n-free-wall";
-import { DataResponseError, checkedJson, createRequestSequence } from "@/lib/async-data";
+import { checkedJson, createRequestSequence } from "@/lib/async-data";
 import { completeAuthEntry } from "@/lib/auth-entry-completion";
 import { readAuthEntry, buildAuthHref } from "@/lib/auth-entry";
 import { t, getUiLang, useLang, renderLang, type Lang } from "@/lib/i18n";
@@ -310,32 +311,16 @@ export default function Home() {
 
   const fetchTopics = useCallback(async (src: ExamSourceId, ownerId?: string | null) => {
     const request = topicRequest.current.begin();
-    setTopicsLoading(true);
     // UX-HOME-07: paint the last topic list for this account and bank at once.
     const owner = ownerId ?? getStoredSession()?.user?.id ?? null;
     const cached = owner ? readHomeTopicsCache(owner, src) : null;
     if (topicsOwner.current !== owner) { topicsOwner.current = owner; topicsShownFor.current = null; }
-    // A new attempt starts clean: a flag from another bank or an earlier failure must not outlive it.
-    setTopicsError(false); setTopicsStale(false);
-    if (cached && request.current()) { setTopics(cached); setTopicsExam(src); topicsShownFor.current = src; }
-    try {
-      const { topics: data } = await loadHomeTopicsWithRetry(src, fetch, request.signal);
-      if (request.current()) {
-        setTopics(data); setTopicsExam(src); setTopicsError(false); setTopicsStale(false); topicsShownFor.current = src;
-        if (owner) writeHomeTopicsCache(owner, src, data);
-      }
-    } catch (outcome) {
-      if (request.current()) {
-        const failure = outcome instanceof HomeTopicsFailure ? outcome.cause : outcome;
-        const attempts = outcome instanceof HomeTopicsFailure ? outcome.attempts : 1;
-        const listShown = topicsShownFor.current === src;
-        if (listShown) setTopicsStale(true); else setTopicsError(true);
-        const reason = !navigator.onLine ? "offline" : failure instanceof DOMException && failure.name === "TimeoutError" ? "timeout"
-          : failure instanceof DataResponseError ? failure.status === 502 ? "malformed" : "server" : failure instanceof SyntaxError ? "malformed" : "network";
-        trackEvent("home_load_failed", { region: "topics", reason, examSource: src, attempts, stale: listShown });
-      }
-    }
-    finally { if (request.current()) setTopicsLoading(false); }
+    await runHomeTopicsRead({
+      src, cached, fetcher: fetch, request, shownFor: topicsShownFor, online: () => navigator.onLine,
+      set: { topics: setTopics, exam: setTopicsExam, error: setTopicsError, stale: setTopicsStale, loading: setTopicsLoading },
+      writeCache: (data) => { if (owner) writeHomeTopicsCache(owner, src, data); },
+      track: trackEvent,
+    });
   }, []);
 
   const authenticate = useCallback(async () => {
