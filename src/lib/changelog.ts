@@ -34,7 +34,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     // a-k2-trial-date-1208: date placeholder, track-A sets it at push.
-    date: "2026-12-10",
+    date: "2026-12-09",
     tag: "improvement",
     title: { de: "Pro-Test: Abbuchungsdatum schon vor der Registrierung sichtbar", en: "Pro trial: see the first charge date before you register" },
     description: {
