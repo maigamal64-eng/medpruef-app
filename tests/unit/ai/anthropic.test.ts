@@ -490,7 +490,7 @@ describe("callClaude: credentials", () => {
     vi.stubEnv("ANTHROPIC_WIF_ORG_ID", "org");
     vi.stubEnv("ANTHROPIC_WIF_SERVICE_ACCOUNT_ID", "svac_t");
     vi.stubEnv("ANTHROPIC_WIF_AUDIENCE", "");
-    const exchange = vi.fn(async () => jsonResponse({ access_token: "sk-ant-oat01-live", token_type: "Bearer", expires_in: 3600 }));
+    const exchange = vi.fn(async () => jsonResponse({ access_token: "[secret]", token_type: "Bearer", expires_in: 3600 }));
     vi.stubGlobal("fetch", exchange);
     const f = fetchReturning(() => jsonResponse(thinkingFirst));
     await callClaude(base({ apiKey: undefined, fetchImpl: f as unknown as typeof fetch }));

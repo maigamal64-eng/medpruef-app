@@ -10,7 +10,8 @@ import { createFakeSupabase, type FakeCall, type FakeResult } from "../helpers/f
 
 const h = vi.hoisted(() => ({ handler: (() => ({})) as (c: unknown) => unknown, calls: [] as unknown[], create: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
-vi.mock("@/lib/paymentEvents", async (orig) => ({ ...(await orig<typeof import("@/lib/paymentEvents")>()), logPaymentEvent: vi.fn() }));
+// a-u0-trust-1119: the checkout routes open Whop only when the ledger row is written (true).
+vi.mock("@/lib/paymentEvents", async (orig) => ({ ...(await orig<typeof import("@/lib/paymentEvents")>()), logPaymentEvent: vi.fn(async () => true) }));
 vi.mock("@/lib/auth-guard", () => ({ requireUser: async () => ({ userId: "44444444-4444-4444-8444-444444444444" }), isPaidAccess: () => false }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: () => ({ allowed: true }), rateKey: () => "k", rateLimitHeaders: () => ({}) }));
 vi.mock("@/lib/supabase", () => ({

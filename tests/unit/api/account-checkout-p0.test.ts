@@ -5,7 +5,8 @@ const mocks = vi.hoisted(() => ({ guard: vi.fn(), client: vi.fn(), create: vi.fn
 vi.mock('@/lib/auth-guard', () => ({ requireUser: mocks.guard }));
 vi.mock('@/lib/supabase', () => ({ getServiceClient: mocks.client }));
 vi.mock('@/lib/whop', () => ({ tierToWhopPlan: () => 'plan_fixture', createWhopCheckoutSession: mocks.create, TIERS: { first_month_19: { priceCents: 1900 } } }));
-vi.mock('@/lib/paymentEvents', () => ({ logPaymentEvent: mocks.log }));
+// a-u0-trust-1119: the checkout routes open Whop only when the ledger row is written (true).
+vi.mock('@/lib/paymentEvents', () => ({ logPaymentEvent: async (...a: unknown[]) => { await mocks.log(...a); return true; } }));
 vi.mock('@sentry/nextjs', () => ({ captureMessage: vi.fn() }));
 vi.mock('@/lib/whop-subscription-snapshot', async (orig) => ({ ...(await orig<typeof import('@/lib/whop-subscription-snapshot')>()), loadWhopBillingSnapshot: mocks.snapshot, loadWhopBillingRead: async (id: string | null, tier: string) => ({ snapshot: await mocks.snapshot(id, tier), status: 200 }) }));
 import { POST } from '@/app/api/whop/checkout/route';

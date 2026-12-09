@@ -251,7 +251,7 @@ describe("2025-01-01 and 2026-09-02-1 payments read the same", () => {
     for (const c of CASES) {
       expect(judgePaymentForGrant(c.native, expect3b), c.name).toEqual(judgePaymentForGrant(c.legacy, expect3b));
     }
-    expect(judgePaymentForGrant(CASES[0].native, expect3b)).toEqual({ ok: true, membershipId: "mem_ABC", amountCents: 1772, chargedCents: 1900, capturedCents: 1900, currency: "eur" });
+    expect(judgePaymentForGrant(CASES[0].native, expect3b)).toEqual({ ok: true, membershipId: "mem_ABC", amountCents: 1772, chargedCents: 1900, capturedCents: 1900, currency: "eur", checkoutConfigId: null });
   });
 
   it("a referral-sized amount is the same number, never null, in the native shape", () => {

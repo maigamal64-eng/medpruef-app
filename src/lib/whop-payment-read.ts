@@ -29,6 +29,8 @@ export type PaymentGrantCheck =
       currency: string | null;
       /** Gross charge for the amount guard (chargedAmountCents), null when absent. */
       chargedCents: number | null;
+      /** ch_ checkout configuration the payment came from (ledger proof, a-u0-trust-1119). */
+      checkoutConfigId: string | null;
       /** Gross captured amount for display and conversion (capturedChargeCents), null when absent. */
       capturedCents: number | null;
     }
@@ -76,7 +78,7 @@ export function judgePaymentForGrant(
   const amountCents = paidAmountCents(p);
   if (amountCents === null || !(amountCents > 0)) return { ok: false, reason: "zero_amount" };
   const currency = typeof p.currency === "string" && p.currency.trim() !== "" ? p.currency.trim() : null;
-  return { ok: true, membershipId: whopMembershipIdOrNull(f.membershipId), amountCents, currency, chargedCents: chargedAmountCents(p), capturedCents: capturedChargeCents(p) };
+  return { ok: true, membershipId: whopMembershipIdOrNull(f.membershipId), amountCents, currency, chargedCents: chargedAmountCents(p), capturedCents: capturedChargeCents(p), checkoutConfigId: f.checkoutConfigId };
 }
 
 export async function checkWhopPaymentForGrant(args: {

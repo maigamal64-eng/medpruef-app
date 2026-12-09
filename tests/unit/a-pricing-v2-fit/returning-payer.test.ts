@@ -12,7 +12,8 @@ import { createFakeSupabase, type FakeCall, type FakeResult } from "../helpers/f
 const m = vi.hoisted(() => ({ guard: vi.fn(), client: vi.fn(), create: vi.fn(), log: vi.fn() }));
 vi.mock("@/lib/auth-guard", () => ({ requireUser: m.guard, forgetGuardUser: vi.fn() }));
 vi.mock("@/lib/supabase", () => ({ getServiceClient: m.client }));
-vi.mock("@/lib/paymentEvents", () => ({ logPaymentEvent: m.log }));
+// a-u0-trust-1119: the checkout routes open Whop only when the ledger row is written (true).
+vi.mock("@/lib/paymentEvents", () => ({ logPaymentEvent: async (...a: unknown[]) => { await m.log(...a); return true; } }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/whop", async (orig) => ({ ...(await orig<typeof import("@/lib/whop")>()), tierToWhopPlan: (t: string) => `plan_${t}`, createWhopCheckoutSession: m.create }));
 

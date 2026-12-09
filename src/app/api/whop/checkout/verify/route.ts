@@ -10,6 +10,7 @@ import { tierToWhopPlan, TIERS, displayChargedCents, paginateWhopLedger, whopPla
 import { GRANTABLE_TIERS } from "@/lib/pricing-v2/offer";
 import { accessIsReverseTrialOnly } from "@/lib/pricing-v2/reverse-trial-server";
 import { extendOrInsertWhopSubscription, MEMBERSHIP_REQUIRED, reconcileUserTierPro, releaseWhopClaim } from "@/lib/whop-grant";
+import { LEDGER_MISMATCH_EVENT, ledgerMatchMode, verifyLedgerProof } from "@/lib/whop-ledger-match";
 import { pendingRevokeGuard } from "@/lib/whop-pending-revoke";
 import { checkWhopPaymentForGrant } from "@/lib/whop-payment-read";
 import { logPaymentEvent, hashEmail } from "@/lib/paymentEvents";
@@ -155,6 +156,8 @@ interface PlanPayment {
   currency: string | null;
   /** Gross charge for the amount guard (chargedAmountCents); null when absent. */
   chargedCents: number | null;
+  /** ch_ checkout configuration of the payment (ledger proof under WHOP_LEDGER_MATCH=enforce). */
+  checkoutConfigId: string | null;
   /** Gross captured amount for display and conversion only; null when absent. */
   capturedCents: number | null;
 }
@@ -183,6 +186,7 @@ function parsePayment(p: unknown): PlanPayment | null {
     amountCents: paidAmountCents(d),
     currency: str(d.currency),
     chargedCents: chargedAmountCents(d),
+    checkoutConfigId: extractWhopPayment(p).checkoutConfigId,
     capturedCents: capturedChargeCents(d),
   };
 }
@@ -353,6 +357,7 @@ export async function POST(req: NextRequest) {
           chargedCents: resolved.chargedCents ?? null,
           capturedCents: resolved.capturedCents ?? null,
           membershipId: resolved.membershipId ?? null,
+          checkoutConfigId: resolved.checkoutConfigId ?? null,
           source: resolved.source,
         });
         return NextResponse.json(
@@ -449,6 +454,16 @@ export async function POST(req: NextRequest) {
       paidCents: payment.chargedCents, currency: payment.currency, source: "checkout_verify",
     })) {
       return NextResponse.json({ granted: false, reason: "payment_unmatched", payment_ref: paymentId, held: "amount_mismatch" }, { status: 200 });
+    }
+
+    // a-u0-trust-1119 (review M2): under WHOP_LEDGER_MATCH=enforce the page
+    // grants only a payment whose ch_ id our ledger shows this learner opened
+    // for this tier (membership metadata is buyer-controlled); otherwise the
+    // webhook decides with the full rule. Unclaimed either way.
+    const ledgerProof = ledgerMatchMode() === "enforce" ? await verifyLedgerProof(sb, { userId, tier, checkoutConfigId: payment.checkoutConfigId }) : "ok";
+    if (ledgerProof === "unavailable") return NextResponse.json({ granted: false, reason: "db_error" }, { status: 200 });
+    if (ledgerProof === "refused") {
+      return NextResponse.json({ granted: false, reason: "payment_unmatched", payment_ref: paymentId, held: "ledger_mismatch" }, { status: 200 });
     }
 
     // a-fo-09: a refund or dispute of this payment arrived first. Never grant
@@ -615,7 +630,7 @@ export async function POST(req: NextRequest) {
 }
 
 type EmailResolution =
-  | { kind: "resolved_payment"; paymentId: string; eventRowId: number | null; amountCents?: number | null; currency?: string | null; chargedCents?: number | null; capturedCents?: number | null; membershipId?: string | null; source: "checkout_verify_email" | "checkout_verify_fallback" }
+  | { kind: "resolved_payment"; paymentId: string; eventRowId: number | null; amountCents?: number | null; currency?: string | null; chargedCents?: number | null; capturedCents?: number | null; membershipId?: string | null; checkoutConfigId?: string | null; source: "checkout_verify_email" | "checkout_verify_fallback" }
   | { kind: "payment_unmatched"; paymentId: string | null; cause: string }
   | { kind: "membership_payment_pending" }
   | { kind: "none" };
@@ -681,7 +696,7 @@ async function resolveMembershipByEmailMatch(
               p.createdAtMs >= cutoff
           );
         if (payment) {
-          return { kind: "resolved_payment", paymentId: payment.id, eventRowId: null, amountCents: payment.amountCents, currency: payment.currency, chargedCents: payment.chargedCents, capturedCents: payment.capturedCents, source: "checkout_verify_email" };
+          return { kind: "resolved_payment", paymentId: payment.id, eventRowId: null, amountCents: payment.amountCents, currency: payment.currency, chargedCents: payment.chargedCents, capturedCents: payment.capturedCents, checkoutConfigId: payment.checkoutConfigId, source: "checkout_verify_email" };
         }
         if (payments.truncated) {
           Sentry.captureMessage(
@@ -776,6 +791,7 @@ async function resolveMembershipByEmailMatch(
             chargedCents: check.chargedCents,
             capturedCents: check.capturedCents,
             membershipId: check.membershipId,
+            checkoutConfigId: check.checkoutConfigId,
             source: "checkout_verify_fallback",
           };
         }
@@ -903,6 +919,8 @@ async function grantFromPaymentEventRow(
     currency?: string | null;
     /** Gross charge Whop reports (amount guard, chargedAmountCents). */
     chargedCents?: number | null;
+    /** ch_ checkout configuration of the payment (ledger proof under enforce). */
+    checkoutConfigId?: string | null;
     /** Gross captured amount (display and conversion value only). */
     capturedCents?: number | null;
     /** Which resolution found the payment (amount guard alert). */
@@ -925,6 +943,14 @@ async function grantFromPaymentEventRow(
     paidCents: args.chargedCents ?? null, currency: args.currency ?? null, source: args.source ?? "checkout_verify_fallback",
   })) {
     return { granted: false, reason: "payment_unmatched", payment_ref: args.paymentId };
+  }
+
+  // a-u0-trust-1119 (review M2): the same ledger proof as the main path,
+  // before any claim release below.
+  if (ledgerMatchMode() === "enforce") {
+    const proof = await verifyLedgerProof(sb, { userId: args.userId, tier: args.tier, checkoutConfigId: args.checkoutConfigId ?? null });
+    if (proof === "unavailable") return { granted: false, reason: "db_error" };
+    if (proof === "refused") return { granted: false, reason: "payment_unmatched", payment_ref: args.paymentId };
   }
 
   // a-fo-09: the webhook withholds a payment whose refund arrived first and
@@ -963,6 +989,27 @@ async function grantFromPaymentEventRow(
         .limit(1);
       if (heldAlertErr) return { granted: false, reason: "db_error" };
       if ((heldAlerts ?? []).length > 0) return { granted: false, reason: "payment_unmatched", payment_ref: args.paymentId };
+      // a-u0-trust-1119: a first payment the webhook held because it does not
+      // match our checkout ledger (enforce) is never released here either.
+      const { data: ledgerHeld, error: ledgerHeldErr } = await sb
+        .from("payment_events")
+        .select("id")
+        .eq("event", "grant_failed")
+        .eq("reason", "ledger_mismatch")
+        .eq("payment_id", args.paymentId)
+        .limit(1);
+      if (ledgerHeldErr) return { granted: false, reason: "db_error" };
+      if ((ledgerHeld ?? []).length > 0) return { granted: false, reason: "payment_unmatched", payment_ref: args.paymentId };
+      // Second witness (review L1): the held alert row.
+      const { data: ledgerAlerts, error: ledgerAlertErr } = await sb
+        .from("user_events")
+        .select("id")
+        .eq("user_id", PENDING_REVOKE_USER)
+        .eq("event_type", LEDGER_MISMATCH_EVENT)
+        .contains("event_data", { payment_id: args.paymentId, held: true })
+        .limit(1);
+      if (ledgerAlertErr) return { granted: false, reason: "db_error" };
+      if ((ledgerAlerts ?? []).length > 0) return { granted: false, reason: "payment_unmatched", payment_ref: args.paymentId };
       // Second pass: release the stale claim first (no grant_succeeded).
       const { data: grantedRows } = await sb
         .from("payment_events")

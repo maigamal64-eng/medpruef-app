@@ -75,7 +75,9 @@ export type PaymentFailureReason =
   | "amount_mismatch" // a-whop-grant-amount-guard: not EUR or under 80 percent of the tier price; held for a manual grant
   | "membership_read_denied" // a-whop-buyer-fail-closed: claim released, 503, Whop retries (the key cannot read memberships)
   | "claim_stranded" // a-whop-buyer-fail-closed: a 503 whose claim could not be released; redeliveries dedupe, link by hand
-  | "takeover_refused"; // a-whop-webhook-ack: a stranded claim's payment is not paid at Whop (or could not be read); manual review
+  | "takeover_refused" // a-whop-webhook-ack: a stranded claim's payment is not paid at Whop (or could not be read); manual review
+  | "ledger_mismatch" // a-u0-trust-1119: a first payment that does not match our checkout_session_created row (enforce); held for a manual grant
+  | "ledger_write_failed"; // a-u0-trust-1119: checkout_failed, the mandatory checkout_session_created row could not be written; no URL returned
 
 export interface PaymentEventInput {
   event: PaymentFunnelEvent;
@@ -120,13 +122,18 @@ export function hashEmail(email: string | null | undefined): string | null {
  * `{error}` return (the exact thing the old recordEvent failed to do) so a
  * sustained logging breakage is visible in the Vercel runtime logs.
  *
+ * Returns true only when the row was written. Every caller may ignore it
+ * except the Whop checkout and trial routes (a-u0-trust-1119): their
+ * checkout_session_created row is the ledger the webhook matches a first
+ * payment against, so a false there answers an error and no URL.
+ *
  * Pass the caller's existing service client so we don't spin a new one per
  * event (the webhook/checkout already hold one).
  */
 export async function logPaymentEvent(
   sb: SupabaseClient,
   input: PaymentEventInput
-): Promise<void> {
+): Promise<boolean> {
   try {
     const row = {
       event: input.event,
@@ -155,11 +162,14 @@ export async function logPaymentEvent(
         code: (error as { code?: string }).code,
         message: error.message?.slice(0, 200),
       });
+      return false;
     }
+    return true;
   } catch (err) {
     console.error("[paymentEvents] unexpected error", {
       event: input.event,
       err,
     });
+    return false;
   }
 }

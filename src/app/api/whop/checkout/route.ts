@@ -187,7 +187,10 @@ export async function POST(req: NextRequest) {
     });
 
     // FUNNEL: a Whop checkout session (ch_…) now exists for this user+tier.
-    await logPaymentEvent(sb, {
+    // a-u0-trust-1119: this row is the ledger the webhook matches the first
+    // payment against (src/lib/whop-ledger-match.ts), so it is mandatory: a
+    // failed write answers 503 and hands out no URL.
+    const ledgerWritten = await logPaymentEvent(sb, {
       event: "checkout_session_created",
       userId,
       email,
@@ -203,6 +206,14 @@ export async function POST(req: NextRequest) {
         ...opener,
       } : undefined,
     });
+    if (ledgerWritten !== true) {
+      Sentry.captureMessage(`checkout_session_created not written for ${session.id}; checkout answered 503 with no URL`, "error");
+      await logPaymentEvent(sb, {
+        event: "checkout_failed", userId, tier, planId, checkoutSessionId: session.id,
+        reason: "ledger_write_failed", metadata: { status: 503 },
+      });
+      return NextResponse.json({ error: "Checkout temporarily unavailable, please try again", code: "CHECKOUT_LEDGER_UNAVAILABLE" }, { status: 503, headers: { "Retry-After": "15" } });
+    }
     // FUNNEL: we are about to hand the hosted purchase_url back to the client
     // (the server-visible proxy for "redirected to pay" — the browser redirect
     // itself isn't server-observable, so we record the handoff, not a fiction).

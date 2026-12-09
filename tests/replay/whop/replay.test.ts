@@ -1023,4 +1023,92 @@ describe.skipIf(!enabled)("Kassa replay: real Whop payloads through the int-8 fl
       expect(after.attempts.map((a) => a.result)).toEqual(["sig_invalid"]);
     });
   });
+
+  // ── a-u0-trust-1119 (spec test 3 on the real database): WHOP_LEDGER_MATCH=enforce ──
+  describe("metadata trust U0: a first payment grants only from our checkout ledger (enforce)", () => {
+    const seedLedger = (ch: string, userId: string, tier: string, planId: string, metadata: Json = {}) => {
+      pg.exec(`INSERT INTO public.payment_events (event, provider, user_id, tier, checkout_session_id, plan_id, amount_cents, currency, metadata)
+        VALUES ('checkout_session_created', 'whop', ${lit(userId)}, ${lit(tier)}, ${lit(ch)}, ${lit(planId)}, 1900, 'EUR', ${lit(JSON.stringify(metadata))}::jsonb)`);
+    };
+    const ledgerAlertRows = () => pg.rows<{ event_data: Json }>(`SELECT event_data FROM public.user_events WHERE event_type = 'whop_ledger_mismatch' ORDER BY id`).map((r) => r.event_data);
+    beforeAll(() => { process.env.WHOP_LEDGER_MATCH = "enforce"; });
+    afterAll(() => { delete process.env.WHOP_LEDGER_MATCH; });
+
+    it("the real monthly first payment with its ledger row grants once to the opener; a redelivery changes nothing", async () => {
+      freshDb("u0_match");
+      const p = grantMonthly();
+      const user = meta(p).medpruef_user_id as string;
+      seedUser(user, emailOf(p));
+      seedLedger(p.checkout_configuration_id as string, user, "first_month_19", PLANS.first_month_19);
+      const { msgId, body } = envelope("payment.succeeded", p);
+      const got = await deliver(body, signedV1(msgId, body));
+      const again = await deliver(body, signedV1(msgId, body));
+      const after = state();
+      const pass = got.json.activated === true && again.json.duplicate === true && after.subs.length === 1 && after.subs[0].user_id === user && after.subs[0].tier === "first_month_19" && ledgerAlertRows().length === 0;
+      record("U0 enforce: matching first payment", "payment-grant-monthly (real) + seeded checkout_session_created", "granted once to the ledger opener; redelivery duplicate; no ledger alert", got, after, pass);
+      expect(got.json.activated).toBe(true);
+      expect(again.json.duplicate).toBe(true);
+      expect(after.subs).toHaveLength(1);
+      expect(after.subs[0]).toMatchObject({ user_id: user, tier: "first_month_19", provider_payment_id: p.id });
+      expect(ledgerAlertRows()).toEqual([]);
+      expect(sentryErrors()).toEqual([]);
+    });
+
+    const heldCases: Array<{ name: string; reason: string; tweak: (p: Json, user: string) => Json; ledger: boolean }> = [
+      { name: "metadata names the dearer 3-month tier on the monthly plan", reason: "tier_mismatch", ledger: true, tweak: (p, user) => ({ ...p, metadata: { medpruef_user_id: user, tier: "first_3mo_27" } }) },
+      { name: "metadata names another account", reason: "user_mismatch", ledger: true, tweak: (p) => ({ ...p, metadata: { ...meta(p), medpruef_user_id: "00000000-0000-4000-8000-0000000000ff" } }) },
+      { name: "the ch_ id has no ledger row", reason: "no_ledger_row", ledger: false, tweak: (p) => p },
+    ];
+    for (const c of heldCases) {
+      it(`${c.name}: held (${c.reason}), nothing granted, claim kept with its outcome, one alert, Unresolved row`, async () => {
+        freshDb(`u0_${c.reason}`);
+        const base = grantMonthly();
+        const user = meta(base).medpruef_user_id as string;
+        seedUser(user, emailOf(base));
+        seedUser("00000000-0000-4000-8000-0000000000ff", "other@example.invalid");
+        if (c.ledger) seedLedger(base.checkout_configuration_id as string, user, "first_month_19", PLANS.first_month_19);
+        const p = c.tweak(base, user);
+        const { msgId, body } = envelope("payment.succeeded", p);
+        const got = await deliver(body, signedV1(msgId, body));
+        const again = await deliver(body, signedV1(msgId, body));
+        const after = state();
+        const claim = after.claims.find((x) => x.event_id === p.id);
+        const failed = after.pevents.filter((e) => e.event === "grant_failed" && e.payment_id === p.id);
+        const alerts = ledgerAlertRows();
+        const pass = got.status === 200 && got.json.reason === "ledger_mismatch" && again.json.duplicate === true && after.subs.length === 0
+          && after.users.every((u) => u.tier === "free") && (claim?.payload as Json | null)?.outcome === "ledger_mismatch" && failed.length === 1 && alerts.length === 1 && alerts[0].reason === c.reason;
+        record(`U0 enforce: ${c.name}`, "payment-grant-monthly (real), metadata changed as named", `held ${c.reason}; no row; claim outcome ledger_mismatch; one grant_failed; one whop_ledger_mismatch row; redelivery duplicate`, got, after, pass);
+        expect(got.status).toBe(200);
+        expect(got.json).toMatchObject({ activated: false, reason: "ledger_mismatch" });
+        expect(again.json.duplicate).toBe(true);
+        expect(after.subs).toEqual([]);
+        expect(after.users.map((u) => u.tier)).toEqual(after.users.map(() => "free"));
+        expect((claim?.payload as Json | null)?.outcome).toBe("ledger_mismatch");
+        expect(failed).toHaveLength(1);
+        expect(alerts).toEqual([expect.objectContaining({ payment_id: p.id, reason: c.reason, mode: "enforce", held: true })]);
+      });
+    }
+
+    it("the real trial start (with its ledger row) then the real cycle charge (metadata null): both grant, the renewal through its pin with no ledger alert", async () => {
+      freshDb("u0_renewal");
+      const start = trialStart();
+      const cycle = renewalCycle();
+      const user = meta(start).medpruef_user_id as string;
+      seedUser(user, emailOf(cycle));
+      seedLedger(start.checkout_configuration_id as string, user, "notes_pro_trial", PLANS.notes_pro_trial);
+      const e1 = envelope("payment.succeeded", start);
+      const r1 = await deliver(e1.body, signedV1(e1.msgId, e1.body));
+      const e2 = envelope("payment.succeeded", cycle);
+      const got = await deliver(e2.body, signedV1(e2.msgId, e2.body));
+      const after = state();
+      const pass = r1.json.activated === true && got.json.activated === true && after.subs.length === 1 && after.subs[0].granted_payment_ids.some((g) => g.payment_id === cycle.id) && ledgerAlertRows().length === 0;
+      record("U0 enforce: trial start then renewal", "payment-trial-start + payment-renewal-cycle (real)", "start grants from the ledger; the cycle (metadata null) extends through the pin; no ledger alert", got, after, pass);
+      expect(r1.json.activated).toBe(true);
+      expect(got.json.activated).toBe(true);
+      expect(after.subs).toHaveLength(1);
+      expect(after.subs[0].granted_payment_ids.map((g) => g.payment_id)).toEqual([start.id, cycle.id]);
+      expect(ledgerAlertRows()).toEqual([]);
+      expect(sentryErrors()).toEqual([]);
+    });
+  });
 });

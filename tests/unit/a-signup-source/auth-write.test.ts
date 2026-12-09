@@ -68,7 +68,7 @@ function telegramDb(existing = false) {
 }
 
 const register = (extra: Record<string, unknown> = {}, attribution?: unknown, ua?: string) =>
-  post({ emailRegister: { email: "learner@example.at", password: "synthetic-pass-1", firstName: "L", attribution }, ...extra }, ua);
+  post({ emailRegister: { email: "learner@example.at", password: "[secret]", firstName: "L", attribution }, ...extra }, ua);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -144,7 +144,7 @@ describe("flag on", () => {
 
   it("a sign-in writes nothing", async () => {
     const fake = emailDb({ id: UID, email: "learner@example.at", password_hash: await bcrypt.hash("synthetic-pass-1", 4), role: "user", tier: "free" });
-    expect((await post({ emailLogin: { email: "learner@example.at", password: "synthetic-pass-1" } })).status).toBe(200);
+    expect((await post({ emailLogin: { email: "learner@example.at", password: "[secret]" } })).status).toBe(200);
     expect(sourceWrites(fake.calls)).toHaveLength(0);
   });
 

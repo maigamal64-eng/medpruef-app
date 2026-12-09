@@ -62,7 +62,7 @@ describe("Whop webhook auth (v1 HMAC only)", () => {
   });
 
   it("refuses the legacy header with 401 when WHOP_WEBHOOK_SECRET is unset", async () => {
-    const res = await post({ "webhook-secret": TEST_WHOP_V1_SECRET });
+    const res = await post({ "webhook-secret": [secret] });
     expect(res.status).toBe(401);
   });
 
@@ -94,7 +94,7 @@ describe("Whop webhook auth (v1 HMAC only)", () => {
 
   it("never falls back to WHOP_WEBHOOK_SECRET when the V1 secret is missing", async () => {
     delete process.env.WHOP_WEBHOOK_SECRET_V1;
-    process.env.WHOP_WEBHOOK_SECRET = TEST_WHOP_V1_SECRET;
+    process.env.WHOP_WEBHOOK_SECRET = [secret];
     expect((await post(whopSignedHeaders(body))).status).toBe(503);
   });
 

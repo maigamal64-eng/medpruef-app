@@ -55,10 +55,12 @@ export type WhopClaimOutcome =
   | "refunded_before_grant"
   | "takeover_refused"
   // release-int-8 seam: a-whop-grant-amount-guard holds the payment (enforce).
-  | "amount_mismatch";
+  | "amount_mismatch"
+  // a-u0-trust-1119: a first payment held by the ledger match (enforce).
+  | "ledger_mismatch";
 
 /** payment_events grant_failed reasons written where the claim is kept on purpose. */
-const KEPT_REASONS = ["unmapped", "trial_reuse", "refunded_before_grant", "takeover_refused", "amount_mismatch"];
+const KEPT_REASONS = ["unmapped", "trial_reuse", "refunded_before_grant", "takeover_refused", "amount_mismatch", "ledger_mismatch"];
 
 export type StrandedClaimCheck =
   /** Granted, kept on purpose or not ours to take over: answer as a duplicate. */

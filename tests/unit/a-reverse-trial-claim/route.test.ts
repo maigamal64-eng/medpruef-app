@@ -424,7 +424,7 @@ describe("POST with the mail link", () => {
     m.client.mockReturnValue(f.sb);
     const other = signClaimToken({ userId: OTHER, emailKey: null });
     expect((await POST(post({ token: other }))).status).toBe(403);
-    expect((await POST(post({ token: "tc1.e30.forged" }))).status).toBe(400);
+    expect((await POST(post({ token: "[secret]" }))).status).toBe(400);
     expect(f.calls).toHaveLength(0);
   });
 

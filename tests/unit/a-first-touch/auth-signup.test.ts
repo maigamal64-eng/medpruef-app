@@ -66,7 +66,7 @@ function telegramDb(opts: { existing?: boolean; lookupError?: boolean; createdAt
   });
 }
 
-const register = (attribution?: unknown) => post({ emailRegister: { email: "learner@example.at", password: "synthetic-pass-1", firstName: "L", attribution } });
+const register = (attribution?: unknown) => post({ emailRegister: { email: "learner@example.at", password: "[secret]", firstName: "L", attribution } });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -87,7 +87,7 @@ describe.each([["flag off", undefined], ["flag on", "true"]])("%s", (_label, fla
 
   it("email login writes none", async () => {
     const fake = emailDb({ existing: { id: UID, email: "learner@example.at", password_hash: await bcrypt.hash("synthetic-pass-1", 4), role: "user", tier: "free" } });
-    expect((await post({ emailLogin: { email: "learner@example.at", password: "synthetic-pass-1" } })).status).toBe(200);
+    expect((await post({ emailLogin: { email: "learner@example.at", password: "[secret]" } })).status).toBe(200);
     expect(signupRows(fake.calls)).toHaveLength(0);
   });
 
@@ -158,7 +158,7 @@ describe("flag on", () => {
 
   it("an untagged signup stores first_touch null; unknown keys and hints are dropped", async () => {
     const fake = emailDb();
-    await post({ emailRegister: { email: "learner@example.at", password: "synthetic-pass-1", firstName: "L", attribution: { utm_source: "arrival", utm_campaign: "evil:x" }, firstTouch: "tg_welcome" } });
+    await post({ emailRegister: { email: "learner@example.at", password: "[secret]", firstName: "L", attribution: { utm_source: "arrival", utm_campaign: "evil:x" }, firstTouch: "tg_welcome" } });
     expect(eventData(signupRows(fake.calls)[0])).toMatchObject({ first_touch: null, first_touch_basis: null });
   });
 

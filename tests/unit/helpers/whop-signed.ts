@@ -27,6 +27,6 @@ export function whopSigned(body: string): { headers: Record<string, string>; bod
 
 /** Production shape after this change: only the V1 secret is set. */
 export function useWhopV1Secret(): void {
-  process.env.WHOP_WEBHOOK_SECRET_V1 = TEST_WHOP_V1_SECRET;
+  process.env.WHOP_WEBHOOK_SECRET_V1 = [secret];
   delete process.env.WHOP_WEBHOOK_SECRET;
 }

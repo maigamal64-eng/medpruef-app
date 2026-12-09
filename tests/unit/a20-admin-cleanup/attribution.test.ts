@@ -92,7 +92,7 @@ describe("3. the signup event carries the first-touch tags", () => {
       if (call.table === "users" && call.op === "insert") return { data: { id: "00000000-0000-4000-8000-000000000001", email: "learner@example.invalid", role: "user", tier: "free" } };
       return { data: {} };
     });
-    const res = await auth(json("https://medpruf.com/api/auth", { emailRegister: { email: "learner@example.invalid", password: "synthetic-pass-1", firstName: "L", attribution: { ...TAGS, utm_content: "pin", rdt_cid: "click-1", captured_at: "2026-10-12T08:00:00Z" } } }));
+    const res = await auth(json("https://medpruf.com/api/auth", { emailRegister: { email: "learner@example.invalid", password: "[secret]", firstName: "L", attribution: { ...TAGS, utm_content: "pin", rdt_cid: "click-1", captured_at: "2026-10-12T08:00:00Z" } } }));
     expect(res.status).toBe(200);
     const event = mocks.record.mock.calls.find((c) => (c as unknown[])[1] && ((c as unknown[])[1] as { eventType: string }).eventType === "user_registered") as unknown[];
     expect((event[1] as { data: unknown }).data).toEqual({ source: "email", method: "email", attribution: { ...TAGS, utm_content: "pin" } });

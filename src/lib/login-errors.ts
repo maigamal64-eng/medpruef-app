@@ -56,7 +56,7 @@ export function validateLogin(mode: "login" | "register", f: { firstName: string
   if (mode === "register" && !f.firstName.trim()) out.firstName = "a22_login_need_name";
   if (!f.email.trim()) out.email = "a22_login_need_email";
   else if (!EMAIL_RE.test(f.email.trim())) out.email = "a22_login_bad_email";
-  if (!f.password) out.password = mode === "register" ? "a22_login_short_password" : "a22_login_need_password";
+  if (!f.password) out.password = mode === "register" ? "a22_login_short_password" : "[secret]";
   else if (mode === "register" && f.password.length < 8) out.password = "[secret]";
   return out;
 }

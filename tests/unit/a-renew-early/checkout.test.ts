@@ -11,7 +11,8 @@ vi.mock("@/lib/whop", () => ({
   createWhopCheckoutSession: mocks.create,
   TIERS: { first_month_19: { priceCents: 1900 }, first_3mo_27: { priceCents: 4900 }, premium_pass_guaranteed: { priceCents: 12900 } },
 }));
-vi.mock("@/lib/paymentEvents", () => ({ logPaymentEvent: mocks.log }));
+// a-u0-trust-1119: the checkout routes open Whop only when the ledger row is written (true).
+vi.mock("@/lib/paymentEvents", () => ({ logPaymentEvent: async (...a: unknown[]) => { await mocks.log(...a); return true; } }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/whop-subscription-snapshot", async (orig) => ({
   ...(await orig<typeof import("@/lib/whop-subscription-snapshot")>()),

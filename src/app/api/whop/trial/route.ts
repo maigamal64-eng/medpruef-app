@@ -216,7 +216,9 @@ export async function POST(req: NextRequest) {
       redirectUrl: withReturnHint(`${site}/checkout/success?tier=${encodeURIComponent(trialTier)}&trial=1`, opener.context),
     });
 
-    await logPaymentEvent(sb, {
+    // a-u0-trust-1119: the ledger row the webhook matches the EUR 0 start
+    // against; mandatory, so a failed write answers 503 and no URL.
+    const ledgerWritten = await logPaymentEvent(sb, {
       event: "checkout_session_created",
       userId,
       email,
@@ -227,6 +229,14 @@ export async function POST(req: NextRequest) {
       currency: "EUR",
       metadata: { flow: trialTier, ...opener },
     });
+    if (ledgerWritten !== true) {
+      Sentry.captureMessage(`checkout_session_created not written for ${session.id}; trial checkout answered 503 with no URL`, "error");
+      await logPaymentEvent(sb, {
+        event: "checkout_failed", userId, tier: trialTier, planId, checkoutSessionId: session.id,
+        reason: "ledger_write_failed", metadata: { status: 503 },
+      });
+      return NextResponse.json({ error: "Trial temporarily unavailable, please try again", code: "CHECKOUT_LEDGER_UNAVAILABLE" }, { status: 503, headers: { "Retry-After": "15" } });
+    }
     await logPaymentEvent(sb, {
       event: "checkout_redirected",
       userId,

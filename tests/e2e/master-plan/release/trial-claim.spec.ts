@@ -55,7 +55,7 @@ for (const v of VARIANTS) {
     await page.screenshot({ path: `${OUT}/trial-claim/page-${tag(v)}.png`, fullPage: true });
     await button.click();
     await expect(page.getByRole("status").filter({ hasText: v.lang === "de" ? "Freigeschaltet" : "Unlocked" })).toBeVisible();
-    expect(posts).toEqual([{ token: "tc1.synthetic.token" }]);
+    expect(posts).toEqual([{ token: "[secret]" }]);
     expect(checkout).toBe(0);
     await noOverflow(page, "/trial/claim done");
     await page.screenshot({ path: `${OUT}/trial-claim/page-done-${tag(v)}.png`, fullPage: true });

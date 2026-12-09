@@ -47,6 +47,8 @@ import { classifyDunningSend, dunningClaimKey, markDunningClaim, retakeDunningCl
 import { sendRedditConversion } from "@/lib/reddit-capi";
 import { routeMentorWhopEvent } from "@/lib/mentor/credits/whop-branch";
 import { alertAmountMismatch, chargedAmountCents, decideAmountGuard } from "@/lib/whop-amount-guard";
+import { alertLedgerMismatch, checkLedgerMatch, ledgerMatchMode } from "@/lib/whop-ledger-match";
+import type { BuyerResolution } from "@/lib/whop-buyer";
 import { clawbackReferralMentorCredit, rewardReferrerOnFirstCharge, rewardReferrerOnTrialStart } from "@/lib/referral-mentor-credits";
 import { mentorOpenForAccount } from "@/lib/mentor/access-account";
 import { afterResponse } from "@/lib/after-response";
@@ -493,7 +495,9 @@ export async function POST(req: NextRequest) {
         await deferReferralMentorReward(sb, null, f.paymentId, f.amountCents, "webhook_duplicate");
         // a-renew-early: a redelivery finishes a switch stop the first
         // attempt could not reach at Whop (idempotent per payment).
-        if (await stopSwitchedRenewal(sb, { paymentId: f.paymentId, newMembershipId: f.membershipId, metaSwitchFrom: f.metaSwitchFrom, checkoutConfigId: f.checkoutConfigId }) === "retry") {
+        // a-u0-trust-1119: under enforce the switch target comes from our
+        // ledger row for the ch_ id (null here makes whop-switch read it).
+        if (await stopSwitchedRenewal(sb, { paymentId: f.paymentId, newMembershipId: f.membershipId, metaSwitchFrom: ledgerMatchMode() === "enforce" ? null : f.metaSwitchFrom, checkoutConfigId: f.checkoutConfigId }) === "retry") {
           return NextResponse.json({ error: "Renewal stop pending; retry" }, { status: 503 });
         }
         return NextResponse.json({ ok: true, duplicate: true });
@@ -519,23 +523,88 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, duplicate: true });
     }
 
+    // a-u0-trust-1119: a FIRST payment (subscription_create, one_time, or no
+    // reason and no pin) must match our own checkout_session_created row for
+    // its ch_ id (src/lib/whop-ledger-match.ts). WHOP_LEDGER_MATCH: off = no
+    // read; shadow (default) = alert once, grant as today; enforce = a
+    // mismatch is held (claim kept, outcome stamped, link by hand) and a
+    // match grants user, tier, sitting and switch from the ledger row.
+    const ledgerMode = ledgerMatchMode();
+    const ledgerCheck = await checkLedgerMatch(sb, {
+      mode: ledgerMode,
+      billingReason: str(rec(data).billing_reason),
+      membershipId: f.membershipId,
+      checkoutConfigId: f.checkoutConfigId,
+      planId: f.planId,
+      metaUserId: f.metaUserId,
+      membershipMetaUserId: f.membershipMetaUserId,
+      metaTier: f.metaTier,
+    });
+    if (ledgerCheck.kind === "unavailable") {
+      if (ledgerMode === "enforce") {
+        claimSettled = true;
+        await releaseWhopClaim(sb, f.paymentId);
+        await logWebhookAttempt({
+          req, provider: "whop", path: "/api/webhooks/whop",
+          signatureValid: true, body: rawBody, result: "other_error", eventId: f.paymentId,
+          error: `ledger read failed (${ledgerCheck.step}); retry`,
+        });
+        return NextResponse.json({ error: "Checkout ledger unavailable; retry" }, { status: 503 });
+      }
+      Sentry.captureMessage(`Whop payment ${f.paymentId}: ledger check unavailable (${ledgerCheck.step}); shadow mode grants as today`, "warning");
+    }
+    if (ledgerCheck.kind === "mismatch") {
+      const held = ledgerMode === "enforce";
+      await alertLedgerMismatch(sb, {
+        paymentId: f.paymentId, checkoutConfigId: f.checkoutConfigId, planId: f.planId, reason: ledgerCheck.reason, held,
+      });
+      if (held) {
+        claimSettled = true; // nothing granted; the claim stays until an admin links the payment
+        await stampWhopClaimOutcome(sb, { paymentId: f.paymentId, claimPayload, outcome: "ledger_mismatch" });
+        await logWebhookAttempt({
+          req, provider: "whop", path: "/api/webhooks/whop",
+          signatureValid: true, body: rawBody, result: "processed",
+          eventId: f.paymentId, error: `ledger_mismatch: ${ledgerCheck.reason}`,
+        });
+        await logPaymentEvent(sbLog, {
+          event: "grant_failed", email: f.email, planId: f.planId,
+          paymentId: f.paymentId, amountCents: f.amountCents, currency: f.currency,
+          reason: "ledger_mismatch", matched: false,
+          metadata: { event, ok: false, cause: ledgerCheck.reason, checkout_config_id: f.checkoutConfigId },
+        });
+        return NextResponse.json({ ok: true, activated: false, reason: "ledger_mismatch", payment_id: f.paymentId });
+      }
+    }
+    const ledgerGrant = ledgerMode === "enforce" && ledgerCheck.kind === "match" ? ledgerCheck : null;
+    // The switch target: the ledger row under enforce (null for a renewal
+    // makes whop-switch read the ledger by ch_), the metadata otherwise.
+    const switchFromArg = ledgerMode === "enforce" ? ledgerGrant?.switchFrom ?? null : f.metaSwitchFrom;
+
     // Resolve tier: metadata.tier is PRIMARY (the v1 payment payload often
-    // omits plan_id); plan-id → tier is only a fallback.
-    const tier = (isKnownTier(f.metaTier) ? f.metaTier : null) ?? whopPlanToTier(f.planId);
+    // omits plan_id); plan-id → tier is only a fallback. Enforce: the ledger
+    // tier for a checked payment, the plan first for a pinned renewal
+    // (metadata only when the plan is unknown).
+    const metaTierKnown = isKnownTier(f.metaTier) ? f.metaTier : null;
+    const tier = ledgerGrant ? ledgerGrant.tier
+      : ledgerMode === "enforce" ? whopPlanToTier(f.planId) ?? metaTierKnown
+      : metaTierKnown ?? whopPlanToTier(f.planId);
 
     // Resolve user (2026-10-02 fix A): membership-bound evidence first
     // (DB pin, metadata, checkout session, Whop membership API), email LAST.
     // Renewal charges carry metadata=null; the old metadata-then-email order
     // credited the Whop payer's email account instead of the subscriber.
-    const buyer = await resolveWhopBuyer(sb, {
-      membershipId: f.membershipId,
-      metaUserId: f.metaUserId,
-      membershipMetaUserId: f.membershipMetaUserId,
-      checkoutConfigId: f.checkoutConfigId,
-      email: f.email,
-      path: "grant",
-      paymentId: f.paymentId,
-    });
+    // Enforce: a first payment is the ledger row's opener.
+    const buyer: BuyerResolution = ledgerGrant
+      ? { kind: "resolved", userId: ledgerGrant.userId, source: "checkout_session", manageUrl: null }
+      : await resolveWhopBuyer(sb, {
+        membershipId: f.membershipId,
+        metaUserId: f.metaUserId,
+        membershipMetaUserId: f.membershipMetaUserId,
+        checkoutConfigId: f.checkoutConfigId,
+        email: f.email,
+        path: "grant",
+        paymentId: f.paymentId,
+      });
     if (buyer.kind === "provider_unavailable") {
       // Never guess by email while the membership lookup is down or denied
       // (a-whop-buyer-fail-closed): release the claim and 503 so Whop redelivers.
@@ -983,7 +1052,7 @@ export async function POST(req: NextRequest) {
         amountCents: f.amountCents ?? TIERS[tier]?.priceCents ?? null,
         currency: (f.currency || "eur").toUpperCase(),
         membershipId: f.membershipId,
-        sittingLastDay: f.metaSittingLastDay,
+        sittingLastDay: ledgerGrant ? ledgerGrant.sittingLastDay : f.metaSittingLastDay,
       });
       if (grant.mode === "failed") {
         Sentry.captureException(new Error(grant.error ?? "grant failed"), {
@@ -1063,7 +1132,7 @@ export async function POST(req: NextRequest) {
         // have stopped before the referral reward (idempotent per referral).
         if (!isTrialStart) await deferReferralMentorReward(sb, userId, f.paymentId, f.amountCents, "webhook");
         else await deferReferralTrialReward(sb, userId);
-        if (!isTrialStart && await stopSwitchedRenewal(sb, { paymentId: f.paymentId, userId, newMembershipId: f.membershipId, metaSwitchFrom: f.metaSwitchFrom, checkoutConfigId: f.checkoutConfigId }) === "retry") {
+        if (!isTrialStart && await stopSwitchedRenewal(sb, { paymentId: f.paymentId, userId, newMembershipId: f.membershipId, metaSwitchFrom: switchFromArg, checkoutConfigId: f.checkoutConfigId }) === "retry") {
           return NextResponse.json({ error: "Renewal stop pending; retry" }, { status: 503 });
         }
         return NextResponse.json({ ok: true, duplicate: true });
@@ -1162,7 +1231,7 @@ export async function POST(req: NextRequest) {
     // after this payment is granted and recorded (whop-switch.ts). A transient
     // Whop failure answers 503 below so the redelivery retries the stop.
     const switchStop = isTrialStart ? "not_switch" : await stopSwitchedRenewal(sb, {
-      paymentId: f.paymentId, userId, newMembershipId: f.membershipId, metaSwitchFrom: f.metaSwitchFrom, checkoutConfigId: f.checkoutConfigId,
+      paymentId: f.paymentId, userId, newMembershipId: f.membershipId, metaSwitchFrom: switchFromArg, checkoutConfigId: f.checkoutConfigId,
     });
 
     // Ad conversion (CAPI) after the response: a bare `void` promise could be

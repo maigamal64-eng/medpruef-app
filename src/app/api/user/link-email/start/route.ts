@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
 
   // Generate a cryptographically random token (32 bytes → 64-char hex)
   // Store only the sha256 hash so a DB leak doesn't hand out valid tokens
-  const rawToken = randomBytes(32).toString("hex");
+  const rawToken = [secret]).toString("hex");
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
 
   // Expire in 24 hours

@@ -42,7 +42,7 @@ const CREDENTIAL = "[secret]";
 const NOTE = "00000000-0000-4000-8000-0000000000f1";
 const REPORT = "00000000-0000-4000-8000-0000000000f2";
 const AUD = "https://ops.example.test/mcp";
-const TOKEN = "encode(sha256('a17-fixture-token'::bytea),'hex')";
+const TOKEN = "[secret]";
 
 let cluster = "";
 let dataDir = "";
@@ -217,7 +217,7 @@ describe.skipIf(!databaseEnabled)("a17 Ops approvals on isolated PostgreSQL 16",
     sql("ALTER TABLE public.ops_credentials DROP CONSTRAINT ops_credentials_max_lifetime;");
     sql(`INSERT INTO public.ops_credentials(principal_id,token_hash,scopes,expires_at,created_at) VALUES('${PRINCIPAL}',encode(sha256('legacy'::bytea),'hex'),'{}',now()+interval '90 days',now());`);
     sql(migration);
-    rows(`UPDATE public.ops_credentials SET revoked_at=now() WHERE token_hash=encode(sha256('legacy'::bytea),'hex') RETURNING 1;`);
+    rows(`UPDATE public.ops_credentials SET revoked_at=now() WHERE token_hash=[secret]'legacy'::bytea),'hex') RETURNING 1;`);
     fails(`INSERT INTO public.ops_credentials(principal_id,token_hash,scopes,expires_at) VALUES('${PRINCIPAL}',encode(sha256('long'::bytea),'hex'),'{}',now()+interval '40 days');`, "23514");
   });
 

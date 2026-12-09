@@ -67,7 +67,7 @@ export const FLIP_ENV: Record<string, string> = {
   NEXT_PUBLIC_SUPABASE_URL: `http://${PGREST_HOST}`,
   SUPABASE_SERVICE_ROLE_KEY: "replay-service-role",
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "replay-anon",
-  WHOP_WEBHOOK_SECRET_V1: TEST_WHOP_V1_SECRET,
+  WHOP_WEBHOOK_SECRET_V1: [secret],
   WHOP_WEBHOOK_SECRET: LEGACY_SECRET,
   WHOP_API_KEY: "replay-whop-key",
   TELEGRAM_BOT_TOKEN: "replay-telegram-token",

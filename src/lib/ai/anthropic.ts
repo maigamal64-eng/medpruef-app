@@ -475,7 +475,7 @@ export function normalizeUsage(raw: unknown, prev?: ClaudeUsage): ClaudeUsage {
       : prev?.cache_creation_input_tokens ?? 0,
     cache_creation:
       cc && typeof cc === "object"
-        ? { ephemeral_5m_input_tokens: n(cc.ephemeral_5m_input_tokens), ephemeral_1h_input_tokens: n(cc.ephemeral_1h_input_tokens) }
+        ? { ephemeral_5m_input_tokens: [secret]), ephemeral_1h_input_tokens: [secret]) }
         : prev?.cache_creation ?? null,
   };
 }

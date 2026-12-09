@@ -16,7 +16,7 @@ export const GET = adminRouteShell(
       // a-whop-cancel-signal: whop_signal claims and renewal state keys are not payment deliveries either.
       // Intercom notification claims (a-intercom-suppression-sync) and Telegram bridge mapping rows
       // (a-intercom-telegram-bridge) are not payment deliveries either.
-      .not("provider", "in", "(admin_alert,mail_reminder,billing_action,whop_amount_hold,whop_membership_denied,whop_signal,intercom,tg_bridge)")
+      .not("provider", "in", "(admin_alert,mail_reminder,billing_action,whop_amount_hold,whop_ledger_hold,whop_membership_denied,whop_signal,intercom,tg_bridge)")
       .order("processed_at", { ascending: false, nullsFirst: false })
       .limit(200);
     if (error) {

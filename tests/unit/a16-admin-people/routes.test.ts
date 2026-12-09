@@ -168,7 +168,7 @@ describe("GET /api/admin/users/names (UX-ADM-21)", () => {
       { id: LEARNER, first_name: null, last_name: null, telegram_username: null, email: "user-b38e3a08@example.com", role: "user" },
     ] } : { data: [] }));
     const body = await (await names(req(`/api/admin/users/names?ids=${LEARNER}`))).json();
-    expect(body.names[LEARNER].label).toBe("le…@gmail.com");
+    expect(body.names[LEARNER].label).toBe("[email]");
     expect(JSON.stringify(body)).not.toContain("user-b38e3a08@example.com");
   });
 

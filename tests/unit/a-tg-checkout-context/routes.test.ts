@@ -9,7 +9,8 @@ const h = vi.hoisted(() => ({
   handler: (() => ({})) as (c: unknown) => unknown,
 }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
-vi.mock("@/lib/paymentEvents", () => ({ logPaymentEvent: h.log }));
+// a-u0-trust-1119: the checkout routes open Whop only when the ledger row is written (true).
+vi.mock("@/lib/paymentEvents", () => ({ logPaymentEvent: async (...a: unknown[]) => { await h.log(...a); return true; } }));
 vi.mock("@/lib/admin/flags", () => ({ flag: h.flag }));
 vi.mock("@/lib/mentor/guard", () => ({ mentorResting: h.resting }));
 vi.mock("@/lib/mentor/credits/plan-check", () => ({ checkMentorPlan: h.plan }));

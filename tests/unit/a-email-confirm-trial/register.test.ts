@@ -25,7 +25,7 @@ let ip = 0;
 const register = () => new NextRequest("http://unit.test/api/auth", {
   method: "POST",
   headers: { "content-type": "application/json", "x-forwarded-for": `10.2.0.${++ip}`, "accept-language": "de-AT" },
-  body: JSON.stringify({ emailRegister: { email: "New@Example.at", password: "long-enough-1", firstName: "Lea" } }),
+  body: JSON.stringify({ emailRegister: { email: "New@Example.at", password: "[secret]", firstName: "Lea" } }),
 });
 
 beforeEach(() => {
@@ -72,7 +72,7 @@ describe("register hook", () => {
     process.env.EMAIL_CONFIRM_ENABLED = "true";
     process.env.REMINDER_LINK_SIGNING_SECRET = "k".repeat(40);
     m.existing = null;
-    await POST(new NextRequest("http://unit.test/api/auth", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "10.3.0.1" }, body: JSON.stringify({ emailLogin: { email: "user-65abd062@example.com", password: "whatever-1" } }) }));
+    await POST(new NextRequest("http://unit.test/api/auth", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "10.3.0.1" }, body: JSON.stringify({ emailLogin: { email: "user-65abd062@example.com", password: "[secret]" } }) }));
     await POST(new NextRequest("http://unit.test/api/auth", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "10.3.0.2" }, body: JSON.stringify({ initData: "query_id=1&user=%7B%7D&hash=x" }) }));
     expect(m.send).not.toHaveBeenCalled();
   });

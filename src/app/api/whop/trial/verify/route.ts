@@ -12,6 +12,7 @@ import { mentorOpenForAccount } from "@/lib/mentor/access-account";
 import { afterResponse } from "@/lib/after-response";
 import { isPaidTier } from "@/lib/free-tier";
 import { CARD_TRIAL_TIERS, cardTrialDays, verifiableCardTrialTiers, type CardTrialTier } from "@/lib/card-trial";
+import { ledgerMatchMode, verifyLedgerProof } from "@/lib/whop-ledger-match";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -60,6 +61,8 @@ interface Membership {
   status: string | null;
   valid: boolean;
   metaUserId: string | null;
+  /** ch_ checkout configuration the membership came from (ledger proof, a-u0-trust-1119). */
+  checkoutConfigId: string | null;
   /** epoch-seconds or ISO end of the current period, if present. */
   periodEnd: number | null;
 }
@@ -89,6 +92,7 @@ function parseMembership(m: unknown): Membership {
     status: str(d.status),
     valid: d.valid === true || d.valid === "true",
     metaUserId: str(metadata.medpruef_user_id) ?? str(metadata.user_id),
+    checkoutConfigId: str(d.checkout_configuration_id),
     periodEnd,
   };
 }
@@ -190,6 +194,15 @@ export async function POST(req: NextRequest) {
     }
     const { tier: trialTier, planId, mine } = found;
     const mineId = mine.id as string;
+
+    // a-u0-trust-1119 (review M2): under WHOP_LEDGER_MATCH=enforce the trial
+    // is granted here only when our ledger shows this learner opened the
+    // membership's checkout for this trial (membership metadata is
+    // buyer-controlled); otherwise the webhook decides with the full rule.
+    if (ledgerMatchMode() === "enforce") {
+      const proof = await verifyLedgerProof(sb, { userId, tier: trialTier, checkoutConfigId: mine.checkoutConfigId });
+      if (proof !== "ok") return NextResponse.json({ granted: false, reason: proof === "unavailable" ? "db_error" : "membership_not_found" }, { status: 200 });
+    }
 
     // ── Trial-reuse guard (2026-10-02): one free trial window per ACCOUNT,
     //    ever. /api/whop/trial already refuses a second checkout, but a reused
