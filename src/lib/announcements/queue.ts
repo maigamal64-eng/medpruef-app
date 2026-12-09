@@ -238,6 +238,27 @@ function fieldFocused(): boolean {
   return el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable;
 }
 
+const WEEK_KEY = "medpruef_sitting_week";
+function viennaDay(now = Date.now()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vienna" }).format(now);
+}
+/**
+ * The sitting-week pause survives route changes and a slow or failed journey
+ * read: Home stamps it for the session (Vienna day) once the server has answered,
+ * and the election reads the stamp, so a promotion card elected on another page
+ * waits too. A stamp from an earlier day is ignored.
+ */
+export function setSittingWeekStamp(paused: boolean) {
+  try {
+    if (paused) safeSessionStorage.setItem(WEEK_KEY, viennaDay());
+    else safeSessionStorage.removeItem(WEEK_KEY);
+  } catch { /* best effort */ }
+  emit();
+}
+export function sittingWeekStamped(): boolean {
+  try { return safeSessionStorage.getItem(WEEK_KEY) === viennaDay(); } catch { return false; }
+}
+
 /** Home and onboarding report the context the hard rules need. */
 export function setAnnouncementContext(next: Partial<typeof ctxSignals>) {
   ctxSignals = { ...ctxSignals, ...next, known: true };
@@ -267,7 +288,7 @@ function currentElection() {
     answeredTotal: ctxSignals.answeredTotal,
     fieldFocused: fieldFocused(),
     msSincePointerDown: Date.now() - lastPointerDown,
-    marketingPaused: ctxSignals.marketingPaused,
+    marketingPaused: ctxSignals.marketingPaused || sittingWeekStamped(),
   }, readJson<Dismissals>(() => safeStorage.getItem(DISMISS_KEY), {}), shown, Date.now());
   const record: SessionShown = { ...shown };
   if (result.modal && result.modal !== shown.modal) record.modal = result.modal;

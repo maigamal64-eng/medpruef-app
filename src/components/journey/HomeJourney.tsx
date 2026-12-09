@@ -26,7 +26,7 @@ import HomeDeadlineLine from "@/components/HomeDeadlineLine";
 import { authFetch } from "@/lib/authFetch";
 import { safeSessionStorage } from "@/lib/safe-storage";
 import { trackEvent } from "@/lib/tracker";
-import { dismissSurface, setAnnouncementContext, useAnnouncementSlot } from "@/lib/announcements/queue";
+import { dismissSurface, setAnnouncementContext, setSittingWeekStamp, sittingWeekStamped, useAnnouncementSlot } from "@/lib/announcements/queue";
 import { useUserTier } from "@/lib/hooks/useUserTier";
 import { jt } from "@/lib/journey/copy";
 import type { JourneyView } from "@/lib/journey/view";
@@ -68,6 +68,8 @@ export default function HomeJourney({ className = "", userId, lang, canMock }: {
       if (!r.ok) return;
       const body = (await r.json()) as { enabled?: boolean } & Partial<JourneyView>;
       setView(body.enabled === true && typeof body.phase === "string" ? (body as Loaded) : null);
+      // Switched off (rollback): drop a pause stamped earlier today; never writes one.
+      if (body.enabled === false && sittingWeekStamped()) setSittingWeekStamp(false);
     } catch {
       /* the plain deadline line stays */
     }
@@ -84,7 +86,9 @@ export default function HomeJourney({ className = "", userId, lang, canMock }: {
   const paused = Boolean(view?.sittingWeek);
   useEffect(() => {
     setAnnouncementContext({ marketingPaused: paused });
-  }, [paused]);
+    // Only a server answer changes the session stamp (a failed read keeps the last one).
+    if (view) setSittingWeekStamp(paused);
+  }, [paused, view]);
   useEffect(() => () => setAnnouncementContext({ marketingPaused: false }), []);
 
   const registration = view?.phase === "registration" && view.named ? view : null;
