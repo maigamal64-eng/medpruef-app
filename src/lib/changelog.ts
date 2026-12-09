@@ -63,6 +63,26 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    // a-medic-daily-1208-r1: Lektor PASS, copied verbatim from the handover.
+    date: "2026-12-08",
+    tag: "fix",
+    title: { de: "Kenntnisprüfung Wien: 16 Übungsfragen überarbeitet", en: "Kenntnisprüfung Wien: 16 practice questions revised" },
+    description: {
+      de: "40 Übungsfragen aus den chirurgischen Fächern und der Inneren Medizin wurden in zwei unabhängigen fachlichen Prüfdurchgängen kontrolliert; 24 blieben unverändert. Bei 16 Fragen wurden Erklärungen, Fragetexte oder Antworten korrigiert, mit Bezug auf aktuelle Leitlinien und Fachliteratur. Fragen, bei denen mehr als eine Antwort vertretbar war, etwa zur Urosepsis, zur Diagnostik vor der Weichteildeckung einer offenen Unterschenkelfraktur, zum malignen Pleuraerguss und zu den Tumoren des Rektums, sind jetzt eindeutig gestellt. Neue Erklärungen gibt es unter anderem zu Hyperthyreose, Barrett-Ösophagus, Olekranonfraktur, Schulterschmerz beim Impingement, Metastasierung des Bronchialkarzinoms, Colitis ulcerosa, Mitralklappeninsuffizienz, Daumenamputation, nekrotisierender Pankreatitis und Rektumkarzinom. Überzählige Textreste in zwei Fragetexten wurden entfernt.",
+      en: "40 practice questions from the surgical subjects and internal medicine were checked in two independent review passes; 24 stayed unchanged. For 16 questions explanations, question texts or answers were corrected, with reference to current guidelines and the medical literature. Questions where more than one answer was defensible, for example on urosepsis, work-up before soft tissue cover of an open lower leg fracture, malignant pleural effusion and rectal tumours, are now worded unambiguously. New explanations cover, among others, hyperthyroidism, Barrett's oesophagus, olecranon fracture, shoulder pain in impingement, metastasis of lung cancer, ulcerative colitis, mitral regurgitation, thumb amputation, necrotising pancreatitis and rectal cancer. Stray text fragments in two question texts were removed.",
+    },
+  },
+  {
+    // a-medic-daily-1206-r1: Lektor PASS, copied verbatim from the handover.
+    date: "2026-12-08",
+    tag: "fix",
+    title: { de: "Kenntnisprüfung Wien: 18 Übungsfragen überarbeitet", en: "Kenntnisprüfung Wien: 18 practice questions revised" },
+    description: {
+      de: "40 Übungsfragen, vor allem aus den chirurgischen Fächern, wurden in zwei unabhängigen fachlichen Prüfdurchgängen kontrolliert; 22 blieben unverändert. Bei 18 Fragen wurden Erklärungen, Fragetexte oder Antworten korrigiert, mit Bezug auf aktuelle Leitlinien und Fachliteratur. Fragen, bei denen mehr als eine Antwort vertretbar war, etwa zur Bildgebung bei Divertikulitis, zur biliären Pankreatitis, zum Karzinogen beim Leberzellkarzinom, zum Zollinger-Ellison-Syndrom, zur Hyperkaliämie und zur Nachsorge nach Magenbypass, sind jetzt eindeutig gestellt. Die Frage zur konservativen Behandlung der Schienbeinkopffraktur entspricht jetzt der heutigen frühfunktionellen Nachbehandlung. Erklärungen, die Antworten nach ihrer Position nannten, wurden neu geschrieben, und eine Einheit sowie ein überzähliger Textrest in Fragetexten wurden korrigiert.",
+      en: "40 practice questions, mostly from the surgical subjects, were checked in two independent review passes; 22 stayed unchanged. For 18 questions explanations, question texts or answers were corrected, with reference to current guidelines and the medical literature. Questions where more than one answer was defensible, for example on imaging in diverticulitis, biliary pancreatitis, the carcinogen linked to liver cell cancer, Zollinger-Ellison syndrome, hyperkalaemia and follow-up after gastric bypass, are now worded unambiguously. The question on conservative treatment of a tibial plateau fracture now reflects today's early functional aftercare. Explanations that named answers by their position were rewritten, and a unit and a stray text fragment in question texts were corrected.",
+    },
+  },
+  {
     // a-lock-rebase-1208 (a-lock-dedupe-1119 rebased on main, plus the gap fix): real ship date.
     date: "2026-12-08",
     tag: "fix",
