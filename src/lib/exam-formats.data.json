@@ -19,9 +19,10 @@
     "source-03": {
       "url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "label": "MedUni Wien, Prüfungskalender (SIP)",
-      "edition": "page read 2026-12-11",
-      "verifiedOn": "2026-12-11",
-      "sha256": "949d34d375f3c6cd7819040d07a48fe18e3c964848e829482017ae20b3cf748c"
+      "edition": "page read 2026-12-12; the page serves two byte versions with the same content, each reviewed (read 2026-12-08 and 2026-12-11)",
+      "verifiedOn": "2026-12-12",
+      "sha256": "45d003b89e73a9839090ff00391d682e172c5b0a70dc3aae42393ff4832c8fde",
+      "sha256Alternates": ["949d34d375f3c6cd7819040d07a48fe18e3c964848e829482017ae20b3cf748c"]
     },
     "source-04": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf",

@@ -11,6 +11,8 @@ export interface FormatSource {
   edition: string;
   verifiedOn: string;
   sha256: string | null;
+  // Raw sha256 of other byte versions of the same page, each reviewed against the cards; the gate accepts the stored sha256 or one of these, nothing else.
+  sha256Alternates?: string[];
 }
 export interface ExamRule {
   id: string;

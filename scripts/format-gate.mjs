@@ -130,10 +130,14 @@ export function runFormatGate({ "base-url": baseUrl, out, "announcement-review":
     report.checks.push(...validateAnnouncementReview(review, data, today));
     for (const id of ["source-03", "source-05", "source-12"]) {
       const result = get(data.sources[id].url);
-      report.sources.push({ id, url: result.url, effectiveUrl: result.effectiveUrl, httpStatus: result.httpStatus, sha256: result.sha256 });
+      const stored = data.sources[id];
+      const alternates = stored.sha256Alternates;
+      const alternatesOk = alternates === undefined || (Array.isArray(alternates) && alternates.every(sha));
+      const matched = result.sha256 === stored.sha256 ? "stored" : alternatesOk && Array.isArray(alternates) && alternates.includes(result.sha256) ? "alternate" : null;
+      report.sources.push({ id, url: result.url, effectiveUrl: result.effectiveUrl, httpStatus: result.httpStatus, sha256: result.sha256, matched });
       report.checks.push({ id: `INF-05.fetch.${id}`, ok: result.ok && sha(result.sha256), detail: "Same-day official source GET, content hash recorded; verify changed content against the cards" });
-      if (id !== "source-05") report.checks.push({ id: `INF-05.review.${id}`, ok: result.sha256 === data.sources[id].sha256 && data.sources[id].verifiedOn === today,
-        detail: "Fetched calendar/week document matches the same-day reviewed card source hash" });
+      if (id !== "source-05") report.checks.push({ id: `INF-05.review.${id}`, ok: alternatesOk && matched !== null && stored.verifiedOn === today,
+        detail: alternatesOk ? "Fetched calendar/week document matches the same-day reviewed card source hash (stored or a listed reviewed alternate)" : "sha256Alternates must be an array of 64 lowercase hex sha256 strings" });
     }
     for (const route of ["/exam-formats", ...Object.keys(P0_RULES["FMT-05"]).map((key) => `/exam-formats/${key}`)]) {
       for (const lang of ["de", "en"]) {
