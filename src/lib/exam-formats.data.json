@@ -20,9 +20,11 @@
       "url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "label": "MedUni Wien, Prüfungskalender (SIP)",
       "edition": "page read 2026-12-12",
-      "verifiedOn": "2026-12-12",
+      "verifiedOn": "2026-12-13",
       "sha256": "45d003b89e73a9839090ff00391d682e172c5b0a70dc3aae42393ff4832c8fde",
-      "sha256Alternates": ["949d34d375f3c6cd7819040d07a48fe18e3c964848e829482017ae20b3cf748c"]
+      "sha256Alternates": [
+        "949d34d375f3c6cd7819040d07a48fe18e3c964848e829482017ae20b3cf748c"
+      ]
     },
     "source-04": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf",
@@ -77,7 +79,7 @@
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/WS26Pr%C3%BCf_modus_EW_03062026.pdf",
       "label": "MedUni Wien, Prüfungstermine Gerichtsmedizin und Rezeptierkunde WS 2026/27",
       "edition": "PDF dated 03.06.2026, read 2026-12-03",
-      "verifiedOn": "2026-12-03",
+      "verifiedOn": "2026-12-13",
       "sha256": "cb78af4c3dc2d64d948bb55510325217adb123737a59c300c8e88564f716829f"
     },
     "source-13": {

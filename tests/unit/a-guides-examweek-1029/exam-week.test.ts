@@ -107,7 +107,9 @@ describe("exam-week guides", () => {
   it("topic shares are the snapshot figures and name no question content", () => {
     const text = JSON.stringify(SIP);
     for (const share of ["Neurologie: 22 Prozent", "Notfall- und Intensivmedizin: 16 Prozent", "Augenheilkunde: 15 Prozent", "87 Prozent", "13 Prozent"]) expect(text).toContain(share);
-    expect(JSON.stringify(RIG)).toContain("248 kuratierte Übungsfragen");
-    expect(JSON.stringify(RIG)).toContain("keine für die Gerichtsmedizin");
+    // a-gm-night-prep-1211: the GM activation night. No bank size is stated (it moves), and GM practice is in Pro.
+    expect(JSON.stringify(RIG)).toContain("kuratierte Übungsfragen zu Pharmakologie und Rezeptierkunde");
+    expect(JSON.stringify(RIG)).toContain("Ja, in Pro: von MedPrüf verfasste Übungsfragen zu Rechtsmedizin und Medizinrecht in Österreich");
+    expect(JSON.stringify(RIG)).not.toMatch(/248|keine für die Gerichtsmedizin|keine Fragenbank für die Gerichtsmedizin|no question bank for forensic/);
   });
 });

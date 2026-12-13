@@ -6912,13 +6912,13 @@
           },
           "paragraphs": [
             {
-              "de": "Für die Gerichtsmedizin beschreiben die öffentlichen Wiener Unterlagen, die MedPrüf geprüft hat, nur die Anmeldung, nicht Format, Fragenzahl oder Dauer. Klären Sie den Stoff mit den Angaben der MedUni Wien zu Ihrem Termin. MedPrüf hat keine Fragenbank für die Gerichtsmedizin.",
-              "en": "For forensic medicine the public Vienna documents MedPrüf checked describe only the registration, not the format, the number of questions or the duration. Settle the content with MedUni Vienna's information for your date. MedPrüf has no question bank for forensic medicine."
+              "de": "Für die Gerichtsmedizin beschreiben die öffentlichen Wiener Unterlagen, die MedPrüf geprüft hat, nur die Anmeldung, nicht Format, Fragenzahl oder Dauer. Klären Sie den Stoff mit den Angaben der MedUni Wien zu Ihrem Termin. Zum Üben gibt es in Pro von MedPrüf verfasste Fragen zu Rechtsmedizin und Medizinrecht in Österreich, in der Fragenbank Pharmakologie / Rezeptierkunde. Es sind keine offiziellen Prüfungsfragen.",
+              "en": "For forensic medicine the public Vienna documents MedPrüf checked describe only the registration, not the format, the number of questions or the duration. Settle the content with MedUni Vienna's information for your date. For practice, Pro has questions written by MedPrüf on forensic medicine and medical law in Austria, in the Pharmacology / Rezeptierkunde bank. They are not official exam questions."
             }
           ],
           "claims": [
             "wr.gm-only-registration",
-            "wp.no-gm-bank"
+            "wp.gm-bank-pro"
           ]
         },
         {
@@ -6928,8 +6928,8 @@
           },
           "paragraphs": [
             {
-              "de": "Die Pharmakologie-Fragenbank von MedPrüf hat 248 kuratierte Übungsfragen zu Pharmakologie und Rezeptierkunde. Es sind keine offiziellen Prüfungsfragen. In den 14 Tagen bis zum Stand dieser Seite gab es in dieser Bank zu wenige Antworten für eine belastbare Rangliste der Themen, deshalb steht hier keine. Richten Sie Ihre Zeit nach den Blöcken der offiziellen Lernunterlagen.",
-              "en": "The MedPrüf pharmacology question bank has 248 curated practice questions on pharmacology and Rezeptierkunde. They are not official exam questions. In the 14 days before this page was checked there were too few answers in this bank for a reliable topic ranking, so this page gives none. Plan your time by the blocks of the official study materials."
+              "de": "Die Pharmakologie-Fragenbank von MedPrüf enthält kuratierte Übungsfragen zu Pharmakologie und Rezeptierkunde und, in Pro, die Gerichtsmedizin-Fragen. Es sind keine offiziellen Prüfungsfragen. In den 14 Tagen bis zum Stand dieser Seite gab es in dieser Bank zu wenige Antworten für eine belastbare Rangliste der Themen, deshalb steht hier keine. Richten Sie Ihre Zeit nach den Blöcken der offiziellen Lernunterlagen.",
+              "en": "The MedPrüf pharmacology question bank holds curated practice questions on pharmacology and Rezeptierkunde and, in Pro, the forensic medicine questions. They are not official exam questions. In the 14 days before this page was checked there were too few answers in this bank for a reliable topic ranking, so this page gives none. Plan your time by the blocks of the official study materials."
             }
           ],
           "claims": [
@@ -7064,11 +7064,11 @@
             "en": "Does MedPrüf have practice questions for forensic medicine?"
           },
           "a": {
-            "de": "Nein. MedPrüf hat eine Fragenbank für Pharmakologie und Rezeptierkunde, keine für die Gerichtsmedizin.",
-            "en": "No. MedPrüf has a question bank for pharmacology and Rezeptierkunde, none for forensic medicine."
+            "de": "Ja, in Pro: von MedPrüf verfasste Übungsfragen zu Rechtsmedizin und Medizinrecht in Österreich, in der Fragenbank Pharmakologie / Rezeptierkunde. Es sind keine offiziellen Prüfungsfragen.",
+            "en": "Yes, in Pro: practice questions written by MedPrüf on forensic medicine and medical law in Austria, in the Pharmacology / Rezeptierkunde bank. They are not official exam questions."
           },
           "claims": [
-            "wp.no-gm-bank",
+            "wp.gm-bank-pro",
             "wp.pharma-bank"
           ]
         },
@@ -7265,13 +7265,13 @@
           "id": "wp.pharma-size",
           "source_id": "product",
           "status": "product",
-          "quote": "reports/hq/snapshots/questions-2026-10-29.json (production read-only snapshot, 2026-10-28 23:17 UTC): pharma active 248, answered_14d 0, answers_14d 0 (no topic ranking possible)"
+          "quote": "reports/hq/snapshots/questions-2026-10-29.json (production read-only snapshot, 2026-10-28 23:17 UTC): answered_14d 0, answers_14d 0 (no topic ranking possible)"
         },
         {
-          "id": "wp.no-gm-bank",
+          "id": "wp.gm-bank-pro",
           "source_id": "product",
           "status": "product",
-          "quote": "src/lib/topics.ts exam sources: kenntnispruefung, kmp_innsbruck, pharma; no Gerichtsmedizin bank"
+          "quote": "GM activation (a-gm-night-prep-1211): 125 MedPrüf-written Gerichtsmedizin rows go active in the pharma bank, Pro only (free GM sample 0, src/lib/free-set.data.json); learner entry \"Gerichtsmedizin üben\" in src/lib/changelog.ts"
         }
       ],
       "checked_on": "2026-12-12",
