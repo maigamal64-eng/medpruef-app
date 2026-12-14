@@ -1,5 +1,290 @@
 {
   "schemaVersion": 1,
-  "sources": {},
-  "pages": []
+  "sources": {
+    "law-37": {
+      "url": "https://www.gesetze-im-internet.de/_appro_2002/__37.html",
+      "label": "Approbationsordnung für Ärzte (ÄApprO), § 37, gesetze-im-internet.de",
+      "edition": "Gesetzestext der Seite, ohne Stand-Datum auf der Seite; Überschrift: Kenntnisprüfung nach § 9d Absatz 2 und 3 der Bundesärzteordnung",
+      "read_on": "2026-12-14",
+      "sha256": "0ef7abc54556b8f7c3845bc02120a66e797adbb6f23f3fb5babca7d03369a79f"
+    }
+  },
+  "pages": [
+    {
+      "id": "dekp-bericht",
+      "slug": "arztbrief-kenntnispruefung-schriftlicher-bericht",
+      "title": {
+        "de": "Was muss der schriftliche Bericht (Arztbrief) in der Kenntnisprüfung enthalten?",
+        "en": "What must the written report (Arztbrief) in the Kenntnisprüfung contain?"
+      },
+      "seo_title": {
+        "de": "Arztbrief Kenntnisprüfung: Was der Bericht enthält",
+        "en": "Kenntnisprüfung written report: what it contains"
+      },
+      "description": {
+        "de": "Der schriftliche Bericht in der Kenntnisprüfung nach § 37 ÄApprO: fünf Bestandteile, höchstens 30 Minuten, Bewertung nach Aufbau und Verständlichkeit.",
+        "en": "The written report in the Kenntnisprüfung under section 37 ÄApprO: five parts, at most 30 minutes, marked on structure and clarity."
+      },
+      "answer": {
+        "de": "Nach § 37 Abs. 4 ÄApprO erstellen Sie im Anschluss an Anamnese und Untersuchung einen schriftlichen Bericht, der Anamnese, Diagnose, Prognose, Behandlungsplan und eine Epikrise des Falls enthält. Dafür stehen höchstens 30 Minuten zur Verfügung. Bei der Bewertung des Berichts sind nach Abs. 11 auch Aufbau, Struktur und Verständlichkeit zu berücksichtigen. Welche Vorgaben Ihr Land zusätzlich macht, steht im aktuellen Merkblatt Ihres Landes.",
+        "en": "Under section 37(4) ÄApprO you write a report after the history and the examination. It must contain the history, the diagnosis, the prognosis, the treatment plan and an epicrisis of the case, and you have at most 30 minutes for it. Under subsection 11, the structure, the build-up and the clarity of the report are also taken into account when it is marked. Which further requirements your state sets is in the current information sheet of your state."
+      },
+      "answer_claims": [
+        "k.bericht-inhalt",
+        "k.30min",
+        "k.bewertung"
+      ],
+      "sections": [
+        {
+          "heading": {
+            "de": "Was der Bericht enthalten muss",
+            "en": "What the report must contain"
+          },
+          "paragraphs": [
+            {
+              "de": "Der Bericht gehört zur patientenbezogenen Prüfungsvorbereitung. Sie schreiben ihn im Anschluss an die Anamneseerhebung und die Untersuchung. Nach § 37 Abs. 4 ÄApprO muss er fünf Bestandteile enthalten:",
+              "en": "The report is part of the patient-related preparation. You write it after the history and the examination. Under section 37(4) ÄApprO it must contain five parts:"
+            }
+          ],
+          "steps": [
+            {
+              "de": "Anamnese",
+              "en": "History (Anamnese)"
+            },
+            {
+              "de": "Diagnose",
+              "en": "Diagnosis"
+            },
+            {
+              "de": "Prognose",
+              "en": "Prognosis"
+            },
+            {
+              "de": "Behandlungsplan",
+              "en": "Treatment plan"
+            },
+            {
+              "de": "Epikrise des Falls",
+              "en": "Epicrisis of the case"
+            }
+          ],
+          "claims": [
+            "k.bericht-inhalt",
+            "k.vorb-teile"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Zeit, Aufsicht und Unterlagen",
+            "en": "Time, supervision and documents"
+          },
+          "paragraphs": [
+            {
+              "de": "Für das Erstellen des Berichts stehen höchstens 30 Minuten zur Verfügung. Anamnese und Untersuchung davor dauern höchstens 20 Minuten. Der Bericht wird unverzüglich nach Fertigstellung von der Aufsicht gegengezeichnet und in der Kenntnisprüfung vorgelegt.",
+              "en": "You have at most 30 minutes to write the report. The history and examination before it take at most 20 minutes. The supervisor countersigns the report without delay once it is finished, and it is presented in the Kenntnisprüfung."
+            },
+            {
+              "de": "Vor der Untersuchung erhalten Sie keine Einsicht in die Patientenakte. Für den Bericht erhalten Sie die Teile der Akte, die nicht Anamnese, Diagnose, Prognose, Behandlungsplan und Epikrise des Falls enthalten.",
+              "en": "You do not see the patient file before the examination. For the report you receive the parts of the file that do not contain the history, the diagnosis, the prognosis, the treatment plan and the epicrisis of the case."
+            },
+            {
+              "de": "Die Vorbereitung findet unter Aufsicht eines Prüfers statt. Das Schreiben des Berichts kann auch eine andere Person beaufsichtigen.",
+              "en": "The preparation takes place under the supervision of an examiner. A different person may supervise the writing of the report."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.gesetze-im-internet.de/_appro_2002/__37.html",
+              "label": {
+                "de": "§ 37 ÄApprO im Gesetzestext (gesetze-im-internet.de)",
+                "en": "Section 37 ÄApprO, legal text (gesetze-im-internet.de, in German)"
+              }
+            }
+          ],
+          "claims": [
+            "k.30min",
+            "k.20min",
+            "k.gegenzeichnen",
+            "k.keine-akte",
+            "k.akte-teile",
+            "k.aufsicht"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Was in der Prüfung mit dem Bericht geschieht",
+            "en": "What happens to the report in the exam"
+          },
+          "paragraphs": [
+            {
+              "de": "In der Kenntnisprüfung stellen Sie zuerst das Ergebnis der patientenbezogenen Prüfungsvorbereitung vor. Die ersten Fragen beziehen sich darauf und auf Ihren Bericht (Abs. 5).",
+              "en": "In the Kenntnisprüfung you first present the result of the patient-related preparation. The first questions refer to it and to your report (subsection 5)."
+            },
+            {
+              "de": "Die Prüfungskommission bewertet die Leistungen einschließlich des Berichts. Bei der Bewertung des Berichts sind auch Aufbau, Struktur und Verständlichkeit zu berücksichtigen (Abs. 11). Die Prüfung ist bestanden, wenn die Kommission in einer Gesamtbetrachtung die Leistungen einschließlich des Berichts als bestanden bewertet.",
+              "en": "The examination board marks your performance including the report. When the report is marked, its structure, build-up and clarity are also taken into account (subsection 11). The exam is passed when the board, taking everything together, marks the performance including the report as passed."
+            }
+          ],
+          "claims": [
+            "k.vorstellen",
+            "k.bewertung",
+            "k.bestanden"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Den Bericht üben",
+            "en": "Practising the report"
+          },
+          "paragraphs": [
+            {
+              "de": "In den Fallübungen schreiben Sie den Bericht in den fünf Abschnitten Anamnese, Diagnose, Prognose, Behandlungsplan und Epikrise und bewerten ihn selbst gegen ein Lösungsraster. Das ist Übung, keine Prüfungssituation: Die Übungsuhr ist freiwillig und kein Prüfungsmaß.",
+              "en": "In the case practice you write the report in the five sections history, diagnosis, prognosis, treatment plan and epicrisis, and mark it yourself against an answer key. This is practice, not an exam situation: the practice clock is voluntary and not an exam measure."
+            }
+          ],
+          "claims": [
+            "p.practice"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "de": "Wie lange darf ich für den Bericht brauchen?",
+            "en": "How long do I have for the report?"
+          },
+          "a": {
+            "de": "Höchstens 30 Minuten (§ 37 Abs. 4 ÄApprO). Anamnese und Untersuchung davor dauern höchstens 20 Minuten.",
+            "en": "At most 30 minutes (section 37(4) ÄApprO). The history and examination before it take at most 20 minutes."
+          },
+          "claims": [
+            "k.30min",
+            "k.20min"
+          ]
+        },
+        {
+          "q": {
+            "de": "Sehe ich die Patientenakte vorher?",
+            "en": "Do I see the patient file beforehand?"
+          },
+          "a": {
+            "de": "Nicht vor der Untersuchung. Für den Bericht erhalten Sie die Teile der Akte, die nicht Anamnese, Diagnose, Prognose, Behandlungsplan und Epikrise des Falls enthalten (Abs. 4).",
+            "en": "Not before the examination. For the report you receive the parts of the file that do not contain the history, the diagnosis, the prognosis, the treatment plan and the epicrisis (subsection 4)."
+          },
+          "claims": [
+            "k.keine-akte",
+            "k.akte-teile"
+          ]
+        },
+        {
+          "q": {
+            "de": "Wird der Bericht bewertet?",
+            "en": "Is the report marked?"
+          },
+          "a": {
+            "de": "Ja. Die Prüfungskommission bewertet die Leistungen einschließlich des Berichts, und bei der Bewertung des Berichts zählen auch Aufbau, Struktur und Verständlichkeit (Abs. 11).",
+            "en": "Yes. The examination board marks the performance including the report, and the structure, build-up and clarity of the report also count (subsection 11)."
+          },
+          "claims": [
+            "k.bewertung"
+          ]
+        },
+        {
+          "q": {
+            "de": "Gelten in meinem Bundesland zusätzliche Vorgaben?",
+            "en": "Does my state set further requirements?"
+          },
+          "a": {
+            "de": "Welche Vorgaben Ihr Land zusätzlich macht, steht im aktuellen Merkblatt Ihres Landes. Die zuständige Behörde des Landes bestellt auch die Prüfungskommission (Abs. 7).",
+            "en": "Which further requirements your state sets is in the current information sheet of your state. The responsible state authority also appoints the examination board (subsection 7)."
+          },
+          "claims": [
+            "k.behoerde"
+          ]
+        }
+      ],
+      "related": [],
+      "claims": [
+        {
+          "id": "k.bericht-inhalt",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Im Anschluss an die Anamneseerhebung und Untersuchung hat der Antragsteller einen schriftlichen Bericht zu erstellen, der Anamnese, Diagnose, Prognose, Behandlungsplan sowie eine Epikrise des Falls enthält."
+        },
+        {
+          "id": "k.30min",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Für die Erstellung des Berichts stehen höchstens 30 Minuten zur Verfügung."
+        },
+        {
+          "id": "k.bewertung",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Prüfungskommission bewertet die Leistungen in der Kenntnisprüfung einschließlich des Berichts. Bei der Bewertung des Berichts sind auch Aufbau, Struktur und Verständlichkeit zu berücksichtigen."
+        },
+        {
+          "id": "k.vorb-teile",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die patientenbezogene Prüfungsvorbereitung besteht aus einer Anamneseerhebung, einer Patientenuntersuchung sowie der Erstellung eines schriftlichen Berichts."
+        },
+        {
+          "id": "k.20min",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Anamneseerhebung und die Patientenuntersuchung dauern höchstens 20 Minuten."
+        },
+        {
+          "id": "k.gegenzeichnen",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Er ist unverzüglich nach Fertigstellung von der Aufsicht gegenzuzeichnen und in der Kenntnisprüfung vorzulegen."
+        },
+        {
+          "id": "k.keine-akte",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Der Antragsteller erhält im Vorfeld der Untersuchung keine Einsicht in die Patientenakte."
+        },
+        {
+          "id": "k.akte-teile",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Hierfür erhält er die Teile der Patientenakte, die nicht Anamnese, Diagnose, Prognose, Behandlungsplan sowie Epikrise des Falls enthalten."
+        },
+        {
+          "id": "k.aufsicht",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Sie findet unter Aufsicht eines Prüfers statt. Die Erstellung eines schriftlichen Berichts kann auch durch eine andere Person beaufsichtigt werden."
+        },
+        {
+          "id": "k.vorstellen",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "In der Kenntnisprüfung hat der Antragsteller zunächst das Ergebnis der patientenbezogenen Prüfungsvorbereitung vorzustellen. Die Fragestellungen der Kenntnisprüfung erstrecken sich zunächst hierauf sowie auf den dazu angefertigten Bericht."
+        },
+        {
+          "id": "k.bestanden",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Kenntnisprüfung ist erfolgreich abgeschlossen, wenn die Prüfungskommission in einer Gesamtbetrachtung die Leistungen in der Kenntnisprüfung einschließlich des Berichts als bestanden bewertet. Das Bestehen der Prüfung setzt mindestens voraus, dass die Leistung trotz ihrer Mängel noch den Anforderungen nach Absatz 1 genügt."
+        },
+        {
+          "id": "p.practice",
+          "source_id": "product",
+          "status": "product",
+          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle). Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
+        },
+        {
+          "id": "k.behoerde",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die nach § 12 Absatz 2a Satz 1 und 2 der Bundesärzteordnung zuständige Behörde des Landes bestellt die Prüfungskommission und legt den Prüfungsvorsitz fest."
+        }
+      ],
+      "checked_on": "2026-12-14"
+    }
+  ]
 }
