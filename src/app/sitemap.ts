@@ -7,7 +7,7 @@ import { publicSelftestEnabled } from "@/lib/public-selftest/flag";
 import { answerPath, visibleAnswerPages } from "@/lib/answer-pages/registry";
 import { sittingSitemapPaths } from "@/lib/sitting-pages";
 import { PARTNER_PATH, partnerKitEnabled } from "@/lib/partner-kit";
-import { deKpEnabled } from "@/lib/de-kp";
+import { deKpEnabled, DE_KP_ANSWER_SITEMAP } from "@/lib/de-kp";
 import { HUB_READ_ON } from "@/lib/seo/kenntnispruefung-oesterreich-copy";
 
 /**
@@ -174,6 +174,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...answerEntries,
     // KP-DE (a-de-kp-surface-1112): listed only while DE_KP_ENABLED is on.
     ...(deKpEnabled() ? [{ url: `${base}/kenntnispruefung-deutschland`, lastModified: new Date("2026-11-12T00:00:00Z"), changeFrequency: "weekly" as const, priority: 0.6 }] : []),
+    // Germany answer pages (a-dekp-answers-1214): same flag, no de-AT hreflang, separate from the Austrian answerEntries.
+    ...(deKpEnabled() ? DE_KP_ANSWER_SITEMAP.map((e) => ({ url: `${base}${e.path}`, lastModified: new Date(`${e.checked_on}T00:00:00Z`), changeFrequency: "monthly" as const, priority: 0.5 })) : []),
     {
       url: `${base}/changelog`,
       lastModified: now,

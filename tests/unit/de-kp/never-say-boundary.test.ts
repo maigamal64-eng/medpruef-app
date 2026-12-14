@@ -103,8 +103,20 @@ describe("KP-DE never-say boundary", () => {
     expect(text).not.toMatch(/[–—]/);
   });
 
+  it("(c) the Germany answer pages (data and interface strings) carry no never-say word, no dash and no Austrian wording", () => {
+    const names = ["src/lib/de-kp/answers/pages.data.json", "src/lib/de-kp/answers/pages.articles.json"];
+    for (const r of names) {
+      const data = JSON.parse(read(path.join(ROOT, r))) as { pages: Record<string, unknown>[] };
+      // Claim status values and printed quotes are data, not learner copy; everything else is read.
+      const learner = JSON.stringify(data.pages.map((p) => ({ ...p, claims: undefined })));
+      for (const re of [/\bofficial\b/i, /\boffiziell/i, /\breal\b/i, /\brecalled\b/i, /altfrag/i, /altfall/i, /unlimited/i, /\bgratis\b/i, /\bechte[rsnm]?\b/i]) expect(learner, `${r} ${re}`).not.toMatch(re);
+      expect(learner, r).not.toMatch(/[–—]/);
+      expect(learner, r).not.toMatch(/\bWien\b|Österreich|Austria|Vienna|\bSIP\b|Stichprobentest|\bKMP\b|MedUni|ÖÄK/);
+    }
+  });
+
   it("(c) Germany source files carry no dash character in learner copy files", () => {
-    for (const r of ["src/lib/de-kp/copy.ts", "src/app/kenntnispruefung-deutschland/page.tsx", "marketing/de-kp/DRAFTS.md"]) expect(read(path.join(ROOT, r))).not.toMatch(/[–—]/);
+    for (const r of ["src/lib/de-kp/copy.ts", "src/lib/de-kp/answers/copy.ts", "src/components/de-kp/DeKpAnswerView.tsx", "src/app/kenntnispruefung-deutschland/antworten/[slug]/page.tsx", "src/app/kenntnispruefung-deutschland/page.tsx", "marketing/de-kp/DRAFTS.md"]) expect(read(path.join(ROOT, r))).not.toMatch(/[–—]/);
   });
 
   it("names the exam with its legal basis on the landing, in both languages, and no pre-reform Land sheet", () => {

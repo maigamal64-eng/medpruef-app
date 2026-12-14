@@ -23,6 +23,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-dekp-answers-1214: the date is a PLACEHOLDER track-A fills at ship (daylight push Tue 15 or Wed 16 Dec).
+    // The pages answer 404 while DE_KP_ENABLED is off.
+    date: "PLACEHOLDER",
+    tag: "feature",
+    title: {
+      de: "Antworten zur Kenntnisprüfung in Deutschland",
+      en: "Answers about the Kenntnisprüfung in Germany",
+    },
+    description: {
+      de: "Kurze Antworten aus dem Gesetzestext zur Kenntnisprüfung in Deutschland: der schriftliche Bericht, Ablauf und Dauer, Wiederholung. Mit Quelle und Lesedatum, dazu ein Ratgeber zur Vorbereitung.",
+      en: "Short answers from the legal text about the Kenntnisprüfung in Germany: the written report, procedure and duration, repeating the exam. With source and read date, plus a guide to preparing.",
+    },
+  },
+  {
     // a-first-path-1201: flag FIRST_LANDING_PATH_ENABLED, default off; date set at push.
     date: "2026-12-14",
     tag: "admin",

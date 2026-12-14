@@ -20,3 +20,6 @@ export type DeKpSource = (typeof DE_KP_SOURCES)[number];
 export function deKpEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return env.DE_KP_ENABLED === "true";
 }
+
+/** Germany answer page paths for the flag-gated sitemap block (a-dekp-answers-1214). */
+export { DE_KP_ANSWER_SITEMAP } from "./answers/slugs";
