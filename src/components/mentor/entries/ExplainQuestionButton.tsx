@@ -7,12 +7,13 @@
  * never with the server flag off. Rendering depends only on the flag hook, not on
  * useMentorAvailability (a free learner without credits still sees it; the sheet explains).
  *
- * U2: a tap opens /mentor with the question and the drafted message (plan B path, the draft is never
- * auto-sent). U3 swaps the tap for the sheet over the card.
+ * A tap opens the explain sheet over the card (U3) with the question and the drafted message (never
+ * auto-sent). If a question turn is refused (the flag went off), today's /mentor entry takes over.
  */
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { HelpCircle } from "lucide-react";
+import { ExplainSheet } from "../ExplainSheet";
+import { writeExplainButtonCache } from "../useExplainButton";
 import { getStoredSession } from "@/lib/auth";
 import { a39T, type A39Key } from "../a39-copy";
 import { trackMentor, trackMentorOnce } from "../telemetry";
@@ -21,9 +22,10 @@ import { entryLang, entryT } from "./entry-copy";
 import { hintOnCard, markExplainHint } from "./explain-hint";
 import { ExplainHint } from "./ExplainHint";
 import { mentorEntryHref } from "./href";
+import type { ExplainMoment } from "../explain-sheet-state";
 
 export type ExplainPlacement = "stem" | "answer";
-export type ExplainMoment = "before_answer" | "after_answer";
+export type { ExplainMoment };
 export type ExplainDraftKey = "explain_draft_before" | "starter_wrong" | "starter_steps";
 
 export interface ExplainButtonShapeInput {
@@ -74,6 +76,7 @@ export function ExplainQuestionButton({
   const hookOn = useExplainButton();
   const shape = explainButtonShape({ on: on ?? hookOn, mentorEntry, examMode, answered, wasCorrect, placement });
   const [used, setUsed] = useState(false);
+  const [open, setOpen] = useState(false);
   const [hintDue, setHintDue] = useState(false);
   const moment = shape?.moment;
   const hintActive = shape !== null && placement === "stem" && !instantHint && !used;
@@ -91,16 +94,25 @@ export function ExplainQuestionButton({
     draft: draftText(shape.draftKey, lang),
   });
   const onTap = () => {
+    if (open) return;
     trackMentor("mentor_entry_click", { entry: "question", mode: "explain", moment: shape.moment });
     markExplainHint(storedUserId(), "used");
     setUsed(true);
+    setOpen(true);
+  };
+  // A 400 on a question turn means the flag went off: forget the cached "on" and use today's entry.
+  const fallback = () => {
+    setOpen(false);
+    writeExplainButtonCache(storedUserId(), false);
+    window.location.assign(href);
   };
   return (
     <div className={className}>
-      <Link href={href} data-explain-button={placement} className="mp-btn mp-btn--secondary min-h-11" onClick={onTap}>
+      <button type="button" data-explain-button={placement} aria-haspopup="dialog" className="mp-btn mp-btn--secondary min-h-11" onClick={onTap}>
         <HelpCircle className="w-4 h-4" aria-hidden />
         {entryT("explain_cta", lang)}
-      </Link>
+      </button>
+      {open && <ExplainSheet questionId={questionId} moment={shape.moment} lang={lang} draft={draftText(shape.draftKey, lang)} selectedOptionText={placement === "answer" ? selectedOptionText : undefined} onClose={() => setOpen(false)} onFallback={fallback} />}
       <ExplainHint
         visible={hintDue && hintActive}
         lang={lang}

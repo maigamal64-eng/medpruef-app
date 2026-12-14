@@ -37,7 +37,7 @@ export function choiceWasWrong(q: MentorReportedQuestion | null, selected: strin
  return key.size>0&&(key.size!==chosen.size||[...chosen].some(t=>!key.has(t)));
 }
 
-export default function QuestionContextCard({questionId,lang,answered=false,selectedOptionText,onDetach,onQuestion}:{questionId:number;lang:MentorUiLang;answered?:boolean;selectedOptionText?:string;onDetach?:()=>void;onQuestion?:(q:MentorReportedQuestion|null)=>void}) {
+export default function QuestionContextCard({questionId,lang,answered=false,selectedOptionText,onDetach,onQuestion,onBack}:{questionId:number;lang:MentorUiLang;answered?:boolean;selectedOptionText?:string;onDetach?:()=>void;onQuestion?:(q:MentorReportedQuestion|null)=>void;/** The explain sheet closes instead of navigating. */onBack?:()=>void}) {
  const router=useRouter();
  const c=COPY[lang as keyof typeof COPY] ?? COPY.en;
  const [question,setQuestion]=useState<MentorReportedQuestion|null>(null);
@@ -65,7 +65,7 @@ export default function QuestionContextCard({questionId,lang,answered=false,sele
    </> : <p role="status" className="py-1 text-[var(--mp-fg-muted)]">{failed?a39T('question_unavailable',lang):a39T('question_loading',lang)}</p>}
   </div>}
   <div className="flex flex-wrap gap-x-3">
-   <button type="button" className="min-h-11 text-start text-[var(--mp-cta-blue)]" onClick={()=>window.history.length>1?router.back():router.push('/quiz')}>{a39T('back_to_question',lang)}</button>
+   <button type="button" className="min-h-11 text-start text-[var(--mp-cta-blue)]" onClick={onBack??(()=>window.history.length>1?router.back():router.push('/quiz'))}>{a39T('back_to_question',lang)}</button>
    <button type="button" disabled={!question} onClick={()=>setReportOpen(true)} className="inline-flex min-h-11 items-center gap-1 text-start text-[var(--mp-cta-blue)] disabled:opacity-50"><Flag className="h-4 w-4" aria-hidden />{c.report}</button>
    {onDetach&&<button type="button" onClick={onDetach} className="min-h-11 text-start text-[var(--mp-fg-muted)]">{a39T('new_question',lang)}</button>}
   </div>

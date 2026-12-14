@@ -228,7 +228,7 @@ export interface BuildRequestInput {
   selectedOptionText?: string;
   wasCorrect?: boolean;
   answered?: boolean;
-  explainAction?: "hint" | "solution";
+  explainAction?: "hint" | "solution" | "question";
   hintCount?: 0 | 1 | 2;
   /** a-mentor-better-1106 (v2): the deeper chip, with the bank rows of the answer it deepens. */
   depth?: "deep";

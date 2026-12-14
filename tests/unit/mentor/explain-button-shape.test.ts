@@ -68,12 +68,12 @@ describe("ExplainQuestionButton render", () => {
     expect(html({ answered: true })).toBe("");
     expect(html({ placement: "answer" })).toBe("");
   });
-  it("U2 tap target is the plan B entry link with the pre-answer draft (never auto-sent)", () => {
+  it("U3: the tap opens the sheet (a button with a dialog popup, no navigation); the sheet is not in the markup until tapped", () => {
     const de = html({});
-    expect(de).toContain("href=\"/mentor?");
-    expect(de).toContain("answered=0");
-    expect(de).toContain("question_id=42");
-    expect(de).not.toContain("selected_option");
+    expect(de).toMatch(/<button[^>]*type="button"[^>]*data-explain-button="stem"/);
+    expect(de).toContain('aria-haspopup="dialog"');
+    expect(de).not.toContain("href=");
+    expect(de).not.toContain("data-explain-sheet");
   });
 });
 
@@ -96,11 +96,11 @@ describe("MentorQuestionEntry swap (R9)", () => {
     expect(props(html)).toHaveLength(0);
     expect(html).not.toContain("data-mentor-entry");
   });
-  it("flag on, wrong answer: the drafted message is the wrong draft; exam mode and unanswered render nothing", () => {
-    const html = render({ placement: "answer", explain: true, selectedOptionText: "B" });
-    expect(decodeURIComponent(html.replace(/&amp;/g, "&").replace(/\+/g, " "))).toContain(`q=${a39T("starter_wrong", "de")}`);
+  it("flag on: exam mode and an unanswered card render nothing; the wrong draft is chosen by the shape", () => {
     expect(render({ placement: "answer", explain: true, examMode: true })).toBe("");
     expect(render({ placement: "answer", explain: true, answered: false })).toBe("");
+    expect(explainButtonShape({ ...base, placement: "answer", answered: true, wasCorrect: false })?.draftKey).toBe("starter_wrong");
+    expect(a39T("starter_wrong", "de")).toBe("Warum ist meine Antwort falsch?");
   });
 });
 
