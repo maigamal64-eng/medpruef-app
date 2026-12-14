@@ -16,10 +16,10 @@ const COPY = {
   // Credits panel in the explain sheet (no price, no euro sign; Lektor check pending, pro_includes carries no number: SoT line 82 HOLD).
   panel_title: { de: "Für Erklärungen vom Mentor brauchen Sie Credits.", en: "Explanations from the mentor use credits." },
   free_used: { de: "Ihre Gratis-Credits sind verbraucht.", en: "Your free credits are used up." },
-  pro_includes: { de: "In Pro sind Credits für den KI-Mentor enthalten.", en: "Pro includes credits for the AI mentor." },
+  pro_includes: { de: "In Pro sind Credits für den Mentor enthalten.", en: "Pro includes credits for the mentor." },
   see_plans: { de: "Tarife ansehen", en: "See plans" },
-  free_before: { de: "Kostenlos weiter: Wählen Sie eine Antwort. Danach sehen Sie die Erklärung zu dieser Frage.", en: "Free: choose an answer, then you see the explanation for this question." },
-  free_after: { de: "Kostenlos: Die Erklärung zu dieser Frage steht unter Ihrer Antwort.", en: "Free: the explanation for this question is below your answer." },
+  free_before: { de: "Kostenlos weiter: Wählen Sie eine Antwort. Danach sehen Sie die Lösung und, wo vorhanden, die Erklärung.", en: "Free: choose an answer, and you will see the solution and, where available, the explanation." },
+  free_after: { de: "Kostenlos: Unter Ihrer Antwort sehen Sie die Lösung und, wo vorhanden, die Erklärung.", en: "Free: below your answer you see the solution and, where available, the explanation." },
   home_plan: { de: "Plan mit dem Mentor besprechen", en: "Discuss your plan with the mentor" },
   home_plan_draft: { de: "Wie plane ich {topic}?", en: "How should I plan {topic}?" },
   deadline: { de: "Fristen mit dem Mentor prüfen", en: "Check deadlines with the mentor" },

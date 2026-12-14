@@ -23,17 +23,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    // a-explain-button-1214: learner-visible once deployed, but the button itself stays dark until track-A
-    // switches the DB flag `explain_button` on (planned Thu 17 Dec). Ship this entry with that switch-on.
+    // a-explain-button-1214: tag admin (hidden from learners) while the button is dark; the next deploy after
+    // track-A switches the DB flag `explain_button` on (planned Thu 17 Dec) flips it to "improvement".
     date: "2026-12-17",
-    tag: "improvement",
+    tag: "admin",
     title: {
       de: "Frage erklären auf jeder Übungskarte",
       en: "Explain this question on every practice card",
     },
     description: {
-      de: "Unter jeder Übungsfrage finden Sie jetzt die Schaltfläche „Frage erklären“, vor und nach dem Beantworten. Der Mentor öffnet sich über der Karte und erklärt, was gefragt wird und was die Begriffe bedeuten, ohne vor dem Antworten die Lösung zu verraten. Danach sind Sie wieder bei derselben Frage.",
-      en: "Every practice question now has an “Explain this question” button, before and after you answer. The mentor opens over the card and explains what is asked and what the terms mean, without giving away the answer before you choose. Then you are back on the same question.",
+      de: "Unter jeder Übungsfrage finden Sie jetzt die Schaltfläche „Frage erklären“, vor und nach dem Beantworten. Der Mentor öffnet sich über der Karte und erklärt, was gefragt wird und was die Begriffe bedeuten, ohne vor dem Antworten die Lösung zu verraten. Danach sind Sie wieder bei derselben Frage. Erklärungen vom Mentor nutzen Credits.",
+      en: "Every practice question now has an “Explain this question” button, before and after you answer. The mentor opens over the card and explains what is asked and what the terms mean, without giving away the answer before you choose. Then you are back on the same question. Mentor explanations use credits.",
     },
   },
   {

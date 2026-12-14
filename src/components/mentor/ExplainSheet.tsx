@@ -12,8 +12,7 @@
 import dynamic from "next/dynamic";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { entryLang } from "./entries/entry-copy";
-import { a39T } from "./a39-copy";
+import { entryLang, entryT } from "./entries/entry-copy";
 import type { ExplainMoment } from "./explain-sheet-state";
 import type { MentorEntryContext } from "./entry";
 
@@ -96,7 +95,7 @@ export function ExplainSheet({ questionId, moment, lang, draft, selectedOptionTe
   };
 
   const style = { "--sheet-h": viewport ? `${viewport.h}px` : "100dvh", "--sheet-top": viewport ? `${viewport.top}px` : "0px" } as CSSProperties;
-  const label = a39T("back_to_question", entryLang(lang));
+  const dialogLabel = entryT("explain_cta", entryLang(lang));
   const frame = (
     <div data-explain-sheet className="fixed inset-0 z-[var(--mp-z-sheet)]" style={style}>
       {/* From lg the card stays visible beside a 480 px panel; a tap on the shade closes it. */}
@@ -105,7 +104,7 @@ export function ExplainSheet({ questionId, moment, lang, draft, selectedOptionTe
         ref={root}
         role="dialog"
         aria-modal="true"
-        aria-label={label}
+        aria-label={dialogLabel}
         tabIndex={-1}
         onKeyDown={onKeyDown}
         className="absolute inset-x-0 top-[var(--sheet-top)] flex h-[var(--sheet-h)] flex-col overflow-hidden bg-[var(--mp-bg)] outline-none lg:inset-x-auto lg:end-0 lg:top-0 lg:h-full lg:w-[480px] lg:border-s lg:border-[var(--mp-border)] lg:shadow-xl"

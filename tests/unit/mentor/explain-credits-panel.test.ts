@@ -34,11 +34,13 @@ describe("credits panel copy (spec section 7, verbatim)", () => {
     expect(entryT("panel_title", "de")).toBe("Für Erklärungen vom Mentor brauchen Sie Credits.");
     expect(entryT("panel_title", "en")).toBe("Explanations from the mentor use credits.");
     expect(entryT("free_used", "de")).toBe("Ihre Gratis-Credits sind verbraucht.");
-    expect(entryT("pro_includes", "de")).toBe("In Pro sind Credits für den KI-Mentor enthalten.");
-    expect(entryT("pro_includes", "en")).toBe("Pro includes credits for the AI mentor.");
+    expect(entryT("pro_includes", "de")).toBe("In Pro sind Credits für den Mentor enthalten.");
+    expect(entryT("pro_includes", "en")).toBe("Pro includes credits for the mentor.");
     expect(entryT("see_plans", "de")).toBe("Tarife ansehen");
-    expect(entryT("free_before", "de")).toBe("Kostenlos weiter: Wählen Sie eine Antwort. Danach sehen Sie die Erklärung zu dieser Frage.");
-    expect(entryT("free_after", "en")).toBe("Free: the explanation for this question is below your answer.");
+    expect(entryT("free_before", "de")).toBe("Kostenlos weiter: Wählen Sie eine Antwort. Danach sehen Sie die Lösung und, wo vorhanden, die Erklärung.");
+    expect(entryT("free_before", "en")).toBe("Free: choose an answer, and you will see the solution and, where available, the explanation.");
+    expect(entryT("free_after", "de")).toBe("Kostenlos: Unter Ihrer Antwort sehen Sie die Lösung und, wo vorhanden, die Erklärung.");
+    expect(entryT("free_after", "en")).toBe("Free: below your answer you see the solution and, where available, the explanation.");
   });
   it("pro_includes names no number and no price (SoT line 82 HOLD)", () => {
     for (const lang of ["de", "en"]) expect(entryT("pro_includes", lang)).not.toMatch(/\d|€|EUR|Euro/i);
@@ -50,7 +52,7 @@ describe("ExplainCreditsPanel (R18)", () => {
     confirm = { credits: 25, questions: 20 };
     const html = panel({ kind: "none" });
     const t = text(html);
-    const order = ["Für Erklärungen vom Mentor brauchen Sie Credits.", "Gratis-Credits", "In Pro sind Credits für den KI-Mentor enthalten.", "Tarife ansehen", "Kostenlos weiter: Wählen Sie eine Antwort.", "Zur Frage zurück"].map((s) => t.indexOf(s));
+    const order = ["Für Erklärungen vom Mentor brauchen Sie Credits.", "Gratis-Credits", "In Pro sind Credits für den Mentor enthalten.", "Tarife ansehen", "Kostenlos weiter: Wählen Sie eine Antwort.", "Zur Frage zurück"].map((s) => t.indexOf(s));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(html).toContain('href="/pricing"');
@@ -77,8 +79,8 @@ describe("ExplainCreditsPanel (R18)", () => {
   });
   it("the free path line follows the moment", () => {
     expect(text(panel({ moment: "before_answer" }))).toContain("Kostenlos weiter: Wählen Sie eine Antwort.");
-    expect(text(panel({ moment: "after_answer" }))).toContain("Kostenlos: Die Erklärung zu dieser Frage steht unter Ihrer Antwort.");
-    expect(text(panel({ moment: "after_answer", lang: "en" }))).toContain("Free: the explanation for this question is below your answer.");
+    expect(text(panel({ moment: "after_answer" }))).toContain("Kostenlos: Unter Ihrer Antwort sehen Sie die Lösung und, wo vorhanden, die Erklärung.");
+    expect(text(panel({ moment: "after_answer", lang: "en" }))).toContain("Free: below your answer you see the solution and, where available, the explanation.");
   });
   it("a primary back button, at least 44 px, that is a real button", () => {
     const html = panel({});

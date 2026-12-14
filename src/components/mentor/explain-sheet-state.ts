@@ -70,3 +70,22 @@ export function explainPanelKind(status: "loading" | "ready" | "disabled" | "sig
     || (!!usage.source_package && PAID_PACKAGES.has(usage.source_package));
   return paid ? null : "free_used";
 }
+
+/**
+ * L2: the sheet leaves for the full /mentor page only on the flag-off 400, whose body is exactly
+ * `{"error":"invalid_input"}`. A 400 that carries a reason (question_access, facts_only) is a real
+ * refusal and shows today's error state inside the sheet.
+ */
+export function isFlagOffFallback(res: { error: string; reason?: string }): boolean {
+  return res.error === "invalid_input" && !res.reason;
+}
+
+/**
+ * L3: where a chat session is cached. The /mentor page keeps `_chat` and `_draft`; the sheet has its
+ * own `_chat` key and no draft key, so closing a sheet never changes what the learner finds on /mentor.
+ */
+export function mentorStorageKeys(userId: string, sheet: boolean): { chat: string; draft: string | null } {
+  return sheet
+    ? { chat: `medpruef_mentor_sheet_${userId}_chat`, draft: null }
+    : { chat: `medpruef_mentor_${userId}_chat`, draft: `medpruef_mentor_${userId}_draft` };
+}

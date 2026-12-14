@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildChatRequest } from "@/components/mentor/chat-state";
-import { explainPanelKind, lastCachedQuestionId, questionTurnFields, sheetStartsFresh } from "@/components/mentor/explain-sheet-state";
+import { explainPanelKind, isFlagOffFallback, lastCachedQuestionId, mentorStorageKeys, questionTurnFields, sheetStartsFresh } from "@/components/mentor/explain-sheet-state";
 import { parseChatRequest } from "@/lib/mentor/guard";
 import type { MentorUsageResponse } from "@/lib/mentor/contract";
 
@@ -96,6 +96,44 @@ describe("R16 wiring in the chat screen", () => {
   });
   it("every sheet turn is built through questionTurnFields, and a 400 on a question turn falls back", () => {
     expect(src).toContain("...(qTurn ?? {}),");
-    expect(src).toMatch(/res\.error === "invalid_input" && req\.explain_action === "question"/);
+    expect(src).toMatch(/isFlagOffFallback\(res\) && req\.explain_action === "question"/);
+  });
+});
+
+describe("L2: the full-page fallback only for the flag-off 400", () => {
+  it("falls back for a bare invalid_input on a question turn, never when a reason is set", () => {
+    expect(isFlagOffFallback({ error: "invalid_input" })).toBe(true);
+    expect(isFlagOffFallback({ error: "invalid_input", reason: "question_access" })).toBe(false);
+    expect(isFlagOffFallback({ error: "invalid_input", reason: "facts_only" })).toBe(false);
+    expect(isFlagOffFallback({ error: "credits_required" })).toBe(false);
+    expect(isFlagOffFallback({ error: "network" })).toBe(false);
+  });
+  it("the screen routes the fallback decision through isFlagOffFallback", () => {
+    const src = readFileSync("src/components/mentor/MentorChatScreen.tsx", "utf8");
+    expect(src).toMatch(/!res\.ok && isFlagOffFallback\(res\) && req\.explain_action === "question"/);
+  });
+});
+
+describe("L3: the sheet never touches the /mentor page's chat or draft", () => {
+  it("the page keeps its keys; the sheet has its own chat key and no draft key", () => {
+    expect(mentorStorageKeys("u1", false)).toEqual({ chat: "medpruef_mentor_u1_chat", draft: "medpruef_mentor_u1_draft" });
+    const sheet = mentorStorageKeys("u1", true);
+    expect(sheet.chat).toBe("medpruef_mentor_sheet_u1_chat");
+    expect(sheet.chat).not.toBe(mentorStorageKeys("u1", false).chat);
+    expect(sheet.draft).toBeNull();
+  });
+  it("the screen reads and writes the draft only through the keys helper (null in the sheet)", () => {
+    const src = readFileSync("src/components/mentor/MentorChatScreen.tsx", "utf8");
+    expect(src).not.toMatch(/setItem\(`\$\{key\}_draft`/);
+    expect(src).not.toMatch(/getItem\(`\$\{key\}_draft`/);
+    expect(src).toMatch(/if \(keys\.draft\) sessionStorage\.setItem\(keys\.draft, draft\)/);
+  });
+});
+
+describe("L5: the sheet dialog is named after what it does", () => {
+  it("aria-label uses explain_cta, not the back label", () => {
+    const src = readFileSync("src/components/mentor/ExplainSheet.tsx", "utf8");
+    expect(src).toContain('const dialogLabel = entryT("explain_cta", entryLang(lang));');
+    expect(src).toContain("aria-label={dialogLabel}");
   });
 });

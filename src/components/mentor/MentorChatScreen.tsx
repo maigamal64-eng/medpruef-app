@@ -55,7 +55,7 @@ import { a39T } from "./a39-copy";
 import { v2Copy } from "@/lib/mentor/v2/copy";
 import ExplainCreditsPanel from "./ExplainCreditsPanel";
 import { entryT } from "./entries/entry-copy";
-import { explainPanelKind, lastCachedQuestionId, questionTurnFields, sheetStartsFresh, type ExplainSheetProps } from "./explain-sheet-state";
+import { explainPanelKind, isFlagOffFallback, lastCachedQuestionId, mentorStorageKeys, questionTurnFields, sheetStartsFresh, type ExplainSheetProps } from "./explain-sheet-state";
 
 const ANSWER_LANG_KEY = "medpruef_mentor_answer_lang";
 const PACKAGES_HREF = "/mentor/packages";
@@ -136,18 +136,19 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
   useEffect(() => {
     if (!session.resolved || !session.userId) return;
     const key = `medpruef_mentor_${session.userId}`;
+    const keys = mentorStorageKeys(session.userId, !!sheetRef.current);
     let cached: ReturnType<typeof parseChatCache> = null;
     let deliberateEmpty = false;
     let freshSheet = false;
     try {
-      const raw = sessionStorage.getItem(`${key}_chat`);
+      const raw = sessionStorage.getItem(keys.chat);
       cached = parseChatCache(raw);
       // R16: a pre-answer sheet never continues an earlier thread (it may have seen the key).
       freshSheet = !!sheetRef.current && sheetStartsFresh({ moment: sheetRef.current.moment, questionId: sheetRef.current.entry.questionId, cachedLastQuestionId: cached ? lastCachedQuestionId(cached.messages) : undefined });
       if (freshSheet) cached = null;
       deliberateEmpty = !!cached && cached.messages.length === 0;
       if (cached) dispatch({type:"restore",state:cached});
-      setDraft(entryContext.current?.draft || sessionStorage.getItem(`${key}_draft`) || "");
+      setDraft(entryContext.current?.draft || (keys.draft ? sessionStorage.getItem(keys.draft) : null) || "");
       const limit = JSON.parse(sessionStorage.getItem(`${key}_limit`) ?? "null");
       if (limit && Number.isFinite(limit.until) && limit.until > Date.now()) { setBlockedUntil(limit.until); setLimitKind(limit.kind === "day" || limit.kind === "month" ? limit.kind : "minute"); countdownRef.current = Math.ceil((limit.until-Date.now())/1000); }
     } catch { /* storage is optional */ }
@@ -189,9 +190,10 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
   useEffect(() => {
     if (!storageReady || !session.userId) return;
     const key = `medpruef_mentor_${session.userId}`;
+    const keys = mentorStorageKeys(session.userId, !!sheetRef.current);
     try {
-      sessionStorage.setItem(`${key}_chat`, JSON.stringify({...chat,messages:chat.messages.slice(-60)}));
-      sessionStorage.setItem(`${key}_draft`,draft);
+      sessionStorage.setItem(keys.chat, JSON.stringify({...chat,messages:chat.messages.slice(-60)}));
+      if (keys.draft) sessionStorage.setItem(keys.draft, draft);
       sessionStorage.setItem(`${key}_limit`, JSON.stringify({until:blockedUntil,kind:limitKind}));
     } catch { /* storage is optional */ }
   }, [chat,draft,blockedUntil,limitKind,storageReady,session.userId]);
@@ -476,7 +478,7 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
         if (recovered === "aborted" || abortRef.current !== ctrl) return;
       }
 
-      if (!res.ok && res.error === "invalid_input" && req.explain_action === "question" && sheetRef.current?.onFallback) {
+      if (!res.ok && isFlagOffFallback(res) && req.explain_action === "question" && sheetRef.current?.onFallback) {
         // The flag went off while the sheet was open: today's entry takes over (SPEC section 4).
         abortRef.current = null; activeRef.current = null;
         sheetRef.current.onFallback();
@@ -603,7 +605,7 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
               eraseEpoch.current += 1;
               newChat();
               if (entryContext.current) entryContext.current.draft = "";
-              try { sessionStorage.removeItem(`medpruef_mentor_${session.userId}_chat`); sessionStorage.removeItem(`medpruef_mentor_${session.userId}_draft`); sessionStorage.removeItem(usageCacheKey(session.userId)); } catch { /* optional cache */ }
+              try { sessionStorage.removeItem(`medpruef_mentor_${session.userId}_chat`); sessionStorage.removeItem(`medpruef_mentor_sheet_${session.userId}_chat`); sessionStorage.removeItem(`medpruef_mentor_${session.userId}_draft`); sessionStorage.removeItem(usageCacheKey(session.userId)); } catch { /* optional cache */ }
               setAnnouncement(r4T("deleted",lang));
             }} />
             {usage.status === "ready" && <CreditPill view={view} lang={lang} href={pillPackagesHref} details={view?.trialNoticeText ?? exhausted?.reason ?? infoText} refreshing={pillRefreshing} />}
