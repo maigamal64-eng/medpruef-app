@@ -8,3 +8,14 @@ export function isMissingRuleError(error: { code?: string; message?: string } | 
   if (!error) return false;
   return error.code === "PGRST202" || error.code === "42883" || /get_mistake_rows/.test(error.message ?? "");
 }
+
+/** The review reads every open mistake in pages of the function's own cap. */
+export const OPEN_MISTAKE_PAGE = 200;
+export const OPEN_MISTAKE_MAX_PAGES = 10;
+export type OpenMistakeRow = { question_id: number; is_active: boolean | null; last_wrong_at?: string | null };
+
+/** Oldest last miss first, then the lower question id (stable). */
+export function sortOldestFirst<T extends OpenMistakeRow>(rows: T[]): T[] {
+  const at = (r: T) => (r.last_wrong_at ? Date.parse(r.last_wrong_at) : 0);
+  return [...rows].sort((a, b) => at(a) - at(b) || Number(a.question_id) - Number(b.question_id));
+}

@@ -6,7 +6,7 @@ import { generateWrongOptions, buildMCQOptions, buildMCQFromStored, buildMCQFrom
 import type { StoredChoice } from '@/lib/mcq'
 import { VIENNA_EXAM_PARTS, DEFAULT_EXAM_SOURCE, EXAM_SOURCE_IDS } from '@/lib/topics'
 import { FLASHCARD_HEADERS, splitFlashcards } from '@/lib/flashcard-eligibility'
-import { isMissingRuleError } from '@/lib/mistakes'
+import { isMissingRuleError, sortOldestFirst, OPEN_MISTAKE_PAGE, OPEN_MISTAKE_MAX_PAGES, type OpenMistakeRow } from '@/lib/mistakes'
 import { captureServerError } from '@/lib/sentry-capture'
 import {
   FREE_TIER_QUESTIONS_PER_EXAM,
@@ -544,21 +544,31 @@ async function handleGET(req: NextRequest) {
     // (?open=1), from the same rule as /mistakes. Before the a23 changeset
     // is applied the all-time wrong pool below answers instead.
     if (filters.practiceMode === 'wrong' && sp.get('open') === '1' && !listMode) {
-      const { data: openRows, error: openError } = await sb.rpc('get_mistake_rows', {
-        p_user_id: userId,
-        p_exam_types: examTypes,
-        p_topics: topics,
-        p_state: 'open',
-        p_offset: 0,
-        p_limit: 200,
-      })
+      // Oldest miss first (a promise to learners, 10 Dec). The function sorts
+      // newest first behind a 200 row cap, so read every page, then order here.
+      let openRows: OpenMistakeRow[] = []
+      let openError: { code?: string; message?: string } | null = null
+      for (let page = 0; page < OPEN_MISTAKE_MAX_PAGES; page++) {
+        const { data: pageRows, error: pageError } = await sb.rpc('get_mistake_rows', {
+          p_user_id: userId,
+          p_exam_types: examTypes,
+          p_topics: topics,
+          p_state: 'open',
+          p_offset: page * OPEN_MISTAKE_PAGE,
+          p_limit: OPEN_MISTAKE_PAGE,
+        })
+        if (pageError) { openError = pageError; break }
+        const rows = (pageRows || []) as OpenMistakeRow[]
+        openRows = openRows.concat(rows)
+        if (rows.length < OPEN_MISTAKE_PAGE) break
+      }
       if (openError && !isMissingRuleError(openError)) {
         captureServerError(openError, { route: '/api/questions', phase: 'open-mistakes' })
         return NextResponse.json({ error: 'Could not load your mistakes. Please retry.' }, { status: 503 })
       }
       if (!openError) {
         const excluded = new Set(filters.excludeIds)
-        const openIds = ((openRows || []) as { question_id: number; is_active: boolean | null }[])
+        const openIds = sortOldestFirst(openRows)
           .filter((row) => row.is_active !== false && !excluded.has(Number(row.question_id)))
           .map((row) => Number(row.question_id))
         if (openIds.length === 0) return NextResponse.json([])

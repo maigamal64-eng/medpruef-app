@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-retention-fixes-1214: planned ship Wed 16 Dec 2026; track-A re-checks the date at push.
+    date: "2026-12-16",
+    tag: "improvement",
+    title: {
+      de: "Offene Fehler wiederholen: älteste zuerst",
+      en: "Repeat open mistakes: oldest first",
+    },
+    description: {
+      de: "Beim Wiederholen Ihrer offenen Fehler kommen jetzt zuerst die Fragen dran, die Sie am längsten nicht mehr richtig beantwortet haben. Auch bei mehr als 200 offenen Fehlern sehen Sie zuerst die ältesten.",
+      en: "When you repeat your open mistakes, the questions you have gone longest without answering correctly now come first. Even with more than 200 open mistakes you see the oldest ones first.",
+    },
+  },
+  {
     // a-dekp-answers-1214: shipped Tue 15 Dec 2026 (DE_KP_ENABLED is on in production since 21 Nov).
     date: "2026-12-15",
     tag: "feature",
