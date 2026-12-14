@@ -141,8 +141,8 @@
               "en": "How do you measure your progress, and who gives you feedback?"
             },
             {
-              "de": "Passt der Zeitplan zu Ihrem Termin? Die Ladung kommt spätestens fünf Kalendertage vorher, und die Länder haben die Prüfung innerhalb von sechs Monaten zu ermöglichen (Abs. 9).",
-              "en": "Does the schedule fit your date? The invitation comes at the latest five calendar days before, and the states must make the exam possible within six months (subsection 9)."
+              "de": "Passt der Zeitplan zu Ihrem Termin? Die Ladung kommt spätestens fünf Kalendertage vorher, und bei Nutzung der regulären Prüfungstermine haben die Länder die Frist von sechs Monaten sicherzustellen (Abs. 9).",
+              "en": "Does the schedule fit your date? The invitation comes at the latest five calendar days before, and where they use the regular exam dates, the states must ensure the six-month window (subsection 9)."
             }
           ],
           "claims": [
@@ -161,8 +161,8 @@
           },
           "paragraphs": [
             {
-              "de": "Wann Ihr Termin ist und welche Vorgaben Ihr Land zusätzlich macht, sagt die für Sie zuständige Behörde. Sie bestellt auch die Prüfungskommission (Abs. 7). Lesen Sie das aktuelle Merkblatt Ihres Landes, bevor Sie einen Plan festlegen.",
-              "en": "When your date is and which further requirements your state sets is for the authority responsible for you to say. It also appoints the examination board (subsection 7). Read the current information sheet of your state before you fix a plan."
+              "de": "Wann Ihr Termin ist und welche Vorgaben Ihr Land zusätzlich macht, sagt die für Sie zuständige Behörde. Sie bestellt auch die Prüfungskommission (Abs. 7). Fragen Sie die zuständige Behörde Ihres Landes, bevor Sie einen Plan festlegen.",
+              "en": "When your date is and which further requirements your state sets is for the authority responsible for you to say. It also appoints the examination board (subsection 7). Ask the responsible authority of your state before you fix a plan."
             }
           ],
           "claims": [
@@ -177,8 +177,8 @@
             "en": "Is a preparation course compulsory?"
           },
           "a": {
-            "de": "Der Text von § 37 ÄApprO verlangt keinen Vorbereitungskurs. Er legt Inhalt und Form der Prüfung fest.",
-            "en": "The text of section 37 ÄApprO does not require a preparation course. It sets the content and the form of the exam."
+            "de": "Der Text von § 37 ÄApprO verlangt keinen Vorbereitungskurs. Er legt Inhalt und Form der Prüfung fest. Andere Zulassungsvoraussetzungen regelt diese Seite nicht; fragen Sie die zuständige Behörde.",
+            "en": "The text of section 37 ÄApprO does not require a preparation course. It sets the content and the form of the exam. This page does not cover other admission requirements; ask the responsible authority."
           },
           "claims": [
             "k.form",
@@ -249,7 +249,7 @@
           "id": "p.practice",
           "source_id": "product",
           "status": "product",
-          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle). Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
+          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos, mit Konto und ohne Karte (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle); eine freiwillige Übungsuhr, kein Prüfungsmaß. Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
         },
         {
           "id": "k.aufgabe",

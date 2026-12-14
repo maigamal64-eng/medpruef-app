@@ -26,8 +26,8 @@
         "en": "The written report in the Kenntnisprüfung under section 37 ÄApprO: five parts, at most 30 minutes, marked on structure and clarity."
       },
       "answer": {
-        "de": "Nach § 37 Abs. 4 ÄApprO erstellen Sie im Anschluss an Anamnese und Untersuchung einen schriftlichen Bericht, der Anamnese, Diagnose, Prognose, Behandlungsplan und eine Epikrise des Falls enthält. Dafür stehen höchstens 30 Minuten zur Verfügung. Bei der Bewertung des Berichts sind nach Abs. 11 auch Aufbau, Struktur und Verständlichkeit zu berücksichtigen. Welche Vorgaben Ihr Land zusätzlich macht, steht im aktuellen Merkblatt Ihres Landes.",
-        "en": "Under section 37(4) ÄApprO you write a report after the history and the examination. It must contain the history, the diagnosis, the prognosis, the treatment plan and an epicrisis of the case, and you have at most 30 minutes for it. Under subsection 11, the structure, the build-up and the clarity of the report are also taken into account when it is marked. Which further requirements your state sets is in the current information sheet of your state."
+        "de": "Nach § 37 Abs. 4 ÄApprO erstellen Sie im Anschluss an Anamnese und Untersuchung einen schriftlichen Bericht, der Anamnese, Diagnose, Prognose, Behandlungsplan und eine Epikrise des Falls enthält. Dafür stehen höchstens 30 Minuten zur Verfügung. Bei der Bewertung des Berichts sind nach Abs. 11 auch Aufbau, Struktur und Verständlichkeit zu berücksichtigen. Welche Vorgaben Ihr Land zusätzlich macht, erfahren Sie bei der zuständigen Behörde Ihres Landes.",
+        "en": "Under section 37(4) ÄApprO you write a report after the history and the examination. It must contain the history, the diagnosis, the prognosis, the treatment plan and an epicrisis of the case, and you have at most 30 minutes for it. Under subsection 11, the structure, the build-up and the clarity of the report are also taken into account when it is marked. Which further requirements your state sets you learn from the responsible authority of your state."
       },
       "answer_claims": [
         "k.bericht-inhalt",
@@ -42,8 +42,8 @@
           },
           "paragraphs": [
             {
-              "de": "Der Bericht gehört zur patientenbezogenen Prüfungsvorbereitung. Sie schreiben ihn im Anschluss an die Anamneseerhebung und die Untersuchung. Nach § 37 Abs. 4 ÄApprO muss er fünf Bestandteile enthalten:",
-              "en": "The report is part of the patient-related preparation. You write it after the history and the examination. Under section 37(4) ÄApprO it must contain five parts:"
+              "de": "Der Bericht gehört zur patientenbezogenen Prüfungsvorbereitung. Sie schreiben ihn im Anschluss an die Anamneseerhebung und die Untersuchung. Das Gesetz nennt ihn schriftlichen Bericht, im Alltag heißt er oft Arztbrief. Nach § 37 Abs. 4 ÄApprO muss er fünf Bestandteile enthalten:",
+              "en": "The report is part of the patient-related preparation. You write it after the history and the examination. The law calls it the written report (schriftlicher Bericht); in everyday use it is often called an Arztbrief. Under section 37(4) ÄApprO it must contain five parts:"
             }
           ],
           "steps": [
@@ -195,8 +195,8 @@
             "en": "Does my state set further requirements?"
           },
           "a": {
-            "de": "Welche Vorgaben Ihr Land zusätzlich macht, steht im aktuellen Merkblatt Ihres Landes. Die zuständige Behörde des Landes bestellt auch die Prüfungskommission (Abs. 7).",
-            "en": "Which further requirements your state sets is in the current information sheet of your state. The responsible state authority also appoints the examination board (subsection 7)."
+            "de": "Welche Vorgaben Ihr Land zusätzlich macht, erfahren Sie bei der zuständigen Behörde Ihres Landes. Die zuständige Behörde des Landes bestellt auch die Prüfungskommission (Abs. 7).",
+            "en": "Which further requirements your state sets you learn from the responsible authority of your state. The responsible state authority also appoints the examination board (subsection 7)."
           },
           "claims": [
             "k.behoerde"
@@ -277,7 +277,7 @@
           "id": "p.practice",
           "source_id": "product",
           "status": "product",
-          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle). Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
+          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos, mit Konto und ohne Karte (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle); eine freiwillige Übungsuhr, kein Prüfungsmaß. Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
         },
         {
           "id": "k.behoerde",
@@ -427,8 +427,8 @@
           },
           "paragraphs": [
             {
-              "de": "Die Behörde stellt Ihnen die Ladung spätestens fünf Kalendertage vor dem Prüfungstermin zu (Abs. 9). Die Länder haben sicherzustellen, dass die Prüfung innerhalb von sechs Monaten abgelegt werden kann: nach der Antragstellung im Verfahren nach § 9d Abs. 2 der Bundesärzteordnung, nach der Entscheidung nach § 38 im Verfahren nach § 9d Abs. 3. Die Prüfung soll mindestens zweimal jährlich angeboten werden (Abs. 12).",
-              "en": "The authority serves the invitation at the latest five calendar days before the exam date (subsection 9). The states must ensure that the exam can be taken within six months: after the application in the procedure under section 9d(2) of the Bundesärzteordnung, after the decision under section 38 in the procedure under section 9d(3). The exam is to be offered at least twice a year (subsection 12)."
+              "de": "Die Behörde stellt Ihnen die Ladung spätestens fünf Kalendertage vor dem Prüfungstermin zu (Abs. 9). Nutzen die Länder dafür die regulären Prüfungstermine der staatlichen Prüfung, haben sie dabei sicherzustellen, dass die Prüfung innerhalb von sechs Monaten abgelegt werden kann: nach der Antragstellung im Verfahren nach § 9d Abs. 2 der Bundesärzteordnung, nach der Entscheidung nach § 38 im Verfahren nach § 9d Abs. 3. Die Prüfung soll mindestens zweimal jährlich angeboten werden (Abs. 12).",
+              "en": "The authority serves the invitation at the latest five calendar days before the exam date (subsection 9). Where the states use the regular dates of the state exam, they must ensure that the exam can be taken within six months: after the application in the procedure under section 9d(2) of the Bundesärzteordnung, after the decision under section 38 in the procedure under section 9d(3). The exam is to be offered at least twice a year (subsection 12)."
             },
             {
               "de": "Welcher Termin für Ihren Antrag gilt, sagt die für Sie zuständige Behörde.",
@@ -640,7 +640,7 @@
           "id": "p.practice",
           "source_id": "product",
           "status": "product",
-          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle). Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
+          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos, mit Konto und ohne Karte (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle); eine freiwillige Übungsuhr, kein Prüfungsmaß. Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
         }
       ],
       "checked_on": "2026-12-14"
@@ -661,8 +661,8 @@
         "en": "Under section 37(12) ÄApprO the Kenntnisprüfung can be repeated twice. What that means, when it is offered and who decides."
       },
       "answer": {
-        "de": "Nach § 37 Abs. 12 ÄApprO kann die Kenntnisprüfung zweimal wiederholt werden. Auf den ersten Versuch folgen danach höchstens zwei Wiederholungen, zusammen also bis zu drei Prüfungen. Die Prüfung soll mindestens zweimal jährlich angeboten werden. Welche Termine und Fristen für Ihren Antrag gelten, sagt die zuständige Behörde Ihres Landes.",
-        "en": "Under section 37(12) ÄApprO the Kenntnisprüfung can be repeated twice. After the first attempt, at most two repetitions follow, so up to three exams in all. The exam is to be offered at least twice a year. Which dates and deadlines apply to your application is for the responsible authority of your state to say."
+        "de": "Nach § 37 Abs. 12 ÄApprO kann die Kenntnisprüfung zweimal wiederholt werden. Rechnerisch sind das, den ersten Versuch mitgezählt, bis zu drei Prüfungen. Das Gesetz nennt diese Zahl nicht. Die Prüfung soll mindestens zweimal jährlich angeboten werden. Welche Termine und Fristen für Ihren Antrag gelten, sagt die zuständige Behörde Ihres Landes.",
+        "en": "Under section 37(12) ÄApprO the Kenntnisprüfung can be repeated twice. Counting the first attempt, that is arithmetically up to three exams. The law does not state that figure. The exam is to be offered at least twice a year. Which dates and deadlines apply to your application is for the responsible authority of your state to say."
       },
       "answer_claims": [
         "k.wiederholen",
@@ -676,8 +676,8 @@
           },
           "paragraphs": [
             {
-              "de": "In § 37 Abs. 12 ÄApprO steht über die Kenntnisprüfung: „Sie kann zweimal wiederholt werden.“ Auf den ersten Versuch folgen danach höchstens zwei Wiederholungen, insgesamt also bis zu drei Prüfungen.",
-              "en": "Section 37(12) ÄApprO says about the Kenntnisprüfung: “Sie kann zweimal wiederholt werden.” (It can be repeated twice.) After the first attempt, at most two repetitions follow, so up to three exams in all."
+              "de": "In § 37 Abs. 12 ÄApprO steht über die Kenntnisprüfung: „Sie kann zweimal wiederholt werden.“ Den ersten Versuch mitgezählt sind das rechnerisch bis zu drei Prüfungen. Das Gesetz nennt diese Zahl nicht.",
+              "en": "Section 37(12) ÄApprO says about the Kenntnisprüfung: “Sie kann zweimal wiederholt werden.” (It can be repeated twice.) Counting the first attempt, that is arithmetically up to three exams. The law does not state that figure."
             },
             {
               "de": "Was nach einem Nichtbestehen für Ihren Antrag folgt, fragen Sie bei der zuständigen Behörde Ihres Landes.",
@@ -720,7 +720,7 @@
           },
           "paragraphs": [
             {
-              "de": "Die Prüfung ist erfolgreich abgeschlossen, wenn die Prüfungskommission in einer Gesamtbetrachtung die Leistungen einschließlich des Berichts als bestanden bewertet. Das Bestehen setzt mindestens voraus, dass die Leistung trotz ihrer Mängel noch den Anforderungen nach Abs. 1 genügt: der selbständigen und eigenverantwortlichen Ausübung des ärztlichen Berufs (Abs. 11).",
+              "de": "Die Prüfung ist erfolgreich abgeschlossen, wenn die Prüfungskommission in einer Gesamtbetrachtung die Leistungen einschließlich des Berichts als bestanden bewertet. Das Bestehen setzt mindestens voraus, dass die Leistung trotz ihrer Mängel noch den Anforderungen nach Abs. 1 genügt: der eigenverantwortlichen und selbständigen Ausübung des ärztlichen Berufs (Abs. 11).",
               "en": "The exam is passed when the examination board, taking everything together, marks the performance including the report as passed. A pass requires at least that the performance, despite its shortcomings, still meets the requirements of subsection 1: independent and self-responsible practice of the medical profession (subsection 11)."
             },
             {
@@ -773,8 +773,8 @@
             "en": "How often can I repeat the Kenntnisprüfung?"
           },
           "a": {
-            "de": "Zweimal (§ 37 Abs. 12 ÄApprO). Zusammen mit dem ersten Versuch sind das bis zu drei Prüfungen.",
-            "en": "Twice (section 37(12) ÄApprO). Together with the first attempt that is up to three exams."
+            "de": "Zweimal (§ 37 Abs. 12 ÄApprO). Den ersten Versuch mitgezählt sind das rechnerisch bis zu drei Prüfungen.",
+            "en": "Twice (section 37(12) ÄApprO). Counting the first attempt, that is arithmetically up to three exams."
           },
           "claims": [
             "k.wiederholen"
@@ -877,7 +877,7 @@
           "id": "p.practice",
           "source_id": "product",
           "status": "product",
-          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle). Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
+          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos, mit Konto und ohne Karte (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle); eine freiwillige Übungsuhr, kein Prüfungsmaß. Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
         }
       ],
       "checked_on": "2026-12-14"
