@@ -524,7 +524,8 @@
         }
       ],
       "related": [
-        "arztbrief-kenntnispruefung-schriftlicher-bericht"
+        "arztbrief-kenntnispruefung-schriftlicher-bericht",
+        "kenntnispruefung-nicht-bestanden-wiederholen"
       ],
       "claims": [
         {
@@ -634,6 +635,243 @@
           "source_id": "law-37",
           "status": "official",
           "quote": "Die Kenntnisprüfung soll mindestens zweimal jährlich angeboten werden."
+        },
+        {
+          "id": "p.practice",
+          "source_id": "product",
+          "status": "product",
+          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle). Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
+        }
+      ],
+      "checked_on": "2026-12-14"
+    },
+    {
+      "id": "dekp-wiederholen",
+      "slug": "kenntnispruefung-nicht-bestanden-wiederholen",
+      "title": {
+        "de": "Kenntnisprüfung nicht bestanden: Wie oft kann man wiederholen?",
+        "en": "Failed the Kenntnisprüfung: how many times can you repeat it?"
+      },
+      "seo_title": {
+        "de": "Kenntnisprüfung nicht bestanden: Wiederholung",
+        "en": "Failed the Kenntnisprüfung: how often can you repeat"
+      },
+      "description": {
+        "de": "Nach § 37 Abs. 12 ÄApprO kann die Kenntnisprüfung zweimal wiederholt werden. Was das heißt, wann sie angeboten wird und wer entscheidet.",
+        "en": "Under section 37(12) ÄApprO the Kenntnisprüfung can be repeated twice. What that means, when it is offered and who decides."
+      },
+      "answer": {
+        "de": "Nach § 37 Abs. 12 ÄApprO kann die Kenntnisprüfung zweimal wiederholt werden. Auf den ersten Versuch folgen danach höchstens zwei Wiederholungen, zusammen also bis zu drei Prüfungen. Die Prüfung soll mindestens zweimal jährlich angeboten werden. Welche Termine und Fristen für Ihren Antrag gelten, sagt die zuständige Behörde Ihres Landes.",
+        "en": "Under section 37(12) ÄApprO the Kenntnisprüfung can be repeated twice. After the first attempt, at most two repetitions follow, so up to three exams in all. The exam is to be offered at least twice a year. Which dates and deadlines apply to your application is for the responsible authority of your state to say."
+      },
+      "answer_claims": [
+        "k.wiederholen",
+        "k.angebot"
+      ],
+      "sections": [
+        {
+          "heading": {
+            "de": "Was das Gesetz sagt",
+            "en": "What the law says"
+          },
+          "paragraphs": [
+            {
+              "de": "In § 37 Abs. 12 ÄApprO steht über die Kenntnisprüfung: „Sie kann zweimal wiederholt werden.“ Auf den ersten Versuch folgen danach höchstens zwei Wiederholungen, insgesamt also bis zu drei Prüfungen.",
+              "en": "Section 37(12) ÄApprO says about the Kenntnisprüfung: “Sie kann zweimal wiederholt werden.” (It can be repeated twice.) After the first attempt, at most two repetitions follow, so up to three exams in all."
+            },
+            {
+              "de": "Was nach einem Nichtbestehen für Ihren Antrag folgt, fragen Sie bei der zuständigen Behörde Ihres Landes.",
+              "en": "What follows for your application after a fail is a question for the responsible authority of your state."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.gesetze-im-internet.de/_appro_2002/__37.html",
+              "label": {
+                "de": "§ 37 ÄApprO im Gesetzestext (gesetze-im-internet.de)",
+                "en": "Section 37 ÄApprO, legal text (gesetze-im-internet.de, in German)"
+              }
+            }
+          ],
+          "claims": [
+            "k.wiederholen"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Wann die Prüfung angeboten wird",
+            "en": "When the exam is offered"
+          },
+          "paragraphs": [
+            {
+              "de": "Die Kenntnisprüfung soll mindestens zweimal jährlich angeboten werden (Abs. 12). Die Behörde stellt die Ladung spätestens fünf Kalendertage vor dem Prüfungstermin zu (Abs. 9).",
+              "en": "The Kenntnisprüfung is to be offered at least twice a year (subsection 12). The authority serves the invitation at the latest five calendar days before the exam date (subsection 9)."
+            }
+          ],
+          "claims": [
+            "k.angebot",
+            "k.ladung"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Wie bestanden oder nicht bestanden festgestellt wird",
+            "en": "How a pass or a fail is determined"
+          },
+          "paragraphs": [
+            {
+              "de": "Die Prüfung ist erfolgreich abgeschlossen, wenn die Prüfungskommission in einer Gesamtbetrachtung die Leistungen einschließlich des Berichts als bestanden bewertet. Das Bestehen setzt mindestens voraus, dass die Leistung trotz ihrer Mängel noch den Anforderungen nach Abs. 1 genügt: der selbständigen und eigenverantwortlichen Ausübung des ärztlichen Berufs (Abs. 11).",
+              "en": "The exam is passed when the examination board, taking everything together, marks the performance including the report as passed. A pass requires at least that the performance, despite its shortcomings, still meets the requirements of subsection 1: independent and self-responsible practice of the medical profession (subsection 11)."
+            },
+            {
+              "de": "Über jede Prüfung fertigt die Kommission eine von allen Mitgliedern unterzeichnete Niederschrift an. Aus ihr gehen das Bestehen oder Nichtbestehen und die tragenden Gründe hervor. Der Vorsitzende leitet sie der zuständigen Behörde des Landes zu (Abs. 12).",
+              "en": "For each exam the board draws up a record signed by all its members. It shows the pass or fail and the reasons for it. The chair forwards it to the responsible state authority (subsection 12)."
+            }
+          ],
+          "claims": [
+            "k.bestanden",
+            "k.aufgabe",
+            "k.niederschrift",
+            "k.zuleiten"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Und die Durchfallquote?",
+            "en": "And the failure rate?"
+          },
+          "paragraphs": [
+            {
+              "de": "Eine Durchfallquote nennen wir hier nicht. Eine solche Zahl sagt nur etwas, wenn Quelle, Datum und Stichprobe genannt sind, und sie sagt nichts über Ihren Versuch. Nehmen wir eine Zahl auf, dann nur mit diesen drei Angaben.",
+              "en": "We do not give a failure rate here. A figure like that says something only if its source, date and sample are named, and it says nothing about your attempt. If we add a figure, it will be with those three details."
+            }
+          ],
+          "claims": [
+            "p.editorial"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Üben vor dem nächsten Versuch",
+            "en": "Practising before the next attempt"
+          },
+          "paragraphs": [
+            {
+              "de": "Fallübungen trainieren Anamnese, schriftlichen Bericht und mündliche Fragen im Text, und Sie bewerten sich selbst gegen ein Lösungsraster. Sie sind Übung und sagen kein Prüfungsergebnis voraus. Die körperliche Untersuchung und das Gespräch mit der Kommission lassen sich im Text nicht üben.",
+              "en": "Case practice trains the history, the written report and the oral questions in text, and you mark yourself against an answer key. It is practice and does not predict an exam result. The physical examination and the conversation with the board cannot be practised in text."
+            }
+          ],
+          "claims": [
+            "p.practice"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "de": "Wie oft kann ich die Kenntnisprüfung wiederholen?",
+            "en": "How often can I repeat the Kenntnisprüfung?"
+          },
+          "a": {
+            "de": "Zweimal (§ 37 Abs. 12 ÄApprO). Zusammen mit dem ersten Versuch sind das bis zu drei Prüfungen.",
+            "en": "Twice (section 37(12) ÄApprO). Together with the first attempt that is up to three exams."
+          },
+          "claims": [
+            "k.wiederholen"
+          ]
+        },
+        {
+          "q": {
+            "de": "Wie oft wird die Kenntnisprüfung angeboten?",
+            "en": "How often is the Kenntnisprüfung offered?"
+          },
+          "a": {
+            "de": "Sie soll mindestens zweimal jährlich angeboten werden (Abs. 12). Den Termin für Ihren Antrag nennt die zuständige Behörde.",
+            "en": "It is to be offered at least twice a year (subsection 12). The responsible authority names the date for your application."
+          },
+          "claims": [
+            "k.angebot"
+          ]
+        },
+        {
+          "q": {
+            "de": "Wer entscheidet, ob ich bestanden habe?",
+            "en": "Who decides whether I have passed?"
+          },
+          "a": {
+            "de": "Die Prüfungskommission, in einer Gesamtbetrachtung der Leistungen einschließlich des Berichts (Abs. 11).",
+            "en": "The examination board, taking all performance including the report together (subsection 11)."
+          },
+          "claims": [
+            "k.bestanden"
+          ]
+        },
+        {
+          "q": {
+            "de": "Wie hoch ist die Durchfallquote?",
+            "en": "How high is the failure rate?"
+          },
+          "a": {
+            "de": "Dazu nennen wir keine Zahl. Eine Quote ohne Quelle, Datum und Stichprobe sagt wenig, und sie sagt nichts über Ihren Versuch.",
+            "en": "We give no figure. A rate without its source, date and sample says little, and it says nothing about your attempt."
+          },
+          "claims": [
+            "p.editorial"
+          ]
+        }
+      ],
+      "related": [
+        "arztbrief-kenntnispruefung-schriftlicher-bericht",
+        "kenntnispruefung-arzt-ablauf-dauer"
+      ],
+      "claims": [
+        {
+          "id": "k.wiederholen",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Sie kann zweimal wiederholt werden."
+        },
+        {
+          "id": "k.angebot",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Kenntnisprüfung soll mindestens zweimal jährlich angeboten werden."
+        },
+        {
+          "id": "k.ladung",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die zuständige Behörde stellt dem Antragsteller die Ladung zur Kenntnisprüfung spätestens fünf Kalendertage vor dem Prüfungstermin zu."
+        },
+        {
+          "id": "k.bestanden",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Kenntnisprüfung ist erfolgreich abgeschlossen, wenn die Prüfungskommission in einer Gesamtbetrachtung die Leistungen in der Kenntnisprüfung einschließlich des Berichts als bestanden bewertet. Das Bestehen der Prüfung setzt mindestens voraus, dass die Leistung trotz ihrer Mängel noch den Anforderungen nach Absatz 1 genügt."
+        },
+        {
+          "id": "k.aufgabe",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "In der Kenntnisprüfung hat der Antragsteller nachzuweisen, dass er über die Kenntnisse und Fähigkeiten verfügt, die zur eigenverantwortlichen und selbständigen Ausübung des ärztlichen Berufs erforderlich sind."
+        },
+        {
+          "id": "k.niederschrift",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Über den Verlauf der Prüfung jedes Antragstellers ist eine von allen Mitgliedern der Prüfungskommission zu unterzeichnende Niederschrift nach dem Muster der Anlage 19 zu dieser Verordnung anzufertigen, aus der der Gegenstand der Prüfung, das Bestehen oder Nichtbestehen der Prüfung, die hierfür tragenden Gründe sowie etwa vorkommende schwere Unregelmäßigkeiten ersichtlich sind."
+        },
+        {
+          "id": "k.zuleiten",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Der Vorsitzende der Prüfungskommission leitet die Niederschrift der nach § 12 Absatz 2a der Bundesärzteordnung zuständigen Behörde des Landes zu."
+        },
+        {
+          "id": "p.editorial",
+          "source_id": "product",
+          "status": "product",
+          "quote": "Redaktionelle Abwägung von MedPrüf, keine Aussage einer Behörde: keine Zahl ohne Quelle, Datum und Stichprobe, kein Preis, kein Vergleich einzelner Anbieter."
         },
         {
           "id": "p.practice",
