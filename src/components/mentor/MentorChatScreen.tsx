@@ -588,15 +588,15 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</div>
         <header data-mentor-header className="border-b border-[var(--mp-border)] bg-[var(--mp-surface-raised)] px-3 py-0 sm:px-4 sm:py-1 lg:px-8">
           <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
-            {sheet && <button type="button" data-explain-sheet-close onClick={sheet.onClose} className="mp-btn mp-btn--ghost min-h-11 shrink-0 !px-2" aria-label={a39T("back_to_question", lang)}><ArrowLeft className="h-5 w-5 rtl:rotate-180" aria-hidden /><span className="text-[13px]">{a39T("back_to_question", lang)}</span></button>}
-            <MentorAvatar lang={lang} className="!hidden sm:!inline-flex" />
+            {sheet && <button type="button" data-explain-sheet-close onClick={sheet.onClose} className="mp-btn mp-btn--ghost min-h-11 shrink-0 !px-2" aria-label={a39T("back_to_question", lang)}><ArrowLeft className="h-5 w-5 rtl:rotate-180" aria-hidden /><span className="sr-only">{a39T("back_to_question", lang)}</span></button>}
+            <MentorAvatar lang={lang} className={sheet ? "!hidden" : "!hidden sm:!inline-flex"} />
             <div className="min-w-0 flex-1">
               <h1 className="mp-h3 truncate leading-tight text-[var(--mp-fg)]">{mentorT("page_title", lang)}</h1>
               <p className="hidden truncate text-[12px] text-[var(--mp-fg-muted)] sm:block">{shellT("subtitle", lang)}</p>
             </div>
             {(
               <button type="button" onClick={newChat} disabled={empty || chat.busy} aria-disabled={empty || chat.busy} className="mp-btn mp-btn--ghost min-h-11 min-w-11 shrink-0 !p-2" aria-label={mentorT("btn_new_chat", lang)} title={mentorT("btn_new_chat", lang)}>
-                <Plus className="h-5 w-5" aria-hidden /><span className="hidden text-[12px] sm:inline">{mentorT("btn_new_chat", lang)}</span>
+                <Plus className="h-5 w-5" aria-hidden /><span className={sheet ? "hidden" : "hidden text-[12px] sm:inline"}>{mentorT("btn_new_chat", lang)}</span>
               </button>
             )}
             <MentorMoreSheet lang={lang} busy={chat.busy} onDeleted={() => {

@@ -6,8 +6,11 @@
  * a 480 px right panel from lg. Its height follows visualViewport so the composer stays above the
  * phone keyboard; it pushes one history entry so the phone back button closes it; focus moves in and
  * is restored on close; Escape closes. The chat loads lazily so the quiz bundle does not grow.
+ * Rendered into document.body (a transformed or stacked ancestor of the card would otherwise trap a
+ * fixed overlay inside the card), above the nav and banner and below dialogs it opens (--mp-z-sheet).
  */
 import dynamic from "next/dynamic";
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { entryLang } from "./entries/entry-copy";
 import { a39T } from "./a39-copy";
@@ -94,8 +97,8 @@ export function ExplainSheet({ questionId, moment, lang, draft, selectedOptionTe
 
   const style = { "--sheet-h": viewport ? `${viewport.h}px` : "100dvh", "--sheet-top": viewport ? `${viewport.top}px` : "0px" } as CSSProperties;
   const label = a39T("back_to_question", entryLang(lang));
-  return (
-    <div data-explain-sheet className="fixed inset-0 z-[90]" style={style}>
+  const frame = (
+    <div data-explain-sheet className="fixed inset-0 z-[var(--mp-z-sheet)]" style={style}>
       {/* From lg the card stays visible beside a 480 px panel; a tap on the shade closes it. */}
       <div aria-hidden className="absolute inset-0 hidden bg-black/30 lg:block" onClick={requestClose} />
       <div
@@ -111,6 +114,8 @@ export function ExplainSheet({ questionId, moment, lang, draft, selectedOptionTe
       </div>
     </div>
   );
+  // The server renderer has no document (and no portal); the sheet only ever opens after a tap in the browser.
+  return typeof document === "undefined" ? frame : createPortal(frame, document.body);
 }
 
 export default ExplainSheet;

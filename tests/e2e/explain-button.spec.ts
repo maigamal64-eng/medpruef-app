@@ -105,6 +105,20 @@ for (const lang of ["de", "en"] as const) for (const dark of [false, true]) for 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog.locator("[data-mentor-question-card]")).toBeVisible({ timeout: 15_000 });
+    // R13 layout: over the card, not inside it. Full screen on a phone, a 480 px right panel from lg; nothing (nav, banner) on top.
+    const vp = page.viewportSize()!;
+    const dbox = (await dialog.boundingBox())!;
+    if (width < 1024) {
+      expect(Math.round(dbox.x)).toBe(0);
+      expect(Math.round(dbox.width)).toBe(vp.width);
+      expect(Math.abs(dbox.height - vp.height)).toBeLessThanOrEqual(2);
+    } else {
+      expect(Math.round(dbox.width)).toBe(480);
+      expect(Math.round(dbox.x + dbox.width)).toBe(vp.width);
+      expect(Math.abs(dbox.height - vp.height)).toBeLessThanOrEqual(2);
+    }
+    const covered = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest("[role='dialog']"), { x: Math.round(dbox.x + dbox.width / 2), y: vp.height - 8 });
+    expect(covered).toBe(true);
     await expect(dialog.getByRole("textbox")).toHaveValue(/./, { timeout: 15_000 });
     await page.screenshot({ path: `${SHOTS}/sheet-${tag}.png` });
     await dialog.getByRole("button", { name: /senden|send/i }).first().click();
