@@ -147,8 +147,9 @@ export function parseChatRequest(raw: unknown): ParsedChat {
   }
   if (b.explain_action !== undefined) {
     if (!["hint", "solution", "question"].includes(String(b.explain_action)) || !request.question_id || request.mode !== "explain") return bad();
-    // a-explain-button-1214: "question" is the pre-answer explain turn only (the chat handler also needs the flag).
-    if (b.explain_action === "question" && request.answered !== false) return bad();
+    // a-explain-button-1214: "question" is the pre-answer explain turn only (the chat handler also needs the flag),
+    // with no chosen option and no outcome: the v2 moment would otherwise tell the model which option is right.
+    if (b.explain_action === "question" && (request.answered !== false || request.selected_option_text !== undefined || request.was_correct !== undefined)) return bad();
     request.explain_action = b.explain_action as "hint" | "solution" | "question";
   }
   if (b.hint_count !== undefined) {

@@ -30,6 +30,10 @@ describe("parseChatRequest: explain_action question", () => {
       { ...BASE, explain_action: "question" },
       { ...BASE, mode: "facts", explain_action: "question" },
       { ...BASE, question_id: undefined, answered: false, explain_action: "question" },
+      // R15: before answering nothing about a chosen option is sent; the v2 moment would read its correctness.
+      { ...BASE, answered: false, explain_action: "question", selected_option_text: "First" },
+      { ...BASE, answered: false, explain_action: "question", was_correct: true },
+      { ...BASE, answered: false, explain_action: "question", was_correct: false },
     ]) expect(JSON.stringify(parseChatRequest(body)), JSON.stringify(body)).toBe(JSON.stringify(parseChatRequest({ ...BASE, answered: false, explain_action: "nope" })));
     expect(parseChatRequest({ ...BASE, answered: false, explain_action: "nope" })).toMatchObject(invalid);
   });
