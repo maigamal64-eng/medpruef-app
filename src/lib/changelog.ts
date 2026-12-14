@@ -23,6 +23,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-unseen-mix-build-1214: flag UNSEEN_FRESH_MIX_ENABLED (route) and migration 20270123090000, both off until
+    // track-A's night. The date is a PLACEHOLDER: track-A sets it to the day the flag is switched on, in the same commit.
+    date: "PLACEHOLDER",
+    tag: "improvement",
+    title: {
+      de: "Frischere Fragen bei Neue Fragen",
+      en: "Fresher questions in New questions",
+    },
+    description: {
+      de: "Neue Fragen mischt jetzt etwa zu einem Drittel Fragen ein, die in den letzten 30 Tagen hinzugekommen sind. Frisch ergänzte Fragen erreichen Sie dadurch schon in den ersten Runden.",
+      en: "New questions now mixes in about one third questions added in the last 30 days, so freshly added questions reach you in your first rounds.",
+    },
+  },
+  {
     // a-explain-button-1214: tag admin (hidden from learners) while the button is dark; the next deploy after
     // track-A switches the DB flag `explain_button` on (planned Thu 17 Dec) flips it to "improvement".
     date: "2026-12-17",
