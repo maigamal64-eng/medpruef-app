@@ -205,3 +205,13 @@ describe("a-free-set /api/questions", () => {
     expect(servedIds(body).length).toBe(10);
   });
 });
+
+describe("a-unseen-fresh-mix: free learners keep the allow list", () => {
+  it("a free unseen draw sends p_allowed_ids and, with the mix flag absent, no p_fresh_mix", async () => {
+    h.answered = [999_999];
+    await get("practiceMode=unseen&topic=Psychiatrie&limit=5");
+    const rpc = h.calls.find((c) => c.table === "rpc:get_study_question_ids")?.payload as Record<string, unknown>;
+    expect(Array.isArray(rpc.p_allowed_ids) && (rpc.p_allowed_ids as number[]).length).toBeGreaterThan(0);
+    expect("p_fresh_mix" in rpc).toBe(false);
+  });
+});
