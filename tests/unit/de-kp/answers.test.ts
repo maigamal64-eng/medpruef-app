@@ -155,7 +155,7 @@ describe("Germany answer paths, links and JSON-LD", () => {
 describe("Germany answer surface files stay on the Germany side", () => {
   const FILES = [
     "src/components/de-kp/DeKpAnswerView.tsx", "src/app/kenntnispruefung-deutschland/antworten/[slug]/page.tsx",
-    "src/lib/de-kp/answers/registry.ts", "src/lib/de-kp/answers/schema.ts", "src/lib/de-kp/answers/copy.ts", "src/lib/de-kp/answers/slugs.ts", "src/lib/de-kp/answers/types.ts",
+    "src/lib/de-kp/answers/registry.ts", "src/lib/de-kp/answers/schema.ts", "src/lib/de-kp/answers/copy.ts", "src/lib/de-kp/answers/slugs.ts", "src/lib/de-kp/answers/types.ts", "src/lib/de-kp/answers/date.ts",
   ];
   it("imports no Austrian answer-page module except the shared shell, no sample, no self-test, no sitting, no Austrian link", () => {
     for (const f of FILES) {
@@ -168,6 +168,13 @@ describe("Germany answer surface files stay on the Germany side", () => {
       expect(text, f).not.toMatch(/AnswerSampleLink|SelftestEntryLink|answerLead|"\/blog|`\/blog|kenntnispruefung-oesterreich|kenntnispruefung-wien|wien-route|de-AT/);
       expect(text, f).not.toMatch(/[–—]/);
     }
+  });
+
+  it("dates print with the German locale (no Austrian Jänner)", async () => {
+    const { formatAnswerDate } = await import("@/lib/de-kp/answers/date");
+    expect(formatAnswerDate("2027-01-15", "de")).toBe("15. Januar 2027");
+    expect(formatAnswerDate("2026-12-14", "en")).toBe("14 December 2026");
+    expect(read("src/components/de-kp/DeKpAnswerView.tsx")).not.toContain("guidance/facts");
   });
 
   it("the route is flag-gated and in the Germany path; the sitemap block has no hreflang", () => {

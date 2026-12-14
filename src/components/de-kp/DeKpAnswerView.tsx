@@ -1,6 +1,6 @@
 import Link from "next/link";
 import AnswerShell from "@/components/answer-pages/AnswerShell";
-import { formatGuidanceDate } from "@/lib/guidance/facts";
+import { formatAnswerDate } from "@/lib/de-kp/answers/date";
 import { DE_KP_ANSWER_UI } from "@/lib/de-kp/answers/copy";
 import { DE_KP_ANSWER_DATA, DE_KP_ANSWER_PAGES, deKpAnswerPath, deKpLinkWithUtm, findDeKpAnswerPage } from "@/lib/de-kp/answers/registry";
 import { deKpArticleSchema, deKpFaqEntries, deKpFaqSchema, jsonLdText } from "@/lib/de-kp/answers/schema";
@@ -87,10 +87,10 @@ export default function DeKpAnswerView({ page, lang }: { page: DeKpAnswerPage; l
           <h2 id="answer-sources">{ui.sourcesHeading}</h2>
           <ul>{sourceIds.map((id) => {
             const s = DE_KP_ANSWER_DATA.sources[id];
-            return <li key={id}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a>{", "}{ui.read}{" "}{formatGuidanceDate(s.read_on, lang)}</li>;
+            return <li key={id}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a>{", "}{ui.read}{" "}{formatAnswerDate(s.read_on, lang)}</li>;
           })}</ul>
         </section>}
-        <p className="text-xs text-[var(--mp-fg-subtle)]">{ui.checked}{" "}{formatGuidanceDate(page.checked_on, lang)}</p>
+        <p className="text-xs text-[var(--mp-fg-subtle)]">{ui.checked}{" "}{formatAnswerDate(page.checked_on, lang)}</p>
       </div>
     </AnswerShell>
   </>;
