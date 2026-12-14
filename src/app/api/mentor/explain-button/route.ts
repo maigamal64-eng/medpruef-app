@@ -3,6 +3,7 @@ import { resolveOptionalUser } from "@/lib/auth-guard";
 import { explainButtonOn } from "@/lib/mentor/explain-button-flag";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 10;
 
 /**
  * GET /api/mentor/explain-button (a-explain-button-1214, SPEC R2): { on } for the signed-in caller.
