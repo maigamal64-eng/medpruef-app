@@ -203,7 +203,9 @@
           ]
         }
       ],
-      "related": [],
+      "related": [
+        "kenntnispruefung-arzt-ablauf-dauer"
+      ],
       "claims": [
         {
           "id": "k.bericht-inhalt",
@@ -282,6 +284,362 @@
           "source_id": "law-37",
           "status": "official",
           "quote": "Die nach § 12 Absatz 2a Satz 1 und 2 der Bundesärzteordnung zuständige Behörde des Landes bestellt die Prüfungskommission und legt den Prüfungsvorsitz fest."
+        }
+      ],
+      "checked_on": "2026-12-14"
+    },
+    {
+      "id": "dekp-ablauf",
+      "slug": "kenntnispruefung-arzt-ablauf-dauer",
+      "title": {
+        "de": "Kenntnisprüfung Arzt: Wie läuft die Prüfung ab und wie lange dauert sie?",
+        "en": "Kenntnisprüfung for doctors: how does the exam work and how long does it take?"
+      },
+      "seo_title": {
+        "de": "Kenntnisprüfung Arzt: Ablauf und Dauer",
+        "en": "Kenntnisprüfung for doctors: procedure and duration"
+      },
+      "description": {
+        "de": "Ablauf und Dauer der Kenntnisprüfung nach § 37 ÄApprO: ein Tag, Kommission, 60 bis 90 Minuten je Person, höchstens vier Personen gleichzeitig.",
+        "en": "Procedure and duration of the Kenntnisprüfung under section 37 ÄApprO: one day, an examination board, 60 to 90 minutes each, at most four candidates at once."
+      },
+      "answer": {
+        "de": "Die Kenntnisprüfung ist nach § 37 Abs. 2 ÄApprO eine mündlich-praktische Prüfung vor einer staatlich bestellten Prüfungskommission in deutscher Sprache. Die patientenbezogene Prüfungsvorbereitung (Anamnese und Untersuchung höchstens 20 Minuten, danach der schriftliche Bericht) und die Prüfung finden an einem Tag statt. Die Prüfung dauert für jede Person mindestens 60, höchstens 90 Minuten, und höchstens vier Personen werden gleichzeitig geprüft. Inhalt sind Innere Medizin und Chirurgie sowie die weiteren Inhalte aus Abs. 3.",
+        "en": "Under section 37(2) ÄApprO the Kenntnisprüfung is an oral and practical exam before a state-appointed examination board, held in German. The patient-related preparation (history and examination at most 20 minutes, then the written report) and the exam take place on one day. The exam takes at least 60 and at most 90 minutes for each candidate, and at most four candidates are examined at the same time. The subjects are internal medicine and surgery plus the further contents named in subsection 3."
+      },
+      "answer_claims": [
+        "k.form",
+        "k.staatlich",
+        "k.eintag",
+        "k.20min",
+        "k.vier",
+        "k.faecher"
+      ],
+      "sections": [
+        {
+          "heading": {
+            "de": "Der Ablauf an einem Tag",
+            "en": "The procedure on one day"
+          },
+          "paragraphs": [
+            {
+              "de": "Vorbereitung und Prüfung liegen nach § 37 Abs. 2 ÄApprO am selben Tag. Der Ablauf in vier Schritten:",
+              "en": "Under section 37(2) ÄApprO the preparation and the exam take place on the same day. The procedure in four steps:"
+            }
+          ],
+          "steps": [
+            {
+              "de": "Die Prüfungskommission weist Ihnen einen Patienten oder Simulationspatienten zu. Sie erheben die Anamnese und untersuchen, höchstens 20 Minuten, unter Aufsicht.",
+              "en": "The examination board assigns you a patient or a simulated patient. You take the history and examine, at most 20 minutes, under supervision."
+            },
+            {
+              "de": "Sie schreiben den schriftlichen Bericht, höchstens 30 Minuten.",
+              "en": "You write the written report, at most 30 minutes."
+            },
+            {
+              "de": "In der Prüfung stellen Sie zuerst das Ergebnis vor. Die ersten Fragen gehen auf die Vorstellung und den Bericht.",
+              "en": "In the exam you first present the result. The first questions refer to the presentation and the report."
+            },
+            {
+              "de": "Weitere Fragen und praktische Aufgaben folgen, mit Schwerpunkt auf den für die Versorgung relevanten Krankheitsbildern.",
+              "en": "Further questions and practical tasks follow, with the emphasis on the clinical pictures relevant to care."
+            }
+          ],
+          "claims": [
+            "k.eintag",
+            "k.vorb-teile",
+            "k.zuweisung",
+            "k.20min",
+            "k.30min",
+            "k.vorstellen",
+            "k.weitere-fragen"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Was geprüft wird",
+            "en": "What is examined"
+          },
+          "paragraphs": [
+            {
+              "de": "Inhalt der Kenntnisprüfung sind die Fächer Innere Medizin und Chirurgie (§ 37 Abs. 3). Außerdem gehören zum Inhalt:",
+              "en": "The subjects of the Kenntnisprüfung are internal medicine and surgery (section 37(3)). The contents also include:"
+            }
+          ],
+          "steps": [
+            {
+              "de": "Notfallmedizin",
+              "en": "emergency medicine"
+            },
+            {
+              "de": "klinische Pharmakologie und Pharmakotherapie",
+              "en": "clinical pharmacology and pharmacotherapy"
+            },
+            {
+              "de": "bildgebende Verfahren",
+              "en": "imaging procedures"
+            },
+            {
+              "de": "Strahlenschutz",
+              "en": "radiation protection"
+            },
+            {
+              "de": "der rechtliche Rahmen der ärztlichen Berufsausübung",
+              "en": "the legal framework of medical practice"
+            },
+            {
+              "de": "die ärztliche Gesprächsführung, einschließlich der Kommunikation mit Angehörigen von Patienten und anderer Gesundheitsberufe",
+              "en": "medical communication, including communication with relatives of patients and with members of other health professions"
+            }
+          ],
+          "claims": [
+            "k.faecher",
+            "k.weitere",
+            "k.weitere-fragen"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Dauer, Gruppe und Kommission",
+            "en": "Duration, group and board"
+          },
+          "paragraphs": [
+            {
+              "de": "Die Prüfung dauert für jede Person mindestens 60, höchstens 90 Minuten. Es werden höchstens vier Personen gleichzeitig geprüft (Abs. 10). Anamnese, Untersuchung und Bericht davor sind eigene Schritte mit eigenen Höchstzeiten.",
+              "en": "The exam takes at least 60 and at most 90 minutes for each candidate. At most four candidates are examined at the same time (subsection 10). The history, the examination and the report before it are separate steps with their own time limits."
+            },
+            {
+              "de": "Die Prüfungskommission besteht aus dem Vorsitzenden und zwei weiteren Mitgliedern. Die zuständige Behörde des Landes bestellt sie. Bei der Vorbereitung und in der Prüfung können Simulationspatienten, Simulatoren, Modelle oder andere geeignete Anwendungen eingesetzt werden.",
+              "en": "The examination board consists of the chair and two further members. The responsible state authority appoints it. Simulated patients, simulators, models or other suitable applications may be used in the preparation and in the exam."
+            }
+          ],
+          "claims": [
+            "k.vier",
+            "k.kommission",
+            "k.behoerde",
+            "k.simulation"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Termin und Ladung",
+            "en": "Date and invitation"
+          },
+          "paragraphs": [
+            {
+              "de": "Die Behörde stellt Ihnen die Ladung spätestens fünf Kalendertage vor dem Prüfungstermin zu (Abs. 9). Die Länder haben sicherzustellen, dass die Prüfung innerhalb von sechs Monaten abgelegt werden kann: nach der Antragstellung im Verfahren nach § 9d Abs. 2 der Bundesärzteordnung, nach der Entscheidung nach § 38 im Verfahren nach § 9d Abs. 3. Die Prüfung soll mindestens zweimal jährlich angeboten werden (Abs. 12).",
+              "en": "The authority serves the invitation at the latest five calendar days before the exam date (subsection 9). The states must ensure that the exam can be taken within six months: after the application in the procedure under section 9d(2) of the Bundesärzteordnung, after the decision under section 38 in the procedure under section 9d(3). The exam is to be offered at least twice a year (subsection 12)."
+            },
+            {
+              "de": "Welcher Termin für Ihren Antrag gilt, sagt die für Sie zuständige Behörde.",
+              "en": "Which date applies to your application is for the authority responsible for you to say."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.gesetze-im-internet.de/_appro_2002/__37.html",
+              "label": {
+                "de": "§ 37 ÄApprO im Gesetzestext (gesetze-im-internet.de)",
+                "en": "Section 37 ÄApprO, legal text (gesetze-im-internet.de, in German)"
+              }
+            }
+          ],
+          "claims": [
+            "k.ladung",
+            "k.sechs-monate",
+            "k.angebot"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Üben im Text",
+            "en": "Practising in text"
+          },
+          "paragraphs": [
+            {
+              "de": "Fallübungen trainieren Anamnese, schriftlichen Bericht und mündliche Fragen im Text. Die körperliche Untersuchung und das Gespräch mit der Kommission lassen sich so nicht üben.",
+              "en": "Case practice trains the history, the written report and the oral questions in text. The physical examination and the conversation with the board cannot be practised this way."
+            }
+          ],
+          "claims": [
+            "p.practice"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "de": "Wie lange dauert die Kenntnisprüfung?",
+            "en": "How long does the Kenntnisprüfung take?"
+          },
+          "a": {
+            "de": "Mindestens 60, höchstens 90 Minuten für jede Person (§ 37 Abs. 10 ÄApprO). Davor kommen Anamnese und Untersuchung (höchstens 20 Minuten) und der Bericht (höchstens 30 Minuten), am selben Tag.",
+            "en": "At least 60 and at most 90 minutes for each candidate (section 37(10) ÄApprO). Before that come the history and examination (at most 20 minutes) and the report (at most 30 minutes), on the same day."
+          },
+          "claims": [
+            "k.vier",
+            "k.20min",
+            "k.30min",
+            "k.eintag"
+          ]
+        },
+        {
+          "q": {
+            "de": "Wie viele Personen werden gleichzeitig geprüft?",
+            "en": "How many candidates are examined at once?"
+          },
+          "a": {
+            "de": "Höchstens vier (Abs. 10).",
+            "en": "At most four (subsection 10)."
+          },
+          "claims": [
+            "k.vier"
+          ]
+        },
+        {
+          "q": {
+            "de": "In welcher Sprache wird geprüft?",
+            "en": "In which language is the exam held?"
+          },
+          "a": {
+            "de": "In deutscher Sprache (Abs. 2). Die Prüfung ist eine staatliche Prüfung vor einer staatlich bestellten Prüfungskommission.",
+            "en": "In German (subsection 2). It is a state exam before a state-appointed examination board."
+          },
+          "claims": [
+            "k.staatlich"
+          ]
+        },
+        {
+          "q": {
+            "de": "Wann erhalte ich die Ladung?",
+            "en": "When do I receive the invitation?"
+          },
+          "a": {
+            "de": "Spätestens fünf Kalendertage vor dem Prüfungstermin (Abs. 9).",
+            "en": "At the latest five calendar days before the exam date (subsection 9)."
+          },
+          "claims": [
+            "k.ladung"
+          ]
+        }
+      ],
+      "related": [
+        "arztbrief-kenntnispruefung-schriftlicher-bericht"
+      ],
+      "claims": [
+        {
+          "id": "k.form",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Kenntnisprüfung ist eine mündlich-praktische Prüfung, der eine patientenbezogene Prüfungsvorbereitung vorangestellt ist."
+        },
+        {
+          "id": "k.staatlich",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Sie wird in Form einer staatlichen Prüfung vor einer staatlich bestellten Prüfungskommission in deutscher Sprache abgelegt."
+        },
+        {
+          "id": "k.eintag",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Kenntnisprüfung und die patientenbezogene Prüfungsvorbereitung finden an einem Tag statt."
+        },
+        {
+          "id": "k.20min",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Anamneseerhebung und die Patientenuntersuchung dauern höchstens 20 Minuten."
+        },
+        {
+          "id": "k.vier",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "In der Kenntnisprüfung können höchstens vier Antragsteller gleichzeitig geprüft werden. Die Kenntnisprüfung dauert für jeden Antragsteller mindestens 60, höchstens 90 Minuten."
+        },
+        {
+          "id": "k.faecher",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Inhalt der Kenntnisprüfung sind die Fächer Innere Medizin und Chirurgie."
+        },
+        {
+          "id": "k.vorb-teile",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die patientenbezogene Prüfungsvorbereitung besteht aus einer Anamneseerhebung, einer Patientenuntersuchung sowie der Erstellung eines schriftlichen Berichts."
+        },
+        {
+          "id": "k.zuweisung",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Prüfungskommission hat dem Antragsteller für die patientenbezogene Prüfungsvorbereitung einen Patienten oder Simulationspatienten mit Bezug zu einem der in Absatz 3 Satz 1 genannten Fächer zuzuweisen."
+        },
+        {
+          "id": "k.30min",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Für die Erstellung des Berichts stehen höchstens 30 Minuten zur Verfügung."
+        },
+        {
+          "id": "k.vorstellen",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "In der Kenntnisprüfung hat der Antragsteller zunächst das Ergebnis der patientenbezogenen Prüfungsvorbereitung vorzustellen. Die Fragestellungen der Kenntnisprüfung erstrecken sich zunächst hierauf sowie auf den dazu angefertigten Bericht."
+        },
+        {
+          "id": "k.weitere-fragen",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die weiteren Fragestellungen und praktischen Aufgaben der Kenntnisprüfung umfassen die in Absatz 3 genannten Fächer und Inhalte mit Schwerpunkt auf den für die Versorgung relevanten Krankheitsbildern und Gesundheitsstörungen."
+        },
+        {
+          "id": "k.weitere",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Inhalte der Kenntnisprüfung sind außerdem 1. die Notfallmedizin, 2. die klinische Pharmakologie und Pharmakotherapie, 3. bildgebende Verfahren, 4. der Strahlenschutz, 5. der rechtliche Rahmen der ärztlichen Berufsausübung und 6. die ärztliche Gesprächsführung"
+        },
+        {
+          "id": "k.kommission",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Mitglieder der Prüfungskommission sind der Vorsitzende und zwei weitere Mitglieder."
+        },
+        {
+          "id": "k.behoerde",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die nach § 12 Absatz 2a Satz 1 und 2 der Bundesärzteordnung zuständige Behörde des Landes bestellt die Prüfungskommission und legt den Prüfungsvorsitz fest."
+        },
+        {
+          "id": "k.simulation",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "können Simulationspatienten, Simulatoren, Modelle oder andere geeignete Anwendungen eingesetzt werden."
+        },
+        {
+          "id": "k.ladung",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die zuständige Behörde stellt dem Antragsteller die Ladung zur Kenntnisprüfung spätestens fünf Kalendertage vor dem Prüfungstermin zu."
+        },
+        {
+          "id": "k.sechs-monate",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "sie haben dabei sicherzustellen, dass die Antragsteller die Prüfungen innerhalb von sechs Monaten, im Fall von § 9d Absatz 2 der Bundesärzteordnung nach Antragstellung oder im Fall von § 9d Absatz 3 der Bundesärzteordnung nach der Entscheidung nach § 38, ablegen können."
+        },
+        {
+          "id": "k.angebot",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Kenntnisprüfung soll mindestens zweimal jährlich angeboten werden."
+        },
+        {
+          "id": "p.practice",
+          "source_id": "product",
+          "status": "product",
+          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle). Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
         }
       ],
       "checked_on": "2026-12-14"
