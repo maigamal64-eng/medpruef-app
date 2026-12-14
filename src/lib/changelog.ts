@@ -31,8 +31,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       en: "Repeat open mistakes: oldest first",
     },
     description: {
-      de: "Beim Wiederholen Ihrer offenen Fehler kommen jetzt zuerst die Fragen dran, die Sie am längsten nicht mehr richtig beantwortet haben. Auch bei mehr als 200 offenen Fehlern sehen Sie zuerst die ältesten.",
-      en: "When you repeat your open mistakes, the questions you have gone longest without answering correctly now come first. Even with more than 200 open mistakes you see the oldest ones first.",
+      de: "Beim Wiederholen Ihrer offenen Fehler kommen jetzt zuerst die Fragen dran, bei denen Ihr letzter Fehler am längsten zurückliegt. Auch bei mehr als 200 offenen Fehlern beginnen Sie mit den ältesten.",
+      en: "When you repeat your open mistakes, the questions whose last mistake lies furthest back now come first. Even with more than 200 open mistakes you start with the oldest ones.",
     },
   },
   {

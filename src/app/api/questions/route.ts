@@ -6,7 +6,7 @@ import { generateWrongOptions, buildMCQOptions, buildMCQFromStored, buildMCQFrom
 import type { StoredChoice } from '@/lib/mcq'
 import { VIENNA_EXAM_PARTS, DEFAULT_EXAM_SOURCE, EXAM_SOURCE_IDS } from '@/lib/topics'
 import { FLASHCARD_HEADERS, splitFlashcards } from '@/lib/flashcard-eligibility'
-import { isMissingRuleError, sortOldestFirst, OPEN_MISTAKE_PAGE, OPEN_MISTAKE_MAX_PAGES, type OpenMistakeRow } from '@/lib/mistakes'
+import { isMissingRuleError, sortOldestFirst, OPEN_MISTAKE_PAGE, OPEN_MISTAKE_MAX_PAGES, OPEN_MISTAKE_CHUNK, type OpenMistakeRow } from '@/lib/mistakes'
 import { captureServerError } from '@/lib/sentry-capture'
 import {
   FREE_TIER_QUESTIONS_PER_EXAM,
@@ -561,6 +561,7 @@ async function handleGET(req: NextRequest) {
         const rows = (pageRows || []) as OpenMistakeRow[]
         openRows = openRows.concat(rows)
         if (rows.length < OPEN_MISTAKE_PAGE) break
+        if (page === OPEN_MISTAKE_MAX_PAGES - 1) captureServerError(new Error('open mistakes cap reached'), { route: '/api/questions', phase: 'open-mistakes-cap' })
       }
       if (openError && !isMissingRuleError(openError)) {
         captureServerError(openError, { route: '/api/questions', phase: 'open-mistakes' })
@@ -572,20 +573,25 @@ async function handleGET(req: NextRequest) {
           .filter((row) => row.is_active !== false && !excluded.has(Number(row.question_id)))
           .map((row) => Number(row.question_id))
         if (openIds.length === 0) return NextResponse.json([])
-        let openQuery = sb.from('questions').select('*').in('id', openIds).eq('is_active', true)
-        openQuery = applyFilters(openQuery, filters)
-        openQuery = withMcq(openQuery)
-        const { data, error } = await openQuery
-        if (error) {
-          captureServerError(error, { route: '/api/questions', phase: 'open-mistakes-select' })
-          return NextResponse.json({ error: 'Could not load your mistakes. Please retry.' }, { status: 503 })
+        // Ids go to the database in chunks of 200, oldest first, until the page is
+        // full: a long list never becomes one very long URL. Filters run on every
+        // chunk, so a tag or year filter never empties a pool with matches.
+        const wanted = Math.min(limit, 200)
+        const collected: Record<string, unknown>[] = []
+        for (let from = 0; from < openIds.length && collected.length < wanted; from += OPEN_MISTAKE_CHUNK) {
+          const chunk = openIds.slice(from, from + OPEN_MISTAKE_CHUNK)
+          let openQuery = sb.from('questions').select('*').in('id', chunk).eq('is_active', true)
+          openQuery = applyFilters(openQuery, filters)
+          openQuery = withMcq(openQuery)
+          const { data, error } = await openQuery
+          if (error) {
+            captureServerError(error, { route: '/api/questions', phase: 'open-mistakes-select' })
+            return NextResponse.json({ error: 'Could not load your mistakes. Please retry.' }, { status: 503 })
+          }
+          const order = new Map(chunk.map((id, index) => [id, index]))
+          collected.push(...(data || []).sort((a, b) => (order.get(Number(a.id)) ?? 0) - (order.get(Number(b.id)) ?? 0)))
         }
-        const order = new Map(openIds.map((id, index) => [id, index]))
-        // Filters run on every open id first, then the page is cut, so a tag
-        // or year filter never empties a pool that has matching mistakes.
-        const ordered = (data || [])
-          .sort((a, b) => (order.get(Number(a.id)) ?? 0) - (order.get(Number(b.id)) ?? 0))
-          .slice(0, Math.min(limit, 200))
+        const ordered = collected.slice(0, wanted)
         return NextResponse.json(attachOptions(ordered))
       }
     }
