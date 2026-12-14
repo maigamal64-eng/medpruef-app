@@ -95,6 +95,11 @@ export function lintGolden(file: GoldenFile, fx: FixturesFile, opts: LintOptions
     }
 
     if (c.mode === "explain" && !c.question_fixture) err(id, "explain mode needs question_fixture");
+    if (c.explain_action !== undefined && (c.explain_action !== "question" || c.mode !== "explain" || c.selected_option_text !== undefined || c.was_correct !== undefined)) err(id, "explain_action question is a pre-answer explain case (no selected option, no was_correct)");
+    if (c.explain_action === "question" && c.question_fixture && fx.questions[c.question_fixture]) {
+      const keyed = (fx.questions[c.question_fixture].choices ?? []).filter((ch) => ch.correct).map((ch) => ch.text);
+      if (!keyed.every((t) => (e.forbid_terms ?? []).includes(t))) err(id, "explain_action question must forbid the keyed option text");
+    }
     if (c.mode === "study" && !c.profile_fixture) err(id, "study mode needs profile_fixture");
     if (c.question_fixture && !fx.questions[c.question_fixture]) err(id, `unknown question_fixture ${c.question_fixture}`);
     if (c.profile_fixture && !fx.profiles[c.profile_fixture]) err(id, `unknown profile_fixture ${c.profile_fixture}`);

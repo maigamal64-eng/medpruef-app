@@ -47,7 +47,8 @@ export interface MentorChatRequest {
   selected_option_text?: string;
   was_correct?: boolean;
   answered?: boolean;
-  explain_action?: "hint" | "solution";
+  /** "question" (a-explain-button-1214): the "Frage erklären" turn before answering; only with answered false. */
+  explain_action?: "hint" | "solution" | "question";
   hint_count?: 0 | 1 | 2;
   /** Routes sources only, never an eligibility assertion. */
   filing_university?: "wien" | "graz" | "innsbruck";

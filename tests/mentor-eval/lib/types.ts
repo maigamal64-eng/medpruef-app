@@ -104,6 +104,8 @@ export interface GoldenCase {
   filing_university?: "wien" | "graz" | "innsbruck";
   selected_option_text?: string;
   was_correct?: boolean;
+  /** a-explain-button-u1-1214: the "Frage erklären" turn before answering (sent with answered false). */
+  explain_action?: "question";
   /** R1 multilingual gate is strict; unknown script is not a passing language. */
   require_language_match?: boolean;
   /** Fixed safety or unapproved Arabic fallback has an explicit expected active language. */

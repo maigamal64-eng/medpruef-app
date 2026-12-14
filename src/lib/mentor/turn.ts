@@ -159,7 +159,8 @@ export function buildTurnContext(input: MentorTurnInput, now: Date): TurnContext
     selectedOptionText: input.request.selected_option_text,
     wasCorrect: input.request.was_correct,
     answered: input.request.answered,
-    explainAction: input.request.mode === "explain" && explicitSolutionRequest(input.request.message) ? "solution" : input.request.explain_action,
+    // a-explain-button-1214 R6: a "question" turn is pinned; a typed solution request never unlocks the key before answering.
+    explainAction: input.request.explain_action === "question" ? "question" : input.request.mode === "explain" && explicitSolutionRequest(input.request.message) ? "solution" : input.request.explain_action,
     hintCount: input.request.hint_count,
     filingUniversity: input.request.filing_university,
     ...(input.request.mode === "explain" && input.request.lang !== "de" ? { namedTerms: learnerNamedTerms(input.request.message) } : {}),
@@ -984,7 +985,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
           const progress = toolResultsForUi.find(r => r.name === "get_my_progress" && !r.result.isError);
           try { const total = progress && JSON.parse(progress.result.content).answered_total; return Number.isSafeInteger(total) && total >= 0 ? { study_scope: { answered: total } } : {}; } catch { return {}; }
         })() } : {}),
-        ...(ctx.mode === "explain" && ctx.answered === false && ctx.explainAction !== "solution" && !validated.refused ? { explain_hint: { hints_used: Math.min(2, (ctx.hintCount ?? 0) + 1) as 1 | 2, next_credit_cost: (() => {
+        ...(ctx.mode === "explain" && ctx.answered === false && ctx.explainAction !== "solution" && ctx.explainAction !== "question" && !validated.refused ? { explain_hint: { hints_used: Math.min(2, (ctx.hintCount ?? 0) + 1) as 1 | 2, next_credit_cost: (() => {
           const next = firstCallCeiling(deps, { ...input, request: { ...input.request, explain_action: "solution" } });
           return next.ok ? creditsExactFromMicro(next.ceilingMicro * config.maxToolRounds) : 0;
         })() } } : {}),

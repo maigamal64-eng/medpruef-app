@@ -191,7 +191,8 @@ export async function runCase(h: HarnessOptions, c: GoldenCase, index: number): 
         client_request_id: idFor("00000000-0000-4000-9000", index + 1), message: c.message, lang: c.lang, mode: c.mode, ...(question ? { question_id: question.id } : {}),
         ...(c.filing_university ? {filing_university:c.filing_university} : {}),
         ...(c.selected_option_text !== undefined ? {selected_option_text:c.selected_option_text} : {}),
-        ...(c.was_correct !== undefined ? {was_correct:c.was_correct} : {}) },
+        ...(c.was_correct !== undefined ? {was_correct:c.was_correct} : {}),
+        ...(c.explain_action === "question" ? {answered:false, explain_action:"question" as const} : {}) },
       history: historyOf(c),
       paidAccess: c.paid !== false,
     })) {
@@ -270,7 +271,6 @@ export function transientFailure(o: TurnOutcome): string | null {
 }
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-const costOf = (o: TurnOutcome) => o.calls.reduce((s, x) => s + (x.costMicro ?? 0), 0);
 /**
  * Spend for the budget: a failed call without a usage object (a timeout may have reached
  * the model) counts at its reserve ceiling, so re-runs never undercount (review P3).

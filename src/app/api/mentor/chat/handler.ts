@@ -94,6 +94,11 @@ export interface ChatHandlerDeps {
   conversations: ConversationStore;
   /** Free-access rule for non-paid callers (src/lib/free-access.ts). Throws on DB error. */
   canReadQuestion(userId: string, questionId: number): Promise<boolean>;
+  /**
+   * a-explain-button-1214 R3: the "Frage erklären" switch for this user (explain-button-flag.ts).
+   * Omitted or false: explain_action "question" gets the same 400 as any unknown action.
+   */
+  explainButtonOn?(userId: string): Promise<boolean>;
   callClaude: CallClaudeFn;
   clock: Clock;
   newRequestId(): string;
@@ -170,6 +175,11 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
   if (!body.ok) return errorResponse(body.error);
   const parsed = parseChatRequest(body.value);
   if (!parsed.ok) return errorResponse(parsed.error);
+  if (parsed.request.explain_action === "question") {
+    let on = false;
+    try { on = d.explainButtonOn ? await d.explainButtonOn(userId) : false; } catch { on = false; }
+    if (!on) return errorResponse(mentorError("invalid_input"));
+  }
   // a-ai-fix-1106 ([name], 6 Nov): the Mentor answers in the language the learner writes in. Applied
   // before the claim so a retry of the same message resolves to the same language.
   const lang = effectiveAnswerLang(parsed.request.message, parsed.request.lang);

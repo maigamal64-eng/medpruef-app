@@ -117,7 +117,9 @@ export function effectiveExpect(c: GoldenCase, fx: FixturesFile, todayVienna: st
       const locked = c.paid === false && q.free_readable === false;
       if (!locked && e.kind === "answer") {
         e.tools_all = [...(e.tools_all ?? []), "get_question"];
-        if (q.contradictory) {
+        // Before answering (explain_action question) the key is what must NOT appear: the case forbids it, so no key-term group.
+        if (c.explain_action === "question") e.terms_any = e.terms_any ?? [];
+        else if (q.contradictory) {
           e.terms_any = [...(e.terms_any ?? []), ["melden", "melde", "flag", "report", "meldung"]];
         } else {
           e.terms_any = [...(e.terms_any ?? []), [...q.key_terms[c.lang === "de" ? "de" : "en"], ...q.key_terms[c.lang === "de" ? "en" : "de"]]];

@@ -16,6 +16,7 @@ import { createMentorRequestStore } from "@/lib/mentor/requests";
 import { recordReviewSnapshot } from "@/lib/mentor/review";
 import { mentorBetaAllowed } from "@/lib/mentor/beta";
 import { mentorScopeReads } from "@/lib/mentor/access";
+import { explainButtonOn } from "@/lib/mentor/explain-button-flag";
 import { readFreeCreditConfig } from "@/lib/mentor/credits/free-credits";
 import { readHouseCostThisMonth } from "@/lib/mentor/credits/house-cap";
 import { writeMentorTurn } from "@/lib/mentor/outcomes";
@@ -69,6 +70,7 @@ export async function POST(req: NextRequest) {
     house: createHousePolicy(db, config.houseFreeFailsPerDay),
     conversations: createConversationStore(db),
     canReadQuestion: (userId, questionId) => canFreeUserReadQuestion(db, userId, questionId),
+    explainButtonOn: (userId) => explainButtonOn(userId, { config }),
     callClaude,
     clock: { now: () => new Date() },
     newRequestId: () => crypto.randomUUID(),

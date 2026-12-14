@@ -192,7 +192,7 @@ export interface TurnContext {
   selectedOptionText?: string;
   wasCorrect?: boolean;
   answered?: boolean;
-  explainAction?: "hint" | "solution";
+  explainAction?: "hint" | "solution" | "question";
   hintCount?: 0 | 1 | 2;
   filingUniversity?: Exclude<FilingUniversity, "all">;
   /** Explain mode, non-German answers: Latin-script terms of the learner's message (gloss-terms.ts). Never shown to the model unless the question row contains them. */

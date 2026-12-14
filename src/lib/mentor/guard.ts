@@ -146,8 +146,10 @@ export function parseChatRequest(raw: unknown): ParsedChat {
     request.answered = b.answered;
   }
   if (b.explain_action !== undefined) {
-    if (!["hint", "solution"].includes(String(b.explain_action)) || !request.question_id || request.mode !== "explain") return bad();
-    request.explain_action = b.explain_action as "hint" | "solution";
+    if (!["hint", "solution", "question"].includes(String(b.explain_action)) || !request.question_id || request.mode !== "explain") return bad();
+    // a-explain-button-1214: "question" is the pre-answer explain turn only (the chat handler also needs the flag).
+    if (b.explain_action === "question" && request.answered !== false) return bad();
+    request.explain_action = b.explain_action as "hint" | "solution" | "question";
   }
   if (b.hint_count !== undefined) {
     if (![0, 1, 2].includes(b.hint_count as number) || !request.question_id || request.mode !== "explain") return bad();
@@ -155,7 +157,8 @@ export function parseChatRequest(raw: unknown): ParsedChat {
   }
   // Only explicit solution commands count as consent; a negated phrase or
   // incidental mention of an answer never switches an unanswered question.
-  if (request.mode === "explain" && request.question_id && request.answered === false && /^(?:(?:please|bitte)\s+)?(?:show(?:\s+me)?(?:\s+the)?\s+(?:answer|solution)|give(?:\s+me)?(?:\s+the)?\s+(?:answer|solution)|(?:lösung|antwort)\s+(?:zeigen|anzeigen)|zeig(?:e)?\s+(?:mir\s+)?(?:die\s+)?(?:lösung|antwort)|покажи(?:те)?\s+(?:ответ|решение)|покажи(?:ть)?\s+(?:відповідь|рішення)|(?:cevabı|çözümü)\s+göster)[.!?]?$/iu.test(request.message)) request.explain_action = "solution";
+  // A question turn stays a question turn (a-explain-button-1214 R6): the app shows the answer after choosing.
+  if (request.mode === "explain" && request.question_id && request.answered === false && request.explain_action !== "question" && /^(?:(?:please|bitte)\s+)?(?:show(?:\s+me)?(?:\s+the)?\s+(?:answer|solution)|give(?:\s+me)?(?:\s+the)?\s+(?:answer|solution)|(?:lösung|antwort)\s+(?:zeigen|anzeigen)|zeig(?:e)?\s+(?:mir\s+)?(?:die\s+)?(?:lösung|antwort)|покажи(?:те)?\s+(?:ответ|решение)|покажи(?:ть)?\s+(?:відповідь|рішення)|(?:cevabı|çözümü)\s+göster)[.!?]?$/iu.test(request.message)) request.explain_action = "solution";
   if (request.explain_action === "hint" && (request.answered === true || request.hint_count === 2)) return bad();
   if (b.filing_university !== undefined) {
     if (!["wien", "graz", "innsbruck"].includes(String(b.filing_university))) return bad();
