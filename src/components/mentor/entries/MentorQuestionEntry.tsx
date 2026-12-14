@@ -12,8 +12,14 @@
  * prominent. Correct or open answer: end of the Erklärung pane, quiet; under
  * the strip instead when the card has no Erklärung pane. The KI-Erklärung pane
  * entry keeps today's label. Flag off: today's output byte for byte.
+ *
+ * a-explain-button-1214 (server flag `explain_button`, read by useExplainButton): when on, the
+ * "explanation" and "erklaerung" placements render nothing and "answer" is the one "Frage erklären"
+ * button (ExplainQuestionButton). Off: the code path above, unchanged.
  */
 import { MentorEntryLink } from "./MentorEntryLink";
+import { ExplainQuestionButton } from "./ExplainQuestionButton";
+import { useExplainButton } from "../useExplainButton";
 import { entryLang, entryT } from "./entry-copy";
 import { a39T } from "../a39-copy";
 import { mentorQuestionEntryV2 } from "@/lib/mentor/question-entry-flag";
@@ -37,6 +43,8 @@ export interface MentorQuestionEntryProps {
   className?: string;
   /** Test seam; production reads the build flag. */
   v2?: boolean;
+  /** Test seam; production reads the server flag through useExplainButton. */
+  explain?: boolean;
 }
 
 type Shape = { label: string; draft?: string; tone: "prominent" | "quiet"; note?: string } | null;
@@ -59,8 +67,13 @@ export function questionEntryShape(p: Pick<MentorQuestionEntryProps, "wasCorrect
   return here ? { label: entryT("question_cta_right", p.lang), draft: a39T("starter_steps", draftLang), tone: "quiet" } : null;
 }
 
-export function MentorQuestionEntry({ questionId, selectedOptionText, wasCorrect, answered, examMode = false, placement, explanationPane, lang, className, v2 }: MentorQuestionEntryProps) {
+export function MentorQuestionEntry({ questionId, selectedOptionText, wasCorrect, answered, examMode = false, placement, explanationPane, lang, className, v2, explain }: MentorQuestionEntryProps) {
+  const explainHook = useExplainButton();
   if (examMode || !answered) return null;
+  if (explain ?? explainHook) {
+    if (placement !== "answer") return null;
+    return <ExplainQuestionButton placement="answer" questionId={questionId} answered examMode={examMode} on wasCorrect={wasCorrect} selectedOptionText={selectedOptionText} lang={lang} className={className} />;
+  }
   const on = v2 ?? mentorQuestionEntryV2();
   const shape = questionEntryShape({ wasCorrect, placement, explanationPane, lang }, on);
   if (!shape) return null;

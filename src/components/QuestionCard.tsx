@@ -34,6 +34,7 @@ import { Option, AnswerReveal, ContextTabs, type ContextTab } from "@/components
 import { optionStateFor } from "@/components/ui/Option";
 import { QuestionImage } from "@/components/ui/QuestionImage";
 import { MentorQuestionEntry } from "@/components/mentor/entries/MentorQuestionEntry";
+import { ExplainQuestionButton } from "@/components/mentor/entries/ExplainQuestionButton";
 
 type Lang = "de" | "en";
 
@@ -515,6 +516,7 @@ export default function QuestionCard({
         <h2 id={stemId} tabIndex={-1} data-question-heading lang="de" dir="ltr" className="text-lg md:text-xl leading-relaxed font-medium text-[var(--mp-fg)] mb-4" style={{ userSelect: 'text' }} data-question-text>
           {highlightApi.renderHighlightedText(question.question)}
         </h2>
+        {mentorEntry && <ExplainQuestionButton placement="stem" questionId={question.id} answered={answered} examMode={examMode} lang={lang} instantHint={instantHint} className="mb-4" />}
 
         {/* Floating highlight button — appears on text selection */}
         <HighlightSelectionButton

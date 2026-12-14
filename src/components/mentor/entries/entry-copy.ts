@@ -8,6 +8,11 @@ const COPY = {
   // a-mentor-question-entry-v2 (Lektor 14 Oct: question_cta_wrong APPROVE, question_cta_right REVISE applied).
   question_cta_wrong: { de: "Warum ist meine Antwort falsch? Mentor fragen", en: "Why is my answer wrong? Ask the mentor" },
   question_cta_right: { de: "Noch unklar? Vom Mentor Schritt für Schritt erklären lassen", en: "Still unclear? Have the mentor explain it step by step" },
+  // a-explain-button-1214 (SPEC section 7; Lektor check pending on the copy table).
+  explain_cta: { de: "Frage erklären", en: "Explain this question" },
+  explain_draft_before: { de: "Was wird in dieser Frage gefragt? Bitte erklären Sie die Begriffe, ohne die Lösung zu verraten.", en: "What is this question asking? Please explain the terms without giving away the answer." },
+  hint_line: { de: "Frage unklar? Tippen Sie auf „Frage erklären“. Der Mentor erklärt die Begriffe, ohne die Lösung zu verraten.", en: "Question unclear? Tap “Explain this question”. The mentor explains the terms without giving away the answer." },
+  hint_ok: { de: "Verstanden", en: "Got it" },
   home_plan: { de: "Plan mit dem Mentor besprechen", en: "Discuss your plan with the mentor" },
   home_plan_draft: { de: "Wie plane ich {topic}?", en: "How should I plan {topic}?" },
   deadline: { de: "Fristen mit dem Mentor prüfen", en: "Check deadlines with the mentor" },
