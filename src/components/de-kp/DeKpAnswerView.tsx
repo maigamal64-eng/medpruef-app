@@ -41,7 +41,7 @@ export default function DeKpAnswerView({ page, lang }: { page: DeKpAnswerPage; l
     <h2 id="answer-free">{ui.freeHeading}</h2>
     <div className={card}>
       <p className="text-sm text-[var(--mp-fg-muted)]">{ui.freeText}</p>
-      <Link href={deKpLinkWithUtm(FREE_CASES, lang, UTM)} className="mp-btn mp-btn--primary mt-3 inline-flex min-h-11 items-center justify-center !no-underline" data-answer-free-cta>{ui.freeCta}</Link>
+      <Link href={deKpLinkWithUtm(FREE_CASES, lang, UTM)} className="mp-btn mp-btn--secondary mt-3 inline-flex min-h-11 items-center justify-center !no-underline" data-answer-free-cta>{ui.freeCta}</Link>
     </div>
   </section>;
   return <>
