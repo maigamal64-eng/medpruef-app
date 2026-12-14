@@ -7,4 +7,5 @@ export const DE_KP_ANSWER_SITEMAP: readonly { path: string; checked_on: string }
   { path: "/kenntnispruefung-deutschland/antworten/arztbrief-kenntnispruefung-schriftlicher-bericht", checked_on: "2026-12-14" },
   { path: "/kenntnispruefung-deutschland/antworten/kenntnispruefung-arzt-ablauf-dauer", checked_on: "2026-12-14" },
   { path: "/kenntnispruefung-deutschland/antworten/kenntnispruefung-nicht-bestanden-wiederholen", checked_on: "2026-12-14" },
+  { path: "/kenntnispruefung-deutschland/antworten/kenntnispruefung-vorbereitung-kurs-oder-selbststudium", checked_on: "2026-12-14" },
 ];

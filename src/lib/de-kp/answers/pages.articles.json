@@ -1,5 +1,333 @@
 {
   "schemaVersion": 1,
   "sources": {},
-  "pages": []
+  "pages": [
+    {
+      "id": "dekp-guide-vorbereitung",
+      "slug": "kenntnispruefung-vorbereitung-kurs-oder-selbststudium",
+      "title": {
+        "de": "Kenntnisprüfung vorbereiten: Vorbereitungskurs oder Selbststudium?",
+        "en": "Preparing for the Kenntnisprüfung: preparation course or self-study?"
+      },
+      "seo_title": {
+        "de": "Kenntnisprüfung Vorbereitung: Kurs oder Selbststudium",
+        "en": "Kenntnisprüfung preparation: course or self-study"
+      },
+      "description": {
+        "de": "Kurs oder Selbststudium für die Kenntnisprüfung: die Messlatte aus § 37 ÄApprO, was jeder Weg bringen kann und was Sie vor der Wahl prüfen sollten.",
+        "en": "Course or self-study for the Kenntnisprüfung: the benchmark in section 37 ÄApprO, what each route can offer and what to check before you choose."
+      },
+      "answer": {
+        "de": "Prüfungsinhalt und Prüfungsform legt § 37 ÄApprO fest, das ist die Messlatte für jede Vorbereitung. Ein Kurs kann Anleitung, feste Termine und Gespräch bringen, Selbststudium freie Zeiteinteilung. Beides lässt sich mit Fallübungen verbinden, die Anamnese, Bericht und mündliche Fragen im Text üben. Der praktische Teil und das Gespräch mit der Kommission lassen sich im Text nicht üben.",
+        "en": "Section 37 ÄApprO sets the content and the form of the exam, and that is the benchmark for any preparation. A course can offer guidance, fixed dates and conversation, self-study a free schedule. Either can be combined with case practice that trains the history, the report and the oral questions in text. The practical part and the conversation with the board cannot be practised in text."
+      },
+      "answer_claims": [
+        "k.form",
+        "k.faecher",
+        "p.practice"
+      ],
+      "sections": [
+        {
+          "heading": {
+            "de": "Die Messlatte: was § 37 ÄApprO verlangt",
+            "en": "The benchmark: what section 37 ÄApprO requires"
+          },
+          "paragraphs": [
+            {
+              "de": "In der Kenntnisprüfung müssen Sie nachweisen, dass Sie die Kenntnisse und Fähigkeiten haben, die zur eigenverantwortlichen und selbständigen Ausübung des ärztlichen Berufs erforderlich sind (Abs. 1). Sie ist mündlich-praktisch, eine patientenbezogene Prüfungsvorbereitung geht ihr voraus, und beides findet an einem Tag statt (Abs. 2).",
+              "en": "In the Kenntnisprüfung you must show that you have the knowledge and skills needed for independent and self-responsible practice of the medical profession (subsection 1). It is oral and practical, a patient-related preparation comes first, and both take place on one day (subsection 2)."
+            },
+            {
+              "de": "Inhalt sind Innere Medizin und Chirurgie sowie Notfallmedizin, klinische Pharmakologie und Pharmakotherapie, bildgebende Verfahren, Strahlenschutz, der rechtliche Rahmen der ärztlichen Berufsausübung und die ärztliche Gesprächsführung (Abs. 3). Zur Vorbereitung gehören Anamnese, Untersuchung und ein schriftlicher Bericht (Abs. 4), danach folgen Fragen und praktische Aufgaben (Abs. 5).",
+              "en": "The contents are internal medicine and surgery plus emergency medicine, clinical pharmacology and pharmacotherapy, imaging procedures, radiation protection, the legal framework of medical practice and medical communication (subsection 3). The preparation consists of the history, the examination and a written report (subsection 4), followed by questions and practical tasks (subsection 5)."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.gesetze-im-internet.de/_appro_2002/__37.html",
+              "label": {
+                "de": "§ 37 ÄApprO im Gesetzestext (gesetze-im-internet.de)",
+                "en": "Section 37 ÄApprO, legal text (gesetze-im-internet.de, in German)"
+              }
+            }
+          ],
+          "claims": [
+            "k.aufgabe",
+            "k.form",
+            "k.eintag",
+            "k.faecher",
+            "k.weitere",
+            "k.vorb-teile",
+            "k.vorstellen",
+            "k.weitere-fragen"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Was ein Vorbereitungskurs bringen kann",
+            "en": "What a preparation course can offer"
+          },
+          "paragraphs": [
+            {
+              "de": "Ein Kurs kann Anleitung geben, feste Termine setzen, Rückmeldung zu Ihren Antworten bringen und Gespräche mit anderen ermöglichen. Was er kostet, wie lange er dauert und was er abdeckt, hängt vom Anbieter ab.",
+              "en": "A course can give guidance, set fixed dates, bring feedback on your answers and make conversation with others possible. What it costs, how long it runs and what it covers depends on the provider."
+            }
+          ],
+          "claims": [
+            "p.editorial"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Was Selbststudium bringen kann",
+            "en": "What self-study can offer"
+          },
+          "paragraphs": [
+            {
+              "de": "Selbststudium lässt Ihnen die Zeiteinteilung und das Tempo, auch neben Arbeit und Familie. Es verlangt, dass Sie Struktur, Themenreihenfolge und Rückmeldung selbst organisieren.",
+              "en": "Self-study leaves you the schedule and the pace, also alongside work and family. It requires you to organise the structure, the order of topics and the feedback yourself."
+            }
+          ],
+          "claims": [
+            "p.editorial"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Was sich im Text üben lässt",
+            "en": "What can be practised in text"
+          },
+          "paragraphs": [
+            {
+              "de": "Fallübungen im Text trainieren Anamnese, den schriftlichen Bericht und mündliche Fragen zum Fall und fachübergreifend. Sie lassen sich mit einem Kurs und mit Selbststudium verbinden.",
+              "en": "Case practice in text trains the history, the written report and oral questions on the case and across subjects. It can be combined with a course and with self-study."
+            },
+            {
+              "de": "Nicht im Text üben lassen sich die körperliche Untersuchung an einem Simulationspatienten und das Gespräch mit der Kommission. Das Gespräch üben Sie am besten laut, mit einer Person, die Ihnen Fragen stellt.",
+              "en": "What cannot be practised in text is the physical examination of a simulated patient and the conversation with the board. You practise the conversation best aloud, with a person who asks you questions."
+            }
+          ],
+          "claims": [
+            "p.practice",
+            "k.simulation"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Was Sie vor der Wahl prüfen sollten",
+            "en": "What to check before you choose"
+          },
+          "paragraphs": [
+            {
+              "de": "Legen Sie jedes Angebot, ob Kurs oder Lernplan, neben § 37 ÄApprO. Diese Fragen helfen:",
+              "en": "Hold every offer, whether a course or a study plan, next to section 37 ÄApprO. These questions help:"
+            }
+          ],
+          "steps": [
+            {
+              "de": "Deckt es die Fächer und Inhalte aus Abs. 3 ab?",
+              "en": "Does it cover the subjects and contents of subsection 3?"
+            },
+            {
+              "de": "Üben Sie den schriftlichen Bericht mit den fünf Bestandteilen?",
+              "en": "Do you practise the written report with its five parts?"
+            },
+            {
+              "de": "Üben Sie das Vorstellen des Falls und die mündlichen Fragen, am besten mit Menschen?",
+              "en": "Do you practise presenting the case and the oral questions, ideally with people?"
+            },
+            {
+              "de": "Woran messen Sie Ihren Fortschritt, und wer gibt Ihnen Rückmeldung?",
+              "en": "How do you measure your progress, and who gives you feedback?"
+            },
+            {
+              "de": "Passt der Zeitplan zu Ihrem Termin? Die Ladung kommt spätestens fünf Kalendertage vorher, und die Länder haben die Prüfung innerhalb von sechs Monaten zu ermöglichen (Abs. 9).",
+              "en": "Does the schedule fit your date? The invitation comes at the latest five calendar days before, and the states must make the exam possible within six months (subsection 9)."
+            }
+          ],
+          "claims": [
+            "k.faecher",
+            "k.weitere",
+            "k.bericht-inhalt",
+            "k.vorstellen",
+            "k.ladung",
+            "k.sechs-monate"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Termin und Behörde",
+            "en": "Date and authority"
+          },
+          "paragraphs": [
+            {
+              "de": "Wann Ihr Termin ist und welche Vorgaben Ihr Land zusätzlich macht, sagt die für Sie zuständige Behörde. Sie bestellt auch die Prüfungskommission (Abs. 7). Lesen Sie das aktuelle Merkblatt Ihres Landes, bevor Sie einen Plan festlegen.",
+              "en": "When your date is and which further requirements your state sets is for the authority responsible for you to say. It also appoints the examination board (subsection 7). Read the current information sheet of your state before you fix a plan."
+            }
+          ],
+          "claims": [
+            "k.behoerde"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "de": "Ist ein Vorbereitungskurs Pflicht?",
+            "en": "Is a preparation course compulsory?"
+          },
+          "a": {
+            "de": "Der Text von § 37 ÄApprO verlangt keinen Vorbereitungskurs. Er legt Inhalt und Form der Prüfung fest.",
+            "en": "The text of section 37 ÄApprO does not require a preparation course. It sets the content and the form of the exam."
+          },
+          "claims": [
+            "k.form",
+            "k.faecher"
+          ]
+        },
+        {
+          "q": {
+            "de": "Reicht Selbststudium?",
+            "en": "Is self-study enough?"
+          },
+          "a": {
+            "de": "Das Gesetz legt fest, was geprüft wird, nicht, wie Sie sich vorbereiten. Ob Selbststudium reicht, hängt von Ihrem Stand und Ihrer Zeit ab; ein Versprechen dazu geben wir nicht.",
+            "en": "The law sets what is examined, not how you prepare. Whether self-study is enough depends on where you stand and how much time you have; we make no promise about it."
+          },
+          "claims": [
+            "k.aufgabe",
+            "p.editorial"
+          ]
+        },
+        {
+          "q": {
+            "de": "Welche Fächer muss ich vorbereiten?",
+            "en": "Which subjects do I have to prepare?"
+          },
+          "a": {
+            "de": "Innere Medizin und Chirurgie, dazu Notfallmedizin, klinische Pharmakologie und Pharmakotherapie, bildgebende Verfahren, Strahlenschutz, den rechtlichen Rahmen der ärztlichen Berufsausübung und die ärztliche Gesprächsführung (Abs. 3).",
+            "en": "Internal medicine and surgery, plus emergency medicine, clinical pharmacology and pharmacotherapy, imaging procedures, radiation protection, the legal framework of medical practice and medical communication (subsection 3)."
+          },
+          "claims": [
+            "k.faecher",
+            "k.weitere"
+          ]
+        },
+        {
+          "q": {
+            "de": "Kann ich den mündlichen Teil allein üben?",
+            "en": "Can I practise the oral part alone?"
+          },
+          "a": {
+            "de": "Fragen und Antworten lassen sich im Text üben. Das Gespräch mit der Kommission üben Sie besser laut, mit einer Person, die Ihnen Fragen stellt.",
+            "en": "Questions and answers can be practised in text. You practise the conversation with the board better aloud, with a person who asks you questions."
+          },
+          "claims": [
+            "p.practice"
+          ]
+        }
+      ],
+      "related": [
+        "arztbrief-kenntnispruefung-schriftlicher-bericht",
+        "kenntnispruefung-arzt-ablauf-dauer",
+        "kenntnispruefung-nicht-bestanden-wiederholen"
+      ],
+      "claims": [
+        {
+          "id": "k.form",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Kenntnisprüfung ist eine mündlich-praktische Prüfung, der eine patientenbezogene Prüfungsvorbereitung vorangestellt ist."
+        },
+        {
+          "id": "k.faecher",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Inhalt der Kenntnisprüfung sind die Fächer Innere Medizin und Chirurgie."
+        },
+        {
+          "id": "p.practice",
+          "source_id": "product",
+          "status": "product",
+          "quote": "Fallübung mit Anamnese, Bericht in fünf Abschnitten und mündlichen Fragen, selbst bewertet; ein Fall ist kostenlos (Landing /kenntnispruefung-deutschland, Fallhub /kenntnispruefung-deutschland/faelle). Die körperliche Untersuchung und das Prüfungsgespräch lassen sich im Text nicht üben."
+        },
+        {
+          "id": "k.aufgabe",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "In der Kenntnisprüfung hat der Antragsteller nachzuweisen, dass er über die Kenntnisse und Fähigkeiten verfügt, die zur eigenverantwortlichen und selbständigen Ausübung des ärztlichen Berufs erforderlich sind."
+        },
+        {
+          "id": "k.eintag",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die Kenntnisprüfung und die patientenbezogene Prüfungsvorbereitung finden an einem Tag statt."
+        },
+        {
+          "id": "k.weitere",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Inhalte der Kenntnisprüfung sind außerdem 1. die Notfallmedizin, 2. die klinische Pharmakologie und Pharmakotherapie, 3. bildgebende Verfahren, 4. der Strahlenschutz, 5. der rechtliche Rahmen der ärztlichen Berufsausübung und 6. die ärztliche Gesprächsführung"
+        },
+        {
+          "id": "k.vorb-teile",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die patientenbezogene Prüfungsvorbereitung besteht aus einer Anamneseerhebung, einer Patientenuntersuchung sowie der Erstellung eines schriftlichen Berichts."
+        },
+        {
+          "id": "k.vorstellen",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "In der Kenntnisprüfung hat der Antragsteller zunächst das Ergebnis der patientenbezogenen Prüfungsvorbereitung vorzustellen. Die Fragestellungen der Kenntnisprüfung erstrecken sich zunächst hierauf sowie auf den dazu angefertigten Bericht."
+        },
+        {
+          "id": "k.weitere-fragen",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die weiteren Fragestellungen und praktischen Aufgaben der Kenntnisprüfung umfassen die in Absatz 3 genannten Fächer und Inhalte mit Schwerpunkt auf den für die Versorgung relevanten Krankheitsbildern und Gesundheitsstörungen."
+        },
+        {
+          "id": "p.editorial",
+          "source_id": "product",
+          "status": "product",
+          "quote": "Redaktionelle Abwägung von MedPrüf, keine Aussage einer Behörde: keine Zahl ohne Quelle, Datum und Stichprobe, kein Preis, kein Vergleich einzelner Anbieter."
+        },
+        {
+          "id": "k.simulation",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "können Simulationspatienten, Simulatoren, Modelle oder andere geeignete Anwendungen eingesetzt werden."
+        },
+        {
+          "id": "k.bericht-inhalt",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Im Anschluss an die Anamneseerhebung und Untersuchung hat der Antragsteller einen schriftlichen Bericht zu erstellen, der Anamnese, Diagnose, Prognose, Behandlungsplan sowie eine Epikrise des Falls enthält."
+        },
+        {
+          "id": "k.ladung",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die zuständige Behörde stellt dem Antragsteller die Ladung zur Kenntnisprüfung spätestens fünf Kalendertage vor dem Prüfungstermin zu."
+        },
+        {
+          "id": "k.sechs-monate",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "sie haben dabei sicherzustellen, dass die Antragsteller die Prüfungen innerhalb von sechs Monaten, im Fall von § 9d Absatz 2 der Bundesärzteordnung nach Antragstellung oder im Fall von § 9d Absatz 3 der Bundesärzteordnung nach der Entscheidung nach § 38, ablegen können."
+        },
+        {
+          "id": "k.behoerde",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Die nach § 12 Absatz 2a Satz 1 und 2 der Bundesärzteordnung zuständige Behörde des Landes bestellt die Prüfungskommission und legt den Prüfungsvorsitz fest."
+        }
+      ],
+      "checked_on": "2026-12-14",
+      "article": {
+        "published_on": "PLACEHOLDER"
+      }
+    }
+  ]
 }

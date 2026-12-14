@@ -15,6 +15,8 @@ import { monthTerms } from "@/lib/de-kp/plans";
 import { cardTrialCopyEnabled } from "@/lib/card-trial";
 import { ProfessionPoll } from "@/components/de-kp/DeKpProfessionPoll";
 import { FreeCaseCta, LandingViewTracker, PlanCtas } from "@/components/de-kp/DeKpCtas";
+import { DE_KP_ANSWERS_BLOCK } from "@/lib/de-kp/answers/copy";
+import { DE_KP_ANSWER_PAGES, deKpAnswerPath } from "@/lib/de-kp/answers/registry";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +69,14 @@ export default async function DeKpLanding({ searchParams }: { searchParams: Prom
         </section>
 
         <ProfessionPoll lang={lang} />
+
+        {DE_KP_ANSWER_PAGES.length > 0 && <section aria-labelledby="answers" className="space-y-2" data-answers-block>
+          <h2 id="answers" className="font-display text-lg font-bold">{DE_KP_ANSWERS_BLOCK[lang].heading}</h2>
+          <p className="text-sm text-[var(--mp-fg-muted)]">{DE_KP_ANSWERS_BLOCK[lang].lead}</p>
+          <ul className="list-disc ps-5 space-y-1 text-sm">
+            {DE_KP_ANSWER_PAGES.map((a) => <li key={a.id}><Link href={deKpAnswerPath(a, lang, "de_kp_landing")} className="underline">{a.title[lang]}</Link></li>)}
+          </ul>
+        </section>}
 
         <section aria-labelledby="plans" className="space-y-3">
           <h2 id="plans" className="font-display text-lg font-bold">{c.plansHeading}</h2>
