@@ -26,7 +26,7 @@
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/RezeptierkundeFormular__1.2023_.pdf",
       "label": "MedUni Wien, Prüfungsanmeldung Rezeptierkunde für NostrifizierungswerberInnen (Formular)",
       "edition": "SV - Version vom: 01.03.2023",
-      "read_on": "2026-11-28",
+      "read_on": "2026-12-15",
       "sha256": "9ce9e44f52d46559b77a76c343b23d3e1a46778e9d28d213a926d76d6226a473"
     },
     "src-ausgeschrieben": {
@@ -40,14 +40,14 @@
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf",
       "label": "MedUni Wien, Merkblatt Nostrifizierung Humanmedizin",
       "edition": "Merkblatt version 1. 9. 2026 (file path in footer); Stichprobentest section on Seite 6 von 9",
-      "read_on": "2026-11-28",
+      "read_on": "2026-12-15",
       "sha256": "58baf982c4b29cf5bdad8bfc4b4535c0c892cb49fd6048c5c6b5154bd1b4e36d"
     },
     "source-08": {
       "url": "https://www.i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf",
       "label": "Medizinische Universität Innsbruck, Termine Stichprobentest 2027 (Nostrifizierung Humanmedizin)",
       "edition": "No printed date; PDF created 27.08.2026",
-      "read_on": "2026-11-28",
+      "read_on": "2026-12-15",
       "sha256": "f39d44f35c634a7edf66daaf14350da60c0985119687a8bfdd246c116db3cd11"
     },
     "src-anmeldemod": {
@@ -75,7 +75,7 @@
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/GerichtsmedizinFormular__1.2023_.pdf",
       "label": "MedUni Wien, Prüfungsanmeldung Gerichtsmedizin für NostrifizierungswerberInnen (Formular)",
       "edition": "SV - Version vom: 01.03.2023",
-      "read_on": "2026-11-28",
+      "read_on": "2026-12-15",
       "sha256": "75ca919d9575822f31581268103238d4364e6e97a9134bb380b851c9cbeeb80a"
     },
     "source-21": {
@@ -89,7 +89,7 @@
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/allg-info-beurteilungkriterien-2026.pdf",
       "label": "MedUni Wien, Festlegung der Beurteilungskriterien, Beurteilungsmaßstäbe und Bestehensgrenzen der Gesamtprüfungen (SIP)",
       "edition": "Signed 14. Januar 2021; linked as Bestehensgrenze (SIP) 2026 PDF",
-      "read_on": "2026-11-28",
+      "read_on": "2026-12-15",
       "sha256": "e845b214f896741082d47b84c0a9ad945978866669d791a84de2fb4c4e90e65c"
     },
     "src-aushang-sip4a-2026-07": {
@@ -124,7 +124,7 @@
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/allg-info-pruefungen-2025_01.pdf",
       "label": "MedUni Wien, Allgemeine Information zum Prüfungswesen, Studium Humanmedizin (UN 202)",
       "edition": "Signed 14. Februar 2025",
-      "read_on": "2026-11-28",
+      "read_on": "2026-12-15",
       "sha256": "982cf511e0cc0bf2f35898246e9dcf2206876cfc19cbead78bb70fe8fe44667d"
     },
     "source-06": {
@@ -152,8 +152,8 @@
       "url": "https://www.bundesaerztekammer.de/themen/aerzte/internationales/aerztliche-taetigkeit-in-deutschland/drittstaaten",
       "label": "Bundesärztekammer (Deutschland), Ärztliche Tätigkeit in Deutschland: Drittstaaten",
       "edition": "Web page, no printed date",
-      "read_on": "2026-11-28",
-      "sha256": "8338c8f9c83a4a52563f06f184ebd716f28469b0a85f047ac305eb19a9aae618"
+      "read_on": "2026-12-15",
+      "sha256": "4ed5afd1a43d0daddda1187e198913863bd3bcc8b7fd030fbeb3139c8a892ac6"
     },
     "oeif-berufsanerkennung": {
       "url": "https://www.integrationsfonds.at/angebote/integrationsmassnahmen/berufsanerkennung/",
@@ -180,42 +180,42 @@
       "url": "https://www.i-med.ac.at/studium/services/nostrifizierungsablauf.html",
       "label": "Medizinische Universität Innsbruck, Nostrifizierungsablauf (FAQ)",
       "edition": "Webseite",
-      "read_on": "2026-11-10",
+      "read_on": "2026-12-15",
       "sha256": "0f4ffc6d57edcaed2f6db5ad9a3e6a453eb756fd442b13f19708eaa470a2820d"
     },
     "b1-imed-formate": {
       "url": "https://www.i-med.ac.at/studium/studierende/dokumente_pruefungen/stichprobentest-e-pruefungen-2021_22.pdf",
       "label": "Medizinische Universität Innsbruck, Informationsblatt Stichprobentest und e-Prüfungen",
       "edition": "Informationsblatt, von der Prüfungsseite am 2026-11-06 unter Stichprobentest verlinkt (Dateiname nennt 2021/22)",
-      "read_on": "2026-11-06",
+      "read_on": "2026-12-15",
       "sha256": "a4613b7f216e52dbd7d13d33e37ccd3e9e8d286eae27cf2151d0f39d2e3f43eb"
     },
     "b1-imed-pruefungen": {
       "url": "https://www.i-med.ac.at/studium/studierende/pruefungen.html",
       "label": "Medizinische Universität Innsbruck, Seite Prüfungen",
       "edition": "Webseite",
-      "read_on": "2026-11-06",
-      "sha256": "66b4f51fac9d8b569cdb5f2609d95ac2da896f1c5614fc1f21b1cfd3faae9cd3"
+      "read_on": "2026-12-15",
+      "sha256": "775081a4c7ee22b70e2211a1c82b2206174fba5511033ed2b295689768b96fbe"
     },
     "b1-ast": {
       "url": "https://media.anlaufstelle-anerkennung.at/Infoblatt_Nostrifizierung_Humanmedizin.pdf",
       "label": "Anlaufstelle für Personen mit im Ausland erworbenen Qualifikationen, Infoblatt Nostrifizierung Humanmedizin",
       "edition": "Infoblatt, Stand September 2026",
-      "read_on": "2026-11-13",
+      "read_on": "2026-12-15",
       "sha256": "593e084ea9cf2a3b61b52332efd0fb692206de96c19b2fec78a813d66a61241c"
     },
     "b2-graz-page": {
       "url": "https://www.medunigraz.at/beratung-information/nostrifizierung",
       "label": "Medizinische Universität Graz, Nostrifizierung (Webseite)",
       "edition": "Webseite",
-      "read_on": "2026-11-10",
-      "sha256": "efc6a189e5d1541b73ed24489b3a31bb302e9124ca3f1cd90eee99b29119d162"
+      "read_on": "2026-12-15",
+      "sha256": "99c724d945c7d8a173ff8160ad7df6877de97ce0fdef0e177df37b8d72c62e2c"
     },
     "b2-graz-merk": {
       "url": "https://www.medunigraz.at/frontend/user_upload/themen-studium/nostrifizierung/nostrifizierung-merkblatt.pdf",
       "label": "Medizinische Universität Graz, Merkblatt Nostrifizierung (mit Satzungsteil Nostrifizierung, Stand MTBl. 26.03.2025)",
       "edition": "Merkblatt, PDF",
-      "read_on": "2026-11-10",
+      "read_on": "2026-12-15",
       "sha256": "1f04351b6a732b3a89f39c889ded2b404b9ae9220e6d9d838c7450dc01c38424"
     }
   },
@@ -4456,7 +4456,7 @@
           "quote": "Bei einem Erschleichungsversuch, ungeachtet welcher Art, oder bei einer zweiten Störung wird die Prüfung gemäß § 74 (2) UG 2002 für nichtig erklärt. Gemäß § 74 (3) UG 2002 wird die nichtig erklärte Prüfung auf die Gesamtzahl der Wiederholungen angerechnet."
         }
       ],
-      "checked_on": "2026-11-06"
+      "checked_on": "2026-12-15"
     },
     {
       "id": "sip-bloecke-wiederholen",
@@ -4761,7 +4761,7 @@
           "quote": "Wird das Gesamtlimit erreicht und scheitert man nur in einem Block, so muss nur dieser Block wiederholt werden."
         }
       ],
-      "checked_on": "2026-11-06"
+      "checked_on": "2026-12-15"
     },
     {
       "id": "stichprobentest-offizielle-fragen",
@@ -5109,7 +5109,7 @@
           "quote": "src/lib/answer-pages/copy.ts ANSWER_UI.de.sampleText: 'Es sind keine offiziellen Prüfungsfragen.'"
         }
       ],
-      "checked_on": "2026-11-06"
+      "checked_on": "2026-12-15"
     },
     {
       "id": "graz-unterlagen-nostrifizierung",
@@ -5294,8 +5294,8 @@
           },
           "paragraphs": [
             {
-              "de": "Die Webseite der Med Uni Graz nennt unter den österreichweiten Terminen für den Stichprobentest in der gelesenen Fassung nur Termine eines bereits vergangenen Jahres; weitere Termine finden Sie im Merkblatt der MedUni Wien und auf der Innsbrucker Seite zum Nostrifizierungsablauf. Außerdem sagt die Webseite zum Deutschzertifikat zwei Jahre, das Merkblatt und die Satzung sagen drei Jahre. Fragen Sie bei Unklarheit schriftlich bei der Nostrifizierungsstelle der Med Uni Graz nach (Kontakt auf deren Webseite).",
-              "en": "Among the nationwide dates for the Stichprobentest, the web page of the Med Uni Graz names, in the version read, only dates of a year that is already over; further dates are in the Merkblatt of MedUni Vienna and on the Innsbruck page on the nostrification procedure. The web page also says two years for the German certificate, while the Merkblatt and the statutes say three years. If anything is unclear, ask in writing at the nostrification office of the Med Uni Graz (contact on its web page)."
+              "de": "Die Webseite der Med Uni Graz nennt unter den österreichweiten Terminen für den Stichprobentest in der gelesenen Fassung nur Termine eines bereits vergangenen Jahres; weitere Termine finden Sie im Merkblatt der MedUni Wien und auf der Innsbrucker Seite zum Nostrifizierungsablauf. Zum Deutschzertifikat nennen die Webseite und das Merkblatt in der gelesenen Fassung drei Jahre. Fragen Sie bei Unklarheit schriftlich bei der Nostrifizierungsstelle der Med Uni Graz nach (Kontakt auf deren Webseite).",
+              "en": "Among the nationwide dates for the Stichprobentest, the web page of the Med Uni Graz names, in the version read, only dates of a year that is already over; further dates are in the Merkblatt of MedUni Vienna and on the Innsbruck page on the nostrification procedure. For the German certificate, the web page and the Merkblatt both say three years in the version read. If anything is unclear, ask in writing at the nostrification office of the Med Uni Graz (contact on its web page)."
             }
           ],
           "links": [
@@ -5309,7 +5309,7 @@
           ],
           "claims": [
             "g.dates2025",
-            "g.web2y",
+            "g.web3y",
             "g.merk3y"
           ]
         }
@@ -5479,10 +5479,10 @@
           "quote": "Folgende Termine für die Stichprobentests des Jahres 2025 wurden festgelegt:"
         },
         {
-          "id": "g.web2y",
+          "id": "g.web3y",
           "source_id": "b2-graz-page",
           "status": "official",
-          "quote": "darf nicht älter als 2 Jahre sein!"
+          "quote": "darf nicht älter als 3 Jahre sein!"
         },
         {
           "id": "g.merk3y",
@@ -5497,7 +5497,7 @@
           "quote": "Der Antrag ist an einer Universität einzubringen, an der das entsprechende inländische Studium eingerichtet ist. Es ist unzulässig, denselben Nostrifizierungsantrag gleichzeitig oder nach der Zurückziehung an einer anderen Universität einzubringen."
         }
       ],
-      "checked_on": "2026-11-10"
+      "checked_on": "2026-12-15"
     },
     {
       "id": "wohnsitz-zustellungsbevollmaechtigter",
@@ -5767,7 +5767,7 @@
           "quote": "ist gemäß § 13 Abs. 3 AVG vorzugehen und ein Verbesserungsauftrag zu erteilen. Wird dem Verbesserungsauftrag nicht fristgerecht entsprochen, ist der Antrag zurückzuweisen."
         }
       ],
-      "checked_on": "2026-11-10"
+      "checked_on": "2026-12-15"
     },
     {
       "id": "c1-zertifikat-alter-nostrifizierung",
@@ -5785,12 +5785,12 @@
         "en": "C1 certificate for nostrification: how old, 2 or 3 years"
       },
       "description": {
-        "de": "Wien und die Satzung der Med Uni Graz nennen drei Jahre ab Prüfungsdatum, die Grazer Webseite zwei Jahre: was die Quellen sagen und was das heißt.",
-        "en": "Vienna and the statutes of the Med Uni Graz name three years from the exam date, the Graz web page two years: what the sources say and what it means."
+        "de": "Die MedUni Wien und die Med Uni Graz nennen drei Jahre ab Prüfungsdatum, Innsbruck nennt keine Grenze: was die Quellen sagen und was das heißt.",
+        "en": "MedUni Vienna and the Med Uni Graz name three years from the exam date, Innsbruck names no limit: what the sources say and what it means."
       },
       "answer": {
-        "de": "Das Merkblatt der MedUni Wien nennt für das C1-Zertifikat höchstens drei Jahre ab dem Datum der Prüfung. Das Merkblatt der Med Uni Graz sagt dasselbe, gerechnet bis zum Zeitpunkt der Vorlage. Die Webseite der Med Uni Graz schreibt dagegen, der Nachweis dürfe nicht älter als 2 Jahre sein. Ein Zertifikat, das nicht älter als zwei Jahre ist, passt zu beiden Texten, sofern die Webseite ebenfalls ab dem Prüfungsdatum rechnet; liegt Ihres dazwischen, fragen Sie vor der Abgabe schriftlich nach.",
-        "en": "The Merkblatt of MedUni Vienna names at most three years from the date of the exam for the C1 certificate. The Merkblatt of the Med Uni Graz says the same, counted up to the time of submission. The web page of the Med Uni Graz, however, writes that the proof may not be older than 2 years. A certificate that is not older than two years fits both texts, provided the web page also counts from the exam date; if yours falls in between, ask in writing before you file."
+        "de": "Das Merkblatt der MedUni Wien nennt für das C1-Zertifikat höchstens drei Jahre ab dem Datum der Prüfung. Die Med Uni Graz nennt in ihrem Merkblatt und auf ihrer Webseite ebenfalls drei Jahre; das Merkblatt rechnet ab dem Prüfungsdatum bis zum Zeitpunkt der Vorlage. Liegt Ihre Prüfung nahe an dieser Grenze, fragen Sie vor der Abgabe schriftlich nach.",
+        "en": "The Merkblatt of MedUni Vienna names at most three years from the date of the exam for the C1 certificate. The Med Uni Graz also names three years, in its Merkblatt and on its web page; the Merkblatt counts from the exam date up to the time of submission. If your exam is close to this limit, ask in writing before you file."
       },
       "answer_claims": [
         "c.wien",
@@ -5831,17 +5831,17 @@
         },
         {
           "heading": {
-            "de": "Graz: zwei Texte, zwei Zahlen",
-            "en": "Graz: two texts, two numbers"
+            "de": "Graz: Merkblatt und Webseite, drei Jahre",
+            "en": "Graz: Merkblatt and web page, three years"
           },
           "paragraphs": [
             {
-              "de": "Das Merkblatt der Med Uni Graz nennt die anerkannten Sprachdiplome und sagt: Sie dürfen zum Zeitpunkt der Vorlage, gerechnet ab dem Datum der Prüfung, nicht älter als drei Jahre sein. Die Webseite der Med Uni Graz sagt zum selben Nachweis, er dürfe nicht älter als 2 Jahre sein.",
-              "en": "The Merkblatt of the Med Uni Graz names the recognised language diplomas and says that, at the time of submission and counted from the date of the exam, they may not be older than three years. The web page of the Med Uni Graz says of the same proof that it may not be older than 2 years."
+              "de": "Das Merkblatt der Med Uni Graz nennt die anerkannten Sprachdiplome und sagt: Sie dürfen zum Zeitpunkt der Vorlage, gerechnet ab dem Datum der Prüfung, nicht älter als drei Jahre sein. Die Webseite der Med Uni Graz sagt zum selben Nachweis, er dürfe nicht älter als 3 Jahre sein.",
+              "en": "The Merkblatt of the Med Uni Graz names the recognised language diplomas and says that, at the time of submission and counted from the date of the exam, they may not be older than three years. The web page of the Med Uni Graz says of the same proof that it may not be older than 3 years."
             },
             {
-              "de": "Die Quellen erklären den Unterschied nicht. Das Merkblatt gibt den Satzungstext wieder, die Webseite ist eine Information der Universität. Welche Angabe im Einzelfall zählt, kann nur die Universität sagen.",
-              "en": "The sources do not explain the difference. The Merkblatt reproduces the text of the statutes, the web page is information from the university. Only the university can say which statement counts in your case."
+              "de": "Die Webseite sagt nicht, ab welchem Datum und bis zu welchem Zeitpunkt sie rechnet; das Merkblatt nennt das Prüfungsdatum und den Zeitpunkt der Vorlage. Das Merkblatt gibt den Satzungstext wieder, die Webseite ist eine Information der Universität.",
+              "en": "The web page does not say from which date and up to which point it counts; the Merkblatt names the exam date and the time of submission. The Merkblatt reproduces the text of the statutes, the web page is information from the university."
             }
           ],
           "links": [
@@ -5903,8 +5903,8 @@
           },
           "paragraphs": [
             {
-              "de": "Die Webseite sagt nicht, ab welchem Datum und bis zu welchem Zeitpunkt sie rechnet. Liegt Ihre Prüfung zum Zeitpunkt der Abgabe nicht länger als zwei Jahre zurück, passt sie zu beiden Texten, sofern die Webseite ebenfalls ab dem Prüfungsdatum rechnet; sicher ist nur die schriftliche Auskunft. Liegt sie zwischen zwei und drei Jahren zurück und Sie wollen in Graz einreichen, lassen Sie sich die geltende Frist schriftlich bestätigen, bevor Sie eine neue Prüfung buchen.",
-              "en": "The web page does not say from which date and up to which point it counts. If your exam is no more than two years old on the day you file, it fits both texts, provided the web page also counts from the exam date; only a written answer is certain. If it is between two and three years old and you want to file in Graz, have the applicable limit confirmed in writing before you book a new exam."
+              "de": "Maßgeblich ist in Wien und im Grazer Merkblatt das Datum der Prüfung, nicht das Ausstellungsdatum des Papiers. Liegt Ihre Prüfung zum Zeitpunkt der Abgabe nicht länger als drei Jahre zurück, passt sie zu den gelesenen Texten beider Universitäten. Liegt sie nahe an der Grenze, lassen Sie sich die geltende Frist schriftlich bestätigen, bevor Sie eine neue Prüfung buchen.",
+              "en": "In Vienna and in the Graz Merkblatt, what counts is the date of the exam, not the issue date of the paper. If your exam is no more than three years old on the day you file, it fits the texts of both universities that were read. If it is close to the limit, have the applicable limit confirmed in writing before you book a new exam."
             },
             {
               "de": "Die Graz-Quelle bindet die Altersgrenze an die Sprachdiplome. Für den Abschluss einer deutschsprachigen Schule oder eines mindestens dreijährigen Studiums auf Deutsch nennt das Merkblatt keine solche Grenze.",
@@ -5996,7 +5996,7 @@
           "id": "c.graz-web",
           "source_id": "b2-graz-page",
           "status": "official",
-          "quote": "ist unbedingt Voraussetzung für die Beantragung einer Nostrifizierung Human-oder Zahnmedizin und darf nicht älter als 2 Jahre sein!"
+          "quote": "ist unbedingt Voraussetzung für die Beantragung einer Nostrifizierung Human-oder Zahnmedizin und darf nicht älter als 3 Jahre sein!"
         },
         {
           "id": "c.ibk",
@@ -6023,7 +6023,7 @@
           "quote": "Weiters wird die Kenntnis der deutschen Sprache zumindest auf dem Niveau C1 des Gemeinsamen Europäischen Referenzrahmens für Sprachen nachgewiesen mit einem Reifeprüfungszeugnis einer deutschsprachigen Schule"
         }
       ],
-      "checked_on": "2026-11-10"
+      "checked_on": "2026-12-15"
     },
     {
       "id": "kp-vorbereitungskurs-selbststudium",
@@ -6338,7 +6338,7 @@
           "quote": "src/lib/guidance-data/orientation.data.json scope.no-courses: 'MedPrüf bietet ... keine gezielte Vorbereitung auf die deutsche Kenntnisprüfung oder die postgraduale ÖÄK-Arztprüfung Allgemeinmedizin.'"
         }
       ],
-      "checked_on": "2026-11-13"
+      "checked_on": "2026-12-15"
     }
   ]
 }

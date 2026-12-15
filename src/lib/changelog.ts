@@ -50,6 +50,19 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    // a-answer-recheck-1215: the Graz web page now says three years, like the Graz Merkblatt.
+    date: "2026-12-15",
+    tag: "fix",
+    title: {
+      de: "Antwortseiten: Alter des C1-Zertifikats in Graz korrigiert",
+      en: "Answer pages: age of the C1 certificate in Graz corrected",
+    },
+    description: {
+      de: "Die Webseite der Med Uni Graz nennt für das Deutschzertifikat jetzt drei Jahre, wie das Merkblatt. Zwei Antwortseiten zur Nostrifizierung sind angepasst; sieben Antwortseiten wurden erneut gegen ihre Quellen gelesen.",
+      en: "The web page of the Med Uni Graz now names three years for the German certificate, like its Merkblatt. Two answer pages on nostrification were updated; seven answer pages were re-read against their sources.",
+    },
+  },
+  {
     // a-dekp-answers-1214: shipped Tue 15 Dec 2026 (DE_KP_ENABLED is on in production since 21 Nov).
     date: "2026-12-15",
     tag: "feature",
