@@ -614,8 +614,8 @@ async function handleGET(req: NextRequest) {
         p_limit: Math.min(limit, 200),
         // Fresh mix (a-unseen-mix-build-1214): the argument is sent only while the flag is on,
         // so the route also works before the migration is applied; list pages never mix.
-        ...(process.env.UNSEEN_FRESH_MIX_ENABLED === 'true'
-          ? { p_fresh_mix: filters.practiceMode === 'unseen' && !listMode }
+        ...(process.env.UNSEEN_FRESH_MIX_ENABLED === 'true' && filters.practiceMode === 'unseen' && !listMode
+          ? { p_fresh_mix: true }
           : {}),
       },
     )

@@ -30,4 +30,13 @@ describe("getPublicChangelogEntries", () => {
       .map(({ e }) => `${e.date} ${e.title.en}`);
     expect(leaks).toEqual([]);
   });
+
+  it("every public entry carries a real ISO date (no placeholder)", () => {
+    const bad = getPublicChangelogEntries().filter((e) => !/^\d{4}-\d{2}-\d{2}$/.test(e.date));
+    expect(bad.map((e) => e.title.en)).toEqual([]);
+  });
+
+  it("every entry date is an ISO date, admin entries included", () => {
+    expect(CHANGELOG.filter((e) => !/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map((e) => e.title.en)).toEqual([]);
+  });
 });

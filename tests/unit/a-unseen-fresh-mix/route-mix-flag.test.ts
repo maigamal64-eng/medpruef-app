@@ -26,7 +26,9 @@ vi.mock("@/lib/supabase", () => ({ getServiceClient: () => {
     if (c.table === "answer_history") return { data: [{ question_id: 999_999 }] };
     if (c.table === "rpc:get_study_question_ids") {
       const p = c.payload as { p_allowed_ids: number[] | null; p_limit: number };
-      const pool = p.p_allowed_ids ?? PAID_BANK;
+      // The database intersects the allow list with the bank; it never invents ids of its own.
+      const allowed = p.p_allowed_ids ? new Set(p.p_allowed_ids) : null;
+      const pool = allowed ? FREE.filter((id) => allowed.has(id)) : PAID_BANK;
       return { data: pool.slice(0, p.p_limit).map((id) => ({ question_id: id })) };
     }
     if (c.table === "questions") {
@@ -73,18 +75,18 @@ describe("a-unseen-fresh-mix route flag", () => {
     expect(rpcPayload()?.p_fresh_mix).toBe(true);
   });
 
-  it("flag on, list=1 page: p_fresh_mix is false (stable id order)", async () => {
+  it("flag on, list=1 page: the key is omitted (stable id order)", async () => {
     process.env.UNSEEN_FRESH_MIX_ENABLED = "true";
     await get("practiceMode=unseen&list=1&offset=20&limit=5");
-    expect(rpcPayload()?.p_fresh_mix).toBe(false);
+    expect("p_fresh_mix" in (rpcPayload() as object)).toBe(false);
   });
 
-  it("flag on, wrong and review modes: p_fresh_mix is false", async () => {
+  it("flag on, wrong and review modes: the key is omitted (works even on the 13-argument function)", async () => {
     process.env.UNSEEN_FRESH_MIX_ENABLED = "true";
     await get("practiceMode=wrong&limit=5");
-    expect(rpcPayload()?.p_fresh_mix).toBe(false);
+    expect("p_fresh_mix" in (rpcPayload() as object)).toBe(false);
     await get("practiceMode=review&limit=5");
-    expect(rpcPayload()?.p_fresh_mix).toBe(false);
+    expect("p_fresh_mix" in (rpcPayload() as object)).toBe(false);
   });
 
   it("free learner, flag on: p_allowed_ids still passed as before and every id is inside the readable set", async () => {
@@ -92,10 +94,13 @@ describe("a-unseen-fresh-mix route flag", () => {
     process.env.UNSEEN_FRESH_MIX_ENABLED = "true";
     const res = await get("practiceMode=unseen&topic=Psychiatrie&limit=5");
     const p = rpcPayload();
-    expect(p?.p_allowed_ids).toBeTruthy();
-    expect(Array.isArray(p?.p_allowed_ids) && (p?.p_allowed_ids as number[]).length).toBeGreaterThan(0);
+    expect(Array.isArray(p?.p_allowed_ids)).toBe(true);
+    expect((p?.p_allowed_ids as number[]).length).toBeGreaterThan(0);
+    for (const id of p?.p_allowed_ids as number[]) expect(FREE).toContain(id);
     const body = await res.json();
-    for (const q of Array.isArray(body) ? body : []) expect(FREE).toContain(q.id);
+    expect(Array.isArray(body)).toBe(true);
+    expect((body as unknown[]).length).toBeGreaterThan(0);
+    for (const q of body as { id: number }[]) expect(FREE).toContain(q.id);
     void USER;
   });
 });
