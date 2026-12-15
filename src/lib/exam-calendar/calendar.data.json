@@ -53,9 +53,9 @@
     "graz": {
       "url": "https://www.medunigraz.at/beratung-information/nostrifizierung",
       "label": "MedUni Graz, Nostrifizierung",
-      "edition": "Web page, read 2026-10-11",
-      "verifiedOn": "2026-10-11",
-      "sha256": "d4c8f6e6a86b6dd06ac56ac57a5d35661baf2b0a79733eedfb675bd1e7e772ee"
+      "edition": "Web page, read 2026-12-15",
+      "verifiedOn": "2026-12-15",
+      "sha256": "99c724d945c7d8a173ff8160ad7df6877de97ce0fdef0e177df37b8d72c62e2c"
     },
     "innsbruck": {
       "url": "https://www.i-med.ac.at/de/studium/services/nostrifizierungsablauf/",
