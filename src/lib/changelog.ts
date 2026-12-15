@@ -23,9 +23,8 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    // a-dekp-answers-1214: the date is a PLACEHOLDER track-A fills at ship (daylight push Tue 15 or Wed 16 Dec).
-    // The pages answer 404 while DE_KP_ENABLED is off.
-    date: "PLACEHOLDER",
+    // a-dekp-answers-1214: shipped Tue 15 Dec 2026 (DE_KP_ENABLED is on in production since 21 Nov).
+    date: "2026-12-15",
     tag: "feature",
     title: {
       de: "Antworten zur Kenntnisprüfung in Deutschland",
