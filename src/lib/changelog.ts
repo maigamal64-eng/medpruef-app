@@ -36,6 +36,16 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    // a-round-end-review-1208: switched on Tue 15 Dec 2026 (NEXT_PUBLIC_ROUND_END_REVIEW=true in production).
+    date: "2026-12-15",
+    tag: "feature",
+    title: { de: "Nach der Runde direkt die Fehler wiederholen", en: "Review your mistakes right after a round" },
+    description: {
+      de: "Wenn in einer Runde Fragen nicht gesessen haben, führt das Rundenende jetzt zuerst zu „Fehler wiederholen“. Ein neues Quiz starten Sie weiterhin mit einem Tipp.",
+      en: "When some questions did not land in a round, the round end now leads with “Review your mistakes”. Starting a new quiz is still one tap away.",
+    },
+  },
+  {
     // a-first-path-1201: flag FIRST_LANDING_PATH_ENABLED, default off; date set at push.
     date: "2026-12-14",
     tag: "admin",
@@ -58,16 +68,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     description: {
       de: "Für die Gerichtsmedizin-Prüfung der Nostrifizierung an der MedUni Wien gibt es jetzt von MedPrüf verfasste Übungsfragen zu Rechtsmedizin und Medizinrecht in Österreich, jede zweimal gegen ihre zitierte Quelle geprüft. Sie üben sie als Multiple Choice in der Fragenbank Pharmakologie / Rezeptierkunde und viele davon zusätzlich in einer mündlichen Übung ohne Antwortoptionen, mit Musterantwort. Die Gerichtsmedizin-Fragen sind Teil von Pro. Es sind keine echten Prüfungsfragen.",
       en: "MedPrüf-written practice questions on forensic medicine and medical law in Austria, each checked twice against its cited source, are now available for the Gerichtsmedizin exam of the nostrification at MedUni Wien. Practise them as multiple choice in the Pharmacology / Rezeptierkunde bank, and many of them also in an oral practice mode without answer options, with a model answer. The Gerichtsmedizin questions are part of Pro. They are not real exam questions.",
-    },
-  },
-  {
-    // a-round-end-review-1208: admin (hidden) while NEXT_PUBLIC_ROUND_END_REVIEW is off; at the flip track-A sets tag feature and the real date (one-file commit).
-    date: "2026-12-10",
-    tag: "admin",
-    title: { de: "Nach der Runde direkt die Fehler wiederholen", en: "Review your mistakes right after a round" },
-    description: {
-      de: "Wenn in einer Runde Fragen nicht gesessen haben, führt das Rundenende jetzt zuerst zu „Fehler wiederholen“. Ein neues Quiz starten Sie weiterhin mit einem Tipp.",
-      en: "When some questions did not land in a round, the round end now leads with “Review your mistakes”. Starting a new quiz is still one tap away.",
     },
   },
   {
