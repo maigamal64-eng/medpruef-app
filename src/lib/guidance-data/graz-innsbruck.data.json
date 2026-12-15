@@ -7,8 +7,8 @@
         "en": "Graz: language proof with your application"
       },
       "text": {
-        "de": "Graz verlangt mindestens C1. Der Nachweis darf nicht älter als zwei Jahre sein.",
-        "en": "Graz requires at least C1. The certificate must be no more than two years old."
+        "de": "Graz verlangt mindestens C1. Der Nachweis darf nicht älter als drei Jahre sein.",
+        "en": "Graz requires at least C1. The certificate must be no more than three years old."
       },
       "sourceId": "graz",
       "status": "official"

@@ -58,8 +58,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       en: "Answer pages: age of the C1 certificate in Graz corrected",
     },
     description: {
-      de: "Die Webseite der Med Uni Graz nennt für das Deutschzertifikat jetzt drei Jahre, wie das Merkblatt. Zwei Antwortseiten zur Nostrifizierung sind angepasst; sieben Antwortseiten wurden erneut gegen ihre Quellen gelesen.",
-      en: "The web page of the Med Uni Graz now names three years for the German certificate, like its Merkblatt. Two answer pages on nostrification were updated; seven answer pages were re-read against their sources.",
+      de: "Die Webseite der Med Uni Graz nennt für das Deutschzertifikat jetzt drei Jahre, wie das Merkblatt. Zwei Antwortseiten zur Nostrifizierung, die Grazer Hinweise im Stichprobentest-Bereich und der Mentor sind angepasst; sieben Antwortseiten wurden erneut gegen ihre Quellen gelesen.",
+      en: "The web page of the Med Uni Graz now names three years for the German certificate, like its Merkblatt. Two answer pages on nostrification, the Graz notes in the Stichprobentest area and the mentor were updated; seven answer pages were re-read against their sources.",
     },
   },
   {
