@@ -7,6 +7,34 @@
       "edition": "Gesetzestext der Seite, ohne Stand-Datum auf der Seite; Überschrift: Kenntnisprüfung nach § 9d Absatz 2 und 3 der Bundesärzteordnung",
       "read_on": "2026-12-14",
       "sha256": "0ef7abc54556b8f7c3845bc02120a66e797adbb6f23f3fb5babca7d03369a79f"
+    },
+    "law-9d": {
+      "url": "https://www.gesetze-im-internet.de/b_o/__9d.html",
+      "label": "Bundesärzteordnung (BÄO), § 9d, gesetze-im-internet.de",
+      "edition": "Gesetzestext der Seite, ohne Stand-Datum auf der Seite; Wortlaut gleich mit dem Bundesgesetzblatt",
+      "read_on": "2026-12-16",
+      "sha256": "64542a2a0b5e4448545e68942b556313019158f970162691842f20441e4dc4b3"
+    },
+    "law-38": {
+      "url": "https://www.gesetze-im-internet.de/_appro_2002/__38.html",
+      "label": "Approbationsordnung für Ärzte (ÄApprO), § 38, gesetze-im-internet.de",
+      "edition": "Gesetzestext der Seite, ohne Stand-Datum auf der Seite",
+      "read_on": "2026-12-16",
+      "sha256": "f4ca2170990776198e5fd5f3c0072d532bb32c048c272c01d54095ddbf4fb1f8"
+    },
+    "bgbl-225": {
+      "url": "https://www.recht.bund.de/bgbl/1/2026/225/VO.html",
+      "label": "Bundesgesetzblatt Teil I Nr. 225: Gesetz zur Beschleunigung der Anerkennungsverfahren ausländischer Berufsqualifikationen in Heilberufen, recht.bund.de",
+      "edition": "Verkündete Fassung (Regelungstext als PDF)",
+      "read_on": "2026-12-16",
+      "sha256": "5442e1adec1312a9d0e2d0c7f2a7b56774cc653252eae9eb972dbb458c0a081a"
+    },
+    "bgbl-326": {
+      "url": "https://www.recht.bund.de/bgbl/1/2026/326/VO.html",
+      "label": "Bundesgesetzblatt Teil I Nr. 326: Verordnung zur Beschleunigung der Anerkennungsverfahren ausländischer Berufsqualifikationen in Heilberufen, recht.bund.de",
+      "edition": "Verkündete Fassung (Regelungstext als PDF)",
+      "read_on": "2026-12-16",
+      "sha256": "a44c6face8f1c9eba35e6dc9c51be2d424e06ccbbfff9c5d22af9ef2232cb927"
     }
   },
   "pages": [
@@ -881,6 +909,323 @@
         }
       ],
       "checked_on": "2026-12-14"
+    },
+    {
+      "id": "dekp-route",
+      "slug": "kenntnispruefung-oder-gleichwertigkeitspruefung",
+      "title": {
+        "de": "Kenntnisprüfung oder Gleichwertigkeitsprüfung?",
+        "en": "Kenntnisprüfung or equivalence check?"
+      },
+      "seo_title": {
+        "de": "Kenntnisprüfung oder Gleichwertigkeitsprüfung?",
+        "en": "Kenntnisprüfung or equivalence check? What the law says"
+      },
+      "description": {
+        "de": "§ 9d BÄO: Kenntnisprüfung als Regel, Verfahren nach Abs. 3 nur bis vier Wochen nach Antragstellung wählbar und bindend. Was das Gesetz sagt.",
+        "en": "Section 9d BÄO: Kenntnisprüfung as the rule, the subsection 3 procedure can be chosen only up to four weeks after applying and is binding. What the law says."
+      },
+      "answer": {
+        "de": "Nach § 9d Abs. 2 BÄO wird der Nachweis der erforderlichen Kenntnisse und Fähigkeiten durch die Kenntnisprüfung erbracht, sofern sich der Antragsteller nicht für das Verfahren nach Abs. 3 entscheidet. Dort wird die Approbation bei gegebener Gleichwertigkeit erteilt; liegen wesentliche Unterschiede vor, ist auch dort eine Kenntnisprüfung nachzuweisen. Die Entscheidung für Abs. 3 ist nur bis vier Wochen nach Antragstellung möglich und für die Dauer des Verfahrens bindend. Welche Regelung für Ihren Antrag gilt, entscheidet die zuständige Behörde Ihres Landes.",
+        "en": "Under section 9d(2) BÄO proof of the required knowledge and skills is given by the Kenntnisprüfung, unless the applicant opts for the procedure under subsection 3. There the licence is granted if the qualification is equivalent; if there are substantial differences, a Kenntnisprüfung must be shown there too. The choice for subsection 3 is only possible up to four weeks after applying and is binding for the duration of the procedure. Which rule applies to your application is decided by the responsible authority of your state."
+      },
+      "answer_claims": [
+        "k.regel",
+        "k.scope",
+        "k.unterschiede",
+        "k.frist",
+        "k.bindend"
+      ],
+      "sections": [
+        {
+          "heading": {
+            "de": "Was § 9d Abs. 2 BÄO sagt",
+            "en": "What section 9d(2) BÄO says"
+          },
+          "paragraphs": [
+            {
+              "de": "Die Vorschrift gilt für Personen mit einem Arzt-Ausbildungsnachweis aus einem Drittstaat. Nach Abs. 2 wird der Nachweis der erforderlichen Kenntnisse und Fähigkeiten durch die Kenntnisprüfung erbracht, sofern sich der Antragsteller nicht für das Verfahren nach Abs. 3 entscheidet. Die Kenntnisprüfung ist eine Berufszulassungsprüfung, die sich auf den Inhalt der staatlichen Abschlussprüfung bezieht.",
+              "en": "The provision applies to people with a medical qualification from a third country. Under subsection 2, proof of the required knowledge and skills is given by the Kenntnisprüfung, unless the applicant opts for the procedure under subsection 3. The Kenntnisprüfung is a licensing exam that relates to the content of the state final exam."
+            },
+            {
+              "de": "Was in der Kenntnisprüfung nachzuweisen ist, regelt § 37 Abs. 1 ÄApprO: Kenntnisse und Fähigkeiten, die zur eigenverantwortlichen und selbständigen Ausübung des ärztlichen Berufs erforderlich sind. Die Überschrift des § 37 nennt beide Absätze: Kenntnisprüfung nach § 9d Absatz 2 und 3 der Bundesärzteordnung.",
+              "en": "What has to be shown in the Kenntnisprüfung is set by section 37(1) ÄApprO: the knowledge and skills required for independent and self-responsible practice of the medical profession. The heading of section 37 names both subsections: Kenntnisprüfung under section 9d subsections 2 and 3 of the Bundesärzteordnung."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.gesetze-im-internet.de/b_o/__9d.html",
+              "label": {
+                "de": "§ 9d BÄO im Gesetzestext (gesetze-im-internet.de)",
+                "en": "Section 9d BÄO, legal text (gesetze-im-internet.de, in German)"
+              }
+            }
+          ],
+          "claims": [
+            "k.scope",
+            "k.regel",
+            "k.regel-bgbl",
+            "k.37-inhalt",
+            "k.37-titel",
+            "k.37-titel-bgbl"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Das Verfahren nach Abs. 3: Prüfung der Gleichwertigkeit",
+            "en": "The procedure under subsection 3: checking equivalence"
+          },
+          "paragraphs": [
+            {
+              "de": "Entscheidet sich der Antragsteller gegen das Verfahren nach Abs. 2, ist die Approbation zu erteilen, wenn die Gleichwertigkeit der Berufsqualifikation gegeben ist. Für die Prüfung der Gleichwertigkeit gilt § 9c Abs. 5 und 6 BÄO entsprechend. Das Gesetz nennt das Verfahren Prüfung der Gleichwertigkeit; im Alltag heißt es oft Gleichwertigkeitsprüfung.",
+              "en": "If the applicant opts against the procedure under subsection 2, the licence is to be granted if the professional qualification is equivalent. Section 9c(5) and (6) BÄO apply accordingly to the equivalence check. The law speaks of the check of equivalence (Prüfung der Gleichwertigkeit); in everyday use it is often called Gleichwertigkeitsprüfung."
+            },
+            {
+              "de": "Liegen wesentliche Unterschiede vor, muss der Antragsteller nachweisen, dass er die erforderlichen Kenntnisse und Fähigkeiten hat. Dieser Nachweis wird auch hier durch eine Kenntnisprüfung erbracht, die sich auf den Inhalt der staatlichen Abschlussprüfung bezieht. Die Kenntnisprüfung ist außerdem abzulegen, wenn die Prüfung des Antrags nur mit unangemessenem zeitlichen oder sachlichen Aufwand möglich ist, weil Unterlagen und Nachweise aus Gründen, die nicht in der Person des Antragstellers liegen, nicht vollständig vorgelegt werden können.",
+              "en": "If there are substantial differences, the applicant must show that they have the required knowledge and skills. Here too that proof is given by a Kenntnisprüfung that relates to the content of the state final exam. The Kenntnisprüfung must also be taken if the application can only be checked with unreasonable effort in time or substance, because documents and evidence cannot be submitted in full for reasons that do not lie with the applicant."
+            }
+          ],
+          "claims": [
+            "k.scope",
+            "k.gleichwertigkeit",
+            "k.unterschiede",
+            "k.unterlagen"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Der Bescheid bei wesentlichen Unterschieden (§ 38 ÄApprO)",
+            "en": "The notice when substantial differences are found (section 38 ÄApprO)"
+          },
+          "paragraphs": [
+            {
+              "de": "§ 38 ÄApprO trägt die Überschrift Bescheid bei Feststellung wesentlicher Unterschiede nach § 9c Absatz 5 der Bundesärzteordnung. Stellt die zuständige Behörde wesentliche Unterschiede fest, erteilt sie dem Antragsteller einen rechtsmittelfähigen Bescheid. Er nennt unter anderem die erforderliche Anpassungsmaßnahme nach den §§ 36 oder 37 und ist spätestens vier Monate zu erteilen, nachdem der Behörde alle erforderlichen Unterlagen vorliegen.",
+              "en": "Section 38 ÄApprO is headed: notice when substantial differences are found under section 9c(5) of the Bundesärzteordnung. If the responsible authority finds substantial differences, it issues the applicant a notice that can be appealed. Among other things it names the required adaptation measure under sections 36 or 37, and it is to be issued at the latest four months after the authority has all the required documents."
+            },
+            {
+              "de": "Wie dieser Bescheid in Ihrem Verfahren aussieht, entscheidet die zuständige Behörde. Wir geben dazu keine Auslegung.",
+              "en": "What this notice looks like in your procedure is for the responsible authority to decide. We give no interpretation of it."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.gesetze-im-internet.de/_appro_2002/__38.html",
+              "label": {
+                "de": "§ 38 ÄApprO im Gesetzestext (gesetze-im-internet.de)",
+                "en": "Section 38 ÄApprO, legal text (gesetze-im-internet.de, in German)"
+              }
+            }
+          ],
+          "claims": [
+            "k.38-titel",
+            "k.38-bescheid",
+            "k.38-massnahme",
+            "k.38-frist",
+            "p.editorial"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Die Frist von vier Wochen und die Bindung",
+            "en": "The four-week window and the binding effect"
+          },
+          "paragraphs": [
+            {
+              "de": "Die Entscheidung für das Verfahren nach Abs. 3 ist nur bis vier Wochen nach Antragstellung möglich. Sie ist für die Dauer des Verfahrens zur Erteilung der Approbation bindend. Der Antragsteller ist über die Möglichkeit dieser Entscheidung und die sich daraus ergebenden Rechtsfolgen aufzuklären.",
+              "en": "The decision for the procedure under subsection 3 is only possible up to four weeks after the application is made. It is binding for the duration of the procedure for granting the licence. The applicant is to be informed about the possibility of this decision and the legal consequences that follow from it."
+            },
+            {
+              "de": "Wann die vier Wochen in Ihrem Fall beginnen und wie die Entscheidung zu erklären ist, sagt die zuständige Behörde Ihres Landes.",
+              "en": "When the four weeks begin in your case and how the decision is to be declared is for the responsible authority of your state to say."
+            }
+          ],
+          "claims": [
+            "k.frist",
+            "k.bindend",
+            "k.aufklaeren",
+            "p.editorial"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Welche Route für Sie gilt",
+            "en": "Which route applies to you"
+          },
+          "paragraphs": [
+            {
+              "de": "Diese Seite empfiehlt keine der beiden Routen. Sie gibt wieder, was das Gesetz sagt. Welche Regelung für Ihren Antrag gilt und wie sie anzuwenden ist, entscheidet die zuständige Approbationsbehörde Ihres Landes. Fragen zu Ihrem Einzelfall richten Sie dorthin.",
+              "en": "This page recommends neither route. It reports what the law says. Which rule applies to your application and how it is applied is decided by the responsible licensing authority of your state. Questions about your own case go there."
+            }
+          ],
+          "claims": [
+            "p.editorial"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "de": "Muss ich die Kenntnisprüfung ablegen?",
+            "en": "Do I have to take the Kenntnisprüfung?"
+          },
+          "a": {
+            "de": "Nach § 9d Abs. 2 BÄO wird der Nachweis durch die Kenntnisprüfung erbracht, sofern sich der Antragsteller nicht für das Verfahren nach Abs. 3 entscheidet. Auch im Verfahren nach Abs. 3 ist sie abzulegen, wenn wesentliche Unterschiede vorliegen.",
+            "en": "Under section 9d(2) BÄO proof is given by the Kenntnisprüfung, unless the applicant opts for the procedure under subsection 3. In the subsection 3 procedure it must also be taken if there are substantial differences."
+          },
+          "claims": [
+            "k.regel",
+            "k.unterschiede"
+          ]
+        },
+        {
+          "q": {
+            "de": "Bis wann kann ich mich für das Verfahren nach Abs. 3 entscheiden?",
+            "en": "Until when can I choose the procedure under subsection 3?"
+          },
+          "a": {
+            "de": "Nur bis vier Wochen nach Antragstellung. Die Entscheidung ist für die Dauer des Verfahrens bindend (§ 9d Abs. 2 BÄO).",
+            "en": "Only up to four weeks after the application is made. The decision is binding for the duration of the procedure (section 9d(2) BÄO)."
+          },
+          "claims": [
+            "k.frist",
+            "k.bindend"
+          ]
+        },
+        {
+          "q": {
+            "de": "Muss mich die Behörde über die Wahl informieren?",
+            "en": "Does the authority have to inform me about the choice?"
+          },
+          "a": {
+            "de": "Ja. Der Antragsteller ist über die Möglichkeit der Entscheidung für das Verfahren nach Abs. 3 und die sich daraus ergebenden Rechtsfolgen aufzuklären (§ 9d Abs. 2 BÄO).",
+            "en": "Yes. The applicant is to be informed about the possibility of choosing the procedure under subsection 3 and the legal consequences that follow (section 9d(2) BÄO)."
+          },
+          "claims": [
+            "k.aufklaeren"
+          ]
+        },
+        {
+          "q": {
+            "de": "Welche der beiden Routen ist die richtige für mich?",
+            "en": "Which of the two routes is the right one for me?"
+          },
+          "a": {
+            "de": "Dazu geben wir keine Empfehlung. Die Seite sagt, was das Gesetz regelt. Welche Regelung für Ihren Antrag gilt, entscheidet die zuständige Behörde Ihres Landes.",
+            "en": "We give no recommendation on that. The page says what the law provides. Which rule applies to your application is decided by the responsible authority of your state."
+          },
+          "claims": [
+            "p.editorial"
+          ]
+        }
+      ],
+      "related": [
+        "kenntnispruefung-arzt-ablauf-dauer"
+      ],
+      "claims": [
+        {
+          "id": "k.regel",
+          "source_id": "law-9d",
+          "status": "official",
+          "quote": "Der Nachweis der erforderlichen Kenntnisse und Fähigkeiten nach Absatz 1 Nummer 2 wird durch das Ablegen einer Berufszulassungsprüfung erbracht, die sich auf den Inhalt der staatlichen Abschlussprüfung bezieht (Kenntnisprüfung), sofern der Antragsteller sich nicht für das Verfahren nach Absatz 3 entscheidet."
+        },
+        {
+          "id": "k.regel-bgbl",
+          "source_id": "bgbl-225",
+          "status": "official",
+          "quote": "Der Nachweis der erforderlichen Kenntnisse und Fähigkeiten nach Absatz 1 Nummer 2 wird durch das Ablegen einer Berufszulassungsprüfung erbracht, die sich auf den Inhalt der staatlichen Abschlussprüfung bezieht (Kenntnisprüfung), sofern der Antragsteller sich nicht für das Verfahren nach Absatz 3 entscheidet."
+        },
+        {
+          "id": "k.scope",
+          "source_id": "law-9d",
+          "status": "official",
+          "quote": "Entscheidet sich der Antragsteller, der über einen Ausbildungsnachweis als Arzt verfügt, der in einem Drittstaat ausgestellt ist, gegen das Verfahren nach Absatz 2, ist die Approbation zu erteilen, wenn die Gleichwertigkeit der Berufsqualifikation gegeben ist."
+        },
+        {
+          "id": "k.gleichwertigkeit",
+          "source_id": "law-9d",
+          "status": "official",
+          "quote": "Für die Prüfung der Gleichwertigkeit gilt § 9c Absatz 5 und 6 entsprechend."
+        },
+        {
+          "id": "k.unterschiede",
+          "source_id": "law-9d",
+          "status": "official",
+          "quote": "Liegen wesentliche Unterschiede vor, muss der Antragsteller nachweisen, dass er über die Kenntnisse und Fähigkeiten verfügt, die zur Ausübung des Berufs des Arztes erforderlich sind. Dieser Nachweis wird durch eine Kenntnisprüfung erbracht, die sich auf den Inhalt der staatlichen Abschlussprüfung bezieht."
+        },
+        {
+          "id": "k.unterlagen",
+          "source_id": "law-9d",
+          "status": "official",
+          "quote": "Die Kenntnisprüfung ist auch abzulegen, wenn die Prüfung des Antrags nur mit unangemessenem zeitlichen oder sachlichen Aufwand möglich ist, weil die erforderlichen Unterlagen und Nachweise aus Gründen, die nicht in der Person der Antragsteller liegen, von diesen nicht vollständig vorgelegt werden können."
+        },
+        {
+          "id": "k.frist",
+          "source_id": "law-9d",
+          "status": "official",
+          "quote": "Die Entscheidung für das Verfahren nach Absatz 3 ist nur bis vier Wochen nach Antragstellung möglich."
+        },
+        {
+          "id": "k.bindend",
+          "source_id": "law-9d",
+          "status": "official",
+          "quote": "Sie ist für die Dauer des Verfahrens zur Erteilung der Approbation bindend."
+        },
+        {
+          "id": "k.aufklaeren",
+          "source_id": "law-9d",
+          "status": "official",
+          "quote": "Der Antragsteller ist über die Möglichkeit der Entscheidung für das Verfahren nach Absatz 3 und die sich daraus ergebenden Rechtsfolgen aufzuklären."
+        },
+        {
+          "id": "k.37-titel",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "Kenntnisprüfung nach § 9d Absatz 2 und 3 der Bundesärzteordnung"
+        },
+        {
+          "id": "k.37-titel-bgbl",
+          "source_id": "bgbl-326",
+          "status": "official",
+          "quote": "Kenntnisprüfung nach § 9d Absatz 2 und 3 der Bundesärzteordnung"
+        },
+        {
+          "id": "k.37-inhalt",
+          "source_id": "law-37",
+          "status": "official",
+          "quote": "In der Kenntnisprüfung hat der Antragsteller nachzuweisen, dass er über die Kenntnisse und Fähigkeiten verfügt, die zur eigenverantwortlichen und selbständigen Ausübung des ärztlichen Berufs erforderlich sind."
+        },
+        {
+          "id": "k.38-titel",
+          "source_id": "law-38",
+          "status": "official",
+          "quote": "Bescheid bei Feststellung wesentlicher Unterschiede nach § 9c Absatz 5 der Bundesärzteordnung"
+        },
+        {
+          "id": "k.38-bescheid",
+          "source_id": "law-38",
+          "status": "official",
+          "quote": "Stellt die zuständige Behörde hinsichtlich der Gleichwertigkeit der Berufsqualifikation wesentliche Unterschiede fest, so erteilt sie dem Antragsteller einen rechtsmittelfähigen Bescheid."
+        },
+        {
+          "id": "k.38-massnahme",
+          "source_id": "law-38",
+          "status": "official",
+          "quote": "die erforderliche Anpassungsmaßnahme nach den §§ 36 oder 37."
+        },
+        {
+          "id": "k.38-frist",
+          "source_id": "law-38",
+          "status": "official",
+          "quote": "Der Bescheid ist dem Antragsteller spätestens vier Monate, nachdem der zuständigen Behörde alle erforderlichen Unterlagen vorliegen, zu erteilen."
+        },
+        {
+          "id": "p.editorial",
+          "source_id": "product",
+          "status": "product",
+          "quote": "Editorial rule of this page: it reports what the law says and gives no recommendation which route to choose."
+        }
+      ],
+      "checked_on": "2026-12-16"
     }
   ]
 }
