@@ -230,7 +230,8 @@
       "related": [
         "arztbrief-kenntnispruefung-schriftlicher-bericht",
         "kenntnispruefung-arzt-ablauf-dauer",
-        "kenntnispruefung-nicht-bestanden-wiederholen"
+        "kenntnispruefung-nicht-bestanden-wiederholen",
+        "kenntnispruefung-oder-gleichwertigkeitspruefung"
       ],
       "claims": [
         {

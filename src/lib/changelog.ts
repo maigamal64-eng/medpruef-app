@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-dekp-answers-p54-1216: planned ship Wed 16 Dec 2026; track-A re-checks the date at push.
+    date: "2026-12-16",
+    tag: "improvement",
+    title: {
+      de: "Neue Antwort: Kenntnisprüfung oder Gleichwertigkeitsprüfung?",
+      en: "New answer: Kenntnisprüfung or equivalence check?",
+    },
+    description: {
+      de: "Die Antworten zur Kenntnisprüfung in Deutschland haben eine fünfte Seite: was § 9d der Bundesärzteordnung zu Kenntnisprüfung und Gleichwertigkeitsprüfung sagt, einschließlich der Frist von vier Wochen. Mit Quelle und Lesedatum.",
+      en: "The answers about the Kenntnisprüfung in Germany have a fifth page: what section 9d of the Bundesärzteordnung says about the Kenntnisprüfung and the equivalence check, including the four-week window. With source and read date.",
+    },
+  },
+  {
     // a-unseen-mix-build-1214: flag UNSEEN_FRESH_MIX_ENABLED switched on Wed 16 Dec 2026 (daylight step D1, track-A);
     // migration 20270123090000 applied the same night. Wording per the Lektor check at D1.
     date: "2026-12-16",
