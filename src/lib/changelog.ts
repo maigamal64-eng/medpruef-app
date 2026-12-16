@@ -50,8 +50,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    // a-answer-recheck-1215: the Graz web page now says three years, like the Graz Merkblatt. Two jobs: the content change (a-answer-recheck-1215) and its fix pass (a-answer-graz-fix2-1215).
-    date: "2026-12-15",
+    // a-answer-recheck-1215: the Graz web page now says three years, like the Graz Merkblatt. Two jobs: the content change (a-answer-recheck-1215) and its fix pass (a-answer-graz-fix2-1215). Shipped Wed 16 Dec 2026.
+    date: "2026-12-16",
     tag: "fix",
     title: {
       de: "Antwortseiten: Alter des C1-Zertifikats in Graz korrigiert",
