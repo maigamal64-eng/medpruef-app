@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-gm-line-1216: A2 Home card copy, d2-inapp-gm-next-track (Lektor round 2 APPROVE); track-A re-checks the date at push.
+    date: "2026-12-16",
+    tag: "admin",
+    title: {
+      de: "Startseite: Hinweis auf Gerichtsmedizin nach dem Stichprobentest",
+      en: "Home card: Gerichtsmedizin line after the Stichprobentest",
+    },
+    description: {
+      de: "Intern: die Karte nach dem Stichprobentest sagt jetzt, dass Übungsfragen zur Gerichtsmedizin in MedPrüf sind (in der Fragenbank Rezeptierkunde). Die Schaltfläche bleibt gleich.",
+      en: "Internal: the card after the Stichprobentest now says that Gerichtsmedizin practice questions are in MedPrüf (in the Rezeptierkunde question bank). The button stays the same.",
+    },
+  },
+  {
     // a-dekp-answers-p54-1216: planned ship Wed 16 Dec 2026; track-A re-checks the date at push.
     date: "2026-12-16",
     tag: "improvement",
