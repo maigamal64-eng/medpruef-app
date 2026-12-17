@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/supabase";
-import { requireUser } from "@/lib/auth-guard";
+import { requireUser, isFreeAccess } from "@/lib/auth-guard";
 import { noteKindFromMetadata } from "@/lib/notes";
 import { noteReviewFromMetadata } from "@/lib/notes-review";
 import { withDbUnavailable } from "@/lib/db-unavailable-route";
+import { canFreeUserReadQuestion } from "@/lib/free-access";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -37,12 +38,18 @@ async function handleGET(req: NextRequest) {
 
   try {
     const sb = getServiceClient();
-    const { data, error } = await sb
+    // Free callers on a question outside their allowance get the answer of a
+    // question with no notes, except for their own notes (no oracle beyond
+    // what /api/questions already tells them). A failed read throws, never opens.
+    const ownOnly = isFreeAccess(guard) && !(await canFreeUserReadQuestion(sb, guard.userId, qid));
+    let query = sb
       .from("notes")
       .select(PUBLIC_COLUMNS)
       .eq("visibility", "public")
       .eq("is_active", true)
-      .eq("source_ref->>question_id", String(qid))
+      .eq("source_ref->>question_id", String(qid));
+    if (ownOnly) query = query.eq("user_id", guard.userId);
+    const { data, error } = await query
       .order("published_at", { ascending: false })
       .limit(5);
     if (error) {

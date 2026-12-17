@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-notes-free-gate-1217: free-tier gate on public team notes; track-A re-checks the date at push.
+    date: "2026-12-18",
+    tag: "admin",
+    title: {
+      de: "Öffentliche Team-Notizen: Free-Grenze auch in Explore",
+      en: "Public team notes: free limit now applies in Explore",
+    },
+    description: {
+      de: "Explore, Facetten, Notizen zur Frage und die Einzelnotiz zeigen Free-Nutzern nur noch Notizen ohne Fragenbezug oder zu Fragen, die sie lesen dürfen. Pro und eigene Notizen unverändert. Die Einzelnotiz anderer Nutzer folgt jetzt auch dem Explore-Flag.",
+      en: "Explore, facets, notes for a question and the single-note read now show free users only notes with no linked question or on questions they may read. Pro and own notes are unchanged. A single note of another user now follows the Explore flag too.",
+    },
+  },
+  {
     // a-gm-line-1216: A2 Home card copy, d2-inapp-gm-next-track (Lektor round 2 APPROVE); track-A re-checks the date at push.
     date: "2026-12-16",
     tag: "admin",

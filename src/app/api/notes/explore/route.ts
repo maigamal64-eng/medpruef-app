@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/supabase";
-import { requireUser } from "@/lib/auth-guard";
+import { requireUser, isFreeAccess } from "@/lib/auth-guard";
 import {
   isNoteSourceType,
   isNoteKind,
@@ -9,6 +9,11 @@ import {
 } from "@/lib/notes";
 import { noteReviewFromMetadata } from "@/lib/notes-review";
 import { withDbUnavailable } from "@/lib/db-unavailable-route";
+import {
+  freeNotesOrFilter,
+  readableQuestionIds,
+  referencedPublicQuestionIds,
+} from "@/lib/notes-free-gate";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -66,6 +71,18 @@ async function handleGET(req: NextRequest) {
       .select(PUBLIC_COLUMNS, { count: "exact" })
       .eq("visibility", "public")
       .eq("is_active", true);
+
+    // Free callers: only notes with no linked question, a question they may
+    // read (free-access rule) or their own. Filtered in the query so `count`
+    // and pagination stay correct. A failed read throws (503/500), never opens.
+    if (isFreeAccess(guard)) {
+      const readable = await readableQuestionIds(
+        sb,
+        guard.userId,
+        await referencedPublicQuestionIds(sb),
+      );
+      query = query.or(freeNotesOrFilter(guard.userId, readable));
+    }
 
     if (examType) query = query.eq("exam_type", examType);
     if (topic) query = query.eq("topic", topic);

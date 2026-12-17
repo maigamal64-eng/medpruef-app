@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/supabase";
-import { requireUser } from "@/lib/auth-guard";
+import { requireUser, isFreeAccess } from "@/lib/auth-guard";
 import { noteKindFromMetadata, type NoteKind } from "@/lib/notes";
 import { withDbUnavailable } from "@/lib/db-unavailable-route";
+import {
+  freeCallerMaySee,
+  noteQuestionRef,
+  readableQuestionIds,
+} from "@/lib/notes-free-gate";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -44,7 +49,7 @@ async function handleGET(req: NextRequest) {
     const sb = getServiceClient();
     const { data, error } = await sb
       .from("notes")
-      .select("exam_type, topic, tags, metadata")
+      .select("exam_type, topic, tags, metadata, user_id, source_ref")
       .eq("visibility", "public")
       .eq("is_active", true)
       .limit(5000);
@@ -57,12 +62,24 @@ async function handleGET(req: NextRequest) {
       );
     }
 
+    // Free callers: facets over the same set Explore lists for them.
+    let rows = data ?? [];
+    if (isFreeAccess(guard)) {
+      const ids: number[] = [];
+      for (const r of rows) {
+        const ref = noteQuestionRef(r.source_ref);
+        if (ref.kind === "id") ids.push(ref.id);
+      }
+      const readable = await readableQuestionIds(sb, guard.userId, ids);
+      rows = rows.filter((r) => freeCallerMaySee(r, guard.userId, readable));
+    }
+
     const examTypes = new Map<string, number>();
     const topics = new Map<string, number>();
     const tags = new Map<string, number>();
     const kinds = new Map<NoteKind, number>();
 
-    for (const row of data ?? []) {
+    for (const row of rows) {
       const et = row.exam_type as string | null;
       if (et) examTypes.set(et, (examTypes.get(et) ?? 0) + 1);
       const tp = row.topic as string | null;
@@ -83,7 +100,7 @@ async function handleGET(req: NextRequest) {
 
     return NextResponse.json({
       enabled: true,
-      total: (data ?? []).length,
+      total: rows.length,
       exam_types: sortedCount(examTypes).map(([value, count]) => ({
         value,
         count,

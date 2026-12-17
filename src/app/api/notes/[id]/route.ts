@@ -9,6 +9,11 @@ import {
   deriveTitle,
 } from "@/lib/notes";
 import { withDbUnavailable } from "@/lib/db-unavailable-route";
+import { canFreeUserReadQuestion } from "@/lib/free-access";
+import { noteQuestionRef } from "@/lib/notes-free-gate";
+
+const EXPLORE_ENABLED =
+  (process.env.NOTES_EXPLORE_ENABLED ?? "false").toLowerCase() === "true";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -61,6 +66,20 @@ async function handleGET(req: NextRequest, ctx: Ctx) {
     if (!isOwner && !isPublic) {
       // Don't leak existence of someone else's private note.
       return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
+    if (!isOwner) {
+      // A public note of someone else is an Explore read: same flag as the
+      // other public-note routes (a-notes-free-gate-1217, L2).
+      if (!EXPLORE_ENABLED) return NextResponse.json({ error: "Not found" }, { status: 404 });
+      // Free callers: only a note with no linked question or one they may read.
+      if (isFreeAccess(guard)) {
+        const ref = noteQuestionRef(data.source_ref);
+        const ok =
+          ref.kind === "none" ||
+          (ref.kind === "id" && (await canFreeUserReadQuestion(sb, userId, ref.id)));
+        if (!ok) return NextResponse.json({ error: "Not found" }, { status: 404 });
+      }
     }
 
     return NextResponse.json({ note: data, is_owner: isOwner });
