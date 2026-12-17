@@ -31,8 +31,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       en: "Public team notes: free limit now applies in Explore",
     },
     description: {
-      de: "Explore, Facetten, Notizen zur Frage und die Einzelnotiz zeigen Free-Nutzern nur noch Notizen ohne Fragenbezug oder zu Fragen, die sie lesen dürfen. Pro und eigene Notizen unverändert. Die Einzelnotiz anderer Nutzer folgt jetzt auch dem Explore-Flag.",
-      en: "Explore, facets, notes for a question and the single-note read now show free users only notes with no linked question or on questions they may read. Pro and own notes are unchanged. A single note of another user now follows the Explore flag too.",
+      de: "Explore, Facetten, Notizen zur Frage, die Einzelnotiz und gespeicherte Listen zeigen Free-Nutzern nur noch Notizen ohne Fragenbezug oder zu Fragen, die sie lesen dürfen. Pro und eigene Notizen unverändert. Die Einzelnotiz anderer Nutzer folgt jetzt auch dem Explore-Flag.",
+      en: "Explore, facets, notes for a question, the single-note read and saved lists now show free users only notes with no linked question or on questions they may read. Pro and own notes are unchanged. A single note of another user now follows the Explore flag too.",
     },
   },
   {

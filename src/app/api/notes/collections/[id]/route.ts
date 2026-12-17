@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/supabase";
-import { requireUser } from "@/lib/auth-guard";
+import { requireUser, isFreeAccess } from "@/lib/auth-guard";
 import {
   NOTE_SELECT_COLUMNS,
   normalizeCollectionName,
@@ -8,6 +8,11 @@ import {
 } from "@/lib/notes";
 import { noteReviewFromMetadata } from "@/lib/notes-review";
 import { withDbUnavailable } from "@/lib/db-unavailable-route";
+import {
+  freeCallerMaySee,
+  noteQuestionRef,
+  readableQuestionIds,
+} from "@/lib/notes-free-gate";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -89,9 +94,20 @@ async function handleGET(req: NextRequest, ctx: Ctx) {
         console.error("[collections/[id] GET] notes", notesErr);
         return NextResponse.json({ error: "Failed to load" }, { status: 500 });
       }
-      notesById = new Map(
-        (notes ?? []).map((n) => [n.id as string, n]),
-      );
+      let visible = notes ?? [];
+      // A lapsed (free) account keeps its Saved list, but a foreign note built
+      // from a question outside the free allowance stays locked
+      // (a-notes-free-gate-1217; the owner's own notes always show).
+      if (isFreeAccess(guard)) {
+        const ids: number[] = [];
+        for (const n of visible) {
+          const ref = noteQuestionRef(n.source_ref);
+          if (ref.kind === "id") ids.push(ref.id);
+        }
+        const readable = await readableQuestionIds(sb, userId, ids);
+        visible = visible.filter((n) => freeCallerMaySee(n, userId, readable));
+      }
+      notesById = new Map(visible.map((n) => [n.id as string, n]));
     }
 
     const refMeta = new Map(

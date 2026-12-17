@@ -279,3 +279,75 @@ describe("notes/[id]", () => {
     expect((await res.json()).note).toBeUndefined();
   });
 });
+
+describe("helper edge cases", () => {
+  it("an id above int4 is invalid (would otherwise 500 every free Explore read)", async () => {
+    const { noteQuestionRef, freeNotesOrFilter } = await import("@/lib/notes-free-gate");
+    expect(noteQuestionRef({ question_id: 3000000000 })).toEqual({ kind: "invalid" });
+    expect(noteQuestionRef({ question_id: "3000000000" })).toEqual({ kind: "invalid" });
+    expect(noteQuestionRef({ question_id: 2147483647 })).toEqual({ kind: "id", id: 2147483647 });
+    expect(noteQuestionRef({ question_id: 0 })).toEqual({ kind: "invalid" });
+    expect(noteQuestionRef({ question_id: " 5" })).toEqual({ kind: "invalid" });
+    expect(noteQuestionRef({})).toEqual({ kind: "none" });
+    expect(noteQuestionRef(null)).toEqual({ kind: "none" });
+    expect(freeNotesOrFilter(ME, [5, 3000000000, -1])).not.toContain("3000000000");
+  });
+
+  it("explore: an oversized id on a public note never reaches the free-access lookup", async () => {
+    h.handler = (c) =>
+      (c as FakeCall).columns === "source_ref"
+        ? { data: [{ source_ref: { question_id: 3000000000 } }, { source_ref: { question_id: 101 } }] }
+        : { data: [], count: 0 };
+    const { explore } = await load();
+    const res = await explore(req("https://x.test/api/notes/explore"));
+    expect(res.status).toBe(200);
+    expect(h.filterCalls.flat()).toEqual([101]);
+  });
+
+  it("explore keeps the kind filter and the free filter as two separate or() ANDs", async () => {
+    let listCall: FakeCall | undefined;
+    h.handler = (c) => {
+      const call = c as FakeCall;
+      if (call.columns === "source_ref") return { data: [] };
+      listCall = call;
+      return { data: [], count: 0 };
+    };
+    const { explore } = await load();
+    await explore(req("https://x.test/api/notes/explore?kind=community"));
+    expect(listCall!.filters.filter((f) => f.kind === "or")).toHaveLength(2);
+  });
+});
+
+describe("collections/[id]", () => {
+  const CID = "44444444-4444-4444-8444-444444444444";
+  const run = async () => {
+    h.handler = (c) => {
+      const call = c as FakeCall;
+      if (call.table === "note_collections") return { data: { id: CID, user_id: ME, name: "Saved", is_default: true } };
+      if (call.table === "note_collection_items")
+        return { data: ["n1", "n2", "n3", "n4"].map((note_id) => ({ note_id, is_reference: true, added_at: "2026-01-01" })) };
+      return {
+        data: [
+          { id: "n1", user_id: OTHER, source_ref: null, title: "none", content: {}, tags: [], metadata: null },
+          { id: "n2", user_id: OTHER, source_ref: { question_id: 101 }, title: "ok", content: {}, tags: [], metadata: null },
+          { id: "n3", user_id: OTHER, source_ref: { question_id: 202 }, title: "locked", content: {}, tags: [], metadata: null },
+          { id: "n4", user_id: ME, source_ref: { question_id: 202 }, title: "mine", content: {}, tags: [], metadata: null },
+        ],
+      };
+    };
+    vi.resetModules();
+    const { GET } = await import("@/app/api/notes/collections/[id]/route");
+    const res = await GET(req(`https://x.test/api/notes/collections/${CID}`), { params: Promise.resolve({ id: CID }) });
+    return (await res.json()) as { items?: Array<{ note: { id: string } }> };
+  };
+
+  it("free (lapsed) caller: locked-question foreign note is dropped, own and readable stay", async () => {
+    const body = await run();
+    expect(body.items?.map((i) => i.note.id)).toEqual(["n1", "n2", "n4"]);
+  });
+  it("paid caller: all items", async () => {
+    h.paid = true;
+    const body = await run();
+    expect(body.items?.map((i) => i.note.id)).toEqual(["n1", "n2", "n3", "n4"]);
+  });
+});

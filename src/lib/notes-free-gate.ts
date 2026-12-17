@@ -21,6 +21,8 @@ import { filterFreeAccessibleQuestions } from "@/lib/free-access";
 /** Ids per `questions` lookup: keeps the PostgREST URL short. */
 const LOOKUP_CHUNK = 300;
 
+const MAX_QUESTION_ID = 2147483647;
+
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -43,7 +45,10 @@ export function noteQuestionRef(sourceRef: unknown): NoteQuestionRef {
   // where an empty or padded string is neither null nor an id in the list, so
   // it stays hidden from a free caller here too (all four routes agree).
   const n = typeof raw === "number" ? raw : typeof raw === "string" && /^\d{1,12}$/.test(raw) ? Number(raw) : NaN;
-  if (Number.isInteger(n) && n > 0) return { kind: "id", id: n };
+  // questions.id is int4: a larger number can never be a question, and handing
+  // it to `.in("id", ...)` makes Postgres reject the whole lookup (one such note
+  // would 500 Explore for every free caller), so it reads as invalid.
+  if (Number.isInteger(n) && n > 0 && n <= MAX_QUESTION_ID) return { kind: "id", id: n };
   return { kind: "invalid" };
 }
 
@@ -82,7 +87,7 @@ export function freeCallerMaySee(
  */
 export function freeNotesOrFilter(userId: string, readable: Iterable<number>): string {
   const parts = ["source_ref->>question_id.is.null"];
-  const ids = Array.from(readable).filter((n) => Number.isInteger(n) && n > 0);
+  const ids = Array.from(readable).filter((n) => Number.isInteger(n) && n > 0 && n <= MAX_QUESTION_ID);
   if (ids.length > 0) parts.push(`source_ref->>question_id.in.(${ids.join(",")})`);
   if (UUID_RE.test(userId)) parts.push(`user_id.eq.${userId}`);
   return parts.join(",");
@@ -99,6 +104,7 @@ export async function referencedPublicQuestionIds(sb: SupabaseClient): Promise<S
     .eq("visibility", "public")
     .eq("is_active", true)
     .not("source_ref->>question_id", "is", null)
+    .order("id")
     .limit(5000);
   if (error) throw error;
   const out = new Set<number>();
