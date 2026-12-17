@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-trial-read-limit-1217: track-A re-checks the date at push.
+    date: "2026-12-18",
+    tag: "admin",
+    title: {
+      de: "Fragen-Abruf begrenzt, geklonte Notizen behalten die Frage",
+      en: "Question reads limited, cloned notes keep their question",
+    },
+    description: {
+      de: "Admin: /api/questions hat jetzt ein Anfragelimit pro Konto und IP und liefert bei expliziten IDs höchstens 200 Fragen pro Aufruf (Admin: 500). Eine geklonte Notiz behält die Frage-ID, damit die Free-Grenze der öffentlichen Notizen weiter greift. Kein Unterschied für normale Lernende.",
+      en: "Admin: /api/questions now has a request limit per account and IP and returns at most 200 questions per explicit-ids call (admin: 500). A cloned note keeps its question id so the free gate on public notes still applies. No change for normal learners.",
+    },
+  },
+  {
     // a-notes-free-gate-1217: free-tier gate on public team notes; track-A re-checks the date at push.
     date: "2026-12-18",
     tag: "admin",

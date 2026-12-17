@@ -114,3 +114,14 @@ export async function referencedPublicQuestionIds(sb: SupabaseClient): Promise<S
   }
   return out;
 }
+
+/**
+ * source_ref of a CLONED note (a-trial-read-limit-1217): only the question link
+ * survives, so the clone stays under the free gate above and cannot be
+ * republished as a no-question note. null when the source had none.
+ */
+export function cloneSourceRef(sourceRef: unknown): { question_id: unknown } | null {
+  if (!sourceRef || typeof sourceRef !== "object") return null;
+  const raw = (sourceRef as Record<string, unknown>).question_id;
+  return raw === null || raw === undefined ? null : { question_id: raw };
+}

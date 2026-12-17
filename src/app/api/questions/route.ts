@@ -20,6 +20,15 @@ import { logFreeCapHit } from '@/lib/free-access'
 import { canUse, featureForPracticeMode, FEATURE_GATE } from '@/lib/entitlements'
 import { dbUnavailableResponse, withDbUnavailable } from "@/lib/db-unavailable-route";
 import { isDbUnavailable } from "@/lib/db-unavailable";
+import { callerIdentity, callerIp, checkRateLimit, rateKey } from "@/lib/rate-limit"
+import {
+  QUESTIONS_IDS_MAX,
+  QUESTIONS_IP_LIMIT,
+  QUESTIONS_RATE_LIMITED,
+  QUESTIONS_RATE_LIMITED_MESSAGE,
+  QUESTIONS_USER_LIMIT,
+  capQuestionIds,
+} from '@/lib/question-read-limits'
 
 /**
  * Resolve the caller's tier from the verified session token (S-1, via
@@ -238,6 +247,22 @@ function applyFilters(query: any, p: FilterParams) {
 }
 
 async function handleGET(req: NextRequest) {
+  // L4 (a-trial-read-limit-1217): a volume bound for every caller, per account
+  // (verified session) and per IP. Sizes and reasoning: src/lib/question-read-limits.ts.
+  const ip = callerIp(req)
+  const who = callerIdentity(req)
+  const gates = [
+    checkRateLimit({ key: rateKey('questions', who), ...QUESTIONS_USER_LIMIT }),
+    checkRateLimit({ key: rateKey('questions-ip', ip), ...QUESTIONS_IP_LIMIT }),
+  ]
+  const blocked = gates.find((g) => !g.allowed)
+  if (blocked) {
+    return NextResponse.json(
+      { error: 'Too many requests', code: QUESTIONS_RATE_LIMITED, message: QUESTIONS_RATE_LIMITED_MESSAGE },
+      { status: 429, headers: { 'Retry-After': String(blocked.retryAfterSec), 'Cache-Control': 'private, no-store' } },
+    )
+  }
+
   const sb = getServiceClient()
   const sp = req.nextUrl.searchParams
 
@@ -481,12 +506,15 @@ async function handleGET(req: NextRequest) {
         })
       }
     }
+    // M1: at most QUESTIONS_IDS_MAX rows per call for non-admin callers (a long
+    // bookmarks list is served as its first page, never as a 500 row dump).
+    filters.ids = capQuestionIds(filters.ids, authed.role === 'admin')
     let q = sb.from('questions').select('*').eq('is_active', true)
     q = applyFilters(q, filters)
     q = withMcq(q)
-    // When no explicit limit is passed, return all matching ids (capped at 500).
+    // When no explicit limit is passed, return all matching ids (capped at QUESTIONS_IDS_MAX, 500 for admin).
     const effectiveLimit = limitExplicit ? limit : filters.ids.length
-    const { data, error } = await q.limit(Math.min(effectiveLimit, 500))
+    const { data, error } = await q.limit(Math.min(effectiveLimit, authed.role === 'admin' ? 500 : QUESTIONS_IDS_MAX))
     if (error) {
       captureServerError(error, { route: '/api/questions', phase: 'select' })
       return NextResponse.json({ error: error.message }, { status: 500 })

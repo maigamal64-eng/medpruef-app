@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/supabase";
 import { requireUser, isPaidAccess } from "@/lib/auth-guard";
 import { NOTE_SELECT_COLUMNS, buildNoteRow } from "@/lib/notes";
+import { cloneSourceRef } from "@/lib/notes-free-gate";
 import { withDbUnavailable } from "@/lib/db-unavailable-route";
 
 export const dynamic = "force-dynamic";
@@ -17,8 +18,11 @@ const UUID_RE =
  * Pro-gated (signed §4: "save to my library… Pro-gated"). The copy is a fresh
  * private note owned by the caller, source_type='manual', with
  * metadata.cloned_from = the source id (provenance, not the original author's
- * identity — Explore is anonymous). It does NOT copy the source's source_ref
- * (which would leak the original question/author).
+ * identity — Explore is anonymous). The copy keeps ONLY source_ref.question_id
+ * (a-trial-read-limit-1217): dropping it let a Pro user clone a locked-question
+ * note and republish it as a no-question note that free callers then see, past
+ * the free gate in src/lib/notes-free-gate.ts. message_id (the author's chat
+ * trail) is not copied.
  */
 async function handlePOST(
   req: NextRequest,
@@ -45,7 +49,7 @@ async function handlePOST(
     const sb = getServiceClient();
     const { data: src, error: srcErr } = await sb
       .from("notes")
-      .select("id, content, tags, exam_type, topic, visibility, is_active")
+      .select("id, content, tags, exam_type, topic, visibility, is_active, source_ref")
       .eq("id", id)
       .maybeSingle();
     if (srcErr) {
@@ -58,6 +62,7 @@ async function handlePOST(
 
     const row = buildNoteRow(userId, {
       source_type: "manual",
+      source_ref: cloneSourceRef(src.source_ref),
       rawContent: src.content,
       exam_type: src.exam_type,
       topic: src.topic,
