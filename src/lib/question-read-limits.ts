@@ -7,7 +7,7 @@
  * paid bank in minutes. Two bounds, both sized from the app's own request
  * pattern:
  *
- *   QUESTIONS_IDS_MAX     rows per explicit-ids call, non-admin callers. The
+ *   QUESTIONS_IDS_MAX     ROWS returned per explicit-ids call (ids are not sliced), non-admin callers. The
  *                         biggest real caller is a bookmarks-only or flagged
  *                         exam; the route's own pages are 200 rows
  *                         (get_study_question_ids, open mistakes), and
@@ -33,8 +33,3 @@ export const QUESTIONS_RATE_LIMITED_MESSAGE = {
   de: "Zu viele Anfragen in kurzer Zeit. Bitte warte einen Moment und versuche es erneut.",
   en: "Too many requests in a short time. Please wait a moment and try again.",
 } as const;
-
-/** Explicit ids a non-admin caller may read in one call: the first QUESTIONS_IDS_MAX. */
-export function capQuestionIds(ids: number[], isAdmin: boolean): number[] {
-  return isAdmin || ids.length <= QUESTIONS_IDS_MAX ? ids : ids.slice(0, QUESTIONS_IDS_MAX);
-}

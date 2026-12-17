@@ -9,6 +9,7 @@ import { createFakeSupabase, type FakeCall } from "../helpers/fake-supabase";
 
 const h = vi.hoisted(() => ({ role: "user", tier: "pro", calls: [] as FakeCall[] }));
 vi.mock("@/lib/auth-guard", () => ({ resolveOptionalUser: () => "11111111-1111-4111-8111-111111111111" }));
+vi.mock("@/lib/session", () => ({ verifySession: (t: string | null) => (t ? { userId: "11111111-1111-4111-8111-111111111111" } : null) }));
 vi.mock("@/lib/sentry-capture", () => ({ captureServerError: vi.fn() }));
 vi.mock("@/lib/supabase", () => ({
   getServiceClient: () =>
@@ -43,6 +44,13 @@ describe("ids cap", () => {
     expect(((await res.json()) as unknown[]).length).toBe(200);
   });
 
+  it("does not slice the ids: a filtered match beyond the 200th id is still found", async () => {
+    await get(`examSource=all&ids=${idsOf(260)}`);
+    const q = h.calls.find((c) => c.table === "questions")!;
+    expect((q.filters.find((f) => f.kind === "in")?.value as number[]).length).toBe(260);
+    expect(q.limit).toBe(200);
+  });
+
   it("keeps a normal request (50 ids, the progress page) whole", async () => {
     const res = await get(`examSource=all&ids=${idsOf(50)}`);
     expect(((await res.json()) as unknown[]).length).toBe(50);
@@ -65,15 +73,22 @@ describe("ids cap", () => {
 describe("rate limit", () => {
   it("answers 429 with a German and English message after 240 calls a minute", async () => {
     let last = 200;
-    for (let i = 0; i < 240; i++) last = (await get("examSource=kenntnispruefung&countOnly=1")).status;
+    const tok = { "x-session-token": "t" };
+    for (let i = 0; i < 240; i++) last = (await get("examSource=kenntnispruefung&countOnly=1", tok)).status;
     expect(last).toBe(200);
-    const res = await get("examSource=kenntnispruefung&countOnly=1");
+    const res = await get("examSource=kenntnispruefung&countOnly=1", tok);
     expect(res.status).toBe(429);
     const body = (await res.json()) as { code: string; message: { de: string; en: string } };
     expect(body.code).toBe("QUESTIONS_RATE_LIMITED");
     expect(body.message.de.length).toBeGreaterThan(10);
     expect(body.message.en.length).toBeGreaterThan(10);
     expect(Number(res.headers.get("Retry-After"))).toBeGreaterThan(0);
+  });
+
+  it("a guest is bound by the IP bucket (600 a minute)", async () => {
+    const ip = { "x-forwarded-for": "9.9.9.9" };
+    for (let i = 0; i < 600; i++) await get("examSource=kenntnispruefung&countOnly=1", ip);
+    expect((await get("examSource=kenntnispruefung&countOnly=1", ip)).status).toBe(429);
   });
 
   it("a normal burst of 30 calls is never blocked", async () => {

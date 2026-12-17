@@ -27,7 +27,6 @@ import {
   QUESTIONS_RATE_LIMITED,
   QUESTIONS_RATE_LIMITED_MESSAGE,
   QUESTIONS_USER_LIMIT,
-  capQuestionIds,
 } from '@/lib/question-read-limits'
 
 /**
@@ -251,11 +250,13 @@ async function handleGET(req: NextRequest) {
   // (verified session) and per IP. Sizes and reasoning: src/lib/question-read-limits.ts.
   const ip = callerIp(req)
   const who = callerIdentity(req)
-  const gates = [
-    checkRateLimit({ key: rateKey('questions', who), ...QUESTIONS_USER_LIMIT }),
-    checkRateLimit({ key: rateKey('questions-ip', ip), ...QUESTIONS_IP_LIMIT }),
-  ]
-  const blocked = gates.find((g) => !g.allowed)
+  // Account bucket first; the IP bucket is charged only when the account passes.
+  // A guest has no account, so only the (wider) IP bucket applies to it.
+  const signedIn = who !== ip
+  const blocked =
+    (signedIn ? [checkRateLimit({ key: rateKey('questions', who), ...QUESTIONS_USER_LIMIT })] : [])
+      .find((g) => !g.allowed) ??
+    [checkRateLimit({ key: rateKey('questions-ip', ip), ...QUESTIONS_IP_LIMIT })].find((g) => !g.allowed)
   if (blocked) {
     return NextResponse.json(
       { error: 'Too many requests', code: QUESTIONS_RATE_LIMITED, message: QUESTIONS_RATE_LIMITED_MESSAGE },
@@ -506,9 +507,9 @@ async function handleGET(req: NextRequest) {
         })
       }
     }
-    // M1: at most QUESTIONS_IDS_MAX rows per call for non-admin callers (a long
-    // bookmarks list is served as its first page, never as a 500 row dump).
-    filters.ids = capQuestionIds(filters.ids, authed.role === 'admin')
+    // M1: at most QUESTIONS_IDS_MAX ROWS per call for non-admin callers. The ids
+    // are not sliced: a bookmarks exam with a topic or exam filter must still
+    // find its matches among all bookmarks (review finding), so only the row limit bites.
     let q = sb.from('questions').select('*').eq('is_active', true)
     q = applyFilters(q, filters)
     q = withMcq(q)
