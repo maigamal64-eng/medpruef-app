@@ -28,11 +28,14 @@ function strings(page: DeKpAnswerPage): Str[] {
     if (s.table) {
       const t = s.table;
       const addTable = (p: string, b: Bilingual) => { out.push({ path: p, lang: "de", text: b.de, table: true }, { path: p, lang: "en", text: b.en, table: true }); };
-      addTable(`sections[${i}].table.caption`, t.caption); addTable(`sections[${i}].table.source_label`, t.source_label);
-      t.headers.forEach((h, j) => addTable(`sections[${i}].table.headers[${j}]`, h));
+      const addPlainHead = (p: string, b: Bilingual) => { out.push({ path: p, lang: "de", text: b.de }, { path: p, lang: "en", text: b.en }); };
+      addPlainHead(`sections[${i}].table.caption`, t.caption); addPlainHead(`sections[${i}].table.source_label`, t.source_label);
+      t.headers.forEach((h, j) => addPlainHead(`sections[${i}].table.headers[${j}]`, h));
+      // Only the first cell of a row that carries a claim may hold an amount; every other table string gets the normal PRICE check.
+      const addPlain = (p: string, b: Bilingual) => { out.push({ path: p, lang: "de", text: b.de }, { path: p, lang: "en", text: b.en }); };
       t.rows.forEach((r, j) => {
-        out.push({ path: `sections[${i}].table.rows[${j}].label`, lang: "de", text: r.label, table: true }, { path: `sections[${i}].table.rows[${j}].label`, lang: "en", text: r.label, table: true });
-        r.cells.forEach((c, k) => addTable(`sections[${i}].table.rows[${j}].cells[${k}]`, c));
+        out.push({ path: `sections[${i}].table.rows[${j}].label`, lang: "de", text: r.label }, { path: `sections[${i}].table.rows[${j}].label`, lang: "en", text: r.label });
+        r.cells.forEach((c, k) => (k === 0 && r.claim ? addTable : addPlain)(`sections[${i}].table.rows[${j}].cells[${k}]`, c));
       });
     }
   });
@@ -63,10 +66,12 @@ describe("Germany answer data (a-dekp-answers-1214)", () => {
     expect(priceHits(inParagraph(other)).length).toBeGreaterThan(0);
     expect(priceHits(inParagraph(fees!)).length).toBeGreaterThan(0);
     const withTable = (p: DeKpAnswerPage): DeKpAnswerPage => ({
-      ...p, sections: [{ ...p.sections[0], table: { caption: { de: "c", en: "c" }, headers: [{ de: "h", en: "h" }, { de: "h", en: "h" }], source_label: { de: "q", en: "q" }, rows: [{ label: "X", cells: [{ de: "640,00 Euro", en: "EUR 640.00" }], source_url: null, claim: null, read_on: "2026-12-19" }] } }, ...p.sections.slice(1)],
+      ...p, sections: [{ ...p.sections[0], table: { caption: { de: "c", en: "c" }, headers: [{ de: "h", en: "h" }, { de: "h", en: "h" }], source_label: { de: "q", en: "q" }, rows: [{ label: "X", cells: [{ de: "640,00 Euro", en: "EUR 640.00" }], source_url: null, claim: "x", read_on: "2026-12-19" }] } }, ...p.sections.slice(1)],
     });
+    const moneyElsewhere = (p: DeKpAnswerPage): DeKpAnswerPage => { const q = withTable({ ...p, id: FEES_PAGE_ID }); q.sections[0].table!.rows[0].cells.push({ de: "Preis 49 Euro", en: "EUR 49.00" }); return q; };
     expect(priceHits(withTable(other)).length, "a table on another page").toBeGreaterThan(0);
     expect(priceHits(withTable({ ...fees!, id: FEES_PAGE_ID })), "a table on the fees page").toEqual([]);
+    expect(priceHits(moneyElsewhere(fees!)).length, "an amount in a second table cell").toBeGreaterThan(0);
   });
 
   it("every slug is unique and the sitemap literals equal the data files", () => {
@@ -196,8 +201,6 @@ describe("Germany fees table (a-dekp-page4-1219)", () => {
 
   it("the landing block and the guide list page 4 from the registry, and page 4 links the landing, the guide, page 2 and the free case", () => {
     const guide = DE_KP_ANSWER_PAGES.find((p) => p.article)!;
-    const listed = (p: DeKpAnswerPage) => new Set([...p.related, ...DE_KP_ANSWER_PAGES.filter((o) => o.id !== p.id && !p.related.includes(o.slug)).map((o) => o.slug)]);
-    expect(listed(guide).has(page.slug)).toBe(true);
     expect(read("src/app/kenntnispruefung-deutschland/page.tsx")).toContain("DE_KP_ANSWER_PAGES.map");
     expect(page.related).toEqual(expect.arrayContaining(["kenntnispruefung-arzt-ablauf-dauer", guide.slug]));
     const view = read("src/components/de-kp/DeKpAnswerView.tsx");

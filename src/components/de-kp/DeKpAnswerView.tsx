@@ -30,25 +30,25 @@ function AnswerTableView({ table, lang }: { table: DeKpAnswerTable; lang: DeKpAn
   const ui = DE_KP_ANSWER_UI[lang];
   const th = "px-3 py-2 text-left text-xs font-semibold text-[var(--mp-fg-muted)]";
   return <div className="not-prose my-3" data-answer-table>
-    <table className="block w-full border-collapse text-sm sm:table">
+    <table role="table" className="block w-full border-collapse text-sm sm:table">
       <caption className="mb-2 block text-left text-sm text-[var(--mp-fg-muted)] sm:table-caption">{table.caption[lang]}</caption>
-      <thead className="sr-only sm:not-sr-only sm:table-header-group">
-        <tr className="border-b border-[var(--mp-border)]">
-          {table.headers.map((h, i) => <th key={i} scope="col" className={th}>{h[lang]}</th>)}
-          <th scope="col" className={th}>{table.source_label[lang]}</th>
+      <thead role="rowgroup" className="sr-only sm:not-sr-only sm:table-header-group">
+        <tr role="row" className="border-b border-[var(--mp-border)]">
+          {table.headers.map((h, i) => <th key={i} scope="col" role="columnheader" className={th}>{h[lang]}</th>)}
+          <th scope="col" role="columnheader" className={th}>{table.source_label[lang]}</th>
         </tr>
       </thead>
-      <tbody className="block sm:table-row-group">
-        {table.rows.map((row) => <tr key={row.label} data-answer-table-row className="mb-3 block rounded-xl border border-[var(--mp-border)] bg-[var(--mp-surface-raised)] p-3 sm:mb-0 sm:table-row sm:rounded-none sm:border-0 sm:border-b sm:bg-transparent sm:p-0">
-          <th scope="row" className="block px-0 pb-1 text-left text-sm font-semibold text-[var(--mp-fg)] sm:table-cell sm:px-3 sm:py-2 sm:font-medium">{row.label}</th>
-          {row.cells.map((cell, i) => <td key={i} className="block px-0 py-0.5 text-[var(--mp-fg)] sm:table-cell sm:px-3 sm:py-2 sm:align-top">
+      <tbody role="rowgroup" className="block sm:table-row-group">
+        {table.rows.map((row) => <tr key={row.label} role="row" data-answer-table-row className="mb-3 block rounded-xl border border-[var(--mp-border)] bg-[var(--mp-surface-raised)] p-3 sm:mb-0 sm:table-row sm:rounded-none sm:border-0 sm:border-b sm:bg-transparent sm:p-0">
+          <th scope="row" role="rowheader" className="block px-0 pb-1 text-left text-sm font-semibold text-[var(--mp-fg)] sm:table-cell sm:px-3 sm:py-2 sm:font-medium">{row.label}</th>
+          {row.cells.map((cell, i) => <td key={i} role="cell" className="block px-0 py-0.5 text-[var(--mp-fg)] sm:table-cell sm:px-3 sm:py-2 sm:align-top">
             <span className="mr-1 text-xs text-[var(--mp-fg-muted)] sm:hidden">{table.headers[i + 1][lang]}:</span>{cell[lang]}
           </td>)}
-          <td className="block px-0 py-0.5 text-[var(--mp-fg-muted)] sm:table-cell sm:px-3 sm:py-2 sm:align-top">
+          <td role="cell" className="block px-0 py-0.5 text-[var(--mp-fg-muted)] sm:table-cell sm:px-3 sm:py-2 sm:align-top">
             <span className="mr-1 text-xs sm:hidden">{table.source_label[lang]}:</span>
             {(() => {
               const stamp = `${row.claim ? ui.read : ui.pageChecked} ${formatAnswerDate(row.read_on, lang)}`;
-              return row.source_url ? <a href={row.source_url} target="_blank" rel="noreferrer">{stamp}</a> : stamp;
+              return row.source_url ? <a href={row.source_url} target="_blank" rel="noreferrer" aria-label={`${table.source_label[lang]} ${row.label}: ${stamp}`}>{stamp}</a> : stamp;
             })()}
           </td>
         </tr>)}

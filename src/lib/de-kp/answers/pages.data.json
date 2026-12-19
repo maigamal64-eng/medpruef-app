@@ -1497,8 +1497,8 @@
                     "en": "EUR 1,125.00"
                   },
                   {
-                    "de": "Ärztekammer Westfalen-Lippe",
-                    "en": "Westfalen-Lippe medical chamber"
+                    "de": "Ärztekammer Westfalen-Lippe (nur diese Kammer gelesen)",
+                    "en": "Westfalen-Lippe medical chamber (only this chamber read)"
                   }
                 ],
                 "source_url": "https://www.aekwl.de/fuer-aerzte/weitere-themen/kenntnispruefung/",
