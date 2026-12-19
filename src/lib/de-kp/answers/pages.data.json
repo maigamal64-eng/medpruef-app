@@ -1622,8 +1622,8 @@
               "en": "An amount is shown only where we read it on the stated day on a source of the responsible authority that presents it as current. Otherwise the row says \"not read\", with no estimate and no older amount."
             },
             {
-              "de": "In Hessen, Mecklenburg-Vorpommern, Niedersachsen und Nordrhein-Westfalen ist die Quelle ein Gebührenblatt mit Gültigkeitsdatum 2026, das vor der Reform des Verfahrens beschlossen wurde. Es war am Lesetag das Blatt der Stelle. Prüfen Sie dort, ob es noch gilt.",
-              "en": "In Hessen, Mecklenburg-Vorpommern, Niedersachsen and Nordrhein-Westfalen the source is a fee sheet with a 2026 validity date that was adopted before the reform of the procedure. It was the sheet of the body on the read day. Check there whether it still applies."
+              "de": "In Hessen, Mecklenburg-Vorpommern, Niedersachsen und Nordrhein-Westfalen ist die Quelle ein Gebührenblatt, das vor der Reform des Verfahrens beschlossen wurde. Es war am Lesetag das Blatt der Stelle. Prüfen Sie dort, ob es noch gilt.",
+              "en": "In Hessen, Mecklenburg-Vorpommern, Niedersachsen and Nordrhein-Westfalen the source is a fee sheet that was adopted before the reform of the procedure. It was the sheet of the body on the read day. Check there whether it still applies."
             }
           ],
           "claims": [
