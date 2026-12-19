@@ -1622,8 +1622,8 @@
               "en": "An amount is shown only where we read it on the stated day on a source of the responsible authority that presents it as current. Otherwise the row says \"not read\", with no estimate and no older amount."
             },
             {
-              "de": "In einigen Ländern ist die Quelle eine Gebührensatzung oder ein Gebührenverzeichnis der Kammer, das vor der Reform des Verfahrens beschlossen wurde und weiterhin auf der Seite der Kammer steht. Prüfen Sie dort, ob es noch gilt.",
-              "en": "In some states the source is a fee schedule of the medical chamber that was adopted before the reform of the procedure and is still on the chamber's page. Check there whether it still applies."
+              "de": "In Hessen, Mecklenburg-Vorpommern, Niedersachsen und Nordrhein-Westfalen ist die Quelle ein Gebührenblatt mit Gültigkeitsdatum 2026, das vor der Reform des Verfahrens beschlossen wurde. Es war am Lesetag das Blatt der Stelle. Prüfen Sie dort, ob es noch gilt.",
+              "en": "In Hessen, Mecklenburg-Vorpommern, Niedersachsen and Nordrhein-Westfalen the source is a fee sheet with a 2026 validity date that was adopted before the reform of the procedure. It was the sheet of the body on the read day. Check there whether it still applies."
             }
           ],
           "claims": [
@@ -1668,8 +1668,8 @@
             "en": "Who charges the fee?"
           },
           "a": {
-            "de": "Je nach Land eine Behörde oder die Landesärztekammer. Die Spalte \"Erhoben von\" nennt die Stelle, die in der Quelle steht.",
-            "en": "Depending on the state, an authority or the state medical chamber. The column \"Charged by\" names the body that the source names."
+            "de": "Je nach Land eine Behörde oder die Ärztekammer des Landes. Die Spalte \"Erhoben von\" nennt die Stelle, die in der Quelle steht.",
+            "en": "Depending on the state, an authority or the medical chamber of the state. The column \"Charged by\" names the body that the source names."
           },
           "claims": [
             "fee.bw",
@@ -1726,7 +1726,7 @@
           "id": "fee.he",
           "source_id": "fee-he",
           "status": "official",
-          "quote": "Wiederholungsprüfung (Kenntnisstandprüfung) jeweils 1.350,00"
+          "quote": "Durchführung der Prüfung zur Feststellung des Ausbildungsstandes von Ärztinnen und Ärzten mit einem ausländischen Abschluss und gegebenenfalls Wiederholungsprüfung (Kenntnisstandprüfung) jeweils 1.350,00"
         },
         {
           "id": "fee.extra",
