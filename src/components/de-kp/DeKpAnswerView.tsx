@@ -46,7 +46,10 @@ function AnswerTableView({ table, lang }: { table: DeKpAnswerTable; lang: DeKpAn
           </td>)}
           <td className="block px-0 py-0.5 text-[var(--mp-fg-muted)] sm:table-cell sm:px-3 sm:py-2 sm:align-top">
             <span className="mr-1 text-xs sm:hidden">{table.source_label[lang]}:</span>
-            {row.source_url ? <a href={row.source_url} target="_blank" rel="noreferrer">{ui.read} {formatAnswerDate(row.read_on, lang)}</a> : <>{ui.read} {formatAnswerDate(row.read_on, lang)}</>}
+            {(() => {
+              const stamp = `${row.claim ? ui.read : ui.pageChecked} ${formatAnswerDate(row.read_on, lang)}`;
+              return row.source_url ? <a href={row.source_url} target="_blank" rel="noreferrer">{stamp}</a> : stamp;
+            })()}
           </td>
         </tr>)}
       </tbody>

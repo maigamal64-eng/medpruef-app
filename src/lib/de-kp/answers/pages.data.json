@@ -35,6 +35,48 @@
       "edition": "Verkündete Fassung (Regelungstext als PDF)",
       "read_on": "2026-12-16",
       "sha256": "a44c6face8f1c9eba35e6dc9c51be2d424e06ccbbfff9c5d22af9ef2232cb927"
+    },
+    "fee-bw": {
+      "url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/seiten/faq-akad-heilberufe/kenntnispruefung-/-gutachten/",
+      "label": "Regierungspräsidien Baden-Württemberg, FAQ Kenntnisprüfung / Gutachten",
+      "edition": "Seite ohne Stand-Datum; nennt die Kosten als \"derzeit\" und behandelt Anträge nach der Reform",
+      "read_on": "2026-12-19",
+      "sha256": "1e2bf8dee55842d42d29d2c2e5c4b03f866350f4c19bd9ce382fea49158d2393"
+    },
+    "fee-ni": {
+      "url": "https://nizza.niedersachsen.de/startseite/aktuelles/",
+      "label": "Niedersächsischer Zweckverband zur Approbationserteilung (NiZzA), Aktuelles",
+      "edition": "Meldung \"Kosten Fachsprachprüfung und Kenntnisprüfung Ärzte / Ärztinnen NEU\", Betrag \"ab 01.01.2026\" ohne Enddatum",
+      "read_on": "2026-12-19",
+      "sha256": "39bf86b1d1b7d10b9d182c49c5cb36053d3c300e37132e8607b31505661d3e18"
+    },
+    "fee-nw": {
+      "url": "https://www.aekwl.de/fuer-aerzte/weitere-themen/kenntnispruefung/",
+      "label": "Ärztekammer Westfalen-Lippe, Kenntnisprüfung",
+      "edition": "Seite ohne Datum; die Verwaltungsgebührenordnung der Kammer (Fassung vom 27. Juni 2026, Abschnitt F) nennt denselben Betrag",
+      "read_on": "2026-12-19",
+      "sha256": "804ae3aa2f7bbc6dac668008e842043fe912c4cb0b8a14018f07be8936051af9"
+    },
+    "fee-mv": {
+      "url": "https://www.aek-mv.de/fileadmin/user_upload/aek-mv/aerzte/recht/satzungen_gesetze/Geb%C3%BChrenverzeichnis_ab_01.04.2026.pdf",
+      "label": "Ärztekammer Mecklenburg-Vorpommern, Gebührenverzeichnis",
+      "edition": "Gültig ab 1. April 2026, Stand der Kammer-Seite am Lesetag",
+      "read_on": "2026-12-19",
+      "sha256": "d863545a5af2430cb1465c1e2229a634f20b7fc5ca004862f68a37bdfdcf5170"
+    },
+    "fee-he": {
+      "url": "https://www.laekh.de/fileadmin/user_upload/Aerzte/Rund_ums_Recht/Rechtsquellen/Kostensatzung.pdf",
+      "label": "Landesärztekammer Hessen, Kostensatzung",
+      "edition": "Kostensatzung, Stand 01.07.2026, Stand der Kammer-Seite am Lesetag",
+      "read_on": "2026-12-19",
+      "sha256": "ef5af52ced71a1c420992e34bdab39986a73a29d2ed121ea13f05f2247d4e48d"
+    },
+    "fee-by": {
+      "url": "https://www.bayernportal.de/dokumente/leistung/921307284561",
+      "label": "BayernPortal, Approbation als Ärztin oder Arzt (Drittstaat)",
+      "edition": "Stand: 16.12.2026",
+      "read_on": "2026-12-19",
+      "sha256": "f7acebe41bd6b1dbf5425c50e2190caff8b3bbd4a2bccf8d3db6ee23b045f94c"
     }
   },
   "pages": [
@@ -1240,6 +1282,466 @@
         }
       ],
       "checked_on": "2026-12-16"
+    },
+    {
+      "id": "dekp-fees",
+      "slug": "kenntnispruefung-kosten-gebuehren-bundesland",
+      "title": {
+        "de": "Was kostet die Kenntnisprüfung nach Bundesland?",
+        "en": "What does the Kenntnisprüfung cost, state by state?"
+      },
+      "seo_title": {
+        "de": "Kenntnisprüfung Kosten: Gebühren nach Bundesland",
+        "en": "Kenntnisprüfung fees by state in Germany"
+      },
+      "description": {
+        "de": "Gebühren der Kenntnisprüfung für Ärztinnen und Ärzte, je Bundesland mit Quelle und Lesedatum. Wo wir keinen aktuellen Betrag gelesen haben, steht das so da.",
+        "en": "Kenntnisprüfung fees for doctors, one row per state with source and read date. Where we did not read a current amount, the row says so."
+      },
+      "answer": {
+        "de": "Für fünf Bundesländer nennt eine Quelle der zuständigen Stelle, die wir gelesen haben, einen Betrag; für die übrigen elf steht in der Tabelle \"nicht gelesen\". Die gelesenen Beträge unterscheiden sich von Land zu Land. Maßgeblich ist immer das Blatt der zuständigen Stelle selbst.",
+        "en": "For five states a source of the responsible authority that we read names an amount; for the other eleven the table says \"not read\". The amounts we read differ from state to state. The sheet of the responsible authority itself always decides."
+      },
+      "answer_claims": [
+        "fee.bw",
+        "fee.ni",
+        "fee.nw",
+        "fee.mv",
+        "fee.he"
+      ],
+      "sections": [
+        {
+          "heading": {
+            "de": "Gebühren nach Bundesland",
+            "en": "Fees by state"
+          },
+          "paragraphs": [
+            {
+              "de": "Maßgeblich ist das Blatt der zuständigen Stelle selbst, und Gebühren ändern sich. Das Lesedatum steht in jeder Zeile.",
+              "en": "The sheet of the responsible authority itself decides, and fees change. The read date is in every row."
+            }
+          ],
+          "table": {
+            "caption": {
+              "de": "Kenntnisprüfung: Gebühr je Bundesland, wie die Quelle sie nennt",
+              "en": "Kenntnisprüfung: fee per state, as the source names it"
+            },
+            "headers": [
+              {
+                "de": "Bundesland",
+                "en": "State"
+              },
+              {
+                "de": "Betrag",
+                "en": "Amount"
+              },
+              {
+                "de": "Erhoben von",
+                "en": "Charged by"
+              }
+            ],
+            "source_label": {
+              "de": "Quelle",
+              "en": "Source"
+            },
+            "rows": [
+              {
+                "label": "Baden-Württemberg",
+                "cells": [
+                  {
+                    "de": "1.100 Euro",
+                    "en": "EUR 1,100"
+                  },
+                  {
+                    "de": "Landesärztekammer",
+                    "en": "State medical chamber"
+                  }
+                ],
+                "source_url": "https://rp.baden-wuerttemberg.de/themen/bildung/ausbildung/seiten/faq-akad-heilberufe/kenntnispruefung-/-gutachten/",
+                "claim": "fee.bw",
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Bayern",
+                "cells": [
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  },
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  }
+                ],
+                "source_url": "https://www.bayernportal.de/dokumente/leistung/921307284561",
+                "claim": null,
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Berlin",
+                "cells": [
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  },
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  }
+                ],
+                "source_url": "https://service.berlin.de/dienstleistung/331391/",
+                "claim": null,
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Brandenburg",
+                "cells": [
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  },
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  }
+                ],
+                "source_url": "https://lavg.brandenburg.de/sixcms/media.php/9/G1-A-10b_%C3%84rzte_Hinweise_Kenntnispr%C3%BCfung.pdf",
+                "claim": null,
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Bremen",
+                "cells": [
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  },
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  }
+                ],
+                "source_url": "https://www.service.bremen.de/dienstleistungen/aerztin-oder-arzt-mit-ausbildung-aus-drittstaaten-berufsqualifikation-anerkennung-187893",
+                "claim": null,
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Hamburg",
+                "cells": [
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  },
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  }
+                ],
+                "source_url": "https://aerztekammer-hamburg.org/kenntnispruefung_weiterbildung/",
+                "claim": null,
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Hessen",
+                "cells": [
+                  {
+                    "de": "1.350,00 Euro",
+                    "en": "EUR 1,350.00"
+                  },
+                  {
+                    "de": "Landesärztekammer",
+                    "en": "State medical chamber"
+                  }
+                ],
+                "source_url": "https://www.laekh.de/fileadmin/user_upload/Aerzte/Rund_ums_Recht/Rechtsquellen/Kostensatzung.pdf",
+                "claim": "fee.he",
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Mecklenburg-Vorpommern",
+                "cells": [
+                  {
+                    "de": "640,00 Euro",
+                    "en": "EUR 640.00"
+                  },
+                  {
+                    "de": "Ärztekammer",
+                    "en": "Medical chamber"
+                  }
+                ],
+                "source_url": "https://www.aek-mv.de/fileadmin/user_upload/aek-mv/aerzte/recht/satzungen_gesetze/Geb%C3%BChrenverzeichnis_ab_01.04.2026.pdf",
+                "claim": "fee.mv",
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Niedersachsen",
+                "cells": [
+                  {
+                    "de": "980,00 Euro",
+                    "en": "EUR 980.00"
+                  },
+                  {
+                    "de": "Zweckverband NiZzA",
+                    "en": "NiZzA joint authority"
+                  }
+                ],
+                "source_url": "https://nizza.niedersachsen.de/startseite/aktuelles/",
+                "claim": "fee.ni",
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Nordrhein-Westfalen",
+                "cells": [
+                  {
+                    "de": "1.125,00 Euro",
+                    "en": "EUR 1,125.00"
+                  },
+                  {
+                    "de": "Ärztekammer Westfalen-Lippe",
+                    "en": "Westfalen-Lippe medical chamber"
+                  }
+                ],
+                "source_url": "https://www.aekwl.de/fuer-aerzte/weitere-themen/kenntnispruefung/",
+                "claim": "fee.nw",
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Rheinland-Pfalz",
+                "cells": [
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  },
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  }
+                ],
+                "source_url": null,
+                "claim": null,
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Saarland",
+                "cells": [
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  },
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  }
+                ],
+                "source_url": null,
+                "claim": null,
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Sachsen",
+                "cells": [
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  },
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  }
+                ],
+                "source_url": "https://www.lds.sachsen.de/ref/?ID=10904&art_param=485",
+                "claim": null,
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Sachsen-Anhalt",
+                "cells": [
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  },
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  }
+                ],
+                "source_url": "https://las.sachsen-anhalt.de/themen/landespruefungsamt-fuer-gesundheitsberufe/akademische-gesundheitsberufe/studium-im-ausland-berufserlaubnisse-und-approbationen",
+                "claim": null,
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Schleswig-Holstein",
+                "cells": [
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  },
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  }
+                ],
+                "source_url": "https://www.schleswig-holstein.de/DE/landesregierung/ministerien-behoerden/SHIBB/Behoerde/05_Gesundheitsberufe/aGesundheitsberufe/Akad.Gesundheitsberufe/Arzt/FAQ/ArztFAQ",
+                "claim": null,
+                "read_on": "2026-12-19"
+              },
+              {
+                "label": "Thüringen",
+                "cells": [
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  },
+                  {
+                    "de": "nicht gelesen",
+                    "en": "not read"
+                  }
+                ],
+                "source_url": null,
+                "claim": null,
+                "read_on": "2026-12-19"
+              }
+            ]
+          },
+          "claims": [
+            "fee.bw",
+            "fee.ni",
+            "fee.nw",
+            "fee.mv",
+            "fee.he"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Wie diese Tabelle entsteht",
+            "en": "How this table is made"
+          },
+          "paragraphs": [
+            {
+              "de": "Ein Betrag steht nur dort, wo wir ihn am angegebenen Tag auf einer Quelle der zuständigen Stelle gelesen haben, die ihn als geltend ausweist. Sonst steht \"nicht gelesen\", ohne Schätzung und ohne älteren Betrag.",
+              "en": "An amount is shown only where we read it on the stated day on a source of the responsible authority that presents it as current. Otherwise the row says \"not read\", with no estimate and no older amount."
+            },
+            {
+              "de": "In einigen Ländern ist die Quelle eine Gebührensatzung oder ein Gebührenverzeichnis der Kammer, das vor der Reform des Verfahrens beschlossen wurde und weiterhin auf der Seite der Kammer steht. Prüfen Sie dort, ob es noch gilt.",
+              "en": "In some states the source is a fee schedule of the medical chamber that was adopted before the reform of the procedure and is still on the chamber's page. Check there whether it still applies."
+            }
+          ],
+          "claims": [
+            "page.method"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": {
+            "de": "Gibt es einen bundesweiten Betrag?",
+            "en": "Is there one amount for all of Germany?"
+          },
+          "a": {
+            "de": "In den Quellen, die wir gelesen haben, nicht: Die Beträge unterscheiden sich von Land zu Land, wie die Tabelle zeigt.",
+            "en": "Not in the sources we read: the amounts differ from state to state, as the table shows."
+          },
+          "claims": [
+            "fee.bw",
+            "fee.ni",
+            "fee.nw",
+            "fee.mv",
+            "fee.he"
+          ]
+        },
+        {
+          "q": {
+            "de": "Warum steht bei manchen Ländern \"nicht gelesen\"?",
+            "en": "Why does the table say \"not read\" for some states?"
+          },
+          "a": {
+            "de": "Dort haben wir am Lesetag keine Quelle der zuständigen Stelle gelesen, die einen geltenden Betrag nennt: Die Seite nennt keinen Betrag, stammt von einem älteren Stand oder war für uns nicht abrufbar. Wir schätzen keinen Betrag.",
+            "en": "For those states we read no source of the responsible authority on the read day that names a current amount: the page prints no amount, dates from an older version, or could not be opened by us. We do not estimate an amount."
+          },
+          "claims": [
+            "page.method"
+          ]
+        },
+        {
+          "q": {
+            "de": "Wer erhebt die Gebühr?",
+            "en": "Who charges the fee?"
+          },
+          "a": {
+            "de": "Je nach Land eine Behörde oder die Landesärztekammer. Die Spalte \"Erhoben von\" nennt die Stelle, die in der Quelle steht.",
+            "en": "Depending on the state, an authority or the state medical chamber. The column \"Charged by\" names the body that the source names."
+          },
+          "claims": [
+            "fee.bw",
+            "fee.ni",
+            "fee.nw",
+            "fee.mv",
+            "fee.he"
+          ]
+        },
+        {
+          "q": {
+            "de": "Kommen weitere Kosten dazu?",
+            "en": "Are there further costs?"
+          },
+          "a": {
+            "de": "Möglich. Die Quelle für Bayern nennt neben der Gebühr für die Approbation gegebenenfalls Auslagen für ein Gutachten oder für eine Kenntnisprüfung. Was in Ihrem Fall anfällt, sagt die zuständige Stelle.",
+            "en": "Possibly. The source for Bavaria names, besides the licence fee, possible expenses for an expert opinion or for a Kenntnisprüfung. What applies to your case is told by the responsible authority."
+          },
+          "claims": [
+            "fee.extra"
+          ]
+        }
+      ],
+      "related": [
+        "kenntnispruefung-arzt-ablauf-dauer",
+        "kenntnispruefung-vorbereitung-kurs-oder-selbststudium"
+      ],
+      "claims": [
+        {
+          "id": "fee.bw",
+          "source_id": "fee-bw",
+          "status": "official",
+          "quote": "Die Kosten für die Prüfung betragen derzeit 1.100 Euro und werden von der Landesärztekammer Baden-Württemberg erhoben."
+        },
+        {
+          "id": "fee.ni",
+          "source_id": "fee-ni",
+          "status": "official",
+          "quote": "Kosten Kenntnisprüfung ab 01.01.2026 : 980,00 €"
+        },
+        {
+          "id": "fee.nw",
+          "source_id": "fee-nw",
+          "status": "official",
+          "quote": "die Prüfungsgebühr in Höhe von 1.125,00 Euro zu überweisen"
+        },
+        {
+          "id": "fee.mv",
+          "source_id": "fee-mv",
+          "status": "official",
+          "quote": "Kenntnisprüfung/Eignungsprüfung gemäß Bundesärzteordnung in Verbin- 640,00"
+        },
+        {
+          "id": "fee.he",
+          "source_id": "fee-he",
+          "status": "official",
+          "quote": "Wiederholungsprüfung (Kenntnisstandprüfung) jeweils 1.350,00"
+        },
+        {
+          "id": "fee.extra",
+          "source_id": "fee-by",
+          "status": "official",
+          "quote": "Hinzu kommen ggf. Auslagen für ein Gutachten zur Feststellung der Gleichwertigkeit des Ausbildungsstands oder für eine Kenntnisprüfung."
+        },
+        {
+          "id": "page.method",
+          "source_id": "product",
+          "status": "product",
+          "quote": "Regel dieser Seite: ein Betrag steht nur, wenn er am Lesetag auf einer Quelle der zuständigen Stelle gelesen wurde, die ihn als geltend ausweist; sonst steht \"nicht gelesen\"."
+        }
+      ],
+      "checked_on": "2026-12-19"
     }
   ]
 }
