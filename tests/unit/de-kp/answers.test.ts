@@ -174,7 +174,7 @@ describe("Germany fees table (a-dekp-page4-1219)", () => {
         expect(src.read_on, r.label).toBe(r.read_on);
         expect(r.source_url, r.label).toBe(src.url);
         const figure = r.cells[0].de.match(/[\d.]+(,\d{2})?/)![0];
-        expect(c.quote, r.label).toContain(figure.replace(/^1\.(\d{3})$/, "1.$1"));
+        expect(c.quote, r.label).toContain(figure);
         expect(r.cells[0].de).toMatch(/Euro$/);
         expect(r.cells[0].en).toMatch(/^EUR /);
       } else {
@@ -192,6 +192,17 @@ describe("Germany fees table (a-dekp-page4-1219)", () => {
     expect(page.answer.de).toContain("übrigen elf");
     expect(page.answer.en).toContain("five states");
     expect(page.answer.en).toContain("other eleven");
+  });
+
+  it("the landing block and the guide list page 4 from the registry, and page 4 links the landing, the guide, page 2 and the free case", () => {
+    const guide = DE_KP_ANSWER_PAGES.find((p) => p.article)!;
+    const listed = (p: DeKpAnswerPage) => new Set([...p.related, ...DE_KP_ANSWER_PAGES.filter((o) => o.id !== p.id && !p.related.includes(o.slug)).map((o) => o.slug)]);
+    expect(listed(guide).has(page.slug)).toBe(true);
+    expect(read("src/app/kenntnispruefung-deutschland/page.tsx")).toContain("DE_KP_ANSWER_PAGES.map");
+    expect(page.related).toEqual(expect.arrayContaining(["kenntnispruefung-arzt-ablauf-dauer", guide.slug]));
+    const view = read("src/components/de-kp/DeKpAnswerView.tsx");
+    expect(view).toContain("FREE_CASES");
+    expect(view).toContain("ui.landingLink");
   });
 
   it("names no MedPrüf price and links only Germany pages", () => {
