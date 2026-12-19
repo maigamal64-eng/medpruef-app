@@ -2,7 +2,7 @@
 // src/lib/answer-pages/schema.ts, built from the entries the page shows in the rendered language.
 import { DE_KP_ANSWER_UI } from "./copy";
 import { DE_KP_ANSWER_DATA } from "./registry";
-import type { DeKpAnswerLang, DeKpAnswerPage } from "./types";
+import type { DeKpAnswerLang, DeKpAnswerPage, DeKpAnswerTable } from "./types";
 
 /**
  * JSON for a <script type="application/ld+json">: `<` escaped so text can never close the tag.
@@ -52,5 +52,16 @@ export function deKpArticleSchema(page: DeKpAnswerPage, lang: DeKpAnswerLang, ur
     author: ORG,
     publisher: ORG,
     citation,
+  };
+}
+
+/** Table markup for a section table: the caption and header texts in the rendered language (schema.org Table). */
+export function deKpTableSchema(table: DeKpAnswerTable, lang: DeKpAnswerLang, url: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Table",
+    "@id": `${url}#table`,
+    about: table.caption[lang],
+    inLanguage: DE_KP_ANSWER_UI[lang].inLanguage,
   };
 }

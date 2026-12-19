@@ -30,10 +30,37 @@ export interface DeKpAnswerLink {
   label: Bilingual;
 }
 
+/**
+ * One row of a table block (a-dekp-page4-1219). `value` is a printed figure or the "not read" line;
+ * a euro amount is allowed only here (the PRICE guard in answers.test.ts reads table rows apart).
+ * `cells` are the visible texts in column order; `claim` names the claim that carries the quote.
+ */
+export interface DeKpAnswerTableRow {
+  /** First cell, the row header (for the fee table: the Land). */
+  label: string;
+  cells: Bilingual[];
+  /** Link to the authority's own page for the row, or null when there is none. */
+  source_url: string | null;
+  /** Claim id carrying source id, printed quote and status for a row that was read; null for a row not read. */
+  claim: string | null;
+  /** ISO date the row was read. */
+  read_on: string;
+}
+
+export interface DeKpAnswerTable {
+  caption: Bilingual;
+  /** Column headers: the row header column first, then one per cell. */
+  headers: Bilingual[];
+  /** Label of the source link column. */
+  source_label: Bilingual;
+  rows: DeKpAnswerTableRow[];
+}
+
 export interface DeKpAnswerSection {
   heading: Bilingual;
   paragraphs: Bilingual[];
   steps?: Bilingual[];
+  table?: DeKpAnswerTable;
   links?: DeKpAnswerLink[];
   claims: string[];
 }

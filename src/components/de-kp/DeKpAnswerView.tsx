@@ -3,8 +3,8 @@ import AnswerShell from "@/components/answer-pages/AnswerShell";
 import { formatAnswerDate } from "@/lib/de-kp/answers/date";
 import { DE_KP_ANSWER_UI } from "@/lib/de-kp/answers/copy";
 import { DE_KP_ANSWER_DATA, DE_KP_ANSWER_PAGES, deKpAnswerPath, deKpLinkWithUtm, findDeKpAnswerPage } from "@/lib/de-kp/answers/registry";
-import { deKpArticleSchema, deKpFaqEntries, deKpFaqSchema, jsonLdText } from "@/lib/de-kp/answers/schema";
-import type { DeKpAnswerLang, DeKpAnswerPage } from "@/lib/de-kp/answers/types";
+import { deKpArticleSchema, deKpFaqEntries, deKpFaqSchema, deKpTableSchema, jsonLdText } from "@/lib/de-kp/answers/schema";
+import type { DeKpAnswerLang, DeKpAnswerPage, DeKpAnswerTable } from "@/lib/de-kp/answers/types";
 
 const BASE = "https://medpruf.com";
 const UTM = "de_kp_answers";
@@ -19,6 +19,39 @@ function SectionLink({ href, label, lang }: { href: string; label: string; lang:
     return <Link href={deKpLinkWithUtm(path, lang, UTM)}>{label}</Link>;
   }
   return <a href={href} target="_blank" rel="noreferrer">{label}</a>;
+}
+
+/**
+ * Table block (a-dekp-page4-1219): a real table with caption and header cells. From the sm breakpoint
+ * up it is a normal table; below it each row stacks as a card with the header text in front of every
+ * cell, so nothing scrolls sideways at 375 px. Light and dark through the --mp tokens.
+ */
+function AnswerTableView({ table, lang }: { table: DeKpAnswerTable; lang: DeKpAnswerLang }) {
+  const ui = DE_KP_ANSWER_UI[lang];
+  const th = "px-3 py-2 text-left text-xs font-semibold text-[var(--mp-fg-muted)]";
+  return <div className="not-prose my-3" data-answer-table>
+    <table className="block w-full border-collapse text-sm sm:table">
+      <caption className="mb-2 block text-left text-sm text-[var(--mp-fg-muted)] sm:table-caption">{table.caption[lang]}</caption>
+      <thead className="sr-only sm:not-sr-only sm:table-header-group">
+        <tr className="border-b border-[var(--mp-border)]">
+          {table.headers.map((h, i) => <th key={i} scope="col" className={th}>{h[lang]}</th>)}
+          <th scope="col" className={th}>{table.source_label[lang]}</th>
+        </tr>
+      </thead>
+      <tbody className="block sm:table-row-group">
+        {table.rows.map((row) => <tr key={row.label} data-answer-table-row className="mb-3 block rounded-xl border border-[var(--mp-border)] bg-[var(--mp-surface-raised)] p-3 sm:mb-0 sm:table-row sm:rounded-none sm:border-0 sm:border-b sm:bg-transparent sm:p-0">
+          <th scope="row" className="block px-0 pb-1 text-left text-sm font-semibold text-[var(--mp-fg)] sm:table-cell sm:px-3 sm:py-2 sm:font-medium">{row.label}</th>
+          {row.cells.map((cell, i) => <td key={i} className="block px-0 py-0.5 text-[var(--mp-fg)] sm:table-cell sm:px-3 sm:py-2 sm:align-top">
+            <span className="mr-1 text-xs text-[var(--mp-fg-muted)] sm:hidden">{table.headers[i + 1][lang]}:</span>{cell[lang]}
+          </td>)}
+          <td className="block px-0 py-0.5 text-[var(--mp-fg-muted)] sm:table-cell sm:px-3 sm:py-2 sm:align-top">
+            <span className="mr-1 text-xs sm:hidden">{table.source_label[lang]}:</span>
+            {row.source_url ? <a href={row.source_url} target="_blank" rel="noreferrer">{ui.read} {formatAnswerDate(row.read_on, lang)}</a> : <>{ui.read} {formatAnswerDate(row.read_on, lang)}</>}
+          </td>
+        </tr>)}
+      </tbody>
+    </table>
+  </div>;
 }
 
 /**
@@ -57,6 +90,10 @@ export default function DeKpAnswerView({ page, lang }: { page: DeKpAnswerPage; l
           <h2>{section.heading[lang]}</h2>
           {section.claims.some((id) => notConfirmed.has(id)) && <p className="not-prose mb-2 inline-block rounded-full border border-[var(--mp-border)] px-2 py-0.5 text-xs text-[var(--mp-fg-muted)]">{ui.notConfirmed}</p>}
           {section.paragraphs.map((p, j) => <p key={j}>{p[lang]}</p>)}
+          {section.table && <>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(deKpTableSchema(section.table, lang, url)) }} />
+            <AnswerTableView table={section.table} lang={lang} />
+          </>}
           {section.steps && <ol className="mb-3 list-decimal pl-5">{section.steps.map((s, j) => <li key={j}>{s[lang]}</li>)}</ol>}
           {section.links && <ul>{section.links.map((l) => <li key={l.href}><SectionLink href={l.href} label={l.label[lang]} lang={lang} /></li>)}</ul>}
         </section>)}
