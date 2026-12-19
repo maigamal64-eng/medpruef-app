@@ -1622,8 +1622,8 @@
               "en": "An amount is shown only where we read it on the stated day on a source of the responsible authority that presents it as current. Otherwise the row says \"not read\", with no estimate and no older amount."
             },
             {
-              "de": "In Hessen, Mecklenburg-Vorpommern, Niedersachsen und Nordrhein-Westfalen ist die Quelle ein Gebührenblatt, das vor der Reform des Verfahrens beschlossen wurde. Es war am Lesetag das Blatt der Stelle. Prüfen Sie dort, ob es noch gilt.",
-              "en": "In Hessen, Mecklenburg-Vorpommern, Niedersachsen and Nordrhein-Westfalen the source is a fee sheet that was adopted before the reform of the procedure. It was the sheet of the body on the read day. Check there whether it still applies."
+              "de": "Manche Blätter sind ältere Satzungen oder Gebührenverzeichnisse. Prüfen Sie bei der zuständigen Stelle, ob der Betrag noch gilt.",
+              "en": "Some sheets are older fee schedules. Check with the responsible authority whether the amount still applies."
             }
           ],
           "claims": [
@@ -1685,8 +1685,8 @@
             "en": "Are there further costs?"
           },
           "a": {
-            "de": "Möglich. Die Quelle für Bayern nennt neben der Gebühr für die Approbation gegebenenfalls Auslagen für ein Gutachten oder für eine Kenntnisprüfung. Was in Ihrem Fall anfällt, sagt die zuständige Stelle.",
-            "en": "Possibly. The source for Bavaria names, besides the licence fee, possible expenses for an expert opinion or for a Kenntnisprüfung. What applies to your case is told by the responsible authority."
+            "de": "Möglich. Die Quelle für Bayern nennt für die Approbation eine eigene Gebühr und gegebenenfalls Auslagen für ein Gutachten oder für eine Kenntnisprüfung. Was in Ihrem Fall anfällt, sagt die zuständige Stelle.",
+            "en": "Possibly. The source for Bavaria names a separate fee for the licence and possible expenses for an expert opinion or for a Kenntnisprüfung. What applies to your case is told by the responsible authority."
           },
           "claims": [
             "fee.extra"
@@ -1732,7 +1732,7 @@
           "id": "fee.extra",
           "source_id": "fee-by",
           "status": "official",
-          "quote": "Hinzu kommen ggf. Auslagen für ein Gutachten zur Feststellung der Gleichwertigkeit des Ausbildungsstands oder für eine Kenntnisprüfung."
+          "quote": "sind für die Approbation 400 bis 500 EUR zu bezahlen. Hinzu kommen ggf. Auslagen für ein Gutachten zur Feststellung der Gleichwertigkeit des Ausbildungsstands oder für eine Kenntnisprüfung."
         },
         {
           "id": "page.method",
