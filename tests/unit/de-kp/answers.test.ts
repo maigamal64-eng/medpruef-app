@@ -10,9 +10,14 @@ import type { Bilingual, DeKpAnswerPage } from "@/lib/de-kp/answers/types";
 const ROOT = path.resolve(__dirname, "../../..");
 const read = (r: string) => readFileSync(path.join(ROOT, r), "utf8");
 
-/** Every learner-visible string of a page, in both languages, with its path. */
-function strings(page: DeKpAnswerPage): { path: string; lang: "de" | "en"; text: string }[] {
-  const out: { path: string; lang: "de" | "en"; text: string }[] = [];
+/** The one page whose table rows may carry a euro amount (page 4, fees by Land). */
+const FEES_PAGE_ID = "dekp-fees";
+
+type Str = { path: string; lang: "de" | "en"; text: string; table?: boolean };
+
+/** Every learner-visible string of a page, in both languages, with its path. Table strings carry `table: true`. */
+function strings(page: DeKpAnswerPage): Str[] {
+  const out: Str[] = [];
   const add = (p: string, b: Bilingual) => { out.push({ path: p, lang: "de", text: b.de }, { path: p, lang: "en", text: b.en }); };
   add("title", page.title); if (page.seo_title) add("seo_title", page.seo_title); add("description", page.description); add("answer", page.answer);
   page.sections.forEach((s, i) => {
@@ -20,6 +25,16 @@ function strings(page: DeKpAnswerPage): { path: string; lang: "de" | "en"; text:
     s.paragraphs.forEach((p, j) => add(`sections[${i}].p[${j}]`, p));
     s.steps?.forEach((p, j) => add(`sections[${i}].steps[${j}]`, p));
     s.links?.forEach((l, j) => add(`sections[${i}].links[${j}]`, l.label));
+    if (s.table) {
+      const t = s.table;
+      const addTable = (p: string, b: Bilingual) => { out.push({ path: p, lang: "de", text: b.de, table: true }, { path: p, lang: "en", text: b.en, table: true }); };
+      addTable(`sections[${i}].table.caption`, t.caption); addTable(`sections[${i}].table.source_label`, t.source_label);
+      t.headers.forEach((h, j) => addTable(`sections[${i}].table.headers[${j}]`, h));
+      t.rows.forEach((r, j) => {
+        out.push({ path: `sections[${i}].table.rows[${j}].label`, lang: "de", text: r.label, table: true }, { path: `sections[${i}].table.rows[${j}].label`, lang: "en", text: r.label, table: true });
+        r.cells.forEach((c, k) => addTable(`sections[${i}].table.rows[${j}].cells[${k}]`, c));
+      });
+    }
   });
   page.faq.forEach((f, i) => { add(`faq[${i}].q`, f.q); add(`faq[${i}].a`, f.a); });
   return out;
@@ -32,9 +47,28 @@ const INFORMAL_DE = /\b(du|dich|dir|dein|deine|deinen|deinem|deiner|euch|euer)\b
 const INTERNAL = /\bLektor\b|\bVisite\b|\bSoT\b|\blane [AB]\b|\bKassa\b|\bpick-|\bMUX-|\bdecisions\.json\b/i;
 const PROMISE = /garantiert|garantie|guarantee|Bestehensquote|pass rate|Erfolgsquote|success rate|bestehen Sie sicher|sure to pass|so bestehen Sie|how to pass/i;
 const NEVER_SAY = [/\bofficial\b/i, /\boffiziell/i, /\breal\b/i, /\brecalled\b/i, /altfrag/i, /altfall/i, /matches the exam/i, /exactly like the exam/i, /unlimited/i, /\bgratis\b/i, /\bechte[rsnm]?\b/i, /\bAI\b|\bKI\b|künstliche Intelligenz|\bbot\b/i];
+/** Strings that break the PRICE rule: an amount anywhere except the table strings of the fees page. */
+function priceHits(page: DeKpAnswerPage): string[] {
+  return strings(page).filter((x) => PRICE.test(x.text) && !(x.table && page.id === FEES_PAGE_ID)).map((x) => `${page.id} ${x.path}.${x.lang}: ${x.text}`);
+}
 const AUSTRIA = /Wien|Vienna|Österreich|Austria|Innsbruck|\bSIP\b|Stichprobentest|\bKMP\b|MedUni|ÖÄK|Nostrifi|Rezeptierkunde|de-AT/i;
 
 describe("Germany answer data (a-dekp-answers-1214)", () => {
+  it("PRICE guard: no amount on any page except in the table rows of the fees page; one anywhere else fails", () => {
+    for (const p of DE_KP_ANSWER_PAGES) expect(priceHits(p), p.id).toEqual([]);
+    const fees = findDeKpAnswerPage("kenntnispruefung-kosten-gebuehren-bundesland");
+    expect(fees, "page 4").not.toBeNull();
+    const other = DE_KP_ANSWER_PAGES.find((p) => p.id !== FEES_PAGE_ID)!;
+    const inParagraph = (p: DeKpAnswerPage): DeKpAnswerPage => ({ ...p, sections: [{ ...p.sections[0], paragraphs: [{ de: "Die Prüfung kostet 640,00 Euro.", en: "The exam costs EUR 640." }] }, ...p.sections.slice(1)] });
+    expect(priceHits(inParagraph(other)).length).toBeGreaterThan(0);
+    expect(priceHits(inParagraph(fees!)).length).toBeGreaterThan(0);
+    const withTable = (p: DeKpAnswerPage): DeKpAnswerPage => ({
+      ...p, sections: [{ ...p.sections[0], table: { caption: { de: "c", en: "c" }, headers: [{ de: "h", en: "h" }, { de: "h", en: "h" }], source_label: { de: "q", en: "q" }, rows: [{ label: "X", cells: [{ de: "640,00 Euro", en: "EUR 640.00" }], source_url: null, claim: null, read_on: "2026-12-19" }] } }, ...p.sections.slice(1)],
+    });
+    expect(priceHits(withTable(other)).length, "a table on another page").toBeGreaterThan(0);
+    expect(priceHits(withTable({ ...fees!, id: FEES_PAGE_ID })), "a table on the fees page").toEqual([]);
+  });
+
   it("every slug is unique and the sitemap literals equal the data files", () => {
     expect(new Set(DE_KP_ANSWER_PAGES.map((p) => p.slug)).size).toBe(DE_KP_ANSWER_PAGES.length);
     for (const p of DE_KP_ANSWER_PAGES) expect(p.slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)+$/);
@@ -84,7 +118,6 @@ describe("Germany answer data (a-dekp-answers-1214)", () => {
       expect(text, where).not.toMatch(/[–—]/);
       expect(text, where).not.toMatch(MONTHS);
       expect(text, where).not.toMatch(DATE_LIKE);
-      expect(text, where).not.toMatch(PRICE);
       expect(text, where).not.toMatch(INTERNAL);
       expect(text, where).not.toMatch(PROMISE);
       expect(text, where).not.toMatch(AUSTRIA);
@@ -118,6 +151,52 @@ describe("Germany answer data (a-dekp-answers-1214)", () => {
         if (lang === "de") expect(text).not.toMatch(INFORMAL_DE);
       }
     }
+  });
+});
+
+describe("Germany fees table (a-dekp-page4-1219)", () => {
+  const LAENDER = ["Baden-Württemberg", "Bayern", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hessen", "Mecklenburg-Vorpommern", "Niedersachsen", "Nordrhein-Westfalen", "Rheinland-Pfalz", "Saarland", "Sachsen", "Sachsen-Anhalt", "Schleswig-Holstein", "Thüringen"];
+  const page = DE_KP_ANSWER_PAGES.find((p) => p.id === FEES_PAGE_ID)!;
+  const table = page.sections.find((s) => s.table)!.table!;
+
+  it("has one row per Land, all 16, each with a read date; a row with a figure has an official claim carrying that figure", () => {
+    expect(table.rows.map((r) => r.label)).toEqual(LAENDER);
+    expect(table.headers.length).toBe(table.rows[0].cells.length + 1);
+    for (const r of table.rows) {
+      expect(r.cells.length, r.label).toBe(table.headers.length - 1);
+      expect(r.read_on, r.label).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (r.source_url) expect(r.source_url, r.label).toMatch(/^https:\/\//);
+      if (r.claim) {
+        const c = page.claims.find((x) => x.id === r.claim)!;
+        expect(c, r.label).toBeDefined();
+        expect(c.status).toBe("official");
+        const src = DE_KP_ANSWER_DATA.sources[c.source_id];
+        expect(src.read_on, r.label).toBe(r.read_on);
+        expect(r.source_url, r.label).toBe(src.url);
+        const figure = r.cells[0].de.match(/[\d.]+(,\d{2})?/)![0];
+        expect(c.quote, r.label).toContain(figure.replace(/^1\.(\d{3})$/, "1.$1"));
+        expect(r.cells[0].de).toMatch(/Euro$/);
+        expect(r.cells[0].en).toMatch(/^EUR /);
+      } else {
+        expect(r.cells[0], r.label).toEqual({ de: "nicht gelesen", en: "not read" });
+        expect(r.cells[1], r.label).toEqual({ de: "nicht gelesen", en: "not read" });
+        for (const l of ["de", "en"] as const) expect(r.cells[0][l]).not.toMatch(/\d/);
+      }
+    }
+  });
+
+  it("the answer states the real count of rows with a figure", () => {
+    const withFigure = table.rows.filter((r) => r.claim).length;
+    expect(withFigure).toBe(5);
+    expect(page.answer.de).toContain("fünf Bundesländer");
+    expect(page.answer.de).toContain("übrigen elf");
+    expect(page.answer.en).toContain("five states");
+    expect(page.answer.en).toContain("other eleven");
+  });
+
+  it("names no MedPrüf price and links only Germany pages", () => {
+    expect(page.related.every((s) => !!findDeKpAnswerPage(s))).toBe(true);
+    expect(JSON.stringify(page.sections.flatMap((s) => s.links ?? []))).not.toMatch(/\/(wien|plaene|pricing)/);
   });
 });
 
