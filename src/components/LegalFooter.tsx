@@ -46,6 +46,27 @@ export const LEGAL_LINKS: readonly LegalLink[] = [
   { href: `mailto:${CONTACT.email}`, label: { de: "Kontakt", en: "Contact" } },
 ];
 
+const DE_KP_ROOT = "/kenntnispruefung-deutschland";
+
+/** The Germany surface: the landing and everything under it. */
+export function isGermanyPath(pathname: string | null | undefined): boolean {
+  return !!pathname && (pathname === DE_KP_ROOT || pathname.startsWith(`${DE_KP_ROOT}/`));
+}
+
+/**
+ * Footer links for a route. The Germany routes keep only the legal links: the Austrian orientation
+ * links (Wien-Route, Graz und Innsbruck, Prüfungskalender) stay on every other page exactly as before.
+ */
+export function footerLinks(pathname: string | null | undefined, L: "de" | "en"): LegalLink[] {
+  if (isGermanyPath(pathname)) return [...LEGAL_LINKS];
+  return [
+    ...LEGAL_LINKS.slice(0, 3),
+    { href: "/wien-route", label: { de: "Prüfungsweg Wien", en: "Vienna exam pathway" } },
+    ...orientationLinks(["/materials"]).map((l) => ({ ...l, href: withLang(l.href, L) })),
+    LEGAL_LINKS[3],
+  ];
+}
+
 export default function LegalFooter() {
   const pathname = usePathname();
   const lang = useLang();
@@ -59,12 +80,7 @@ export default function LegalFooter() {
 
   const L = legalLang(lang);
 
-  const links: LegalLink[] = [
-    ...LEGAL_LINKS.slice(0, 3),
-    { href: "/wien-route", label: { de: "Prüfungsweg Wien", en: "Vienna exam pathway" } },
-    ...orientationLinks(["/materials"]).map((l) => ({ ...l, href: withLang(l.href, L) })),
-    LEGAL_LINKS[3],
-  ];
+  const links = footerLinks(pathname, L);
 
   return (
     <footer
