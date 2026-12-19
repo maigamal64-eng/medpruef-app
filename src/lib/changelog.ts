@@ -23,6 +23,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-dekp-page4-1219: track-A re-checks this date at push (planned ship Mon 21 Dec).
+    date: "2026-12-21",
+    tag: "improvement",
+    title: { de: "Kenntnisprüfung Deutschland: Gebühren nach Bundesland", en: "Kenntnisprüfung Germany: fees by state" },
+    description: {
+      de: "Eine neue Antwortseite zeigt in einer Tabelle je Bundesland die Gebühr der Kenntnisprüfung mit Quelle und Lesedatum. Wo wir keinen aktuellen Betrag einer zuständigen Stelle gelesen haben, steht \"nicht gelesen\". Auf den Seiten zur Kenntnisprüfung in Deutschland zeigt die Fußzeile nur noch die rechtlichen Links.",
+      en: "A new answer page shows the Kenntnisprüfung fee for each state in a table, with source and read date. Where we did not read a current amount from the responsible authority, the row says \"not read\". On the Kenntnisprüfung Germany pages the footer now shows only the legal links.",
+    },
+  },
+  {
     // a-open-card-resume: track-A re-checks the date at push.
     date: "2026-12-23",
     tag: "fix",
