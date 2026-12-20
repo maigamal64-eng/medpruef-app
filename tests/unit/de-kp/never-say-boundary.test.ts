@@ -90,9 +90,11 @@ describe("KP-DE never-say boundary", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("(b) the only Austrian-side mention of the route is the sign-in return allowlist, the sitemap, the flag-gated agent-file lines and the root JSON-LD exclusion", () => {
+  it("(b) the only Austrian-side mention of the route is the sign-in return allowlist, the sitemap, the footer's route check, the flag-gated agent-file lines and the root JSON-LD exclusion", () => {
     const hits = files.filter(({ p, r }) => !inGermany(r) && /kenntnispruefung-deutschland/.test(read(p))).map((f) => f.r).sort();
-    expect(hits).toEqual(["src/app/sitemap.ts", "src/lib/agent-docs/germany.ts", "src/lib/auth-entry.ts", "src/lib/root-jsonld.ts"]);
+    // LegalFooter names the root only to drop the Austrian orientation links on Germany pages
+    // (a-dekp-page4-1219): it enforces the boundary, it renders no link to the Germany track.
+    expect(hits).toEqual(["src/app/sitemap.ts", "src/components/LegalFooter.tsx", "src/lib/agent-docs/germany.ts", "src/lib/auth-entry.ts", "src/lib/root-jsonld.ts"]);
   });
 
   it("(c) the Germany copy has no general never-say word and no dash character", () => {

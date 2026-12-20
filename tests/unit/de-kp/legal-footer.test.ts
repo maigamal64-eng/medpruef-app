@@ -28,8 +28,10 @@ describe("global footer on the Germany routes (a-dekp-page4-1219)", () => {
     expect(isGermanyPath(p)).toBe(false);
     const hrefs = footerLinks(p, "de").map((l) => l.href);
     expect(hrefs.slice(0, 4)).toEqual(["/impressum", "/privacy", "/terms", "/wien-route"]);
-    expect(hrefs).toContain("/pruefungskalender");
-    expect(hrefs).toContain("/graz-innsbruck");
+    // Guidance links carry the reader's language (withLang), as before: compare the base path.
+    const bases = hrefs.map((h) => h.split("?")[0]);
+    expect(bases).toContain("/pruefungskalender");
+    expect(bases).toContain("/graz-innsbruck");
     expect(hrefs.at(-1)).toBe(LEGAL_LINKS[3].href);
     expect(footerLinks(p, "en").map((l) => l.label.en)).toContain("Vienna exam pathway");
   });
