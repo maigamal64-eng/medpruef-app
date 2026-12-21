@@ -23,8 +23,8 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    // a-dekp-page4-1219: track-A re-checks this date at push (planned ship Mon 21 Dec).
-    date: "2026-12-21",
+    // a-dekp-page4-1219: track-A re-checks this date at push (planned ship Wed 23 Dec, 18:00 push).
+    date: "2026-12-23",
     tag: "improvement",
     title: { de: "Kenntnisprüfung Deutschland: Gebühren nach Bundesland", en: "Kenntnisprüfung Germany: fees by state" },
     description: {
@@ -46,8 +46,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    // a-trial-read-limit-1217: track-A re-checks the date at push.
-    date: "2026-12-18",
+    // a-trial-read-limit-1217: track-A re-checks the date at push (planned push Tue 22 Dec).
+    date: "2026-12-22",
     tag: "admin",
     title: {
       de: "Fragen-Abruf begrenzt, geklonte Notizen behalten die Frage",
@@ -59,8 +59,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    // a-notes-free-gate-1217: free-tier gate on public team notes; track-A re-checks the date at push.
-    date: "2026-12-18",
+    // a-notes-free-gate-1217: free-tier gate on public team notes; track-A re-checks the date at push (planned push Tue 22 Dec).
+    date: "2026-12-22",
     tag: "admin",
     title: {
       de: "Öffentliche Team-Notizen: Free-Grenze auch in Explore",
