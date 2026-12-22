@@ -439,9 +439,9 @@ function searchFacts(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult
 
 // ─── get_question ───────────────────────────────────────────────────────
 
-/** a-explain-button-1214 R4: the pre-answer "Frage erklären" turn (SPEC section 3, text verbatim). */
+/** a-explain-button-1214 R4: the pre-answer "Frage erklären" turn. Same kind of gloss for each option and no added rule: a-explain-hint-fix-1222. */
 export const QUESTION_ONLY_INSTRUCTION =
-  "Explain what the stem asks and what the medical terms in the stem and in every option mean, every option with the same depth, in the order given. Never say or imply which option is right or wrong, never rule an option out or rank options, and do not use your own knowledge to point at an answer. Do not call find_questions in this turn. If the learner asks for the answer, say in one sentence that the app shows the answer and the full explanation after they choose an option.";
+  "Explain what the stem asks and what the medical terms in the stem and in every option mean, every option with the same depth, in the order given. Give each option the same kind of gloss: a short, neutral word meaning, as a dictionary gives it. If a plain word needs no gloss, gloss no option of that kind. Never add to any option a property, mechanism, cause, typical finding, use, risk, number or comparison that bears on what the stem asks. Apart from the glosses, state only what the stem and the options say: add no rule, premise, condition or advice on how to decide. Never say or imply which option is right or wrong, never rule an option out or rank options, and do not use your own knowledge to point at an answer. Do not call find_questions in this turn. Give no nudge on how to choose, also when the learner asks for the answer; then say only, in one sentence, that the app shows the answer and the full explanation after they choose an option.";
 
 interface ChoiceRow {
   text?: unknown;

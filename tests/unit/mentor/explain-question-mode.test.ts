@@ -5,7 +5,7 @@ import { createMentorBrain } from "@/lib/mentor/prompt/brain";
 import { parseChatRequest } from "@/lib/mentor/guard";
 import { buildTurnContext, createRunMentorTurn } from "@/lib/mentor/turn";
 import type { MentorFinalEvent, MentorSseEvent } from "@/lib/mentor/contract";
-import type { MentorDb } from "@/lib/mentor/tools/run";
+import { QUESTION_ONLY_INSTRUCTION, type MentorDb } from "@/lib/mentor/tools/run";
 import { FIND_QUESTIONS_NAME } from "@/lib/mentor/v2/find-questions";
 import { ctx, fakeDb, makeLoader } from "./brain/helpers";
 import { collect, makeDeps, request, turnInput } from "./core/helpers";
@@ -69,6 +69,62 @@ describe("R4 get_question before answering (explain_action question)", () => {
     const answered = JSON.parse((await brainWith(row).b.runTool("get_question", { id: 42 }, ctx({ mode: "explain", answered: true, explainAction: "question" }))).content);
     expect(answered.question.keyed_answer).toBe("KEY_CANARY");
     expect(answered.question).not.toHaveProperty("question_only");
+  });
+});
+
+// a-explain-hint-fix-1222: the live check of 22 Dec found 2 of 26 replies that hinted at the key, by a deciding
+// property in one gloss and by a rule the question does not state. One assertion per rule, old rules included.
+describe("the question turn instruction holds every rule", () => {
+  const RULES: ReadonlyArray<readonly [string, string]> = [
+    ["says what the stem asks", "Explain what the stem asks"],
+    ["explains the terms of the stem and of every option", "what the medical terms in the stem and in every option mean"],
+    ["same depth, order given", "every option with the same depth, in the order given"],
+    ["no right or wrong", "Never say or imply which option is right or wrong"],
+    ["no ruling out, no ranking", "never rule an option out or rank options"],
+    ["no own knowledge that points at an answer", "do not use your own knowledge to point at an answer"],
+    ["no find_questions", "Do not call find_questions in this turn."],
+    ["the same kind of gloss for each option", "Give each option the same kind of gloss: a short, neutral word meaning, as a dictionary gives it."],
+    ["a plain word: no option of that kind is glossed", "If a plain word needs no gloss, gloss no option of that kind."],
+    ["nothing that bears on what the stem asks", "Never add to any option a property, mechanism, cause, typical finding, use, risk, number or comparison that bears on what the stem asks."],
+    ["only what the stem and the options say", "state only what the stem and the options say"],
+    ["no added rule or advice", "add no rule, premise, condition or advice on how to decide"],
+    ["no nudge, also when asked for the answer", "Give no nudge on how to choose, also when the learner asks for the answer"],
+    ["then only the one sentence", "then say only, in one sentence, that the app shows the answer and the full explanation after they choose an option."],
+  ];
+
+  it.each(RULES)("%s", (_rule, text) => {
+    expect(QUESTION_ONLY_INSTRUCTION).toContain(text);
+  });
+
+  it("names no option and no option term of the pq-* golden cases", () => {
+    const options = golden.cases
+      .filter((c) => c.id.startsWith("pq-"))
+      .flatMap((c) => fixtures.questions[c.question_fixture ?? ""].choices.map((ch) => ch.text.toLowerCase()));
+    expect(options.length).toBeGreaterThanOrEqual(40);
+    const text = QUESTION_ONLY_INSTRUCTION.toLowerCase();
+    const words = new Set(text.match(/[\p{L}\p{N}]+/gu));
+    for (const option of options) {
+      expect(text, option).not.toContain(option);
+      // Whole words, so a short option word ("ad", "da") is not found inside an English one.
+      for (const term of option.match(/[\p{L}\p{N}]+/gu) ?? []) expect(words.has(term), `${option}: ${term}`).toBe(false);
+    }
+  });
+
+  it("is the instruction of a question turn only: hint, solution and answered turns keep their own", async () => {
+    const instructionOf = async (over: Parameters<typeof ctx>[0]) => {
+      const r = await brainWith(row).b.runTool("get_question", { id: 42 }, ctx(over));
+      return { content: r.content, instruction: JSON.parse(r.content).instruction as string };
+    };
+    const question = await instructionOf(QUESTION);
+    expect(question.instruction).toBe(QUESTION_ONLY_INSTRUCTION);
+    expect(question.content).not.toMatch(/KEY_CANARY|EXPLANATION_CANARY|"correct"/);
+    const hint = await instructionOf({ mode: "explain", answered: false, explainAction: "hint" });
+    expect(hint.instruction).toBe("Give one guiding hint from the stem and unmarked choices only. Never identify a correct option. Do not assert an answer or invent a missing explanation.");
+    for (const over of [{ mode: "explain" as const, answered: false, explainAction: "solution" as const }, { mode: "explain" as const, answered: true, explainAction: "question" as const }]) {
+      const full = await instructionOf(over);
+      expect(full.instruction, JSON.stringify(over)).toMatch(/^Explain in the learner's language and keep German exam terms verbatim\./);
+      expect(full.content, JSON.stringify(over)).toMatch(/KEY_CANARY[\s\S]*EXPLANATION_CANARY/);
+    }
   });
 });
 
