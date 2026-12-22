@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-open-card-resume: track-A re-checks the date at push.
+    date: "2026-12-23",
+    tag: "fix",
+    title: {
+      de: "Pharmakologie: Die App merkt sich jetzt Ihren Stand",
+      en: "Pharmacology: the app now remembers your place",
+    },
+    description: {
+      de: 'Bei Karten mit "Antwort anzeigen" tippen Sie danach auf "Gewusst" oder "Nicht gewusst". Die Karte gilt dann als gesehen, und der Teil geht beim nächsten Mal mit der nächsten Karte weiter. Ihre Einschätzung zählt wie eine normale Antwort und steht im Verlauf als Selbsteinschätzung. Im kostenlosen Zugang zählt eine bewertete Karte zu den kostenlosen Fragen. Karten, die Sie früher nur geöffnet haben, erscheinen noch einmal.',
+      en: 'On cards with "Show Answer", tap "I knew it" or "I did not know it" afterwards. The card then counts as seen, and next time you continue with the next card. Your rating counts like a normal answer and is shown as self-rated in your history. With free access, a rated card counts toward your free questions. Cards you only opened before will appear once more.',
+    },
+  },
+  {
     // a-trial-read-limit-1217: track-A re-checks the date at push.
     date: "2026-12-18",
     tag: "admin",
