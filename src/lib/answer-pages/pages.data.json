@@ -252,6 +252,20 @@
       "edition": "Merkblatt, Fassung vom 1. 9. 2026",
       "read_on": "2026-12-22",
       "sha256": "58baf982c4b29cf5bdad8bfc4b4535c0c892cb49fd6048c5c6b5154bd1b4e36d"
+    },
+    "sf-allg-info": {
+      "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/allg-info-pruefungen-2025_01.pdf",
+      "label": "MedUni Wien, Allgemeine Information zum Prüfungswesen, Studium Humanmedizin",
+      "edition": "Unterzeichnet am 14. Februar 2025",
+      "read_on": "2026-12-22",
+      "sha256": "982cf511e0cc0bf2f35898246e9dcf2206876cfc19cbead78bb70fe8fe44667d"
+    },
+    "sf-beurteilung": {
+      "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/allg-info-beurteilungkriterien-2026.pdf",
+      "label": "MedUni Wien, Beurteilungskriterien und Bestehensgrenzen der Gesamtprüfungen (SIP)",
+      "edition": "Unterzeichnet am 14. Januar 2021",
+      "read_on": "2026-12-22",
+      "sha256": "e845b214f896741082d47b84c0a9ad945978866669d791a84de2fb4c4e90e65c"
     }
   },
   "pages": [
@@ -6559,8 +6573,8 @@
           },
           "paragraphs": [
             {
-              "de": "Für die letzte Phase gibt es [einen Lernplan für drei Wochen](/blog/sip4a-sip5a-lernplan-drei-wochen). Die Wiener Fragenbank von MedPrüf enthält kuratierte Übungsfragen für SIP 4a und SIP 5a; es sind keine offiziellen Prüfungsfragen.",
-              "en": "For the final stretch there is [a three-week study plan](/blog/sip4a-sip5a-lernplan-drei-wochen). The Vienna question bank of MedPrüf contains curated practice questions for SIP 4a and SIP 5a; they are not official exam questions."
+              "de": "Welches Fach zu welchem Prüfungsteil gehört, zeigt [diese Übersicht der Fächer](/blog/sip4a-sip5a-welches-fach-welcher-pruefungsteil). Für die letzte Phase gibt es [einen Lernplan für drei Wochen](/blog/sip4a-sip5a-lernplan-drei-wochen). Die Wiener Fragenbank von MedPrüf enthält kuratierte Übungsfragen für SIP 4a und SIP 5a; es sind keine offiziellen Prüfungsfragen.",
+              "en": "Which subject belongs to which exam part is shown in [this overview of the subjects](/blog/sip4a-sip5a-welches-fach-welcher-pruefungsteil). For the final stretch there is [a three-week study plan](/blog/sip4a-sip5a-lernplan-drei-wochen). The Vienna question bank of MedPrüf contains curated practice questions for SIP 4a and SIP 5a; they are not official exam questions."
             }
           ],
           "claims": [
@@ -6746,6 +6760,600 @@
           "source_id": "product",
           "status": "product",
           "quote": "src/lib/master-locale/exam-label.ts LABELS kenntnispruefung.bridge.de: 'Übungsfragen für SIP4a und SIP5a an der MedUni Wien'; MEDPRUF-SOT.md section 0: curated practice questions, not official exam questions"
+        }
+      ],
+      "checked_on": "2026-12-22",
+      "sample_campaign": "sipfeb-answers-1229"
+    },
+    {
+      "id": "sip-fach-pruefungsteil",
+      "slug": "sip4a-sip5a-welches-fach-welcher-pruefungsteil",
+      "bank": "kenntnispruefung",
+      "exams": [
+        "sip4a",
+        "sip5a"
+      ],
+      "title": {
+        "de": "SIP 4a oder SIP 5a: Welches Fach wird in welcher Prüfung geprüft?",
+        "en": "SIP 4a or SIP 5a: which subject is tested in which exam?"
+      },
+      "seo_title": {
+        "de": "SIP 4a, SIP 5a: Blöcke 25 bis 27, Tertiale T1 bis T7",
+        "en": "SIP 4a, SIP 5a: blocks 25 to 27, tertials T1 to T7"
+      },
+      "description": {
+        "de": "Alle Fächer der SIP 4a (Blöcke 25 bis 27) und SIP 5a (T1 bis T7), wie sie in den Anmeldeformularen der MedUni Wien stehen, und was zur Gewichtung bekannt ist.",
+        "en": "All subjects of the SIP 4a (blocks 25 to 27) and SIP 5a (T1 to T7) as named in the MedUni Vienna registration forms, and what is known about weighting."
+      },
+      "answer": {
+        "de": "Die SIP 4a prüft drei Blöcke: Chirurgische Fächer (Block 25), Dermatologie und Venerologie (Block 26) und Innere Medizin (Block 27). Die SIP 5a prüft sieben Tertiale: Neurologie (T1), Psychiatrie (T2), Kinderheilkunde (T3), Frauenheilkunde (T4), Augenheilkunde (T5), HNO (T6) sowie Notfall- und Intensivmedizin (T7). So nennen es die beiden Anmeldeformulare der MedUni Wien für Nostrifikant:innen. Welche dieser Teile Sie ablegen, steht in Ihrem Bescheid.",
+        "en": "The SIP 4a tests three blocks: surgical subjects (Block 25), dermatology and venereology (Block 26) and internal medicine (Block 27). The SIP 5a tests seven tertials: neurology (T1), psychiatry (T2), paediatrics (T3), gynaecology (T4), ophthalmology (T5), ear, nose and throat medicine (T6) and emergency and intensive care medicine (T7). This is how the two MedUni Vienna registration forms for nostrification candidates name them. Which of these parts you take is set out in your decision (Bescheid)."
+      },
+      "answer_claims": [
+        "g.b25",
+        "g.b26",
+        "g.b27",
+        "g.t1",
+        "g.t2",
+        "g.t3",
+        "g.t4",
+        "g.t5",
+        "g.t6",
+        "g.t7",
+        "g.bescheid"
+      ],
+      "sections": [
+        {
+          "heading": {
+            "de": "Vom Fach zum Prüfungsteil",
+            "en": "From subject to exam part"
+          },
+          "paragraphs": [
+            {
+              "de": "Die Tabelle ist nach Fach geordnet, mit den Bezeichnungen der Formulare. So finden Sie zu einem Fach aus Ihrem Bescheid sofort die Prüfung und den Prüfungsteil.",
+              "en": "The table is sorted by the German subject name used on the forms. For a subject in your decision you can see the exam and the exam part at once."
+            }
+          ],
+          "table": {
+            "head": [
+              {
+                "de": "Fach",
+                "en": "Subject"
+              },
+              {
+                "de": "Prüfungsteil",
+                "en": "Exam part"
+              },
+              {
+                "de": "Prüfung",
+                "en": "Exam"
+              },
+              {
+                "de": "Quelle",
+                "en": "Source"
+              }
+            ],
+            "rows": [
+              {
+                "item": {
+                  "de": "Augenheilkunde",
+                  "en": "Augenheilkunde (ophthalmology)"
+                },
+                "amount": {
+                  "de": "T5",
+                  "en": "T5"
+                },
+                "set_by": {
+                  "de": "SIP 5a",
+                  "en": "SIP 5a"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
+                  "label": {
+                    "de": "Formular SIP 5a",
+                    "en": "Form, SIP 5a"
+                  },
+                  "read_on": "2026-12-22"
+                }
+              },
+              {
+                "item": {
+                  "de": "Chirurgische Fächer",
+                  "en": "Chirurgische Fächer (surgical subjects)"
+                },
+                "amount": {
+                  "de": "Block 25",
+                  "en": "Block 25"
+                },
+                "set_by": {
+                  "de": "SIP 4a",
+                  "en": "SIP 4a"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP4a_Nostrifikanten.pdf",
+                  "label": {
+                    "de": "Formular SIP 4a",
+                    "en": "Form, SIP 4a"
+                  },
+                  "read_on": "2026-12-22"
+                }
+              },
+              {
+                "item": {
+                  "de": "Dermatologie und Venerologie",
+                  "en": "Dermatologie und Venerologie (dermatology and venereology)"
+                },
+                "amount": {
+                  "de": "Block 26",
+                  "en": "Block 26"
+                },
+                "set_by": {
+                  "de": "SIP 4a",
+                  "en": "SIP 4a"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP4a_Nostrifikanten.pdf",
+                  "label": {
+                    "de": "Formular SIP 4a",
+                    "en": "Form, SIP 4a"
+                  },
+                  "read_on": "2026-12-22"
+                }
+              },
+              {
+                "item": {
+                  "de": "Frauenheilkunde",
+                  "en": "Frauenheilkunde (gynaecology)"
+                },
+                "amount": {
+                  "de": "T4",
+                  "en": "T4"
+                },
+                "set_by": {
+                  "de": "SIP 5a",
+                  "en": "SIP 5a"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
+                  "label": {
+                    "de": "Formular SIP 5a",
+                    "en": "Form, SIP 5a"
+                  },
+                  "read_on": "2026-12-22"
+                }
+              },
+              {
+                "item": {
+                  "de": "HNO (Hals-, Nasen-, Ohrenheilkunde)",
+                  "en": "HNO (ear, nose and throat medicine)"
+                },
+                "amount": {
+                  "de": "T6",
+                  "en": "T6"
+                },
+                "set_by": {
+                  "de": "SIP 5a",
+                  "en": "SIP 5a"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
+                  "label": {
+                    "de": "Formular SIP 5a",
+                    "en": "Form, SIP 5a"
+                  },
+                  "read_on": "2026-12-22"
+                }
+              },
+              {
+                "item": {
+                  "de": "Innere Medizin",
+                  "en": "Innere Medizin (internal medicine)"
+                },
+                "amount": {
+                  "de": "Block 27",
+                  "en": "Block 27"
+                },
+                "set_by": {
+                  "de": "SIP 4a",
+                  "en": "SIP 4a"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP4a_Nostrifikanten.pdf",
+                  "label": {
+                    "de": "Formular SIP 4a",
+                    "en": "Form, SIP 4a"
+                  },
+                  "read_on": "2026-12-22"
+                }
+              },
+              {
+                "item": {
+                  "de": "Kinderheilkunde",
+                  "en": "Kinderheilkunde (paediatrics)"
+                },
+                "amount": {
+                  "de": "T3",
+                  "en": "T3"
+                },
+                "set_by": {
+                  "de": "SIP 5a",
+                  "en": "SIP 5a"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
+                  "label": {
+                    "de": "Formular SIP 5a",
+                    "en": "Form, SIP 5a"
+                  },
+                  "read_on": "2026-12-22"
+                }
+              },
+              {
+                "item": {
+                  "de": "Neurologie",
+                  "en": "Neurologie (neurology)"
+                },
+                "amount": {
+                  "de": "T1",
+                  "en": "T1"
+                },
+                "set_by": {
+                  "de": "SIP 5a",
+                  "en": "SIP 5a"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
+                  "label": {
+                    "de": "Formular SIP 5a",
+                    "en": "Form, SIP 5a"
+                  },
+                  "read_on": "2026-12-22"
+                }
+              },
+              {
+                "item": {
+                  "de": "Notfall- und Intensivmedizin",
+                  "en": "Notfall- und Intensivmedizin (emergency and intensive care medicine)"
+                },
+                "amount": {
+                  "de": "T7",
+                  "en": "T7"
+                },
+                "set_by": {
+                  "de": "SIP 5a",
+                  "en": "SIP 5a"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
+                  "label": {
+                    "de": "Formular SIP 5a",
+                    "en": "Form, SIP 5a"
+                  },
+                  "read_on": "2026-12-22"
+                }
+              },
+              {
+                "item": {
+                  "de": "Psychiatrie",
+                  "en": "Psychiatrie (psychiatry)"
+                },
+                "amount": {
+                  "de": "T2",
+                  "en": "T2"
+                },
+                "set_by": {
+                  "de": "SIP 5a",
+                  "en": "SIP 5a"
+                },
+                "source": {
+                  "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
+                  "label": {
+                    "de": "Formular SIP 5a",
+                    "en": "Form, SIP 5a"
+                  },
+                  "read_on": "2026-12-22"
+                }
+              }
+            ]
+          },
+          "claims": [
+            "g.b25",
+            "g.b26",
+            "g.b27",
+            "g.t1",
+            "g.t2",
+            "g.t3",
+            "g.t4",
+            "g.t5",
+            "g.t6",
+            "g.t7"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Welche Teile Sie ablegen",
+            "en": "Which parts you take"
+          },
+          "paragraphs": [
+            {
+              "de": "Ihr Nostrifizierungsbescheid legt fest, welche Prüfungen Sie ablegen. Alle vorgeschriebenen Teile einer SIP gehören an denselben Termin.",
+              "en": "Your nostrification decision sets out which exams you take. All prescribed parts of one SIP belong to the same sitting."
+            },
+            {
+              "de": "Auch wenn nur einzelne Teile vorgeschrieben sind, erhalten Sie laut MedUni Wien das gesamte Fragenheft und den kompletten Antwortbogen. Sie bearbeiten nur Ihre Teile, und die Prüfungsdauer ist entsprechend kürzer.",
+              "en": "Even if only some parts are prescribed, MedUni Vienna gives you the full question booklet and the complete answer sheet. You work on your parts only, and the exam time is shortened proportionally."
+            },
+            {
+              "de": "Was nach einem nicht bestandenen Teil gilt, steht in [diesem Beitrag zum Wiederholen einzelner Blöcke](/blog/sip4a-sip5a-bloecke-wiederholen-ganze-pruefung).",
+              "en": "What applies after a failed part is explained in [this article on repeating single blocks](/blog/sip4a-sip5a-bloecke-wiederholen-ganze-pruefung)."
+            }
+          ],
+          "claims": [
+            "g.bescheid",
+            "g.same",
+            "g.booklet"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Wie viele Fragen auf jeden Teil entfallen",
+            "en": "How many questions each part has"
+          },
+          "paragraphs": [
+            {
+              "de": "Dazu nennen die beiden Formulare und die allgemeine Prüfungsinformation keine Zahlen. Die allgemeine Prüfungsinformation sagt nur, dass sich die Prüfung aus einer größeren Zahl von Fragen zusammensetzt, entsprechend dem Umfang der einzelnen Blöcke und Tertiale. Eine Gewichtung in Prozent leiten wir daraus nicht ab.",
+              "en": "The two forms and the general exam information give no numbers for this. The general exam information only says that the exam consists of a larger number of questions, in line with the size of the individual blocks and tertials. We do not derive a weighting in percent from that."
+            },
+            {
+              "de": "Die Beurteilungskriterien der MedUni Wien nennen als Bestehensgrenze 60 Prozent in jedem Block und jedem Tertial und bei SIP 4a und SIP 5a auch insgesamt. Ein schwacher Teil lässt sich also nicht durch ein starkes Ergebnis in einem anderen Teil ausgleichen. Wie das Gesamtlimit angewandt wird, wenn Ihr Bescheid nur einzelne Teile vorschreibt, sagen diese Unterlagen nicht; fragen Sie die Studienabteilung. Die effektiven Punktelimits stehen im Ergebnisaushang der jeweiligen Prüfung.",
+              "en": "The assessment criteria of MedUni Vienna give the pass mark as 60 percent in every block and every tertial and, for the SIP 4a and SIP 5a, overall as well. A weak part therefore cannot be offset by a strong result in another part. These documents do not say how the overall limit applies if your decision prescribes only some parts; ask the Studienabteilung (student office). The effective point limits are in the posted results of each exam."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/allg-info-pruefungen-2025_01.pdf",
+              "label": {
+                "de": "Allgemeine Information zum Prüfungswesen (MedUni Wien, PDF)",
+                "en": "General exam information (MedUni Vienna, PDF, in German)"
+              }
+            },
+            {
+              "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/allg-info-beurteilungkriterien-2026.pdf",
+              "label": {
+                "de": "Beurteilungskriterien der SIP (MedUni Wien, PDF)",
+                "en": "SIP assessment criteria (MedUni Vienna, PDF, in German)"
+              }
+            }
+          ],
+          "claims": [
+            "g.size",
+            "g.limit",
+            "g.total",
+            "g.both",
+            "g.points"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Nach Fach üben",
+            "en": "Practising by subject"
+          },
+          "paragraphs": [
+            {
+              "de": "Die Wiener Fragenbank von MedPrüf enthält kuratierte Übungsfragen für SIP 4a und SIP 5a, nach Fächern geordnet. Es sind keine offiziellen Prüfungsfragen. Beginnen Sie mit den Fächern, die Ihr Bescheid vorschreibt.",
+              "en": "The Vienna question bank of MedPrüf contains curated practice questions for SIP 4a and SIP 5a, organised by subject. They are not official exam questions. Start with the subjects your decision prescribes."
+            }
+          ],
+          "links": [
+            {
+              "href": "/blog/sip4a-sip5a-pruefungsteile-nostrifizierung",
+              "label": {
+                "de": "SIP 4a und SIP 5a: Ablauf, Format und Anmeldung im Ratgeber",
+                "en": "SIP 4a and SIP 5a: procedure, format and registration in the guide"
+              }
+            },
+            {
+              "href": "/blog/sip4a-sip5a-februar-2027-termine-anmeldung",
+              "label": {
+                "de": "Nächste Termine und Anmeldefrist von SIP 4a und SIP 5a",
+                "en": "Next dates and registration window of SIP 4a and SIP 5a"
+              }
+            }
+          ],
+          "claims": [
+            "p.vienna-bank",
+            "p.parts"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "kind": "text",
+          "q": {
+            "de": "Gibt es einen offiziellen Blueprint für die SIP 5a?",
+            "en": "Is there an official blueprint for the SIP 5a?"
+          },
+          "a": {
+            "de": "In den beiden Anmeldeformularen, der allgemeinen Prüfungsinformation und den Beurteilungskriterien der MedUni Wien haben wir keinen gefunden. Diese Unterlagen nennen die Prüfungsteile und die Bestehensgrenzen, aber keine Fragenzahl je Tertial.",
+            "en": "We found none in the two registration forms, the general exam information and the assessment criteria of MedUni Vienna. These documents name the exam parts and the pass marks, but no number of questions per tertial."
+          },
+          "claims": [
+            "g.t1",
+            "g.size",
+            "g.limit"
+          ]
+        },
+        {
+          "kind": "text",
+          "q": {
+            "de": "Gehört die Innere Medizin zur SIP 4a oder zur SIP 5a?",
+            "en": "Is internal medicine part of the SIP 4a or the SIP 5a?"
+          },
+          "a": {
+            "de": "Zur SIP 4a. Sie ist dort Block 27.",
+            "en": "The SIP 4a. It is Block 27 there."
+          },
+          "claims": [
+            "g.b27"
+          ]
+        },
+        {
+          "kind": "text",
+          "q": {
+            "de": "Sind Rezeptierkunde und Gerichtliche Medizin Teil der SIP?",
+            "en": "Are Rezeptierkunde and forensic medicine part of the SIP?"
+          },
+          "a": {
+            "de": "In den Formularen für SIP 4a und SIP 5a kommen sie nicht vor. Beide sind laut Merkblatt der MedUni Wien Ergänzungsprüfungen, die unabhängig vom Ergebnis des Stichprobentests vorgeschrieben werden.",
+            "en": "They do not appear on the forms for SIP 4a and SIP 5a. According to the MedUni Vienna information sheet, both are supplementary exams prescribed regardless of the Stichprobentest result."
+          },
+          "claims": [
+            "g.rezgm",
+            "g.b25",
+            "g.t1"
+          ]
+        },
+        {
+          "kind": "next_sitting",
+          "exam": "sip4a"
+        },
+        {
+          "kind": "next_sitting",
+          "exam": "sip5a"
+        }
+      ],
+      "related": [
+        "/exam-formats/sip4a",
+        "/exam-formats/sip5a",
+        "/exam-formats/faecher",
+        "/wien-route/sip-regeln"
+      ],
+      "claims": [
+        {
+          "id": "g.b25",
+          "source_id": "sf-form4a",
+          "status": "official",
+          "quote": "Block 25 – Chirurgische Fächer"
+        },
+        {
+          "id": "g.b26",
+          "source_id": "sf-form4a",
+          "status": "official",
+          "quote": "Block 26 – Dermatologie und Venerologie"
+        },
+        {
+          "id": "g.b27",
+          "source_id": "sf-form4a",
+          "status": "official",
+          "quote": "Block 27 – Innere Medizin"
+        },
+        {
+          "id": "g.t1",
+          "source_id": "sf-form5a",
+          "status": "official",
+          "quote": "T1 – Neurologie"
+        },
+        {
+          "id": "g.t2",
+          "source_id": "sf-form5a",
+          "status": "official",
+          "quote": "T2 – Psychiatrie"
+        },
+        {
+          "id": "g.t3",
+          "source_id": "sf-form5a",
+          "status": "official",
+          "quote": "T3 – Kinderheilkunde"
+        },
+        {
+          "id": "g.t4",
+          "source_id": "sf-form5a",
+          "status": "official",
+          "quote": "T4 – Frauenheilkunde"
+        },
+        {
+          "id": "g.t5",
+          "source_id": "sf-form5a",
+          "status": "official",
+          "quote": "T5 – Augenheilkunde"
+        },
+        {
+          "id": "g.t6",
+          "source_id": "sf-form5a",
+          "status": "official",
+          "quote": "T6 – HNO (Hals-, Nasen-, Ohrenheilkunde)"
+        },
+        {
+          "id": "g.t7",
+          "source_id": "sf-form5a",
+          "status": "official",
+          "quote": "T7 – Notfall- und Intensivmedizin"
+        },
+        {
+          "id": "g.bescheid",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "im Bescheid festgelegt, welche Prüfungen zur Herstellung der vollen Gleichwertigkeit abzulegen und welche Studienleistungen zu erbringen sind."
+        },
+        {
+          "id": "g.same",
+          "source_id": "sf-form5a",
+          "status": "official",
+          "quote": "Alle laut Bescheid vorgeschriebenen Prüfungsteile müssen am selben Termin absolviert werden."
+        },
+        {
+          "id": "g.booklet",
+          "source_id": "sf-anmeldemod",
+          "status": "official",
+          "quote": "Auch wenn Ihnen nicht alle Prüfungsteile der SIP 5a vorgeschrieben sind, erhalten Sie bei der Prüfung dennoch das gesamte Fragenheft und den kompletten Antwortbogen, müssen aber nur die für Sie zu absolvierenden Prüfungsteile absolvieren. Die Prüfungsdauer ist aliquot verkürzt."
+        },
+        {
+          "id": "g.size",
+          "source_id": "sf-allg-info",
+          "status": "official",
+          "quote": "dass die Prüfung sich aus einer größeren Zahl von Fragen zusammensetzt (entsprechend dem Umfang der einzelnen Blöcke/Tertiale)."
+        },
+        {
+          "id": "g.limit",
+          "source_id": "sf-beurteilung",
+          "status": "official",
+          "quote": "Die Block-/Tertialbestehensgrenze ist für jeden Block bzw. für jedes Tertial einheitlich mit 60% festgelegt."
+        },
+        {
+          "id": "g.total",
+          "source_id": "sf-beurteilung",
+          "status": "official",
+          "quote": "Für alle weiteren Gesamtprüfungen (SIP 2 bis SIP 5a) gilt eine Gesamtbestehensgrenze von 60%."
+        },
+        {
+          "id": "g.both",
+          "source_id": "sf-beurteilung",
+          "status": "official",
+          "quote": "wenn die Gesamtbestehensgrenze erreicht wird und in allen Blöcken/Tertialen die Block-/Tertialbestehensgrenze erreicht wird."
+        },
+        {
+          "id": "g.points",
+          "source_id": "sf-beurteilung",
+          "status": "official",
+          "quote": "Die effektiven Punktelimits sind in den Ergebnisaushängen der jeweiligen Prüfung ausgewiesen."
+        },
+        {
+          "id": "g.rezgm",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "unabhängig von den Ergebnissen des Stichprobentests die Ablegung der Ergänzungsprüfung aus den Fachbereichen „Rezeptierkunde“ (Pharmakologie) und „Gerichtliche Medizin“ stets vorzuschreiben."
+        },
+        {
+          "id": "p.vienna-bank",
+          "source_id": "product",
+          "status": "product",
+          "quote": "src/lib/master-locale/exam-label.ts LABELS kenntnispruefung.bridge.de: 'Übungsfragen für SIP4a und SIP5a an der MedUni Wien'; MEDPRUF-SOT.md section 0: curated practice questions, not official exam questions"
+        },
+        {
+          "id": "p.parts",
+          "source_id": "product",
+          "status": "product",
+          "quote": "VIENNA_EXAM_PARTS (src/lib/topics.ts): sip4 and sip5 subject lists; topic filtering on /quiz"
         }
       ],
       "checked_on": "2026-12-22",
