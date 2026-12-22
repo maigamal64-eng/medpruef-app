@@ -6,6 +6,7 @@
  * Needs the app on BASE_URL (npm run dev). OPEN_CARD_SHOTS=<dir> also writes the JPEG renders.
  */
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { t } from "../../src/lib/i18n";
 import { seedSession } from "./fixtures/session";
 
 test.use({ browserName: "chromium", serviceWorkers: "block", video: "off" });
@@ -40,10 +41,10 @@ interface Post { questionId: number; userAnswer: string; isCorrect: boolean; req
 /** Lives outside the browser context, like the server. */
 interface Store { saved: Set<number>; posts: Post[] }
 const newStore = (): Store => ({ saved: new Set(), posts: [] });
-interface Opts { lang?: Lang; dark?: boolean; flag?: boolean; tier?: "pro" | "free"; answerStatus?: number; answerDelayMs?: number }
+interface Opts { lang?: Lang; dark?: boolean; flag?: boolean; tier?: "pro" | "free"; /** A test may change the status while the page is open. */ answer?: { status: number }; answerDelayMs?: number }
 
 async function open(browser: Browser, store: Store, o: Opts = {}): Promise<Page> {
-  const { lang = "de", dark = false, flag = true, tier = "pro", answerStatus = 200, answerDelayMs = 0 } = o;
+  const { lang = "de", dark = false, flag = true, tier = "pro", answer = { status: 200 }, answerDelayMs = 0 } = o;
   const context = await browser.newContext({ viewport: { width: 375, height: 812 }, colorScheme: dark ? "dark" : "light", serviceWorkers: "block", locale: lang === "de" ? "de-DE" : "en-US" });
   await context.route("**/*", (route) => (["localhost", "127.0.0.1"].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort()));
   const page = await context.newPage();
@@ -63,7 +64,7 @@ async function open(browser: Browser, store: Store, o: Opts = {}): Promise<Page>
       const body = route.request().postDataJSON() as Post;
       store.posts.push(body);
       if (answerDelayMs) await new Promise((r) => setTimeout(r, answerDelayMs));
-      if (answerStatus !== 200) return route.fulfill({ status: answerStatus, json: { error: "stub" } });
+      if (answer.status !== 200) return route.fulfill({ status: answer.status, json: { error: "stub" } });
       store.saved.add(body.questionId);
       return route.fulfill({ json: { saved: true, xp: 2 } });
     }
@@ -271,23 +272,49 @@ test("Pro learner from the Üben builder and on a linked card: no free line", as
 
 for (const lang of ["de", "en"] as const) test(`an expired sign-in keeps the grade on the device and asks for the sign-in ${lang}`, async ({ browser }) => {
   const store = newStore();
-  const page = await open(browser, store, { lang, answerStatus: 401 });
+  const answer = { status: 401 };
+  const page = await open(browser, store, { lang, answer });
+  const signIn = page.locator('a[href="/login?next=/quiz"]');
   await openSubject(page);
   await expectCard(page, 1);
   await reveal(page, lang);
   await button(page, TXT[lang].known).click();
-  await expect(page.locator('a[href="/login?next=/quiz"]').first()).toBeVisible();
+  await expect(signIn.first()).toBeVisible();
   expect(store.posts).toHaveLength(1);
   // The next card was not tapped yet: it must not claim to be on the device already.
   await next(page);
   await expectCard(page, 2);
   await reveal(page, lang);
   await expect(page.getByText(TXT[lang].pending, { exact: true })).toBeVisible();
+  await expect(signIn).toHaveCount(0);
+  // The sign-in works again: card 2 is saved, so its strip no longer says it waits for one.
+  answer.status = 200;
+  await button(page, TXT[lang].known).click();
+  await expect(page.getByText(TXT[lang].saved, { exact: true })).toBeVisible();
+  await expect(signIn).toHaveCount(0);
+  await expect(page.getByText(t("practice_auth_queued", lang), { exact: true })).toHaveCount(0);
+  await page.context().close();
+});
+
+test("a late 401 of card 1 does not ask for the sign-in on the untapped card 2", async ({ browser }) => {
+  const page = await open(browser, newStore(), { answer: { status: 401 }, answerDelayMs: 5_000 });
+  await openSubject(page);
+  await expectCard(page, 1);
+  await reveal(page, "de");
+  const late = page.waitForResponse("**/api/answer");
+  await button(page, TXT.de.known).click();
+  await next(page);
+  await expectCard(page, 2);
+  await reveal(page, "de");
+  await late;
+  await page.waitForTimeout(1_000);
+  await expect(page.getByText(TXT.de.pending, { exact: true })).toBeVisible();
+  await expect(page.locator('a[href="/login?next=/quiz"]')).toHaveCount(0);
   await page.context().close();
 });
 
 test("a late failed save of card 1 does not mark the untapped card 2 as saved", async ({ browser }) => {
-  const page = await open(browser, newStore(), { answerStatus: 503, answerDelayMs: 5_000 });
+  const page = await open(browser, newStore(), { answer: { status: 503 }, answerDelayMs: 5_000 });
   await openSubject(page);
   await expectCard(page, 1);
   await reveal(page, "de");

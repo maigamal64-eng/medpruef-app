@@ -90,7 +90,7 @@ describe("quiz and card wiring", () => {
   it("a grade that was never sent is not reported as saved; a 401 asks for the sign-in", () => {
     expect(quiz).toContain("if (!question || !answered) return false;");
     expect(quiz).toContain("if (selfGradedRef.current === question.id) return true;");
-    expect(quiz).toContain("if (outcome.authExpired) setAnswerAuthExpired(true);");
+    expect(quiz).toContain("if (sameCard && outcome.authExpired) setAnswerAuthExpired(true);");
   });
   it("a late result never marks the next card, and an untapped card is never shown as queued", () => {
     expect(quiz).toContain("const sameCard = selfGradeRequestRef.current === sentFor;");

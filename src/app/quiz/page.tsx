@@ -937,6 +937,7 @@ function QuizContent() {
     setAnswerRejected(false); setPlanRejected(false);
     setAnswerQueuedOffline(false);
     setAnswerQueuedServer(false);
+    setAnswerAuthExpired(false);
     // If we've hit the target, show terminal completion card
     if (!continuousPractice && questionCount >= config.targetCount) {
       setQuizFinished(true);
@@ -1321,7 +1322,7 @@ function QuizContent() {
     if (sameCard) selfGradedRef.current = question.id;
     if (outcome.state === "queued") {
       if (sameCard) setAnswerQueuedOffline(true);
-      if (outcome.authExpired) setAnswerAuthExpired(true);
+      if (sameCard && outcome.authExpired) setAnswerAuthExpired(true);
       if (outcome.serverQueued) { if (sameCard) setAnswerQueuedServer(true); requestAnswerSync(); }
     }
     setAttemptCount((count) => count + 1);
@@ -1375,6 +1376,7 @@ function QuizContent() {
     setCorrectCount(0);
     setAnswerQueuedOffline(false);
     setAnswerQueuedServer(false);
+    setAnswerAuthExpired(false);
     setTotalXpSession(0);
     setSessionHistory([]);
     setQuizFinished(false);

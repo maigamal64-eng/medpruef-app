@@ -667,7 +667,7 @@ export default function QuestionCard({
               {xpChip !== null && <span aria-hidden className="text-[12px] font-mono text-[var(--mp-fg-muted)]">+{xpChip} XP</span>}
             </span>
             {reviewLine && <span className="block text-[13px] text-[var(--mp-fg-muted)] mt-1">{reviewLine}</span>}
-            {answerSaveState === "auth-expired" && <Link href="/login?next=/quiz" className="mp-btn mp-btn--secondary min-h-11">{t("home_sign_in", lang)}</Link>}
+            {!untapped && answerSaveState === "auth-expired" && <Link href="/login?next=/quiz" className="mp-btn mp-btn--secondary min-h-11">{t("home_sign_in", lang)}</Link>}
           </AnswerReveal>;
         })()}
 
