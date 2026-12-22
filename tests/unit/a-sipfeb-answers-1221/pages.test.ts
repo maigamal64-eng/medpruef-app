@@ -77,10 +77,24 @@ describe("a-sipfeb-answers-1221: three answer pages", () => {
 
   it("the subject table holds the three SIP 4a blocks and seven SIP 5a tertials of the forms", () => {
     const rows = findVisibleAnswerPage(PARTS, ON)!.sections.find((s) => s.table)!.table!.rows;
-    const of = (exam: string) => rows.filter((r) => r.set_by.de === exam).map((r) => r.amount.de).sort();
+    const of = (exam: string) => rows.filter((r) => r.amount.de === exam).map((r) => r.set_by.de).sort();
     expect(of("SIP 4a")).toEqual(["Block 25", "Block 26", "Block 27"]);
     expect(of("SIP 5a")).toEqual(["T1", "T2", "T3", "T4", "T5", "T6", "T7"]);
     expect(rows.map((r) => r.item.de)).toEqual([...rows.map((r) => r.item.de)].sort((a, b) => a.localeCompare(b, "de")));
+  });
+
+  // a-feb-table-fix-1222: at 375 px only the first two columns show without a swipe, so the exam comes second.
+  it.each(LANGS)("the subject table shows the exam in the second column (%s)", (lang) => {
+    const table = /<table[^>]*data-answer-table[^>]*>([\s\S]*?)<\/table>/.exec(html(PARTS, lang))![1];
+    const cells = (row: string) => [...row.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((m) => m[1]);
+    const [head, ...rows] = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => cells(m[1]));
+    expect(head).toEqual(lang === "de" ? ["Fach", "Prüfung", "Prüfungsteil", "Quelle"] : ["Subject", "Exam", "Exam part", "Source"]);
+    expect(rows).toHaveLength(10);
+    for (const row of rows) {
+      expect(row[1]).toMatch(/^SIP [45]a$/);
+      expect(row[2]).toMatch(/^(Block 2[567]|T[1-7])$/);
+      expect(row[3]).toContain(row[1]);
+    }
   });
 
   it("the free-sample link carries the campaign, on these pages only, equal to the changelog ship date", () => {

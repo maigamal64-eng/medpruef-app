@@ -6842,12 +6842,12 @@
                 "en": "Subject"
               },
               {
-                "de": "Prüfungsteil",
-                "en": "Exam part"
-              },
-              {
                 "de": "Prüfung",
                 "en": "Exam"
+              },
+              {
+                "de": "Prüfungsteil",
+                "en": "Exam part"
               },
               {
                 "de": "Quelle",
@@ -6861,12 +6861,12 @@
                   "en": "Augenheilkunde (ophthalmology)"
                 },
                 "amount": {
-                  "de": "T5",
-                  "en": "T5"
-                },
-                "set_by": {
                   "de": "SIP 5a",
                   "en": "SIP 5a"
+                },
+                "set_by": {
+                  "de": "T5",
+                  "en": "T5"
                 },
                 "source": {
                   "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
@@ -6883,12 +6883,12 @@
                   "en": "Chirurgische Fächer (surgical subjects)"
                 },
                 "amount": {
-                  "de": "Block 25",
-                  "en": "Block 25"
-                },
-                "set_by": {
                   "de": "SIP 4a",
                   "en": "SIP 4a"
+                },
+                "set_by": {
+                  "de": "Block 25",
+                  "en": "Block 25"
                 },
                 "source": {
                   "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP4a_Nostrifikanten.pdf",
@@ -6905,12 +6905,12 @@
                   "en": "Dermatologie und Venerologie (dermatology and venereology)"
                 },
                 "amount": {
-                  "de": "Block 26",
-                  "en": "Block 26"
-                },
-                "set_by": {
                   "de": "SIP 4a",
                   "en": "SIP 4a"
+                },
+                "set_by": {
+                  "de": "Block 26",
+                  "en": "Block 26"
                 },
                 "source": {
                   "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP4a_Nostrifikanten.pdf",
@@ -6927,12 +6927,12 @@
                   "en": "Frauenheilkunde (gynaecology)"
                 },
                 "amount": {
-                  "de": "T4",
-                  "en": "T4"
-                },
-                "set_by": {
                   "de": "SIP 5a",
                   "en": "SIP 5a"
+                },
+                "set_by": {
+                  "de": "T4",
+                  "en": "T4"
                 },
                 "source": {
                   "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
@@ -6949,12 +6949,12 @@
                   "en": "HNO (ear, nose and throat medicine)"
                 },
                 "amount": {
-                  "de": "T6",
-                  "en": "T6"
-                },
-                "set_by": {
                   "de": "SIP 5a",
                   "en": "SIP 5a"
+                },
+                "set_by": {
+                  "de": "T6",
+                  "en": "T6"
                 },
                 "source": {
                   "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
@@ -6971,12 +6971,12 @@
                   "en": "Innere Medizin (internal medicine)"
                 },
                 "amount": {
-                  "de": "Block 27",
-                  "en": "Block 27"
-                },
-                "set_by": {
                   "de": "SIP 4a",
                   "en": "SIP 4a"
+                },
+                "set_by": {
+                  "de": "Block 27",
+                  "en": "Block 27"
                 },
                 "source": {
                   "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP4a_Nostrifikanten.pdf",
@@ -6993,12 +6993,12 @@
                   "en": "Kinderheilkunde (paediatrics)"
                 },
                 "amount": {
-                  "de": "T3",
-                  "en": "T3"
-                },
-                "set_by": {
                   "de": "SIP 5a",
                   "en": "SIP 5a"
+                },
+                "set_by": {
+                  "de": "T3",
+                  "en": "T3"
                 },
                 "source": {
                   "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
@@ -7015,12 +7015,12 @@
                   "en": "Neurologie (neurology)"
                 },
                 "amount": {
-                  "de": "T1",
-                  "en": "T1"
-                },
-                "set_by": {
                   "de": "SIP 5a",
                   "en": "SIP 5a"
+                },
+                "set_by": {
+                  "de": "T1",
+                  "en": "T1"
                 },
                 "source": {
                   "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
@@ -7037,12 +7037,12 @@
                   "en": "Notfall- und Intensivmedizin (emergency and intensive care medicine)"
                 },
                 "amount": {
-                  "de": "T7",
-                  "en": "T7"
-                },
-                "set_by": {
                   "de": "SIP 5a",
                   "en": "SIP 5a"
+                },
+                "set_by": {
+                  "de": "T7",
+                  "en": "T7"
                 },
                 "source": {
                   "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
@@ -7059,12 +7059,12 @@
                   "en": "Psychiatrie (psychiatry)"
                 },
                 "amount": {
-                  "de": "T2",
-                  "en": "T2"
-                },
-                "set_by": {
                   "de": "SIP 5a",
                   "en": "SIP 5a"
+                },
+                "set_by": {
+                  "de": "T2",
+                  "en": "T2"
                 },
                 "source": {
                   "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
