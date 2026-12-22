@@ -10,7 +10,7 @@ interface Props {
   onSelfGrade: (known: boolean) => Promise<boolean>;
   /** Called once the grade is saved or queued, so the card can drop its "not scored" line. */
   onDone?: () => void;
-  /** Learner without Pro on a new card: say before the tap that the grade uses one of the free questions. */
+  /** Learner without Pro: say before the tap that a rated card counts once toward the free questions. */
   usesFreeQuestion?: boolean;
 }
 

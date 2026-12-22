@@ -36,8 +36,8 @@ describe("the free-questions line", () => {
     renderToStaticMarkup(createElement(OpenAnswerSelfGrade, { lang, onSelfGrade: async () => true, usesFreeQuestion })).replace(/&quot;/g, '"');
   const n = FREE_TIER_QUESTIONS_PER_EXAM;
   it("a free learner sees it before the tap with the real number, DE and EN", () => {
-    expect(render("de", true)).toContain(`Mit „Gewusst“ oder „Nicht gewusst“ zählt diese Karte zu Ihren ${n} kostenlosen Fragen.`);
-    expect(render("en", true)).toContain(`Once you tap "I knew it" or "I did not know it", this card counts toward your ${n} free questions.`);
+    expect(render("de", true)).toContain(`Jede bewertete Karte zählt einmal zu Ihren ${n} kostenlosen Fragen.`);
+    expect(render("en", true)).toContain(`Each card you rate counts once toward your ${n} free questions.`);
   });
   it("is absent when the prop is false or missing (Pro)", () => {
     for (const html of [render("de", false), render("en", false), render("de"), render("en")]) expect(html).not.toContain("data-self-grade-free-note");
@@ -49,17 +49,14 @@ describe("the free-questions line", () => {
       expect(t("a_open_self_free_note", l)).not.toMatch(DASH);
     }
   });
-  it("shows for a new card of a learner behind the free wall, never for Pro or a trial", () => {
-    const card = { mode: "unseen", linkedQuestionId: null, questionId: 7 };
-    for (const audience of ["free", "lapsed", "guest"] as const) expect(selfGradeUsesFreeQuestion({ ...card, audience })).toBe(true);
-    for (const audience of ["pro", "trial"] as const) expect(selfGradeUsesFreeQuestion({ ...card, audience })).toBe(false);
+  it("shows for every learner behind the free wall, never for Pro or a trial", () => {
+    for (const audience of ["free", "lapsed", "guest"] as const) expect(selfGradeUsesFreeQuestion(audience)).toBe(true);
+    for (const audience of ["pro", "trial"] as const) expect(selfGradeUsesFreeQuestion(audience)).toBe(false);
   });
-  it("hides where the card may have been graded before: other modes and a linked card", () => {
-    for (const mode of ["all", "wrong", "review"]) expect(selfGradeUsesFreeQuestion({ audience: "free", mode, linkedQuestionId: null, questionId: 7 })).toBe(false);
-    expect(selfGradeUsesFreeQuestion({ audience: "free", mode: "unseen", linkedQuestionId: "7", questionId: 7 })).toBe(false);
-    expect(selfGradeUsesFreeQuestion({ audience: "free", mode: "unseen", linkedQuestionId: "7", questionId: 8 })).toBe(true);
+  it("the quiz asks only for the audience, so no mode and no linked card hides it", () => {
+    expect(readFileSync("src/app/quiz/page.tsx", "utf8")).toContain("selfGradeUsesFreeQuestion={selfGradeUsesFreeQuestion(tierAudience)}");
   });
-  it("why it hides there: a second grade of the same card does not count again", () => {
+  it("'counts once' is true: a second grade of the same card does not count again", () => {
     const [a, b] = freeSetIds("pharma");
     const count = (answered: number[]) => computeFreeAccess({ exam: "pharma", answered, signedIn: true, enforced: true, examAnswered: new Set(answered).size }).counted;
     expect(count([a])).toBe(1);

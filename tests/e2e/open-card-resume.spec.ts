@@ -23,14 +23,14 @@ const TXT = {
     show: "Antwort anzeigen", known: "Gewusst", unknown: "Nicht gewusst", saved: "Gespeichert.",
     pending: "Noch nicht gespeichert. Erst mit „Gewusst“ oder „Nicht gewusst“ merkt sich die App diese Karte.",
     today: "Antwort angesehen. Kein Versuch gewertet.",
-    free: "Mit „Gewusst“ oder „Nicht gewusst“ zählt diese Karte zu Ihren 150 kostenlosen Fragen.",
+    free: "Jede bewertete Karte zählt einmal zu Ihren 150 kostenlosen Fragen.",
     signIn: "Anmelden",
   },
   en: {
     show: "Show Answer", known: "I knew it", unknown: "I did not know it", saved: "Saved.",
     pending: 'Not saved yet. The app remembers this card once you tap "I knew it" or "I did not know it".',
     today: "Answer revealed. Not scored as an attempt.",
-    free: 'Once you tap "I knew it" or "I did not know it", this card counts toward your 150 free questions.',
+    free: "Each card you rate counts once toward your 150 free questions.",
     signIn: "Sign in",
   },
 } as const;
@@ -67,7 +67,10 @@ async function open(browser: Browser, store: Store, o: Opts = {}): Promise<Page>
       store.saved.add(body.questionId);
       return route.fulfill({ json: { saved: true, xp: 2 } });
     }
+    if (path === "/api/questions" && route.request().method() === "POST") return route.fulfill({ json: [{ topic: TOPIC, count: CARDS.length }] });
     if (path === "/api/questions" && route.request().method() === "GET") {
+      const linked = url.searchParams.get("ids");
+      if (linked) return route.fulfill({ json: CARDS.filter((c) => String(c.id) === linked) });
       if (url.searchParams.get("countOnly")) return route.fulfill({ json: { count: CARDS.length } });
       const exclude = new Set((url.searchParams.get("excludeIds") ?? "").split(",").filter(Boolean).map(Number));
       const next = CARDS.find((c) => !store.saved.has(c.id) && !exclude.has(c.id));
@@ -210,10 +213,56 @@ for (const tier of ["pro", "free"] as const) test(`walk 4: flag off, the card is
   await page.context().close();
 });
 
-test("free learner in mixed mode: a card may come back after a grade, so the free line stays away", async ({ browser }) => {
-  const page = await open(browser, newStore(), { tier: "free" });
-  await page.goto(`/quiz?examSource=pharma&topic=${TOPIC}&practiceMode=all`, { waitUntil: "domcontentloaded" });
+/** The tab "Üben": the builder, which starts on "Alle Fragen", so not in unseen mode. */
+async function startFromBuilder(page: Page, lang: Lang) {
+  await page.goto("/quiz?setup=1", { waitUntil: "domcontentloaded", timeout: 180_000 });
+  await page.getByRole("button", { name: new RegExp(`^${TOPIC}`) }).click({ timeout: 60_000 });
+  await page.getByRole("button", { name: lang === "de" ? /^Test starten/ : /^Start test/ }).click();
+}
+
+for (const [lang, dark] of [["de", false], ["en", true]] as const) test(`free learner from the Üben builder: the free line is there before the tap ${lang}`, async ({ browser }) => {
+  const store = newStore();
+  const page = await open(browser, store, { lang, dark, tier: "free" });
+  const modes: Array<string | null> = [];
+  page.on("request", (r) => { const u = new URL(r.url()); if (u.pathname === "/api/questions" && r.method() === "GET" && !u.searchParams.get("countOnly")) modes.push(u.searchParams.get("practiceMode")); });
+  await startFromBuilder(page, lang);
   await expectCard(page, 1);
+  expect(modes.length).toBeGreaterThan(0);
+  expect(modes).not.toContain("unseen");
+  await reveal(page, lang);
+  await expect(page.locator("[data-self-grade-free-note]")).toHaveText(TXT[lang].free);
+  await expect(page.locator("[data-self-grade-free-note]")).toBeVisible();
+  expect(store.posts).toHaveLength(0);
+  expect(await noOverflow(page)).toBe(true);
+  await shot(page, `card-free-from-ueben-375-${lang}-${dark ? "dark" : "light"}`);
+  await button(page, TXT[lang].unknown).click();
+  await expect(page.getByText(TXT[lang].saved, { exact: true })).toBeVisible();
+  await expect(page.locator("[data-self-grade-free-note]")).toHaveCount(0);
+  expect(store.posts).toHaveLength(1);
+  await page.context().close();
+});
+
+for (const lang of ["de", "en"] as const) test(`free learner on a linked card graded before: the free line is there ${lang}`, async ({ browser }) => {
+  const store = newStore();
+  store.saved.add(900003);
+  const page = await open(browser, store, { lang, tier: "free" });
+  await page.goto("/quiz?examSource=pharma&questionId=900003", { waitUntil: "domcontentloaded", timeout: 180_000 });
+  await expectCard(page, 3);
+  await reveal(page, lang);
+  await expect(page.locator("[data-self-grade-free-note]")).toHaveText(TXT[lang].free);
+  expect(store.posts).toHaveLength(0);
+  await page.context().close();
+});
+
+test("Pro learner from the Üben builder and on a linked card: no free line", async ({ browser }) => {
+  const page = await open(browser, newStore());
+  await startFromBuilder(page, "de");
+  await expectCard(page, 1);
+  await reveal(page, "de");
+  await expect(button(page, TXT.de.known)).toBeVisible();
+  await expect(page.locator("[data-self-grade-free-note]")).toHaveCount(0);
+  await page.goto("/quiz?examSource=pharma&questionId=900003", { waitUntil: "domcontentloaded" });
+  await expectCard(page, 3);
   await reveal(page, "de");
   await expect(button(page, TXT.de.known)).toBeVisible();
   await expect(page.locator("[data-self-grade-free-note]")).toHaveCount(0);

@@ -54,14 +54,12 @@ export function unscoredStripKey(offered: boolean): "a_open_self_pending" | "pra
 }
 
 /**
- * May the card say "this card counts toward your free questions"? Only without Pro, and only
- * for a card that was not graded before: the free limit counts distinct questions, so a second
- * grade does not count again. Unseen mode serves no card with a stored answer (after a topic reset
- * it can bring back one that still counts); the other modes and a linked question can, and the
- * browser cannot tell, so the line stays away there.
+ * Does the card say that a rated card counts once toward the free questions? For every learner
+ * without Pro, in every mode and on a linked card: the free limit counts distinct questions, so
+ * "once" is true for a new card and for one that was graded before.
  */
-export function selfGradeUsesFreeQuestion(a: { audience: Audience; mode: string; linkedQuestionId: string | null; questionId: number }): boolean {
-  return isBehindFreeWall(a.audience) && a.mode === "unseen" && a.linkedQuestionId !== String(a.questionId);
+export function selfGradeUsesFreeQuestion(audience: Audience): boolean {
+  return isBehindFreeWall(audience);
 }
 
 export interface SelfGradeArgs {

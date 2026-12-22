@@ -1844,7 +1844,7 @@ function QuizContent() {
                     lang={lang}
                     onAnswer={handleAnswer}
                     onSelfGrade={openAnswerSelfGrade ? handleSelfGrade : undefined}
-                    selfGradeUsesFreeQuestion={selfGradeUsesFreeQuestion({ audience: tierAudience, mode: effectiveMode, linkedQuestionId: initialQuestionId, questionId: question.id })}
+                    selfGradeUsesFreeQuestion={selfGradeUsesFreeQuestion(tierAudience)}
                     offlineAnswerPending={answerQueuedOffline}
                     answerSaveState={answerAuthExpired ? "auth-expired" : saving || saveError ? "pending" : answerQueuedServer ? "server-queued" : answerQueuedOffline ? "queued" : "saved"}
                     imageUrl={question.image_url}
