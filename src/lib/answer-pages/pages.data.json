@@ -217,6 +217,41 @@
       "edition": "Merkblatt, PDF",
       "read_on": "2026-12-15",
       "sha256": "1f04351b6a732b3a89f39c889ded2b404b9ae9220e6d9d838c7450dc01c38424"
+    },
+    "sf-kalender": {
+      "url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
+      "label": "MedUni Wien, Prüfungskalender (SIP)",
+      "edition": "Webseite",
+      "read_on": "2026-12-22",
+      "sha256": "25fe71166f3b8df30e288d94d5879f9f03ef736cfe74333b2906b1930b9d874f"
+    },
+    "sf-anmeldemod": {
+      "url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/anmeldemodalitaeten-sip-pruefungen/",
+      "label": "MedUni Wien, Anmeldemodalitäten SIP-Prüfungen",
+      "edition": "Webseite",
+      "read_on": "2026-12-22",
+      "sha256": "60688ecde556afc8e3330e5a22bf4306ff13014a6a18a462d7bc60771909a5fc"
+    },
+    "sf-form4a": {
+      "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP4a_Nostrifikanten.pdf",
+      "label": "MedUni Wien, Prüfungsanmeldung SIP 4a Nostrifikant:innen (Formular)",
+      "edition": "PDF, ohne gedrucktes Datum",
+      "read_on": "2026-12-22",
+      "sha256": "9b6a4149bb4bafbd04862d37b160d8848789f77e19bd5e435d06d2ad7f177698"
+    },
+    "sf-form5a": {
+      "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
+      "label": "MedUni Wien, Prüfungsanmeldung SIP 5a Nostrifikant:innen (Formular)",
+      "edition": "PDF, ohne gedrucktes Datum",
+      "read_on": "2026-12-22",
+      "sha256": "d8fcbfc7c696b19423bde094fd75f9f33fa9e9c87a5b74854c0099c9ffe275d4"
+    },
+    "sf-merkblatt": {
+      "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf",
+      "label": "MedUni Wien, Merkblatt Nostrifizierung Humanmedizin",
+      "edition": "Merkblatt, Fassung vom 1. 9. 2026",
+      "read_on": "2026-12-22",
+      "sha256": "58baf982c4b29cf5bdad8bfc4b4535c0c892cb49fd6048c5c6b5154bd1b4e36d"
     }
   },
   "pages": [
@@ -6339,6 +6374,382 @@
         }
       ],
       "checked_on": "2026-12-15"
+    },
+    {
+      "id": "sip-februar-termine",
+      "slug": "sip4a-sip5a-februar-2027-termine-anmeldung",
+      "bank": "kenntnispruefung",
+      "exams": [
+        "sip5a",
+        "sip4a"
+      ],
+      "title": {
+        "de": "SIP 4a und SIP 5a im {sipFebMonthDe}: Wann sind die Prüfungen, und wann läuft die Anmeldung?",
+        "en": "SIP 4a and SIP 5a in {sipFebMonthEn}: when are the exams, and when is registration open?"
+      },
+      "seo_title": {
+        "de": "SIP 4a, SIP 5a {sipFebMonthDe}: Termine, Anmeldung",
+        "en": "SIP 4a, SIP 5a {sipFebMonthEn}: dates, registration"
+      },
+      "description": {
+        "de": "SIP 5a am {sip5aFebDe}, SIP 4a am {sip4aFebDe}: Anmeldung, Formular und Regeln für Nostrifikant:innen an der MedUni Wien.",
+        "en": "SIP 5a on {sip5aFebEn}, SIP 4a on {sip4aFebEn}: registration, form and rules for nostrification candidates at MedUni Vienna."
+      },
+      "answer": {
+        "de": "Die SIP 5a findet am {sip5aFebDe} statt, die SIP 4a am {sip4aFebDe}. Die Anmeldefrist ist für beide gleich: {sipFebWindowDe}. Nostrifikant:innen senden in dieser Zeit für jede Prüfung, die ihr Bescheid vorschreibt, das eigene Anmeldeformular von ihrem MedUni-Wien-Studierendenkonto per E-Mail an die Adresse, die auf dem Formular steht. So steht es im Prüfungskalender und in den Anmeldeformularen der MedUni Wien (Kalender gelesen am {sipCalendarReadDe}).",
+        "en": "The SIP 5a takes place on {sip5aFebEn}, the SIP 4a on {sip4aFebEn}. The registration window is the same for both: {sipFebWindowEn}. In that window, nostrification candidates email the separate registration form for each exam their decision (Bescheid) prescribes from their MedUni Vienna student account to the address printed on the form. This is what the exam calendar and the registration forms of MedUni Vienna say (calendar read on {sipCalendarReadEn})."
+      },
+      "answer_claims": [
+        "f.sip5a",
+        "f.sip4a",
+        "f.mail",
+        "f.account"
+      ],
+      "sections": [
+        {
+          "heading": {
+            "de": "Was der Prüfungskalender zu diesem Termin sagt",
+            "en": "What the exam calendar says about this sitting"
+          },
+          "paragraphs": [
+            {
+              "de": "Für die SIP 4a nennt der Kalender als Fragenformat MC (Multiple Choice) und den Vermerk Hauptprüfungstermin. Für die SIP 5a steht dort „MC oder KAF“, also Multiple Choice oder Kurzantwortfragen. Wann das Format feststeht, beschreibt [dieser Beitrag zu MC oder KAF](/blog/pruefungsformat-mc-kaf-wann-bekannt).",
+              "en": "For the SIP 4a, the calendar gives MC (multiple choice) as the question format and marks the date as the main exam date (Hauptprüfungstermin). For the SIP 5a it says \"MC oder KAF\", meaning multiple choice or short-answer questions. When the format is settled is explained in [this article on MC or KAF](/blog/pruefungsformat-mc-kaf-wann-bekannt)."
+            },
+            {
+              "de": "Schreibt Ihr Bescheid Teile aus beiden Prüfungen vor, klären Sie die Reihenfolge vor der Anmeldung mit der Studienabteilung. Laut Merkblatt sind die vorgeschriebenen Ergänzungsprüfungen in der Reihenfolge zu absolvieren, die das Curriculum vorgibt. Im {sipFebNameDe} liegt die SIP 5a vor der SIP 4a.",
+              "en": "If your decision (Bescheid) prescribes parts from both exams, clarify the order with the Studienabteilung (student office) before you register. According to the information sheet (Merkblatt), prescribed supplementary exams must be taken in the order the curriculum sets. In {sipFebNameEn} the SIP 5a comes before the SIP 4a."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
+              "label": {
+                "de": "Offizieller Prüfungskalender der MedUni Wien",
+                "en": "Official exam calendar of MedUni Vienna"
+              }
+            }
+          ],
+          "claims": [
+            "f.sip4a",
+            "f.sip5a",
+            "f.order"
+          ]
+        },
+        {
+          "heading": {
+            "de": "So melden Sie sich als Nostrifikant:in an",
+            "en": "How to register as a nostrification candidate"
+          },
+          "paragraphs": [
+            {
+              "de": "Die Selbstanmeldung in Med.Campus gilt für Nostrifikant:innen nicht. Das ist der Weg laut MedUni Wien:",
+              "en": "Self-registration in Med.Campus does not apply to nostrification candidates. This is the route according to MedUni Vienna:"
+            }
+          ],
+          "steps": [
+            {
+              "de": "Lesen Sie in Ihrem Bescheid nach, welche Prüfungsteile vorgeschrieben sind.",
+              "en": "Check in your decision (Bescheid) which exam parts are prescribed."
+            },
+            {
+              "de": "Füllen Sie das Formular der jeweiligen Prüfung elektronisch aus: Stammdaten, vorgeschriebene Prüfungsteile und Prüfungsdatum. Für die SIP 4a und die SIP 5a gibt es je ein eigenes Formular.",
+              "en": "Fill in the form for the exam electronically: personal data, prescribed exam parts and exam date. The SIP 4a and the SIP 5a each have their own form."
+            },
+            {
+              "de": "Benennen Sie die Datei nach dem Muster auf dem Formular: Matrikelnummer, Nachname, Vorname und Prüfung.",
+              "en": "Name the file following the pattern on the form: student number, surname, first name and exam."
+            },
+            {
+              "de": "Senden Sie das Formular innerhalb der Anmeldefrist ({sipFebWindowDe}) von Ihrem Studierendenkonto an die Adresse auf dem Formular.",
+              "en": "Send the form within the registration window ({sipFebWindowEn}) from your student account to the address on the form."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP4a_Nostrifikanten.pdf",
+              "label": {
+                "de": "Anmeldeformular SIP 4a für Nostrifikant:innen (MedUni Wien, PDF)",
+                "en": "SIP 4a registration form for nostrification candidates (MedUni Vienna, PDF, in German)"
+              }
+            },
+            {
+              "href": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/Humanmedizin/Formulare/Anmeldung_SIP5a_Nostrifikanten.pdf",
+              "label": {
+                "de": "Anmeldeformular SIP 5a für Nostrifikant:innen (MedUni Wien, PDF)",
+                "en": "SIP 5a registration form for nostrification candidates (MedUni Vienna, PDF, in German)"
+              }
+            },
+            {
+              "href": "/wien-route/sip-anmeldung",
+              "label": {
+                "de": "SIP-Anmeldung: die geprüften Fakten mit Quellen",
+                "en": "SIP registration: the checked facts with sources"
+              }
+            }
+          ],
+          "claims": [
+            "f.not-self",
+            "f.bescheid",
+            "f.electronic",
+            "f.fields",
+            "f.filename",
+            "f.mail",
+            "f.account",
+            "f.late"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Nach der Anmeldung: Ausschreibung und Abmeldung",
+            "en": "After registration: announcement and withdrawal"
+          },
+          "paragraphs": [
+            {
+              "de": "Prüfungsort und weitere Details stehen in der Prüfungsausschreibung. Die MedUni Wien veröffentlicht sie spätestens drei Wochen vor der Prüfung.",
+              "en": "The exam venue and further details are in the exam announcement (Prüfungsausschreibung). MedUni Vienna publishes it at the latest three weeks before the exam."
+            },
+            {
+              "de": "Abmelden können Sie sich bis spätestens drei volle Werktage vor der Prüfung, und zwar selbst über Med.Campus, auch wenn Sie sich per Formular angemeldet haben. Später geht das nur aus außergewöhnlichen Gründen wie Krankheit; das Attest muss die MedUni Wien spätestens zwei Wochen nach der Prüfung per E-Mail erreichen. Wer unentschuldigt fehlt, ist für diese Prüfung drei Monate gesperrt; die lehrveranstaltungsfreie Zeit verlängert diese Sperre.",
+              "en": "You can withdraw up to three full working days before the exam, and you do this yourself in Med.Campus, even if you registered by form. After that, withdrawal is possible only for exceptional reasons such as illness; the medical certificate must reach MedUni Vienna by email within two weeks after the exam. Anyone absent without an excuse is barred from this exam for three months; periods without teaching extend that bar."
+            }
+          ],
+          "claims": [
+            "f.notice",
+            "f.withdraw",
+            "f.illness",
+            "f.noshow"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Und der Termin im {sipMarNameDe}?",
+            "en": "What about the sitting in {sipMarNameEn}?"
+          },
+          "paragraphs": [
+            {
+              "de": "Der Kalender nennt für beide Prüfungen auch einen Termin am {sipMarDe}. Das dazu angegebene Anmeldefenster behandeln wir als vorläufig, bis die offizielle Ausschreibung vorliegt, und nennen es deshalb hier nicht. Warten Sie aber nicht auf die Ausschreibung: Sie erscheint spätestens drei Wochen vor der Prüfung und damit möglicherweise erst nach dem Ende der Anmeldefrist. Prüfen Sie das Fenster rechtzeitig direkt im offiziellen Kalender.",
+              "en": "The calendar also lists a sitting on {sipMarEn} for both exams. We treat the registration window given for it as provisional until the official announcement is out, so we do not state it here. Do not wait for that announcement, though: it is published at the latest three weeks before the exam, so possibly after registration has closed. Check the window in good time directly in the official calendar."
+            },
+            {
+              "de": "Wichtig für Ihre Planung: Laut MedUni Wien können Sie nicht gleichzeitig zur selben Prüfung an zwei Terminen angemeldet sein. Eine Anmeldung für {sipMarNameDe} ist daher nur möglich, wenn Sie dieselbe Prüfung weder im {sipFebNameDe} noch im {sipAprNameDe} ablegen.",
+              "en": "Important for your planning: according to MedUni Vienna, you cannot be registered for the same exam on two dates at once. You can therefore register for {sipMarNameEn} only if you take the same exam neither in {sipFebNameEn} nor in {sipAprNameEn}."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
+              "label": {
+                "de": "Offizieller Prüfungskalender der MedUni Wien",
+                "en": "Official exam calendar of MedUni Vienna"
+              }
+            }
+          ],
+          "claims": [
+            "f.march",
+            "f.march-window",
+            "f.notice",
+            "f.march-rule"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Die Wochen bis zur Prüfung nutzen",
+            "en": "Using the weeks before the exam"
+          },
+          "paragraphs": [
+            {
+              "de": "Für die letzte Phase gibt es [einen Lernplan für drei Wochen](/blog/sip4a-sip5a-lernplan-drei-wochen). Die Wiener Fragenbank von MedPrüf enthält kuratierte Übungsfragen für SIP 4a und SIP 5a; es sind keine offiziellen Prüfungsfragen.",
+              "en": "For the final stretch there is [a three-week study plan](/blog/sip4a-sip5a-lernplan-drei-wochen). The Vienna question bank of MedPrüf contains curated practice questions for SIP 4a and SIP 5a; they are not official exam questions."
+            }
+          ],
+          "claims": [
+            "p.vienna-bank"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "kind": "text",
+          "q": {
+            "de": "Kann ich mich nach dem {sipFebClosesDe} noch anmelden?",
+            "en": "Can I still register after {sipFebClosesEn}?"
+          },
+          "a": {
+            "de": "Nein. Laut Formular werden Anmeldungen, die außerhalb der Anmeldefrist einlangen, nicht berücksichtigt.",
+            "en": "No. According to the form, registrations received outside the registration window are not considered."
+          },
+          "claims": [
+            "f.late"
+          ]
+        },
+        {
+          "kind": "text",
+          "q": {
+            "de": "Kann ich vorgeschriebene Prüfungsteile auf zwei Termine aufteilen?",
+            "en": "Can I split the prescribed exam parts over two sittings?"
+          },
+          "a": {
+            "de": "Nein. Alle laut Bescheid vorgeschriebenen Teile einer SIP müssen am selben Termin absolviert werden.",
+            "en": "No. All parts of a SIP prescribed by your decision must be taken at the same sitting."
+          },
+          "claims": [
+            "f.same"
+          ]
+        },
+        {
+          "kind": "text",
+          "q": {
+            "de": "Kann ich die Anmeldung von meiner privaten E-Mail-Adresse senden?",
+            "en": "Can I send the registration from my private email address?"
+          },
+          "a": {
+            "de": "Nein. Die MedUni Wien beantwortet Anmeldungen nur, wenn sie vom MedUni-Wien-Studierendenkonto kommen.",
+            "en": "No. MedUni Vienna only answers registrations sent from a MedUni Vienna student account."
+          },
+          "claims": [
+            "f.account"
+          ]
+        },
+        {
+          "kind": "next_sitting",
+          "exam": "sip5a"
+        },
+        {
+          "kind": "next_sitting",
+          "exam": "sip4a"
+        }
+      ],
+      "related": [
+        "/pruefungskalender",
+        "/wien-route/sip-anmeldung",
+        "/exam-formats/sip4a",
+        "/exam-formats/sip5a"
+      ],
+      "claims": [
+        {
+          "id": "f.sip5a",
+          "source_id": "sf-kalender",
+          "status": "official",
+          "quote": "SIP5a 15.02.2027 04.01.-18.01.2027 MC oder KAF"
+        },
+        {
+          "id": "f.sip4a",
+          "source_id": "sf-kalender",
+          "status": "official",
+          "quote": "SIP4a 19.02.2027 04.01.-18.01.2027 MC - Hauptprüfungstermin"
+        },
+        {
+          "id": "f.mail",
+          "source_id": "sf-anmeldemod",
+          "status": "official",
+          "quote": "Anmeldung per Formular innerhalb der Anmeldefrist per Mail an nostrifikationspruefungsanmeldungen@meduniwien.ac.at unter Angabe der zu absolvierenden Prüfungsteile."
+        },
+        {
+          "id": "f.account",
+          "source_id": "sf-anmeldemod",
+          "status": "official",
+          "quote": "Ihre Anmeldung kann ausschließlich dann beantwortet werden, wenn Sie von Ihrem MedUni-Wien-Studierendenkonto schreiben!"
+        },
+        {
+          "id": "f.not-self",
+          "source_id": "sf-kalender",
+          "status": "official",
+          "quote": "Incoming-Studierende, Nostrifikanten sowie Studierende mit anerkannten Prüfungsteilen aus Vorstudien müssen sich jedoch über die Studienabteilung anmelden"
+        },
+        {
+          "id": "f.bescheid",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "im Bescheid festgelegt, welche Prüfungen zur Herstellung der vollen Gleichwertigkeit abzulegen und welche Studienleistungen zu erbringen sind."
+        },
+        {
+          "id": "f.order",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "Die vorgeschriebenen Ergänzungsprüfungen bzw. Studienleistungen sind in der im jeweiligen Curriculum vorgegebenen Reihenfolge zu absolvieren."
+        },
+        {
+          "id": "f.electronic",
+          "source_id": "sf-form4a",
+          "status": "official",
+          "quote": "elektronisch (z.B. mit dem Acrobat Reader) ausfüllen,"
+        },
+        {
+          "id": "f.fields",
+          "source_id": "sf-form4a",
+          "status": "official",
+          "quote": "Prüfungsdatum:"
+        },
+        {
+          "id": "f.filename",
+          "source_id": "sf-form5a",
+          "status": "official",
+          "quote": "(Dateiname: Matrikelnummer_NACHNAME_Vorname_SIP5a.pdf)"
+        },
+        {
+          "id": "f.late",
+          "source_id": "sf-form4a",
+          "status": "official",
+          "quote": "Anmeldungen, die außerhalb der Anmel- defrist einlangen, werden nicht berücksichtigt."
+        },
+        {
+          "id": "f.same",
+          "source_id": "sf-form4a",
+          "status": "official",
+          "quote": "Alle laut Bescheid vorgeschriebenen Prüfungsteile müssen am selben Termin absolviert werden."
+        },
+        {
+          "id": "f.notice",
+          "source_id": "sf-kalender",
+          "status": "official",
+          "quote": "Prüfungsausschreibungen werden spätestens 3 Wochen vor der jeweiligen Gesamtprüfung auf der Homepage veröffentlicht. Die Ausschreibung enthält alle für die Prüfung relevanten Informationen (wie z.B. Prüfungsort und KandidatInnennummer)."
+        },
+        {
+          "id": "f.withdraw",
+          "source_id": "sf-kalender",
+          "status": "official",
+          "quote": "Abmeldungen müssen ausschließlich bis spätestens drei volle Werktage vor der Prüfung selbst von den Studierenden über Med.Campus durchgeführt werden (unabhängig davon, wie die Anmeldung erfolgt ist)."
+        },
+        {
+          "id": "f.illness",
+          "source_id": "sf-kalender",
+          "status": "official",
+          "quote": "Spätere Abmeldungen sind ausschließlich durch außergewöhnliche Gründe wie Krankheit möglich, hierbei muss das Attest per Mail bis spätestens 2 Wochen nach der Prüfung übermittelt werden."
+        },
+        {
+          "id": "f.noshow",
+          "source_id": "sf-kalender",
+          "status": "official",
+          "quote": "Bei nicht-entschuldigter Abwesenheit erfolgt gemäß Satzung der MedUni Wien eine dreimonatige Sperre von dieser Prüfung. Die Sperrfrist wird durch die lehrveranstaltungsfreie Zeit gehemmt (und somit verlängert)."
+        },
+        {
+          "id": "f.march",
+          "source_id": "sf-kalender",
+          "status": "official",
+          "quote": "SIP4a 10.03.2027"
+        },
+        {
+          "id": "f.march-window",
+          "source_id": "sf-kalender",
+          "status": "not_confirmed",
+          "quote": "SIP5a 10.03.2027 25.01. - 08.02.2027"
+        },
+        {
+          "id": "f.march-rule",
+          "source_id": "sf-kalender",
+          "status": "official",
+          "quote": "dass man nicht gleichzeitig zur selben Prüfung an zwei unterschiedlichen Terminen angemeldet sein kann. Daraus folgt, dass eine Anmeldung für März nur möglich ist, wenn man weder im Februar noch im April antritt."
+        },
+        {
+          "id": "p.vienna-bank",
+          "source_id": "product",
+          "status": "product",
+          "quote": "src/lib/master-locale/exam-label.ts LABELS kenntnispruefung.bridge.de: 'Übungsfragen für SIP4a und SIP5a an der MedUni Wien'; MEDPRUF-SOT.md section 0: curated practice questions, not official exam questions"
+        }
+      ],
+      "checked_on": "2026-12-22",
+      "sample_campaign": "sipfeb-answers-1229"
     }
   ]
 }

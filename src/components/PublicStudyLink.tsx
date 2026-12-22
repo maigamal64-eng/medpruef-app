@@ -6,7 +6,11 @@ import { getSessionToken, getStoredSession } from '@/lib/auth';
 import { authDestination, buildAuthHref, persistAuthEntry, publicStudyEntry } from '@/lib/auth-entry';
 import { authFetch } from '@/lib/authFetch';
 
-type Props = Omit<ComponentProps<typeof Link>, 'href'> & { href: string };
+type Props = Omit<ComponentProps<typeof Link>, 'href'> & {
+  href: string;
+  /** Campaign query for the signed-out link (a-sipfeb-answers-1221), without a leading "&". */
+  utm?: string;
+};
 let availability: { until: number; request: Promise<boolean> } | undefined;
 function trialAvailable(): Promise<boolean> {
   if (!availability || availability.until < Date.now()) availability = {
@@ -29,7 +33,7 @@ export function useTrialAvailable(): boolean {
 }
 
 /** Marketing entry keeps the bank and intent in the URL, including in empty-storage webviews. */
-export default function PublicStudyLink({ href, onClick, ...props }: Props) {
+export default function PublicStudyLink({ href, utm, onClick, ...props }: Props) {
   const entry = publicStudyEntry(href);
   const [signedIn, setSignedIn] = useState(false);
   const [enabled, setEnabled] = useState(false);
@@ -41,8 +45,12 @@ export default function PublicStudyLink({ href, onClick, ...props }: Props) {
     return () => { active = false; };
   }, [entry.intent]);
   if (entry.intent === 'trial' && !enabled) return null;
-  return <Link {...props} href={signedIn ? authDestination(entry) : buildAuthHref(entry)} onClick={event => {
+  const onEntryClick: Props['onClick'] = event => {
     onClick?.(event);
     if (!event.defaultPrevented) persistAuthEntry(entry);
-  }} />;
+  };
+  const to = signedIn ? authDestination(entry) : buildAuthHref(entry);
+  // A campaign link is a plain anchor: AttributionCapture reads utm_* only when the page loads.
+  if (utm && !signedIn) return <a {...(props as ComponentProps<"a">)} href={`${to}&${utm}`} onClick={onEntryClick} />;
+  return <Link {...props} href={to} onClick={onEntryClick} />;
 }

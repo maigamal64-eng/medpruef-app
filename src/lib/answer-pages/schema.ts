@@ -4,7 +4,9 @@ import { FREE_TIER } from "@/lib/content-truth";
 import { MENTOR_GRACE_DAYS } from "@/lib/mentor-public/ladder";
 import { REFERRAL_MENTOR_CREDITS, REFERRAL_MENTOR_EXPIRY_DAYS, REFERRAL_MENTOR_MONTHLY_CAP } from "@/lib/referral-mentor-credits";
 import { REVERSE_TRIAL_DAYS } from "@/lib/pricing-v2/constants";
+import { formatGuidanceDate } from "@/lib/guidance/facts";
 import { answerLead } from "./lead";
+import { SITTING_PLACEHOLDERS } from "./sitting-values";
 import { ANSWER_UI, nextSittingAnswer, nextSittingQuestion } from "./copy";
 import { ANSWER_DATA, answerPath, fillPlaceholders, shownIn, visibleFaq } from "./registry";
 import type { AnswerLang, AnswerPage } from "./types";
@@ -17,6 +19,12 @@ export const ANSWER_PLACEHOLDERS: Record<string, string | number> = {
   referralCreditDays: REFERRAL_MENTOR_EXPIRY_DAYS,
   referralMonthlyCap: REFERRAL_MENTOR_MONTHLY_CAP,
   DAYS: REVERSE_TRIAL_DAYS,
+  ...SITTING_PLACEHOLDERS,
+  // The day the February page read the calendar: its own source entry (a-sipfeb-answers-1221).
+  ...(ANSWER_DATA.sources["sf-kalender"] ? {
+    sipCalendarReadDe: formatGuidanceDate(ANSWER_DATA.sources["sf-kalender"].read_on, "de"),
+    sipCalendarReadEn: formatGuidanceDate(ANSWER_DATA.sources["sf-kalender"].read_on, "en"),
+  } : {}),
 };
 export const fill = (text: string) => fillPlaceholders(text, ANSWER_PLACEHOLDERS);
 

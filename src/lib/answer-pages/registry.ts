@@ -2,7 +2,8 @@ import raw from "./pages.data.json";
 import articlesRaw from "./pages.articles.json";
 import { answerPagesEnabled } from "./flag";
 import { answerLead } from "./lead";
-import type { AnswerCondition, AnswerFaq, AnswerLang, AnswerPage, AnswerPagesData } from "./types";
+import { SITTING_PLACEHOLDERS } from "./sitting-values";
+import type { AnswerCondition, AnswerFaq, AnswerLang, AnswerPage, AnswerPagesData, Bilingual } from "./types";
 import { mentorIncludedCopyEnabled, mentorPublicCopyEnabled } from "@/lib/mentor-public/flag";
 import { referralMentorCreditsOffered } from "@/lib/referral-mentor-credits";
 
@@ -32,7 +33,19 @@ export function conditionHolds(condition: AnswerCondition, env: Env = process.en
 /** Pages a visitor may open now: the master flag plus each page's own conditions. */
 export function visibleAnswerPages(env: Env = process.env): AnswerPage[] {
   if (!answerPagesEnabled(env.ANSWER_PAGES_ENABLED)) return [];
-  return ANSWER_PAGES.filter((page) => (page.requires ?? []).every((c) => conditionHolds(c, env)));
+  return ANSWER_PAGES.filter((page) => (page.requires ?? []).every((c) => conditionHolds(c, env))).map(withSittingTitles);
+}
+
+/**
+ * A page about one official sitting (a-sipfeb-answers-1221) names it in its title through
+ * a placeholder. Filled here, so every list, link, metadata and schema gets the month from
+ * OFFICIAL_SITTINGS; pages without a placeholder come back unchanged.
+ */
+function withSittingTitles(page: AnswerPage): AnswerPage {
+  const texts = [page.title, page.seo_title, page.description].flatMap((b) => (b ? [b.de, b.en] : []));
+  if (!texts.some((t) => fillPlaceholders(t, SITTING_PLACEHOLDERS) !== t)) return page;
+  const filled = (b: Bilingual): Bilingual => ({ de: fillPlaceholders(b.de, SITTING_PLACEHOLDERS), en: fillPlaceholders(b.en, SITTING_PLACEHOLDERS) });
+  return { ...page, title: filled(page.title), description: filled(page.description), ...(page.seo_title ? { seo_title: filled(page.seo_title) } : {}) };
 }
 
 /** Visible long-form guides, in data order (the /landing guide list and the blog index). */

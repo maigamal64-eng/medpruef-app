@@ -108,6 +108,11 @@ export interface AnswerPage {
    * /kenntnispruefung-wien, and its seo_title may name {nextSittingMonth}.
    */
   exam_week?: true;
+  /**
+   * Campaign tag of the free-sample link (a-sipfeb-answers-1221): with it the link
+   * carries utm_source=answer_page, this utm_campaign and the page slug as utm_content.
+   */
+  sample_campaign?: string;
 }
 
 export interface AnswerPagesData {

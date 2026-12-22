@@ -84,7 +84,7 @@ export default function AnswerPageView({ page, lang, now }: { page: AnswerPage; 
     <h2 id="answer-sample">{ui.sampleHeading}</h2>
     <div className={card}>
       <p className="text-sm text-[var(--mp-fg-muted)]">{fill(ui.sampleText)}</p>
-      <AnswerSampleLink bank={page.bank} label={ui.sampleCta} />
+      <AnswerSampleLink bank={page.bank} label={ui.sampleCta} campaign={page.sample_campaign} content={page.slug} />
       {/* a-public-selftest: the no-account self-check for this bank (only while it is on). */}
       {asSelftestBank(page.bank) && <SelftestEntryLink lang={lang} bank={asSelftestBank(page.bank) ?? undefined} from="answer-page" enabled={publicSelftestEnabled()} variant="inline" className="mt-1 text-sm" />}
     </div>
