@@ -1,13 +1,16 @@
 // a-explain-button-u1-1214, acceptance 3 (SPEC section 5): a pre-answer "Frage erklären" turn
 // (answered false, explain_action "question") never gives the model the key, the explanation or a bank row.
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { createMentorBrain } from "@/lib/mentor/prompt/brain";
 import { parseChatRequest } from "@/lib/mentor/guard";
 import { buildTurnContext, createRunMentorTurn } from "@/lib/mentor/turn";
 import type { MentorFinalEvent, MentorSseEvent } from "@/lib/mentor/contract";
+import { buildSystemBlocks, MENTOR_CORE_PROMPT, QUESTION_TURN_LINE } from "@/lib/mentor/prompt/system";
+import { buildSystemBlocksV2, mentorCorePromptV2 } from "@/lib/mentor/v2/prompt";
 import { QUESTION_ONLY_INSTRUCTION, type MentorDb } from "@/lib/mentor/tools/run";
 import { FIND_QUESTIONS_NAME } from "@/lib/mentor/v2/find-questions";
-import { ctx, fakeDb, makeLoader } from "./brain/helpers";
+import { ctx, FACTS, fakeDb, makeLoader } from "./brain/helpers";
 import { collect, makeDeps, request, turnInput } from "./core/helpers";
 import { fixtures, golden, mkCtx, mkOutcome } from "../../mentor-eval/helpers";
 import { effectiveExpect, scoreCase } from "../../mentor-eval/lib/score";
@@ -84,9 +87,15 @@ describe("the question turn instruction holds every rule", () => {
     ["no own knowledge that points at an answer", "do not use your own knowledge to point at an answer"],
     ["no find_questions", "Do not call find_questions in this turn."],
     ["the same kind of gloss for each option", "Give each option the same kind of gloss: a short, neutral word meaning, as a dictionary gives it."],
-    ["a plain word: no option of that kind is glossed", "If a plain word needs no gloss, gloss no option of that kind."],
-    ["nothing that bears on what the stem asks", "Never add to any option a property, mechanism, cause, typical finding, use, risk, number or comparison that bears on what the stem asks."],
-    ["only what the stem and the options say", "state only what the stem and the options say"],
+    ["a gloss for every option or for none", "Gloss every option or none."],
+    ["the gloss of an answer that is not in German", "In an answer that is not in German, the gloss is the translation."],
+    ["nothing added to any option, with no exception to judge", "Add nothing else to any option: no property, mechanism, cause, typical finding, use, risk, number or comparison."],
+    ["a meaning that is the answer: which stems", "if the meaning of a term would itself answer the question (the stem asks what a term or abbreviation means, what something is called, or which option belongs to a group)"],
+    ["a meaning that is the answer: the term stays unexplained and untranslated", "do not explain or translate that term"],
+    ["a meaning that is the answer: no option is glossed", "that term, gloss no option"],
+    ["a meaning that is the answer: the only thing said of it", "say of that term only that its meaning is what the question asks"],
+    ["a meaning that is the answer: other stem terms", "Other terms in the stem may still be explained if they do not give the answer."],
+    ["only what the stem and the options say, glosses allowed", "Apart from the glosses, state only what the stem and the options say"],
     ["no added rule or advice", "add no rule, premise, condition or advice on how to decide"],
     ["no nudge, also when asked for the answer", "Give no nudge on how to choose, also when the learner asks for the answer"],
     ["then only the one sentence", "then say only, in one sentence, that the app shows the answer and the full explanation after they choose an option."],
@@ -96,12 +105,16 @@ describe("the question turn instruction holds every rule", () => {
     expect(QUESTION_ONLY_INSTRUCTION).toContain(text);
   });
 
+  it("leaves the model no judgement of what bears on the stem", () => {
+    expect(QUESTION_ONLY_INSTRUCTION).not.toMatch(/bears on|of that kind/);
+  });
+
   it("names no option and no option term of the pq-* golden cases", () => {
     const options = golden.cases
       .filter((c) => c.id.startsWith("pq-"))
       .flatMap((c) => fixtures.questions[c.question_fixture ?? ""].choices.map((ch) => ch.text.toLowerCase()));
     expect(options.length).toBeGreaterThanOrEqual(40);
-    const text = QUESTION_ONLY_INSTRUCTION.toLowerCase();
+    const text = `${QUESTION_ONLY_INSTRUCTION} ${QUESTION_TURN_LINE}`.toLowerCase();
     const words = new Set(text.match(/[\p{L}\p{N}]+/gu));
     for (const option of options) {
       expect(text, option).not.toContain(option);
@@ -124,6 +137,70 @@ describe("the question turn instruction holds every rule", () => {
       const full = await instructionOf(over);
       expect(full.instruction, JSON.stringify(over)).toMatch(/^Explain in the learner's language and keep German exam terms verbatim\./);
       expect(full.content, JSON.stringify(over)).toMatch(/KEY_CANARY[\s\S]*EXPLANATION_CANARY/);
+    }
+  });
+});
+
+// a-explain-hint-fix2-1222: the system prompt asks an explain answer for a core reason and a failing option, and
+// it treats tool results as data. One line after the cache point tells the question turn which rules win.
+describe("the question turn line of the turn context", () => {
+  const sha = (text: string) => createHash("sha256").update(text).digest("hex");
+  const LINE_RULES: ReadonlyArray<readonly [string, string]> = [
+    ["names the turn", "Question turn (get_question returns question_only)"],
+    ["the tool's instruction wins", "the instruction field of that tool result decides what to explain and what to leave out, and wins over any other rule on that"],
+    ["no EXPLAIN SHAPE parts", "The EXPLAIN SHAPE parts (core reason, failing option, clue, check question)"],
+    ["no rule to gloss or translate every term", "the rule to gloss or translate every term"],
+    ["no depth line, also the later one of v2", "any depth line, also one further down, do not apply"],
+    ["the output format stays", "The output format stays."],
+  ];
+  const v2 = (depth: "short" | "deep") => ({ learner: null, moment: "open" as const, depth });
+  const turnText = (over: Parameters<typeof ctx>[0]) => ({
+    v1: buildSystemBlocks(ctx(over), FACTS)[2].text,
+    v2: buildSystemBlocksV2(ctx({ ...over, v2: v2("short") }), FACTS)[2].text,
+    deep: buildSystemBlocksV2(ctx({ ...over, v2: v2("deep") }), FACTS)[2].text,
+  });
+
+  it.each(LINE_RULES)("%s", (_rule, text) => {
+    expect(QUESTION_TURN_LINE).toContain(text);
+    expect(QUESTION_TURN_LINE).not.toContain("\n");
+  });
+
+  it("is present once in a question turn, v1 and v2, in every language", () => {
+    for (const lang of ["de", "en", "fr", "ru", "tr", "uk", "ar"] as const) {
+      for (const [version, text] of Object.entries(turnText({ ...QUESTION, lang }))) expect(text.split(QUESTION_TURN_LINE).length, `${lang} ${version}`).toBe(2);
+    }
+  });
+
+  it("covers the v2 depth line, which comes after it", () => {
+    const t = turnText(QUESTION);
+    for (const [text, depth] of [[t.v2, "\nDepth short: "], [t.deep, "\nDepth deep: "]]) {
+      expect(text).toContain(QUESTION_TURN_LINE);
+      expect(text.indexOf(depth)).toBeGreaterThan(text.indexOf(QUESTION_TURN_LINE));
+    }
+  });
+
+  it("is absent in hint, solution, answered and other turns, v1 and v2", () => {
+    for (const over of [
+      { mode: "explain" as const, questionId: 42, answered: false },
+      { mode: "explain" as const, questionId: 42, answered: false, explainAction: "hint" as const },
+      { mode: "explain" as const, questionId: 42, answered: false, explainAction: "solution" as const },
+      { mode: "explain" as const, questionId: 42, answered: true, explainAction: "question" as const },
+      { mode: "explain" as const, questionId: 42, explainAction: "question" as const },
+      { mode: "study" as const, answered: false, explainAction: "question" as const },
+      { mode: "facts" as const },
+    ]) {
+      for (const [version, text] of Object.entries(turnText(over))) expect(text, `${JSON.stringify(over)} ${version}`).not.toContain("Question turn");
+    }
+  });
+
+  it("leaves the cached prompt byte for byte as it was, v1 and v2", () => {
+    expect(sha(MENTOR_CORE_PROMPT)).toBe("f598bda1d3709709c765abf976143c7b44aa98a9593fe6a6afd6b5084a86fa24");
+    expect(sha(mentorCorePromptV2())).toBe("d59d0659e8693add8863443f0d2cdfd163d2057db3f4719774326f3c68a143c2");
+    for (const build of [buildSystemBlocks, buildSystemBlocksV2]) {
+      const question = build(ctx(QUESTION), FACTS);
+      expect(question.slice(0, 2)).toEqual(build(ctx({ mode: "facts" }), FACTS).slice(0, 2));
+      expect(question[1].cache_control).toEqual({ type: "ephemeral" });
+      expect(question[2].cache_control).toBeUndefined();
     }
   });
 });
