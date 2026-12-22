@@ -28,6 +28,7 @@ export const ANSWER_SLUG_GATES: Readonly<Record<string, readonly SlugGate[]>> = 
   // February SIP sittings (a-sipfeb-answers-1221).
   "sip4a-sip5a-februar-2027-termine-anmeldung": [],
   "sip4a-sip5a-welches-fach-welcher-pruefungsteil": [],
+  "approbation-oesterreich-nostrifizierung-berufsberechtigung": [],
   // Growth B1 page (a-b1-page-1110), German then English URL.
   "stichprobentest-lernplan-zwoelf-wochen": [],
   "stichprobentest-twelve-week-study-plan-austria": [],

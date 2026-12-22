@@ -266,6 +266,27 @@
       "edition": "Unterzeichnet am 14. Januar 2021",
       "read_on": "2026-12-22",
       "sha256": "e845b214f896741082d47b84c0a9ad945978866669d791a84de2fb4c4e90e65c"
+    },
+    "sf-aerzteg": {
+      "url": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10011138",
+      "label": "Rechtsinformationssystem des Bundes (RIS), Ärztegesetz 1998",
+      "edition": "Geltende Fassung am Lesetag",
+      "read_on": "2026-12-22",
+      "sha256": "cfc4074a44d6c6176c346e549fb29ab9307b850c6ffceeceae460c52655fb5e3"
+    },
+    "sf-oeak-info": {
+      "url": "https://www.aerztekammer.at/documents/261766/417644/Infoblatt_Informationen+zur+Aufnahme+der+%C3%A4rztlichen+T%C3%A4tigkeit+in+%C3%96sterreich.pdf/0e7dd1e1-64a0-5462-3b7f-e1cc6cd9c482",
+      "label": "Österreichische Ärztekammer, Informationen zur Aufnahme der ärztlichen Tätigkeit in Österreich",
+      "edition": "Infoblatt (PDF)",
+      "read_on": "2026-12-22",
+      "sha256": "ec329a227a3717aa84c3555dc399972acbd263b11571ed40395e0273e5849740"
+    },
+    "sf-oeak-web": {
+      "url": "https://www.aerztekammer.at/aerztliche-taetigkeit-in-oesterreich",
+      "label": "Österreichische Ärztekammer, Aufnahme der ärztlichen Tätigkeit in Österreich",
+      "edition": "Webseite",
+      "read_on": "2026-12-22",
+      "sha256": "ab6df60c2a26222966256426e9a2ff1caf20dbff753704a97b7e57ca19540cf7"
     }
   },
   "pages": [
@@ -7354,6 +7375,514 @@
           "source_id": "product",
           "status": "product",
           "quote": "VIENNA_EXAM_PARTS (src/lib/topics.ts): sip4 and sip5 subject lists; topic filtering on /quiz"
+        }
+      ],
+      "checked_on": "2026-12-22",
+      "sample_campaign": "sipfeb-answers-1229"
+    },
+    {
+      "id": "approbation-oesterreich",
+      "slug": "approbation-oesterreich-nostrifizierung-berufsberechtigung",
+      "bank": "kmp_innsbruck",
+      "exams": [
+        "stichprobentest"
+      ],
+      "title": {
+        "de": "Approbation in Österreich? Wie kommen im Ausland ausgebildete Ärztinnen und Ärzte zur Berufsberechtigung?",
+        "en": "Approbation in Austria? How do doctors trained abroad get the right to practise?"
+      },
+      "seo_title": {
+        "de": "Approbation in Österreich? Nostrifizierung, Ärzteliste",
+        "en": "Approbation in Austria? Nostrifizierung, Ärzteliste"
+      },
+      "description": {
+        "de": "In Österreich führt der Weg über Nostrifizierung und Ärzteliste, nicht über eine Approbation. Die Schritte nach Ärztegesetz, Ärztekammer und MedUni Wien.",
+        "en": "In Austria the route is Nostrifizierung and the Ärzteliste, not an Approbation. The steps according to the law, the Medical Chamber and MedUni Vienna."
+      },
+      "answer": {
+        "de": "Für die Berufsberechtigung als Ärztin oder Arzt in Österreich ist nicht eine Approbation der entscheidende Schritt, sondern die Eintragung in die Ärzteliste der Österreichischen Ärztekammer. Wer Medizin außerhalb des EWR und der Schweiz studiert hat, muss davor in der Regel den Studienabschluss an einer österreichischen Universität nostrifizieren lassen. Den „approbierten Arzt“ kennt das Ärztegesetz zwar noch als Bezeichnung, neue Anträge auf eine solche Eintragung sind aber nicht mehr zulässig.",
+        "en": "For the right to practise as a doctor in Austria, the deciding step is not an Approbation but entry in the Ärzteliste, the register of doctors kept by the Austrian Medical Chamber. Anyone who studied medicine outside the EEA and Switzerland usually first has to have the degree nostrified by an Austrian university. The Austrian Medical Act (Ärztegesetz) still knows the \"approbierter Arzt\" as a title, but new applications for that kind of entry are no longer permitted."
+      },
+      "answer_claims": [
+        "h.list",
+        "h.nostri-first",
+        "h.no-new",
+        "h.term"
+      ],
+      "sections": [
+        {
+          "heading": {
+            "de": "Was das Gesetz statt der Approbation verlangt",
+            "en": "What the law requires instead of an Approbation"
+          },
+          "paragraphs": [
+            {
+              "de": "Das Ärztegesetz verlangt für die Ausübung des ärztlichen Berufes allgemeine Erfordernisse, besondere Erfordernisse und die Eintragung in die Ärzteliste. Zu den allgemeinen Erfordernissen zählen unter anderem Vertrauenswürdigkeit, gesundheitliche Eignung, ausreichende Deutschkenntnisse und ein rechtmäßiger Aufenthalt mit dem Recht auf Erwerbstätigkeit.",
+              "en": "To practise as a doctor, the Medical Act requires general conditions, special conditions and entry in the Ärzteliste. The general conditions include trustworthiness, health fitness, sufficient German and lawful residence with the right to work."
+            },
+            {
+              "de": "Zu den besonderen Erfordernissen gehört die Grundausbildung: ein Doktorat der gesamten Heilkunde einer österreichischen Universität oder ein gleichwertiger ausländischer Abschluss, der in Österreich nostrifiziert wurde. Anerkannte Berufsqualifikationen aus dem EWR können an diese Stelle treten.",
+              "en": "The special conditions include basic medical training: a doctorate in medicine (Doktorat der gesamten Heilkunde) from an Austrian university, or an equivalent foreign degree that has been nostrified in Austria. Recognised professional qualifications from the EEA can take its place."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10011138",
+              "label": {
+                "de": "Ärztegesetz in der geltenden Fassung (RIS)",
+                "en": "Austrian Medical Act, current version (RIS, in German)"
+              }
+            }
+          ],
+          "claims": [
+            "h.law",
+            "h.g-vertrauen",
+            "h.g-gesund",
+            "h.g-deutsch",
+            "h.g-aufenthalt",
+            "h.degree",
+            "h.ewr"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Der Weg mit einem Abschluss von außerhalb des EWR",
+            "en": "The route with a degree from outside the EEA"
+          },
+          "paragraphs": [
+            {
+              "de": "Am Beispiel der MedUni Wien sind das die Schritte. Auch die Medizinischen Universitäten Graz und Innsbruck führen Nostrifizierungen durch.",
+              "en": "These are the steps, using MedUni Vienna as the example. The medical universities of Graz and Innsbruck also carry out nostrifications."
+            }
+          ],
+          "steps": [
+            {
+              "de": "Holen Sie bei der Österreichischen Ärztekammer die Bestätigung ein, dass die Nostrifizierung für Ihre Berufsausübung erforderlich ist.",
+              "en": "Obtain confirmation from the Austrian Medical Chamber that the nostrification is required for you to practise."
+            },
+            {
+              "de": "Stellen Sie den Nostrifizierungsantrag mit vollständigen Unterlagen, darunter ein Deutschnachweis zumindest auf Niveau C1.",
+              "en": "File the nostrification application with complete documents, including proof of German at level C1 or higher."
+            },
+            {
+              "de": "Die Universität vergleicht Ihr Studium mit dem österreichischen. Dabei kann sie den Stichprobentest vorsehen, an dem Sie nur einmal teilnehmen können.",
+              "en": "The university compares your studies with the Austrian degree. It may require the Stichprobentest, which you can take only once."
+            },
+            {
+              "de": "Ist die Gleichwertigkeit grundsätzlich gegeben, nennt der Bescheid die Ergänzungsprüfungen und die Frist dafür. Rezeptierkunde und Gerichtliche Medizin sind dann immer dabei.",
+              "en": "If your studies are equivalent in principle, the decision (Bescheid) names the supplementary exams and the deadline for them. Rezeptierkunde and forensic medicine are then always included."
+            },
+            {
+              "de": "Nach abgeschlossener Nostrifizierung beantragen Sie die Eintragung in die Ärzteliste, bevor Sie die ärztliche Tätigkeit beginnen. Laut Ärztekammer ist sie nur möglich, wenn Sie tatsächlich ärztlich in Österreich tätig werden.",
+              "en": "Once the nostrification is complete, you apply for entry in the Ärzteliste before you start working as a doctor. According to the Medical Chamber, entry is possible only if you actually work as a doctor in Austria."
+            }
+          ],
+          "links": [
+            {
+              "href": "/blog/nostrifizierung-medizin-wien-ablauf-schritte",
+              "label": {
+                "de": "Nostrifizierung an der MedUni Wien: der Ablauf im Detail",
+                "en": "Nostrification at MedUni Vienna: the procedure in detail"
+              }
+            },
+            {
+              "href": "/blog/aerzteliste-berufsberechtigung-nach-nostrifizierung",
+              "label": {
+                "de": "Eintragung in die Ärzteliste: Unterlagen und Deutschnachweis",
+                "en": "Entry in the Ärzteliste: documents and proof of German"
+              }
+            }
+          ],
+          "claims": [
+            "h.unis",
+            "h.confirm",
+            "h.c1",
+            "h.compare",
+            "h.stp",
+            "h.once",
+            "h.principle",
+            "h.deadline",
+            "h.rezgm",
+            "h.before-work",
+            "h.actual"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Was Sie mit der Nostrifizierung noch nicht haben",
+            "en": "What the nostrification alone does not give you"
+          },
+          "paragraphs": [
+            {
+              "de": "Sind alle Auflagen des Bescheids erfüllt, stellt die Nostrifizierung Ihren Abschluss dem österreichischen gleich und berechtigt Sie, den Grad „Dr. med. univ.“ zu führen. Eine ärztliche Berufsberechtigung ist sie laut Merkblatt der MedUni Wien für sich genommen noch nicht.",
+              "en": "Once you have met all conditions of the decision, nostrification puts your degree on a par with the Austrian one and entitles you to use the title \"Dr. med. univ.\". According to the MedUni Vienna information sheet, it is not in itself a licence to practise as a doctor."
+            },
+            {
+              "de": "Nach der Eintragung beginnen Sie in der Regel als Turnusärztin oder Turnusarzt, also in Ausbildung und unter Anleitung und Aufsicht. Für die selbständige Tätigkeit verlangt das Gesetz zusätzlich eine abgeschlossene Ausbildung, etwa ein Facharztdiplom. Ausbildungszeiten aus dem Ausland können Sie nach der Nostrifizierung bei der Ärztekammer anrechnen lassen.",
+              "en": "After entry you usually start as a Turnusärztin or Turnusarzt, a doctor in training who works under guidance and supervision. For independent practice the law additionally requires completed training, such as a specialist diploma. After nostrification you can apply to the Medical Chamber to have training periods from abroad credited."
+            }
+          ],
+          "claims": [
+            "h.title",
+            "h.no-licence",
+            "h.in-training",
+            "h.supervised",
+            "h.diploma",
+            "h.credit"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Wenn ein anderer EWR-Staat Ihr Diplom schon anerkannt hat",
+            "en": "If another EEA state has already recognised your diploma"
+          },
+          "paragraphs": [
+            {
+              "de": "Dann kann ein anderer Weg offenstehen. Ein Diplom aus einem Drittstaat kann ohne Nostrifizierung anerkannt werden, wenn Sie in einem EWR-Staat oder der Schweiz zur selbständigen Ausübung des ärztlichen Berufes berechtigt sind und eine Bescheinigung dieses Staates über drei Jahre tatsächliche und rechtmäßige ärztliche Tätigkeit vorlegen. Fehlt eine dieser Voraussetzungen, bleibt laut Ärztekammer die Nostrifizierung.",
+              "en": "Then another route may be open. A diploma from a third country can be recognised without nostrification if you are entitled to practise independently in an EEA state or Switzerland and present a certificate from that state showing three years of actual and lawful medical practice there. If one of these conditions is missing, the Medical Chamber says nostrification is still required."
+            },
+            {
+              "de": "Die Ärztekammer prüft den Einzelfall. Unterscheidet sich Ihre Ausbildung für die angestrebte Facharztberechtigung wesentlich von der österreichischen und gleicht Ihre Berufserfahrung den Unterschied nicht aus, knüpft sie die Berufsberechtigung an eine Eignungsprüfung oder einen Anpassungslehrgang. Auch eine Anerkennung ersetzt nicht die Eintragung in die Ärzteliste.",
+              "en": "The Medical Chamber examines each case. If your training for the specialist qualification you are seeking differs substantially from the Austrian training, and your professional experience does not make up the difference, it makes the right to practise conditional on an aptitude test or an adaptation period. Recognition does not replace entry in the Ärzteliste either."
+            }
+          ],
+          "links": [
+            {
+              "href": "https://www.aerztekammer.at/aerztliche-taetigkeit-in-oesterreich",
+              "label": {
+                "de": "Aufnahme der ärztlichen Tätigkeit: Anträge und Infoblatt (Österreichische Ärztekammer)",
+                "en": "Starting medical practice: applications and information sheet (Austrian Medical Chamber, in German)"
+              }
+            }
+          ],
+          "claims": [
+            "h.5a-right",
+            "h.5a-years",
+            "h.5a-may",
+            "h.5a-else",
+            "h.5a-test",
+            "h.5a-diff",
+            "h.no-entry"
+          ]
+        },
+        {
+          "heading": {
+            "de": "Wo MedPrüf hilft",
+            "en": "Where MedPrüf helps"
+          },
+          "paragraphs": [
+            {
+              "de": "MedPrüf ist eine Fragenbank zum Üben für Prüfungen auf diesem Weg: kuratierte Übungsfragen für den Stichprobentest, für SIP 4a und SIP 5a an der MedUni Wien und für die Rezeptierkunde. Es sind keine offiziellen Prüfungsfragen, und MedPrüf ersetzt keine Beratung durch Universität oder Ärztekammer.",
+              "en": "MedPrüf is a practice question bank for exams on this route: curated practice questions for the Stichprobentest, for SIP 4a and SIP 5a at MedUni Vienna and for Rezeptierkunde. They are not official exam questions, and MedPrüf does not replace advice from the university or the Medical Chamber."
+            }
+          ],
+          "claims": [
+            "p.vienna-bank",
+            "p.other-banks"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "kind": "text",
+          "q": {
+            "de": "Heißt die ärztliche Berufsberechtigung in Österreich Approbation?",
+            "en": "Is the licence to practise medicine in Austria called Approbation?"
+          },
+          "a": {
+            "de": "Nein. Das Ärztegesetz spricht von der Berufsberechtigung und der Eintragung in die Ärzteliste. „Approbierte Ärztin“ und „approbierter Arzt“ sind dort eigene Bezeichnungen, für die keine neuen Anträge auf Eintragung mehr zulässig sind.",
+            "en": "No. The Medical Act speaks of the right to practise (Berufsberechtigung) and entry in the Ärzteliste. \"Approbierte Ärztin\" and \"approbierter Arzt\" are separate titles in that law, and new applications for entry under them are no longer permitted."
+          },
+          "claims": [
+            "h.term",
+            "h.list",
+            "h.no-new"
+          ]
+        },
+        {
+          "kind": "text",
+          "q": {
+            "de": "Darf ich nach der Nostrifizierung sofort als Ärztin oder Arzt arbeiten?",
+            "en": "Can I work as a doctor straight after nostrification?"
+          },
+          "a": {
+            "de": "Erst nach der Eintragung in die Ärzteliste. Laut Ärztegesetz müssen Sie sich dafür anmelden, bevor Sie als Turnusärztin oder Turnusarzt, in der Allgemeinmedizin oder als Fachärztin oder Facharzt zu arbeiten beginnen.",
+            "en": "Only after entry in the Ärzteliste. Under the Medical Act you must apply for it before you start work as a Turnusarzt (doctor in training), a general practitioner or a specialist."
+          },
+          "claims": [
+            "h.law27",
+            "h.before-work",
+            "h.no-licence"
+          ]
+        },
+        {
+          "kind": "text",
+          "q": {
+            "de": "Gilt eine Approbation aus einem anderen EWR-Staat automatisch in Österreich?",
+            "en": "Is an Approbation from another EEA state automatically valid in Austria?"
+          },
+          "a": {
+            "de": "Nein, auch dann ist die Eintragung in die Ärzteliste nötig. Ob Ihre Qualifikation automatisch anerkannt wird, hängt von Ihrem Ausbildungsnachweis ab; zuständig ist die Österreichische Ärztekammer. Für vorübergehende Dienstleistungen gelten eigene Regeln.",
+            "en": "No, entry in the Ärzteliste is needed in that case too. Whether your qualification is recognised automatically depends on your evidence of training; the Austrian Medical Chamber is responsible. Separate rules apply to temporary services."
+          },
+          "claims": [
+            "h.no-entry",
+            "h.law",
+            "h.auto",
+            "h.services"
+          ]
+        },
+        {
+          "kind": "next_sitting",
+          "exam": "stichprobentest"
+        }
+      ],
+      "related": [
+        "/was-ist-was",
+        "/wien-route",
+        "/wien-route/antrag-checkliste",
+        "/exam-formats/stichprobentest"
+      ],
+      "claims": [
+        {
+          "id": "h.term",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "approbierte Ärztin/approbierter Arzt oder"
+        },
+        {
+          "id": "h.no-new",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "Für Personen, die die Berechtigung zur selbständigen Ausübung des ärztlichen Berufes als approbierter Arzt in Österreich anstreben, ist ein Antrag zur Eintragung in die Ärzteliste als approbierter Arzt ab 1. Jänner 2015 nicht mehr zulässig."
+        },
+        {
+          "id": "h.law",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "des Nachweises der Erfüllung der nachfolgend angeführten allgemeinen und besonderen Erfordernisse sowie der Eintragung in die Ärzteliste."
+        },
+        {
+          "id": "h.law27",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "haben sich vor Aufnahme ihrer ärztlichen Tätigkeit bei der Österreichischen Ärztekammer zur Eintragung in die Ärzteliste anzumelden"
+        },
+        {
+          "id": "h.g-vertrauen",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "die zur Erfüllung der Berufspflichten erforderliche Vertrauenswürdigkeit,"
+        },
+        {
+          "id": "h.g-gesund",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "die zur Erfüllung der Berufspflichten erforderliche gesundheitliche Eignung,"
+        },
+        {
+          "id": "h.g-deutsch",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "ausreichende Kenntnisse der deutschen Sprache, sowie"
+        },
+        {
+          "id": "h.g-aufenthalt",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "ein rechtmäßiger Aufenthalt im gesamten Bundesgebiet, mit dem das Recht auf Ausübung einer selbstständigen oder unselbstständigen Erwerbstätigkeit verbunden ist."
+        },
+        {
+          "id": "h.degree",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "ein an einer Universität in der Republik Österreich erworbenes Doktorat der gesamten Heilkunde oder ein gleichwertiger, im Ausland erworbener und in Österreich als Doktorat der gesamten Heilkunde nostrifizierter akademischer Grad oder"
+        },
+        {
+          "id": "h.ewr",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "anstelle der entsprechenden Nachweise gemäß Z 1 und 2 eine entsprechende Berufsqualifikation gemäß § 5 oder § 5a."
+        },
+        {
+          "id": "h.list",
+          "source_id": "sf-oeak-info",
+          "status": "official",
+          "quote": "ist jede Ärztin/jeder Arzt verpflichtet, sich vor Antritt einer ärztlichen Tätigkeit in Österreich in die von der Österreichischen Ärztekammer geführte Ärzteliste eintragen zu lassen."
+        },
+        {
+          "id": "h.before-work",
+          "source_id": "sf-oeak-info",
+          "status": "official",
+          "quote": "Die Anmeldung zur Eintragung hat vor Aufnahme der ärztlichen Tätigkeit zu erfolgen."
+        },
+        {
+          "id": "h.actual",
+          "source_id": "sf-oeak-info",
+          "status": "official",
+          "quote": "Die Eintragung in die Ärzteliste ist nur dann möglich, wenn Sie tatsächlich eine ärztliche Tätigkeit in Österreich ausüben."
+        },
+        {
+          "id": "h.nostri-first",
+          "source_id": "sf-oeak-info",
+          "status": "official",
+          "quote": "müssen zuerst ihren Studienabschluss an einer österreichischen Universität nostrifizieren, d.h. gleichwertig stellen lassen, bevor sie sich in die Ärzteliste eintragen lassen und in Österreich die ärztliche Tätigkeit aufnehmen können."
+        },
+        {
+          "id": "h.unis",
+          "source_id": "sf-oeak-info",
+          "status": "official",
+          "quote": "Für das Verfahren der Nostrifizierung sind in Österreich die medizinischen Universitäten (Wien, Graz oder Innsbruck) zuständig."
+        },
+        {
+          "id": "h.confirm",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "eine „Bestätigung des Erfordernisses der Nostrifizierung“ von der Österreichischen Ärztekammer (Internationale Angelegenheiten) einzuholen"
+        },
+        {
+          "id": "h.c1",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "Nachweis über die für das Nostrifizierungsverfahren notwendigen Deutschkenntnisse zumindest auf dem Niveau C1"
+        },
+        {
+          "id": "h.compare",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "Als erster Schritt erfolgt ein Vergleich des Inhalts (Fächer), des Umfangs (Stundenzahlen) sowie der didaktischen Ziele des ausländischen Studienabschlusses"
+        },
+        {
+          "id": "h.stp",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "im Zuge des Ermittlungsverfahrens die Durchführung eines Stichprobentests vorgesehen werden."
+        },
+        {
+          "id": "h.once",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "Nostrifizierungswerber:innen können am Stichprobentest nur einmal teilnehmen."
+        },
+        {
+          "id": "h.principle",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "Nur wenn die Gleichwertigkeit grundsätzlich gegeben ist und nur einzelne Ergänzungen auf die volle Gleichwertigkeit fehlen,"
+        },
+        {
+          "id": "h.deadline",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "In diesem Bescheid wird eine Frist zur Absolvierung der vorgeschriebenen Ergänzungsprüfungen"
+        },
+        {
+          "id": "h.rezgm",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "In jedem Falle sind aufgrund der länderspezifischen Unterschiede die Prüfungen aus den Fachbereichen „Rezeptierkunde“ (Pharmakologie) und „Gerichtliche Medizin“ abzulegen."
+        },
+        {
+          "id": "h.title",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "lateinische Bezeichnung „Doctor medicinae universae“, abgekürzt „Dr. med. univ.“ an Stelle des ausländischen akademischen Grades zu führen."
+        },
+        {
+          "id": "h.no-licence",
+          "source_id": "sf-merkblatt",
+          "status": "official",
+          "quote": "für sich genommen noch keine ärztliche Berufsberechtigung in Österreich verleiht!"
+        },
+        {
+          "id": "h.in-training",
+          "source_id": "sf-oeak-info",
+          "status": "official",
+          "quote": "die Eintragung in die Ärzteliste in Österreich erfolgen und die ärztliche Tätigkeit als Ärztin/Arzt in Ausbildung, aufgenommen werden"
+        },
+        {
+          "id": "h.supervised",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "unter Anleitung und Aufsicht der ausbildenden Ärztinnen/Ärzte berechtigt."
+        },
+        {
+          "id": "h.diploma",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "ausgestelltes Diplom über die besondere Ausbildung in der Allgemeinmedizin oder ein Facharztdiplom,"
+        },
+        {
+          "id": "h.credit",
+          "source_id": "sf-oeak-info",
+          "status": "official",
+          "quote": "können Sie diese, nach der Nostrifizierung, über Antrag bei der Österreichischen Ärztekammer anrechnen lassen."
+        },
+        {
+          "id": "h.5a-right",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "in einem anderen Mitgliedstaat der EU oder einer sonstigen Vertragspartei des EWR-Abkommens oder der Schweizerischen Eidgenossenschaft zur selbstständigen Ausübung des ärztlichen Berufes berechtigt ist und"
+        },
+        {
+          "id": "h.5a-years",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "dass sie drei Jahre den ärztlichen Beruf im Hoheitsgebiet dieses Staates tatsächlich und rechtmäßig ausgeübt hat."
+        },
+        {
+          "id": "h.5a-else",
+          "source_id": "sf-oeak-info",
+          "status": "official",
+          "quote": "müssen Sie Ihren Studienabschluss an einer österreichischen Universität nostrifizieren, d.h. gleichwertig stellen lassen."
+        },
+        {
+          "id": "h.5a-test",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "an die Bedingung der erfolgreichen Absolvierung einer Eignungsprüfung oder eines erfolgreich absolvierten Anpassungslehrganges zu knüpfen"
+        },
+        {
+          "id": "h.5a-may",
+          "source_id": "sf-oeak-info",
+          "status": "official",
+          "quote": "kann Ihre Ausbildung u.U. gemäß § 5a Abs 6 ÄrzteG 1998 (nicht-automatische Anerkennung von Drittlanddiplomen) anerkannt werden."
+        },
+        {
+          "id": "h.5a-diff",
+          "source_id": "sf-aerzteg",
+          "status": "official",
+          "quote": "wesentlich von der österreichischen Ausbildung zur Fachärztin/zum Facharzt des betreffenden Sonderfachs unterscheidet und der wesentliche Unterschied nicht durch die Berücksichtigung der im Rahmen der bisherigen Berufserfahrung"
+        },
+        {
+          "id": "h.no-entry",
+          "source_id": "sf-oeak-web",
+          "status": "official",
+          "quote": "Sie stellen keine Eintragung in die Ärzteliste dar."
+        },
+        {
+          "id": "h.auto",
+          "source_id": "sf-oeak-web",
+          "status": "official",
+          "quote": "Ob eine automatische Anerkennung Ihrer Berufsqualifikation durch die Österreichische Ärztekammer möglich ist, ergibt sich insbesondere aus der nachstehenden Rechtsgrundlage."
+        },
+        {
+          "id": "h.services",
+          "source_id": "sf-oeak-web",
+          "status": "official",
+          "quote": "im Rahmen des grenzüberschreitenden Dienstleistungsverkehrs in Österreich tätig zu werden."
+        },
+        {
+          "id": "p.vienna-bank",
+          "source_id": "product",
+          "status": "product",
+          "quote": "src/lib/master-locale/exam-label.ts LABELS kenntnispruefung.bridge.de: 'Übungsfragen für SIP4a und SIP5a an der MedUni Wien'; MEDPRUF-SOT.md section 0: curated practice questions, not official exam questions"
+        },
+        {
+          "id": "p.other-banks",
+          "source_id": "product",
+          "status": "product",
+          "quote": "src/lib/master-locale/exam-label.ts LABELS kmp_innsbruck.bridge.de: 'Übungsfragen für den Stichprobentest (ein gemeinsamer Test der drei MedUnis, der Ort wechselt)'; pharma.bridge.de: 'Übungsfragen für Pharmakologie und Rezeptierkunde'"
         }
       ],
       "checked_on": "2026-12-22",
