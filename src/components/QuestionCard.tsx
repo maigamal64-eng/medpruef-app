@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { getTopicConfig } from "@/lib/topics";
 import { t } from "@/lib/i18n";
 import OpenAnswerSelfGrade from "@/components/OpenAnswerSelfGrade";
+import { hideUnscoredStrip, unscoredStripKey } from "@/lib/openAnswerSelfGrade";
 import { shouldIgnoreGlobalKey } from "@/lib/keyboard-guard";
 import Link from "next/link";
 import StudyShortcutHelp from "@/components/StudyShortcutHelp";
@@ -100,6 +101,8 @@ interface QuestionCardProps {
   mentorEntry?: boolean;
   /** a-open-answer-fix-1123: set only while OPEN_ANSWER_SELF_GRADE_ENABLED is on; shows Gewusst / Nicht gewusst under a revealed open answer. */
   onSelfGrade?: (known: boolean) => Promise<boolean>;
+  /** a-open-card-resume: passed through to the self-grade (its free-questions line). */
+  selfGradeUsesFreeQuestion?: boolean;
 }
 
 export default function QuestionCard({
@@ -109,6 +112,7 @@ export default function QuestionCard({
   lang,
   onAnswer,
   onSelfGrade,
+  selfGradeUsesFreeQuestion,
   imageUrl,
   hideExplanation = false,
   userTier = "free",
@@ -134,6 +138,8 @@ export default function QuestionCard({
     () => new Set(initialSelected ?? [])
   );
   const [submitted, setSubmitted] = useState(initiallyAnswered);
+  // a-self-grade-followup-1123 (MED-1): true once the open-answer self-grade was saved or queued.
+  const [selfGradeDone, setSelfGradeDone] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   // Notes are owned entirely by QuestionNotesPanel via the shared notes-store
   // now (FEEDBACK #4c — one synced, multi-note home); QuestionCard no longer
@@ -563,7 +569,7 @@ export default function QuestionCard({
               <p className="text-[var(--mp-fg)] text-sm leading-relaxed" lang="de" dir="ltr">{question.answer}</p>
             </div>
           )}
-          {isOpenAnswer && showAnswer && onSelfGrade && <OpenAnswerSelfGrade lang={lang} onSelfGrade={onSelfGrade} />}
+          {isOpenAnswer && showAnswer && onSelfGrade && <OpenAnswerSelfGrade lang={lang} onSelfGrade={onSelfGrade} onDone={() => setSelfGradeDone(true)} usesFreeQuestion={selfGradeUsesFreeQuestion} />}
           {/* KAF recall-first cover: the real Kenntnisprüfung asks open
               short-answer questions, so options stay hidden until the user
               has tried a free recall (scratch answer is optional, ungraded). */}
@@ -639,10 +645,14 @@ export default function QuestionCard({
         {/* Post-answer feedback strip */}
         {answered && !hideFeedbackStrip && (() => {
           const outcome = gradeSelection(options, [...selectedIdxs]);
-          const queued = offlineAnswerPending || answerSaveState === "queued" || answerSaveState === "server-queued" || answerSaveState === "auth-expired";
+          // Before its tap an open card sent nothing: a queued or sign-in state then belongs to an earlier card.
+          const untapped = isOpenAnswer && !!onSelfGrade && !selfGradeDone;
+          const queued = !untapped && (offlineAnswerPending || answerSaveState === "queued" || answerSaveState === "server-queued" || answerSaveState === "auth-expired");
           const pending = answerSaveState === "pending";
-          const message = answerSaveState === "auth-expired" ? t("practice_auth_queued", lang) : answerSaveState === "server-queued" ? t("practice_server_queued", lang) : queued ? t("practice_queued", lang) : pending ? t("practice_saving", lang)
-            : isOpenAnswer ? t("practice_unscored", lang)
+          // MED-1: with the self-grade offered, "not scored" holds only until the tap.
+          if (hideUnscoredStrip({ isOpenAnswer, selfGradeOffered: !!onSelfGrade, selfGradeDone, queued, pending })) return null;
+          const message = untapped && !pending ? t(unscoredStripKey(true), lang) : answerSaveState === "auth-expired" ? t("practice_auth_queued", lang) : answerSaveState === "server-queued" ? t("practice_server_queued", lang) : queued ? t("practice_queued", lang) : pending ? t("practice_saving", lang)
+            : isOpenAnswer ? t(unscoredStripKey(!!onSelfGrade), lang)
             : outcome.state === "correct" ? t("practice_correct", lang)
             : outcome.state === "partial" ? t("practice_partial", lang).replace("{found}", String(outcome.found)).replace("{total}", String(outcome.required)).replace("{wrong}", String(outcome.wrong))
             : t("practice_wrong", lang) + " " + options.filter(o => o.correct).map(o => o.text).join("; ");
@@ -651,7 +661,7 @@ export default function QuestionCard({
           // queued or after a rollback, and no number on an unscored reveal.
           const xpChip = saved && !isOpenAnswer && typeof xpAwarded === "number" && xpAwarded > 0 ? xpAwarded : null;
           const reviewLine = saved && typeof reviewDays === "number" && Number.isFinite(reviewDays) ? intervalLabel(reviewDays, lang) : null;
-          return <AnswerReveal correct={!queued && !pending && outcome.isCorrect} partial={outcome.state === "partial" || queued || pending} className="mt-3 text-sm">
+          return <AnswerReveal correct={!queued && !pending && outcome.isCorrect} partial={outcome.state === "partial" || queued || pending || (isOpenAnswer && !!onSelfGrade)} className="mt-3 text-sm">
             <span className="flex flex-wrap items-baseline gap-x-2">
               <span>{message}</span>
               {xpChip !== null && <span aria-hidden className="text-[12px] font-mono text-[var(--mp-fg-muted)]">+{xpChip} XP</span>}

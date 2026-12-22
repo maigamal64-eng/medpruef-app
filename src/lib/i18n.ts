@@ -726,6 +726,8 @@ const translations = {
   'a_open_self_saved': { de: 'Gespeichert.', en: 'Saved.' },
   'a_open_self_hist_known': { de: 'Gewusst (Selbsteinschätzung)', en: 'I knew it (self-rated)' },
   'a_open_self_hist_unknown': { de: 'Nicht gewusst (Selbsteinschätzung)', en: 'I did not know it (self-rated)' },
+  'a_open_self_pending': { de: 'Noch nicht gespeichert. Erst mit „Gewusst“ oder „Nicht gewusst“ merkt sich die App diese Karte.', en: 'Not saved yet. The app remembers this card once you tap "I knew it" or "I did not know it".' },
+  'a_open_self_free_note': { de: 'Mit „Gewusst“ oder „Nicht gewusst“ zählt diese Karte zu Ihren {n} kostenlosen Fragen.', en: 'Once you tap "I knew it" or "I did not know it", this card counts toward your {n} free questions.' },
   'a_open_self_error': { de: 'Das konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.', en: 'This could not be saved. Please try again.' },
   'a23_quiz_check': { de: 'Antwort prüfen', en: 'Check answer' },
   'a23_quiz_context_topic': { de: 'Thema:', en: 'Topic:' },

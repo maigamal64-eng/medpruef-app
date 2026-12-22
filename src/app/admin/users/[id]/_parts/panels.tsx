@@ -18,6 +18,7 @@ import {
   StickyNote,
 } from "lucide-react";
 import { getExamSource } from "@/lib/topics";
+import { selfGradeLabel } from "@/lib/openAnswerSelfGrade";
 import type {
   AnswerDetail,
   SessionDetail,
@@ -90,7 +91,7 @@ export function AnswersPanel({
               {a.userAnswer && (
                 <p className="text-[11px] text-[var(--mp-fg-muted)] mt-1">
                   <span className="text-[var(--mp-fg-subtle)]">Answer: </span>
-                  {a.userAnswer}
+                  {selfGradeLabel(a.userAnswer, "en") ?? a.userAnswer}
                 </p>
               )}
               <div className="flex items-center gap-3 mt-1.5 text-[10px] text-[var(--mp-fg-subtle)] tabular-nums">

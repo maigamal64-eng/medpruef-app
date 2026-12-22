@@ -82,7 +82,7 @@ import { to } from "@/lib/i18n-offline";
 import { buildMCQFromChoices, type StoredChoice } from "@/lib/mcq";
 import { isUnscoredAnswerReveal } from "@/lib/quizAnswer";
 import { quizEmptyReason } from "@/lib/quiz-empty";
-import { submitSelfGrade } from "@/lib/openAnswerSelfGrade";
+import { submitSelfGrade, selfGradeRequestId, selfGradeUsesFreeQuestion } from "@/lib/openAnswerSelfGrade";
 import { answerKeyFingerprint, QUESTION_CHANGED_ERROR } from "@/lib/answer-key-fingerprint";
 import { CloudOff } from "lucide-react";
 
@@ -248,6 +248,7 @@ function QuizContent() {
   // resume offer on return.
   const answeredTrailRef = useRef<Array<{ id: number; correct: boolean; revealed?: boolean }>>([]);
   const resumeDecidedRef = useRef(false);
+  const selfGradeRequestRef = useRef<{ questionId: number; id: string } | null>(null); // a-self-grade-followup-1123: one requestId per card across self-grade retries
   const selfGradedRef = useRef<number | null>(null); // a-open-answer-fix-1123: the id whose open-answer self-grade is already sent
   const [resumeOffer, setResumeOffer] = useState<SavedQuizSession | null>(null);
   const [resumeGate, setResumeGate] = useState<"checking" | "offered" | "cleared">("checking");
@@ -1106,7 +1107,7 @@ function QuizContent() {
   }, [answered, advance, quizFinished]);
 
   // ─── Answer handler ───
-  useEffect(() => { setAnswerRejected(false); setPlanRejected(false); selfGradedRef.current = null; }, [question?.id, advanceNonce]);
+  useEffect(() => { setAnswerRejected(false); setPlanRejected(false); selfGradedRef.current = null; selfGradeRequestRef.current = null; }, [question?.id, advanceNonce]);
   useEffect(() => { if (answerRejected) document.querySelector<HTMLButtonElement>("[data-next-question]")?.focus(); }, [answerRejected]);
 
   const handleAnswer = useCallback(
@@ -1296,9 +1297,10 @@ function QuizContent() {
   // reveal. The reveal itself already counted for navigation and sent nothing; this adds
   // the attempt. true = saved or queued (or the paywall took over), false = tap again.
   const handleSelfGrade = useCallback(async (known: boolean): Promise<boolean> => {
-    if (!question || !answered || selfGradedRef.current === question.id) return true;
-    const outcome = await submitSelfGrade(
-      { userId, requestId: crypto.randomUUID(), questionId: question.id, known, timeSpentMs: Date.now() - startTime, keyFingerprint: answerKeyFingerprint(question.id, question.options) },
+    if (!question || !answered) return false;
+    if (selfGradedRef.current === question.id) return true;
+    const sending = submitSelfGrade(
+      { userId, requestId: selfGradeRequestId(selfGradeRequestRef, question.id), questionId: question.id, known, timeSpentMs: Date.now() - startTime, keyFingerprint: answerKeyFingerprint(question.id, question.options) },
       {
         online: typeof navigator === "undefined" || navigator.onLine,
         post: (body) => fetch("/api/answer", { method: "POST", skipAuthRedirect: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
@@ -1306,16 +1308,21 @@ function QuizContent() {
         isRetryable: isRetryableSaveStatus,
       },
     );
+    // Next never waits for the save: a late result must not mark the card shown by then.
+    const sentFor = selfGradeRequestRef.current;
+    const outcome = await sending;
+    const sameCard = selfGradeRequestRef.current === sentFor;
     if (outcome.state === "paywall") {
       setPlanRejected(true);
       setPaywall({ kind: "qbank_limit", limit: outcome.limit });
       return true;
     }
     if (outcome.state === "refused" || outcome.state === "failed") return false;
-    selfGradedRef.current = question.id;
+    if (sameCard) selfGradedRef.current = question.id;
     if (outcome.state === "queued") {
-      setAnswerQueuedOffline(true);
-      if (outcome.serverQueued) { setAnswerQueuedServer(true); requestAnswerSync(); }
+      if (sameCard) setAnswerQueuedOffline(true);
+      if (outcome.authExpired) setAnswerAuthExpired(true);
+      if (outcome.serverQueued) { if (sameCard) setAnswerQueuedServer(true); requestAnswerSync(); }
     }
     setAttemptCount((count) => count + 1);
     if (known) setCorrectCount((c) => c + 1);
@@ -1331,8 +1338,10 @@ function QuizContent() {
     });
     trackFunnelEvent("first_answer", { exam: config?.examSource || "unknown" }, { once: true });
     if (outcome.state === "saved") {
-      setLastAnswerXp(outcome.xp);
-      setLastReviewDays(typeof outcome.review?.intervalDays === "number" ? outcome.review.intervalDays : null);
+      if (sameCard) {
+        setLastAnswerXp(outcome.xp);
+        setLastReviewDays(typeof outcome.review?.intervalDays === "number" ? outcome.review.intervalDays : null);
+      }
       if (outcome.xp > 0) setTotalXpSession((p) => p + outcome.xp);
       if (outcome.gamification) {
         try {
@@ -1835,6 +1844,7 @@ function QuizContent() {
                     lang={lang}
                     onAnswer={handleAnswer}
                     onSelfGrade={openAnswerSelfGrade ? handleSelfGrade : undefined}
+                    selfGradeUsesFreeQuestion={selfGradeUsesFreeQuestion({ audience: tierAudience, mode: effectiveMode, linkedQuestionId: initialQuestionId, questionId: question.id })}
                     offlineAnswerPending={answerQueuedOffline}
                     answerSaveState={answerAuthExpired ? "auth-expired" : saving || saveError ? "pending" : answerQueuedServer ? "server-queued" : answerQueuedOffline ? "queued" : "saved"}
                     imageUrl={question.image_url}
