@@ -23,6 +23,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-sipfeb-answers-1221: PLACEHOLDER date, track-A sets the real ship date and the same MMDD in
+    // sample_campaign of the three pages (pages.data.json); a unit test keeps the two equal.
+    date: "2026-12-29",
+    tag: "feature",
+    title: { de: "Drei neue Antwortseiten für den Februar-Termin der SIP", en: "Three new answer pages for the February SIP sitting" },
+    description: {
+      de: "Neu im Blog: Termine und Anmeldefrist der SIP 4a und SIP 5a im Februar, welches Fach zu welchem Prüfungsteil gehört, und wie im Ausland ausgebildete Ärztinnen und Ärzte in Österreich über Nostrifizierung und Ärzteliste zur Berufsberechtigung kommen. Jede Seite nennt ihre offiziellen Quellen mit Lesedatum.",
+      en: "New in the blog: dates and registration window of the SIP 4a and SIP 5a in February, which subject belongs to which exam part, and how doctors trained abroad get the right to practise in Austria through nostrification and the Ärzteliste. Each page names its official sources with the date we read them.",
+    },
+  },
+  {
     // a-dekp-page4-1219: track-A re-checks this date at push (planned ship Wed 23 Dec, 18:00 push).
     date: "2026-12-23",
     tag: "improvement",
