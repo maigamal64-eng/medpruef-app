@@ -872,7 +872,8 @@ function Hero({ lang, freeHref, trialHref, examPicker = null }: { lang: Lang; fr
   return (
     <section
       className="relative overflow-hidden text-white"
-      style={{ background: "var(--mp-oxford-blue-dk)" }}
+      // Without this Chrome anchors the scroll to the glow that starts 160 px above the hero and opens the page scrolled.
+      style={{ background: "var(--mp-oxford-blue-dk)", overflowAnchor: "none" }}
     >
       {/* Teal radial glow — top-right */}
       <div

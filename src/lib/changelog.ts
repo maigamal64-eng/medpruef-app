@@ -23,6 +23,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    // a-landing-header-1223: the scope line went live below the page on 23 Dec; the scroll position follows with this deploy.
+    date: "2026-12-24",
+    tag: "fix",
+    title: {
+      de: "Startseite: Kopfzeile wieder gut lesbar",
+      en: "Front page: the header is easy to read again",
+    },
+    description: {
+      de: "Auf der Startseite lag Text hinter Logo und Menü. Die Kopfzeile ist jetzt frei, und die Seite öffnet ganz oben.",
+      en: "On the front page, text ran behind the logo and menu. The header is clear now, and the page opens at the very top.",
+    },
+  },
+  {
     // a-sipfeb-answers-1221: ship date (planned Wed 23 Dec, after page 4), with the same MMDD in
     // sample_campaign of the three pages (pages.data.json); a unit test keeps the two equal.
     date: "2026-12-23",
