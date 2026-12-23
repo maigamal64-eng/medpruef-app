@@ -23,9 +23,9 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    // a-sipfeb-answers-1221: PLACEHOLDER date, track-A sets the real ship date and the same MMDD in
+    // a-sipfeb-answers-1221: ship date (planned Wed 23 Dec, after page 4), with the same MMDD in
     // sample_campaign of the three pages (pages.data.json); a unit test keeps the two equal.
-    date: "2026-12-29",
+    date: "2026-12-23",
     tag: "feature",
     title: { de: "Drei neue Antwortseiten für den Februar-Termin der SIP", en: "Three new answer pages for the February SIP sitting" },
     description: {

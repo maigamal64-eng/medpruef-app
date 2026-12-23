@@ -6784,7 +6784,7 @@
         }
       ],
       "checked_on": "2026-12-22",
-      "sample_campaign": "sipfeb-answers-1229"
+      "sample_campaign": "sipfeb-answers-1223"
     },
     {
       "id": "sip-fach-pruefungsteil",
@@ -6832,7 +6832,7 @@
           "paragraphs": [
             {
               "de": "Die Tabelle ist nach Fach geordnet, mit den Bezeichnungen der Formulare. So finden Sie zu einem Fach aus Ihrem Bescheid sofort die Prüfung und den Prüfungsteil.",
-              "en": "The table is sorted by the German subject name used on the forms. For a subject in your decision you can see the exam and the exam part at once."
+              "en": "The table is sorted by the German subject name used on the forms. Find the subject from your decision: its row shows the exam first, then the exam part."
             }
           ],
           "table": {
@@ -7378,7 +7378,7 @@
         }
       ],
       "checked_on": "2026-12-22",
-      "sample_campaign": "sipfeb-answers-1229"
+      "sample_campaign": "sipfeb-answers-1223"
     },
     {
       "id": "approbation-oesterreich",
@@ -7886,7 +7886,7 @@
         }
       ],
       "checked_on": "2026-12-22",
-      "sample_campaign": "sipfeb-answers-1229"
+      "sample_campaign": "sipfeb-answers-1223"
     }
   ]
 }
