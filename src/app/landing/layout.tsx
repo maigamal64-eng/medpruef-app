@@ -43,7 +43,6 @@ export const metadata: Metadata = {
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      {seoCopyEnabled() && <SeoScopeLine />}
       {/* a-seo-articles-1019: the guide list LandingClient renders above the final CTA. */}
       <GuideLinksProvider data={{
         heading: { de: ANSWER_UI.de.guidesHeading, en: ANSWER_UI.en.guidesHeading },
@@ -52,6 +51,8 @@ export default function LandingLayout({ children }: { children: React.ReactNode 
       }}>
         {children}
       </GuideLinksProvider>
+      {/* Below the page: the landing header is fixed and transparent, so a line above it runs through the logo and menu. */}
+      {seoCopyEnabled() && <SeoScopeLine />}
       <SeoLinkHub {...seoLinkHub("all")} />
     </>
   );
