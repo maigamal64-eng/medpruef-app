@@ -77,6 +77,17 @@ export const GUIDANCE_SEO_COPY: Record<string, { de: { title: string; descriptio
       description: "Format, scoring and rules for SIP4a, SIP5a, Stichprobentest and Rezeptierkunde, plus legal medicine and FSP. With sources.",
     },
   },
+  // a-hub-snippets-1224: the page carried the registry label only and lost its clicks at an unchanged position (17 Dec 2026 read).
+  "/exam-formats/stichprobentest": {
+    de: {
+      title: "Stichprobentest: 250 Fragen, 10 Fächer, Regeln",
+      description: "Stichprobentest der Nostrifizierung: 250 Fragen in zehn Fächern. An der MedUni Wien gelten 60 Prozent je Fach und nur ein Antritt. Mit Quellen.",
+    },
+    en: {
+      title: "Stichprobentest: 250 questions, 10 subjects",
+      description: "Stichprobentest for nostrification in Austria: 250 questions in ten subjects. MedUni Vienna asks 60 percent per subject, one attempt. With sources.",
+    },
+  },
   "/exam-formats/kommission": {
     de: {
       title: "Prüfung wiederholen und Kommission: MedUni Wien",
