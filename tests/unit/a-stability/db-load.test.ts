@@ -14,7 +14,7 @@ vi.mock("@/lib/supabase", () => ({
   getServiceClient: () => {
     const chain = (data: unknown) => {
       const b: Record<string, unknown> = {};
-      for (const m of ["select", "eq", "order", "limit", "not", "lte", "gte", "range", "in"]) b[m] = () => b;
+      for (const m of ["select", "eq", "order", "limit", "not", "lt", "lte", "gte", "range", "in"]) b[m] = () => b;
       b.maybeSingle = async () => ({ data, error: null });
       b.then = (ok: (v: unknown) => unknown, ko?: (e: unknown) => unknown) => Promise.resolve({ data: Array.isArray(data) ? data : [], error: null }).then(ok, ko);
       return b;

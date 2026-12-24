@@ -14,8 +14,9 @@ vi.mock("@/lib/supabase", () => ({
     if (c.table === "rpc:get_mistake_rows") {
       // Same contract as the SQL function: state filter, newest first, offset and a 200 cap.
       const p = c.payload as { p_state: string; p_offset: number; p_limit: number };
-      const rows = (h.misses as Miss[])
-        .filter((m) => (p.p_state === "open" ? m.is_open : true))
+      const pool = (h.misses as Miss[]).filter((m) => (p.p_state === "open" ? m.is_open : true));
+      const rows = pool
+        .map((m) => ({ ...m, open_total: pool.length }))
         .sort((a, b) => (a.last_wrong_at < b.last_wrong_at ? 1 : a.last_wrong_at > b.last_wrong_at ? -1 : b.question_id - a.question_id))
         .slice(p.p_offset, p.p_offset + Math.min(p.p_limit, 200));
       return { data: rows };
@@ -61,5 +62,21 @@ describe("open mistakes review order", () => {
     expect(body).toHaveLength(200);
     expect(body[0].id).toBe(1);
     expect(body[199].id).toBe(200);
+  });
+  const reads = () => h.calls.filter((c) => c.table === "rpc:get_mistake_rows").length;
+  const many = (n: number) => Array.from({ length: n }, (_, i) => miss(i + 1, new Date(Date.UTC(2026, 0, 1) + i * 3600_000).toISOString()));
+  it("asks for one question with one read, or two when the list is longer than a page", async () => {
+    h.misses = many(120);
+    expect((await get("&limit=1")).body.map((q) => q.id)).toEqual([1]);
+    expect(reads()).toBe(1);
+    h.calls = []; h.misses = many(850);
+    expect((await get("&limit=1&excludeIds=1,2,3")).body.map((q) => q.id)).toEqual([4]);
+    expect(reads()).toBe(2);
+  });
+  it("walks on when the oldest page holds nothing usable, and never repeats a question", async () => {
+    h.misses = many(450).map((m) => (m.question_id <= 230 ? { ...m, is_active: false } : m));
+    const { body } = await get("&limit=30");
+    expect(body.map((q) => q.id)).toEqual(Array.from({ length: 30 }, (_, i) => 231 + i));
+    expect(reads()).toBe(3);
   });
 });

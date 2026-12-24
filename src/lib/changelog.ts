@@ -23,6 +23,33 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-25",
+    tag: "fix",
+    title: { de: "Üben: die nächste Frage beginnt oben", en: "Practice: the next question starts at the top" },
+    description: {
+      de: "Nach „Weiter“ sehen Sie die nächste Frage von Anfang an. Fällt die Verbindung aus, sagt die Seite das und lädt die nächste Frage, sobald Sie wieder online sind; auf dem Gerät gespeicherte Antworten zählen genau einmal. Der Test-Builder nennt nur noch eine genaue Fragenzahl, wenn sie bekannt ist.",
+      en: "After Next you see the next question from its beginning. If the connection drops, the page says so and loads the next question as soon as you are back online; answers stored on the device count exactly once. The test builder now gives an exact number of questions only when it is known.",
+    },
+  },
+  {
+    date: "2026-12-25",
+    tag: "fix",
+    title: { de: "Wiederholungen, Fehler und Lernplan zählen richtig", en: "Reviews, mistakes and study plan count correctly" },
+    description: {
+      de: "Wiederholungsrunden schöpfen jetzt aus allen Fragen, die heute fällig sind, die am längsten überfälligen zuerst. Eine Runde von der Startseite hat höchstens 20 Fragen. Fehlerrunden aus dem Test-Builder üben nur noch offene Fehler. Der Lernplan zählt jede Frage nur einmal als gesehen, auch wenn Sie sie mehrmals geübt haben. Dadurch kann die Zahl der offenen Fragen steigen.",
+      en: "Review rounds now draw on every question due today, the most overdue first. A round from Home has up to 20 questions. Mistake rounds from the test builder practise open mistakes only. The study plan counts each question as seen once, even if you practised it several times, so your number of open questions may go up.",
+    },
+  },
+  {
+    date: "2026-12-25",
+    tag: "fix",
+    title: { de: "Simulationen aus gespeicherten Fragen und Suchbegriffen", en: "Simulations from saved questions and search terms" },
+    description: {
+      de: "Eine Simulation aus gespeicherten Fragen oder einem Suchbegriff zieht die Fragen jetzt zufällig aus den Treffern und erreicht die gewählte Länge, wenn es genug Treffer gibt.",
+      en: "A simulation from saved questions or a search term now draws at random from the matches and reaches the length you chose when there are enough of them.",
+    },
+  },
+  {
     // a-landing-header-1223: the scope line went live below the page on 23 Dec; the scroll position follows with this deploy.
     date: "2026-12-24",
     tag: "fix",

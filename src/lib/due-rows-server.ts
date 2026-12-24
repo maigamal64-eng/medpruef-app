@@ -4,6 +4,8 @@
 // paged with an ORDER BY and the question filter is chunked.
 import type { getServiceClient } from "@/lib/supabase";
 import type { DueRow } from "@/lib/master-learning/due-summary";
+import { shiftDay, viennaDay } from "@/lib/home-study-core";
+import { viennaMidnight } from "@/lib/pricing-v2/sitting-pass";
 
 type Db = ReturnType<typeof getServiceClient>;
 const LOOKAHEAD_DAYS = 8;
@@ -15,6 +17,16 @@ export class DueRowsReadError extends Error {
   constructor(readonly stage: "reviews" | "questions") {
     super(stage === "reviews" ? "Failed to load reviews" : "Failed to load questions");
   }
+}
+
+/**
+ * "Heute fällig" ends with the learner's Vienna day (buildDueSummary), not at
+ * the current instant. Every read that serves or counts due reviews compares
+ * next_review_at with this next midnight (exclusive), so a round never opens
+ * empty while Home counts reviews that fall due later today.
+ */
+export function dueBefore(now: Date): string {
+  return viennaMidnight(shiftDay(viennaDay(now), 1)).toISOString();
 }
 
 /** Own scheduled rows within the look-ahead, limited to active questions of one bank. */

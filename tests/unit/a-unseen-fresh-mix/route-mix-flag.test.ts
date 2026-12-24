@@ -85,7 +85,10 @@ describe("a-unseen-fresh-mix route flag", () => {
     process.env.UNSEEN_FRESH_MIX_ENABLED = "true";
     await get("practiceMode=wrong&limit=5");
     expect("p_fresh_mix" in (rpcPayload() as object)).toBe(false);
+    // A review round reads the schedule directly; the function keeps the review list pages.
     await get("practiceMode=review&limit=5");
+    expect(rpcPayload()).toBeUndefined();
+    await get("practiceMode=review&list=1&limit=5");
     expect("p_fresh_mix" in (rpcPayload() as object)).toBe(false);
   });
 

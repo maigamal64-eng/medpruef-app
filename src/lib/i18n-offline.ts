@@ -131,6 +131,11 @@ const STRINGS = {
     de: 'Keine gespeicherten Fragen gefunden. Laden Sie zuerst Fragen unter Einstellungen, Offline lernen herunter.',
     en: 'No saved questions found. Download questions under Settings, Study offline first.',
   },
+  // The connection dropped mid-round and the download holds no further question.
+  quiz_offline_next: {
+    de: 'Auf diesem Gerät ist keine weitere Frage aus dieser Auswahl gespeichert. Die nächste Frage wird geladen, sobald Sie wieder online sind.',
+    en: 'No further question from this selection is saved on this device. The next question loads as soon as you are back online.',
+  },
   // a-fo-08: online, but the server is slow; questions come from the download.
   quiz_pack_mode: {
     de: 'Der Server antwortet gerade langsam. Sie üben mit Ihren heruntergeladenen Fragen weiter.',

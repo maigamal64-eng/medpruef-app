@@ -43,6 +43,7 @@ import {
 } from "@/lib/examSession";
 import type { MCQOption } from "@/lib/mcq";
 import { isExamBatchComplete } from "@/lib/examLoad";
+import { fillEkgQuota, isEkg } from "./_parts/ekg-quota";
 import { EXAM_PRESETS, PRACTICE_DURATION_S, canStartPreset, getExamPreset, matchesItemShape, type ExamPresetId, type PassRuleId } from "@/lib/master-exam";
 import {
   cappedDwell, customDurationS, daysUntil, formatDurationLabel, missedQuestionIds, normalizePart, partsForSource, planRun,
@@ -594,24 +595,17 @@ function ExamContent() {
 
       // ECG quota (per Mohamed): every SIP4 or full run carries 2 to 3 ECG
       // questions, identified by "EKG" in the stem. Short runs fetch extras.
-      const isEkg = (q: Question) => /ekg/i.test(q.question || "");
       if (plan.ekgQuota) {
         const target = 3;
-        const present = allQuestions.filter(isEkg).length;
-        const need = Math.max(0, target - present);
-        if (need > 0) {
+        if (allQuestions.filter(isEkg).length < target) {
           try {
-            const params = new URLSearchParams({ search: "EKG", limit: String(need + 4), mcqOnly: "1", examSource, practiceMode: "exam" });
+            // A random draw from the EKG hits of this run's subjects; some mention
+            // it only in an answer or are already in this exam, so it is larger
+            // than the need.
+            const params = new URLSearchParams({ search: "EKG", topics: plan.blueprint.map((entry) => entry.topic).join(","), limit: "40", mcqOnly: "1", examSource, practiceMode: "exam" });
             const res = await fetch(`/api/questions?${params}`, { signal: request.signal, timeoutMs: 25_000 });
             const ekgPool: Question[] = await res.json();
-            if (Array.isArray(ekgPool)) {
-              const seen = new Set(allQuestions.map((q) => q.id));
-              const inject = ekgPool.filter((q) => !seen.has(q.id) && isEkg(q)).slice(0, need);
-              for (const ekgQ of inject) {
-                const replaceIdx = allQuestions.findIndex((q) => q.topic === ekgQ.topic && !isEkg(q));
-                if (replaceIdx >= 0) allQuestions[replaceIdx] = ekgQ;
-              }
-            }
+            if (Array.isArray(ekgPool)) allQuestions.splice(0, allQuestions.length, ...fillEkgQuota(allQuestions, ekgPool, target));
           } catch {
             /* best effort */
           }

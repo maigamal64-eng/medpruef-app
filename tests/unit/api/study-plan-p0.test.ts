@@ -38,7 +38,39 @@ describe('study plan route without a date', () => {
     expect(fake.calls.find(call => call.table === 'rpc:get_topic_counts')?.payload).toEqual({ p_exam_type: 'pharma' });
     expect(fake.calls.some(call => call.table === 'user_question_progress')).toBe(false);
   });
-  for (const table of ['users', 'rpc:get_topic_counts', 'answer_history', 'user_question_progress']) {
+  it('counts distinct questions as seen, however often they were repeated', async () => {
+    // 20 of 100 questions answered five times each: 100 attempts in the strength counters.
+    const fake = createFakeSupabase(call => {
+      if (call.table === 'rpc:get_topic_counts') return { data: [{ topic: 'Pharmakologie', count: 100 }, { topic: 'Rezeptierkunde', count: 60 }] };
+      if (call.table === 'rpc:get_user_topic_progress') return { data: [{ topic: 'Pharmakologie', answered: 20, correct: 18, wrong: 6 }] };
+      if (call.table === 'user_topic_strength') return { data: [{ topic: 'Pharmakologie', answered: 100, correct: 50 }] };
+      return baseline(call);
+    });
+    mocks.client.mockReturnValue(fake.sb);
+    const json = await (await GET(request())).json();
+    expect(json.unseenTotal).toBe(80 + 60);
+    expect(json.rollingPlan.topics.map((topic: { topic: string }) => topic.topic)).toEqual(['Pharmakologie', 'Rezeptierkunde']);
+    // Accuracy stays the share of all attempts (50 percent), not of distinct questions (90 percent).
+    expect(json.plan.weakTopics).toEqual(['Pharmakologie']);
+    expect(fake.calls.some(call => call.table === 'answer_history')).toBe(false);
+  });
+  it('takes the accuracy from the distinct questions when a topic has no attempt counters', async () => {
+    const fake = createFakeSupabase(call => call.table === 'rpc:get_user_topic_progress'
+      ? { data: [{ topic: 'Pharmakologie', answered: 20, correct: 5, wrong: 15 }] } : baseline(call));
+    mocks.client.mockReturnValue(fake.sb);
+    expect((await (await GET(request())).json()).plan.weakTopics).toEqual(['Pharmakologie']);
+  });
+  it('counts reviews due until the end of the Vienna day, as the review round serves them', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-23T08:00:00Z') });
+    try {
+      const fake = createFakeSupabase(baseline); mocks.client.mockReturnValue(fake.sb);
+      expect((await GET(request())).status).toBe(200);
+      expect(fake.calls.find(call => call.table === 'user_question_progress')?.filters)
+        .toContainEqual({ kind: 'lt', column: 'next_review_at', value: '2026-12-23T23:00:00.000Z' });
+    } finally { vi.useRealTimers(); }
+  });
+  // The seen counts moved from raw answer_history rows (cut at 1000 by the REST cap) to the distinct-count function.
+  for (const table of ['users', 'rpc:get_topic_counts', 'rpc:get_user_topic_progress', 'user_question_progress']) {
     it(`${table} failure cannot masquerade as empty or zero progress`, async () => {
       const fake = createFakeSupabase(call => call.table === table ? { error: { code: '57014' } } : baseline(call)); mocks.client.mockReturnValue(fake.sb);
       const response = await GET(request());

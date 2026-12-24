@@ -2,12 +2,13 @@ import { parsePracticeMode } from '@/lib/practice-mode'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServiceClient } from '@/lib/supabase'
 import { resolveOptionalUser } from '@/lib/auth-guard'
-import { generateWrongOptions, buildMCQOptions, buildMCQFromStored, buildMCQFromChoices, filterDisplayableChoices } from '@/lib/mcq'
+import { generateWrongOptions, buildMCQOptions, buildMCQFromStored, buildMCQFromChoices, filterDisplayableChoices, shuffle } from '@/lib/mcq'
 import type { StoredChoice } from '@/lib/mcq'
 import { VIENNA_EXAM_PARTS, DEFAULT_EXAM_SOURCE, EXAM_SOURCE_IDS } from '@/lib/topics'
 import { FLASHCARD_HEADERS, splitFlashcards } from '@/lib/flashcard-eligibility'
-import { isMissingRuleError, sortOldestFirst, OPEN_MISTAKE_PAGE, OPEN_MISTAKE_MAX_PAGES, OPEN_MISTAKE_CHUNK, type OpenMistakeRow } from '@/lib/mistakes'
+import { isMissingRuleError, readOldestOpenMistakes, OPEN_MISTAKE_CHUNK } from '@/lib/mistakes'
 import { captureServerError } from '@/lib/sentry-capture'
+import { dueBefore } from '@/lib/due-rows-server'
 import {
   FREE_TIER_QUESTIONS_PER_EXAM,
   getTopicCountsCached,
@@ -93,9 +94,6 @@ async function resolveTier(
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30;
 
-/** Due-review rows scanned before the topic filter (UX-STU-21). */
-const DUE_REVIEW_SCAN = 500
-
 /**
  * Apply exam source filter to a Supabase query builder.
  *
@@ -104,14 +102,14 @@ const DUE_REVIEW_SCAN = 500
  * compatibility with clients still holding the old localStorage value.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function applyExamSourceFilter(query: any, examSource: string | null) {
+function applyExamSourceFilter(query: any, examSource: string | null, column = 'exam_type') {
   if (!examSource || examSource === 'all') return query
   const normalized = examSource === 'SIP' ? 'kenntnispruefung' : examSource
   if (!(EXAM_SOURCE_IDS as string[]).includes(normalized)) {
     // Unknown value — fall back to default exam to avoid leaking cross-exam data
-    return query.eq('exam_type', DEFAULT_EXAM_SOURCE)
+    return query.eq(column, DEFAULT_EXAM_SOURCE)
   }
-  return query.eq('exam_type', normalized)
+  return query.eq(column, normalized)
 }
 
 interface FilterParams {
@@ -187,31 +185,33 @@ function parseIdsCsv(value: string | null): number[] {
 
 /**
  * Apply all filters uniformly to a Supabase query builder.
- * Used by both count and data queries so they stay in sync.
+ * Used by both count and data queries so they stay in sync. With `embed` the
+ * filters apply to the joined table of that name instead of the queried one.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function applyFilters(query: any, p: FilterParams) {
-  query = applyExamSourceFilter(query, p.examSource)
+function applyFilters(query: any, p: FilterParams, embed?: 'questions') {
+  const col = (name: string) => (embed ? `${embed}.${name}` : name)
+  query = applyExamSourceFilter(query, p.examSource, col('exam_type'))
   // topics (plural) takes precedence over topic (singular)
   if (p.topics.length > 0) {
-    query = query.in('topic', p.topics)
+    query = query.in(col('topic'), p.topics)
   } else if (p.topic && p.topic !== 'random') {
-    query = query.eq('topic', p.topic)
+    query = query.eq(col('topic'), p.topic)
   }
   if (p.part && VIENNA_EXAM_PARTS[p.part]) {
-    query = query.in('topic', VIENNA_EXAM_PARTS[p.part])
+    query = query.in(col('topic'), VIENNA_EXAM_PARTS[p.part])
   }
   // tags (plural, AND) takes precedence over tag (singular)
   if (p.tags.length > 0) {
-    query = query.contains('tags', p.tags)
+    query = query.contains(col('tags'), p.tags)
   } else if (p.tag) {
-    query = query.contains('tags', [p.tag])
+    query = query.contains(col('tags'), [p.tag])
   }
   if (p.tagsAny.length > 0) {
-    query = query.overlaps('tags', p.tagsAny)
+    query = query.overlaps(col('tags'), p.tagsAny)
   }
   if (p.ids.length > 0) {
-    query = query.in('id', p.ids)
+    query = query.in(col('id'), p.ids)
   }
   // Exclude already-seen questions (used by quiz to avoid repeats).
   // Defense-in-depth: filter to integers only before string-
@@ -222,17 +222,17 @@ function applyFilters(query: any, p: FilterParams) {
   if (p.excludeIds.length > 0) {
     const safeIds = p.excludeIds.filter((n) => Number.isInteger(n) && n >= 0)
     if (safeIds.length > 0) {
-      query = query.not('id', 'in', `(${safeIds.join(',')})`)
+      query = query.not(col('id'), 'in', `(${safeIds.join(',')})`)
     }
   }
   if (p.examDateFrom || p.examDateTo) {
     const months = buildMonthRange(p.examDateFrom, p.examDateTo)
-    if (months.length > 0) query = query.overlaps('exam_dates', months)
+    if (months.length > 0) query = query.overlaps(col('exam_dates'), months)
   }
   if (p.search) {
     // Escape % and , to minimize .or() parsing breakage
     const safe = p.search.replace(/[,%]/g, ' ')
-    query = query.or(`question.ilike.%${safe}%,answer.ilike.%${safe}%`)
+    query = query.or(`question.ilike.%${safe}%,answer.ilike.%${safe}%`, embed ? { referencedTable: embed } : undefined)
   }
   // Exam year filter — matches questions whose exam_dates array contains any YYYY-MM starting with this year
   if (p.examYear && /^\d{4}$/.test(p.examYear)) {
@@ -240,7 +240,7 @@ function applyFilters(query: any, p: FilterParams) {
     const yearMonths = Array.from({ length: 12 }, (_, i) =>
       `${p.examYear}-${String(i + 1).padStart(2, '0')}`)
     yearMonths.push(p.examYear!) // also match bare "YYYY" entries
-    query = query.overlaps('exam_dates', yearMonths)
+    query = query.overlaps(col('exam_dates'), yearMonths)
   }
   return query
 }
@@ -510,12 +510,16 @@ async function handleGET(req: NextRequest) {
     // M1: at most QUESTIONS_IDS_MAX ROWS per call for non-admin callers. The ids
     // are not sliced: a bookmarks exam with a topic or exam filter must still
     // find its matches among all bookmarks (review finding), so only the row limit bites.
-    let q = sb.from('questions').select('*').eq('is_active', true)
-    q = applyFilters(q, filters)
-    q = withMcq(q)
+    const matching = (columns: string) => withMcq(applyFilters(sb.from('questions').select(columns).eq('is_active', true), filters))
     // When no explicit limit is passed, return all matching ids (capped at QUESTIONS_IDS_MAX, 500 for admin).
     const effectiveLimit = limitExplicit ? limit : filters.ids.length
-    const { data, error } = await q.limit(Math.min(effectiveLimit, authed.role === 'admin' ? 500 : QUESTIONS_IDS_MAX))
+    // A batch smaller than its pool (an exam from saved questions) is drawn at
+    // random. The quiz asks for one row at a time and mostly serves every id it
+    // was handed, so it asks for the extra read only for a round cut from more.
+    const drawRandom = limitExplicit && filters.ids.length > limit && (limit > 1 || sp.get('draw') === 'random')
+    const { data, error } = drawRandom
+      ? await randomRows(sb, matching, limit)
+      : await matching('*').limit(Math.min(effectiveLimit, authed.role === 'admin' ? 500 : QUESTIONS_IDS_MAX))
     if (error) {
       captureServerError(error, { route: '/api/questions', phase: 'select' })
       return NextResponse.json({ error: error.message }, { status: 500 })
@@ -573,56 +577,68 @@ async function handleGET(req: NextRequest) {
     // (?open=1), from the same rule as /mistakes. Before the a23 changeset
     // is applied the all-time wrong pool below answers instead.
     if (filters.practiceMode === 'wrong' && sp.get('open') === '1' && !listMode) {
-      // Oldest miss first (a promise to learners, 10 Dec). The function sorts
-      // newest first behind a 200 row cap, so read every page, then order here.
-      let openRows: OpenMistakeRow[] = []
-      let openError: { code?: string; message?: string } | null = null
-      for (let page = 0; page < OPEN_MISTAKE_MAX_PAGES; page++) {
-        const { data: pageRows, error: pageError } = await sb.rpc('get_mistake_rows', {
+      // Oldest miss first (a promise to learners, 10 Dec).
+      const excluded = new Set(filters.excludeIds)
+      const filtered = hasRowFilter(filters) || mcqOnly
+      const { rows: openRows, error: openError, capped } = await readOldestOpenMistakes(
+        (offset, pageLimit) => sb.rpc('get_mistake_rows', {
           p_user_id: userId,
           p_exam_types: examTypes,
           p_topics: topics,
           p_state: 'open',
-          p_offset: page * OPEN_MISTAKE_PAGE,
-          p_limit: OPEN_MISTAKE_PAGE,
-        })
-        if (pageError) { openError = pageError; break }
-        const rows = (pageRows || []) as OpenMistakeRow[]
-        openRows = openRows.concat(rows)
-        if (rows.length < OPEN_MISTAKE_PAGE) break
-        if (page === OPEN_MISTAKE_MAX_PAGES - 1) captureServerError(new Error('open mistakes cap reached'), { route: '/api/questions', phase: 'open-mistakes-cap' })
-      }
+          p_offset: offset,
+          p_limit: pageLimit,
+        }),
+        { wanted: Math.min(limit, 200), everything: filtered, usable: (row) => row.is_active === true && !excluded.has(Number(row.question_id)) },
+      )
+      if (capped) captureServerError(new Error('open mistakes cap reached'), { route: '/api/questions', phase: 'open-mistakes-cap' })
       if (openError && !isMissingRuleError(openError)) {
         captureServerError(openError, { route: '/api/questions', phase: 'open-mistakes' })
         return NextResponse.json({ error: 'Could not load your mistakes. Please retry.' }, { status: 503 })
       }
       if (!openError) {
-        const excluded = new Set(filters.excludeIds)
-        const openIds = sortOldestFirst(openRows)
-          .filter((row) => row.is_active !== false && !excluded.has(Number(row.question_id)))
-          .map((row) => Number(row.question_id))
+        const openIds = openRows.map((row) => Number(row.question_id))
         if (openIds.length === 0) return NextResponse.json([])
-        // Ids go to the database in chunks of 200, oldest first, until the page is
-        // full: a long list never becomes one very long URL. Filters run on every
-        // chunk, so a tag or year filter never empties a pool with matches.
+        // The rule above already applied the bank, the topics and the active state,
+        // so a round takes its first ids. Only a tag, date, search or MCQ filter can
+        // still drop a question: then ids (never full rows) are read in chunks of
+        // 200, oldest first, until the round is full, so a long list never becomes
+        // one very long URL and a filter never empties a pool with matches. Full
+        // rows load for the round only: the quiz asks for one question at a time.
         const wanted = Math.min(limit, 200)
-        const collected: Record<string, unknown>[] = []
-        for (let from = 0; from < openIds.length && collected.length < wanted; from += OPEN_MISTAKE_CHUNK) {
-          const chunk = openIds.slice(from, from + OPEN_MISTAKE_CHUNK)
-          let openQuery = sb.from('questions').select('*').in('id', chunk).eq('is_active', true)
-          openQuery = applyFilters(openQuery, filters)
-          openQuery = withMcq(openQuery)
-          const { data, error } = await openQuery
-          if (error) {
-            captureServerError(error, { route: '/api/questions', phase: 'open-mistakes-select' })
-            return NextResponse.json({ error: 'Could not load your mistakes. Please retry.' }, { status: 503 })
+        let roundIds = openIds.slice(0, wanted)
+        if (filtered) {
+          roundIds = []
+          for (let from = 0; from < openIds.length && roundIds.length < wanted; from += OPEN_MISTAKE_CHUNK) {
+            const chunk = openIds.slice(from, from + OPEN_MISTAKE_CHUNK)
+            const { data, error } = await withMcq(applyFilters(sb.from('questions').select('id').in('id', chunk).eq('is_active', true), filters))
+            if (error) {
+              captureServerError(error, { route: '/api/questions', phase: 'open-mistakes-select' })
+              return NextResponse.json({ error: 'Could not load your mistakes. Please retry.' }, { status: 503 })
+            }
+            const kept = new Set(((data || []) as { id: number }[]).map((row) => Number(row.id)))
+            roundIds.push(...chunk.filter((id) => kept.has(id)))
           }
-          const order = new Map(chunk.map((id, index) => [id, index]))
-          collected.push(...(data || []).sort((a, b) => (order.get(Number(a.id)) ?? 0) - (order.get(Number(b.id)) ?? 0)))
         }
-        const ordered = collected.slice(0, wanted)
+        const { data: ordered, error: roundError } = await rowsInOrder(sb, roundIds.slice(0, wanted))
+        if (roundError) {
+          captureServerError(roundError, { route: '/api/questions', phase: 'open-mistakes-select' })
+          return NextResponse.json({ error: 'Could not load your mistakes. Please retry.' }, { status: 503 })
+        }
         return NextResponse.json(attachOptions(ordered))
       }
+    }
+
+    // "Heute fällig" round: the reviews Home and the study reminder count (due
+    // by the end of the Vienna day), most overdue first. The function below
+    // compares with the current instant and orders by id; it keeps list pages.
+    if (filters.practiceMode === 'review' && !listMode) {
+      const { data, error } = await dueQuestions(sb, userId, filters, mcqOnly, Math.min(limit, 200))
+      if (error) {
+        captureServerError(error, { route: '/api/questions', phase: 'due-reviews' })
+        return NextResponse.json({ error: 'Could not load your question history. Please retry.' }, { status: 503 })
+      }
+      return NextResponse.json(attachOptions(data))
     }
 
     const { data: candidateRows, error: candidateError } = await sb.rpc(
@@ -679,15 +695,17 @@ async function handleGET(req: NextRequest) {
   // practice-mode filtering so unseen + search and wrong + search retain the
   // requested history rule.
   if (filters.search) {
-    let query = sb.from('questions').select('*').eq('is_active', true)
-    query = applyFilters(query, filters)
-    query = withMcq(query)
-    if (free) {
-      const access = await getFreeAccess()
-      if (access.readable.length === 0) return NextResponse.json([])
-      query = query.in('id', access.readable)
+    const access = free ? await getFreeAccess() : null
+    if (access && access.readable.length === 0) return NextResponse.json([])
+    const matching = (columns: string) => {
+      const query = withMcq(applyFilters(sb.from('questions').select(columns).eq('is_active', true), filters))
+      return access ? query.in('id', access.readable) : query
     }
-    const { data, error } = await query.limit(Math.min(limit, 30))
+    // 30 hits are the search dialog's cap. An exam (Pro) gets the size it asked
+    // for, drawn at random from all hits.
+    const { data, error } = filters.practiceMode === 'exam' && !free
+      ? await randomRows(sb, matching, limit)
+      : await matching('*').limit(Math.min(limit, 30))
     if (error) {
       captureServerError(error, { route: '/api/questions', phase: 'select' })
       return NextResponse.json({ error: error.message }, { status: 500 })
@@ -705,45 +723,16 @@ async function handleGET(req: NextRequest) {
   // feature.
   let reviewSkipped: { skippedIds: number[]; skipped: { multi: number; option_dependent: number } } | null = null
   if (filters.practiceMode === 'all' && userId && !userId.startsWith('guest_') && !free) {
-    const reviewQuery = sb
-      .from('user_question_progress')
-      .select('question_id')
-      .eq('user_id', userId)
-      .lte('next_review_at', new Date().toISOString())
-      // UX-STU-21: read the most overdue rows first and filter by topic
-      // before limiting, so another subject's due cards cannot use up the
-      // batch and hide this topic's reviews. Bounded scan, then cut to size.
-      .order('next_review_at', { ascending: true })
-      .limit(DUE_REVIEW_SCAN)
-
-    const { data: progress } = await reviewQuery
-
-    if (progress && progress.length > 0) {
-      const reviewIds = progress.map((p) => p.question_id)
-      // Filter on ids only, keep the most overdue cardBatch, then read full
-      // rows for just those (reviewer P2: never pull 500 full rows).
-      let idq = sb.from('questions').select('id').in('id', reviewIds).eq('is_active', true)
-      idq = applyFilters(idq, filters)
-      idq = withMcq(idq)
-      const { data: matchedIds } = await idq
-      const dueOrder = new Map(reviewIds.map((id, i) => [id, i]))
-      const pickedIds = (matchedIds || [])
-        .map((r) => r.id as number)
-        .sort((a, b) => (dueOrder.get(a) ?? 0) - (dueOrder.get(b) ?? 0))
-        .slice(0, cardBatch)
-      let data: Array<Record<string, unknown> & { id: number }> = []
-      if (pickedIds.length > 0) {
-        const { data: rows } = await sb.from('questions').select('*').in('id', pickedIds)
-        data = ((rows || []) as Array<Record<string, unknown> & { id: number }>).sort((a, b) => (dueOrder.get(a.id) ?? 0) - (dueOrder.get(b.id) ?? 0))
-      }
-      if (data.length > 0) {
-        if (!flashcardMode) return NextResponse.json(attachOptions(data))
-        const split = splitFlashcards(attachOptions(data))
-        if (split.cards.length > 0) return flashcardResponse(split.cards.slice(0, limit), split)
-        // Every due card needs its options: report them with the random batch
-        // so the page excludes them instead of re-reading them each time.
-        reviewSkipped = split
-      }
+    // UX-STU-21: the topic filter runs before the cut, so another subject's due
+    // cards never hide this topic's reviews. A failed read falls through to the draw.
+    const { data } = await dueQuestions(sb, userId, filters, mcqOnly, cardBatch)
+    if (data.length > 0) {
+      if (!flashcardMode) return NextResponse.json(attachOptions(data))
+      const split = splitFlashcards(attachOptions(data))
+      if (split.cards.length > 0) return flashcardResponse(split.cards.slice(0, limit), split)
+      // Every due card needs its options: report them with the random batch
+      // so the page excludes them instead of re-reading them each time.
+      reviewSkipped = split
     }
   }
 
@@ -823,10 +812,74 @@ async function handleGET(req: NextRequest) {
   return NextResponse.json(attachOptions(data || []))
 }
 
+type QuestionRows = { data: Record<string, unknown>[]; error: { message: string } | null }
+
+/** Full question rows in the order of `ids`. */
+async function rowsInOrder(sb: ReturnType<typeof getServiceClient>, ids: number[]): Promise<QuestionRows> {
+  if (ids.length === 0) return { data: [], error: null }
+  const { data, error } = await sb.from('questions').select('*').in('id', ids)
+  if (error) return { data: [], error }
+  const order = new Map(ids.map((id, index) => [id, index]))
+  const rows = (data || []) as Record<string, unknown>[]
+  return { data: rows.sort((a, b) => (order.get(Number(a.id)) ?? 0) - (order.get(Number(b.id)) ?? 0)), error: null }
+}
+
+/**
+ * Due reviews: the most overdue first, then the lowest ease, then the id
+ * (orderDueRows). The schedule is joined to the filtered questions on ids only,
+ * so the whole backlog counts and full rows load for `size` questions.
+ */
+async function dueQuestions(
+  sb: ReturnType<typeof getServiceClient>,
+  userId: string,
+  filters: FilterParams,
+  mcqOnly: boolean,
+  size: number,
+): Promise<QuestionRows> {
+  let query = applyFilters(
+    sb
+      .from('user_question_progress')
+      .select('question_id, questions!inner(id)')
+      .eq('user_id', userId)
+      .lt('next_review_at', dueBefore(new Date()))
+      .eq('questions.is_active', true),
+    filters,
+    'questions',
+  )
+  if (mcqOnly) query = query.not('questions.choices', 'is', null)
+  const { data, error } = await query
+    .order('next_review_at', { ascending: true })
+    .order('ease_factor', { ascending: true })
+    .order('question_id', { ascending: true })
+    .limit(size)
+  if (error) return { data: [], error }
+  return rowsInOrder(sb, ((data || []) as { question_id: number }[]).map((row) => Number(row.question_id)))
+}
+
+/**
+ * `n` random rows of a selection. A LIMIT without an order returns the same
+ * first rows every time, so the matching ids are read first (PostgREST hands
+ * out at most 1000), then only the drawn rows, in drawn order.
+ */
+async function randomRows(
+  sb: ReturnType<typeof getServiceClient>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  matching: (columns: string) => any,
+  n: number,
+): Promise<QuestionRows> {
+  const { data, error } = await matching('id')
+  if (error) return { data: [], error }
+  return rowsInOrder(sb, shuffle(((data || []) as { id: number }[]).map((row) => Number(row.id))).slice(0, n))
+}
+
 /** Any filter beyond the bank itself (topic, part, tags, dates, search, ids). */
 function hasNarrowingFilter(p: FilterParams): boolean {
-  return p.topics.length > 0 || (Boolean(p.topic) && p.topic !== 'random') || Boolean(p.part) ||
-    Boolean(p.tag) || p.tags.length > 0 || p.tagsAny.length > 0 || Boolean(p.search) || p.ids.length > 0 ||
+  return p.topics.length > 0 || (Boolean(p.topic) && p.topic !== 'random') || Boolean(p.part) || p.ids.length > 0 || hasRowFilter(p)
+}
+
+/** A filter on the question's own fields: tags, exam dates or a search term. */
+function hasRowFilter(p: FilterParams): boolean {
+  return Boolean(p.tag) || p.tags.length > 0 || p.tagsAny.length > 0 || Boolean(p.search) ||
     Boolean(p.examDateFrom) || Boolean(p.examDateTo) || Boolean(p.examYear)
 }
 

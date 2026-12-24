@@ -37,6 +37,7 @@ import { te } from "@/lib/i18n-exam";
 import { type QuizConfig } from "@/components/QuizSetup";
 import { getStoredSession } from "@/lib/auth";
 import { authFetch } from "@/lib/authFetch";
+import { testBuilderCount } from "@/lib/test-builder-count";
 
 type Lang = "de" | "en";
 
@@ -111,7 +112,7 @@ function Chip({
       className={[
         "px-4 py-2 rounded-xl text-xs font-semibold transition-all select-none",
         active
-          ? "bg-[var(--mp-viridian)] text-white shadow-[var(--shadow-card)]"
+          ? "bg-[var(--mp-viridian)] text-[var(--mp-fg-on-viridian)] shadow-[var(--shadow-card)]"
           : disabled
           ? "bg-[var(--mp-surface-sunken)] text-[var(--mp-fg-subtle)] cursor-not-allowed opacity-50"
           : "bg-[var(--mp-surface-sunken)] text-[var(--mp-fg-muted)] hover:bg-[var(--mp-viridian)]/10",
@@ -246,6 +247,7 @@ export default function CreateTestBuilder({ lang, examSource, onStart, onCancel,
   const totalAvailable = topicCounts
     .filter((t) => selectedTopics.size === 0 || selectedTopics.has(t.topic))
     .reduce((sum, t) => sum + t.count, 0);
+  const pool = testBuilderCount({ targetCount, subjectTotal: totalAvailable, filter, examYear: hasExamDates ? examYear : "", bookmarkCount });
 
   const handleStart = () => {
     if (quizMode === "timed") {
@@ -261,7 +263,7 @@ export default function CreateTestBuilder({ lang, examSource, onStart, onCancel,
     onStart({
       topics: Array.from(selectedTopics),
       tags: [],
-      targetCount: Math.min(targetCount, totalAvailable || targetCount),
+      targetCount: pool.count,
       timeLimitMin: null,
       examDateFrom: null,
       examDateTo: null,
@@ -309,7 +311,7 @@ export default function CreateTestBuilder({ lang, examSource, onStart, onCancel,
       icon: <Inbox className="w-4 h-4" />,
       label: { de: "Ungesehen",   en: "Unused"       },
       hint: {
-        de: "Fragen, die du noch nie gesehen hast",
+        de: "Fragen, die Sie noch nie gesehen haben",
         en: "Questions you have never seen before",
       },
     },
@@ -529,7 +531,7 @@ export default function CreateTestBuilder({ lang, examSource, onStart, onCancel,
               <div role="alert" className="rounded-xl border border-[var(--mp-warning)]/30 bg-[var(--mp-warning)]/10 p-3">
                 <p className="text-xs text-[var(--mp-fg)]">
                   {de
-                    ? "Fachgebiete konnten nicht geladen werden. Deine Prüfungsauswahl bleibt erhalten. Bitte versuche es erneut."
+                    ? "Fachgebiete konnten nicht geladen werden. Ihre Prüfungsauswahl bleibt erhalten. Bitte versuchen Sie es erneut."
                     : "Topics could not be loaded. Your exam selection is unchanged. Please try again."}
                 </p>
                 <button
@@ -631,11 +633,11 @@ export default function CreateTestBuilder({ lang, examSource, onStart, onCancel,
                 className="w-20 px-3 py-2 rounded-xl text-sm font-mono text-center bg-[var(--mp-surface-sunken)] border border-[var(--mp-border)] text-[var(--mp-fg)] focus:outline-none focus:border-[var(--mp-viridian)]"
               />
             </div>
-            {totalAvailable > 0 && (
+            {pool.available !== null && (
               <p className="text-[11px] text-[var(--mp-fg-subtle)]">
                 {de
-                  ? `${totalAvailable.toLocaleString("de-DE")} Fragen verfügbar`
-                  : `${totalAvailable.toLocaleString("en-US")} questions available`}
+                  ? `${pool.available.toLocaleString("de-DE")} Fragen verfügbar`
+                  : `${pool.available.toLocaleString("en-US")} questions available`}
               </p>
             )}
           </section>
@@ -679,8 +681,8 @@ export default function CreateTestBuilder({ lang, examSource, onStart, onCancel,
             {quizMode === "timed"
               ? (de ? "Prüfungssimulator öffnen" : "Open exam simulator")
               : (de
-                  ? `Test starten (${Math.min(targetCount, totalAvailable || targetCount)} Fragen)`
-                  : `Start test (${Math.min(targetCount, totalAvailable || targetCount)} questions)`)}
+                  ? `Test starten (${pool.exact ? "" : "bis zu "}${pool.count} Fragen)`
+                  : `Start test (${pool.exact ? "" : "up to "}${pool.count} questions)`)}
             <ChevronRight className="w-4 h-4" />
           </button>
 

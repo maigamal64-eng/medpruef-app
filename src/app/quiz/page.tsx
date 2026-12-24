@@ -6,13 +6,17 @@ import { stripLegacyIdentity, studyReturn } from "@/lib/quiz-links";
 import { asPuypExamType } from "@/lib/exam-dates";
 import { buildAuthHref } from "@/lib/auth-entry";
 
-import { useEffect, useState, useCallback, useRef, useMemo, Suspense } from "react";
+import { useEffect, useLayoutEffect, useState, useCallback, useRef, useMemo, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ResultCard } from "@/components/ui/ResultCard";
 import ActivationFirstWin from "@/components/activation/ActivationFirstWin";
 import RoundEndFeedbackAsk from "@/components/feedback/RoundEndFeedbackAsk";
 import RoundEndReview from "./_parts/RoundEndReview";
 import { roundEndReviewEnabled, showRoundEndReview } from "./_parts/round-end-review-rule";
+import { buildQueryParams } from "./_parts/query-params";
+import { emptyMistakesKey, poolRoundOver, roundCountLine } from "./_parts/mistakes-round";
+import { offlinePick, useReloadWhenOnline, type PackPick } from "./_parts/offline-round";
+import { revealQuestion } from "./_parts/reveal-question";
 import { roundQualifies } from "@/lib/feedback-ask/rules";
 import { ts } from "@/lib/i18n-study";
 import { BrandedLoader } from "@/components/Logo";
@@ -103,55 +107,6 @@ interface Question {
 
 // Resume keys include account, exam, mode and every question filter.
 import { studyScope, readStudySession, writeStudySession, clearStudySession, getQuizAttemptStats, type SavedQuizSession, type PracticeMode, resolvePracticeMode } from "@/lib/study-session";
-
-function buildQueryParams(config: QuizConfig, userId: string, excludeIds?: number[], practiceMode?: string): URLSearchParams {
-  const p = new URLSearchParams({ limit: "1", examSource: config.examSource });
-  if (userId) p.set("userId", userId);
-  if (config.topics.length === 1) p.set("topic", config.topics[0]);
-  else if (config.topics.length > 1) p.set("topics", config.topics.join(","));
-  if (config.tags.length > 0) p.set("tags", config.tags.join(","));
-  if (config.examDateFrom) p.set("examDateFrom", config.examDateFrom);
-  if (config.examDateTo) p.set("examDateTo", config.examDateTo);
-  if (excludeIds && excludeIds.length > 0) {
-    p.set("excludeIds", excludeIds.join(","));
-  }
-
-  // Phase C filter: builder-set filter takes precedence over URL practiceMode.
-  // Mapping: all=default, unused→practiceMode=unseen, incorrect→practiceMode=wrong,
-  // flagged→pass bookmark ids as the ids param (no practiceMode change).
-  if (config.filter && config.filter !== "all") {
-    if (config.filter === "unused") {
-      p.set("practiceMode", "unseen");
-    } else if (config.filter === "incorrect") {
-      p.set("practiceMode", "wrong");
-    } else if (config.filter === "flagged" && config.flaggedIds && config.flaggedIds.length > 0) {
-      // Serve only flagged IDs, minus already-seen ones in this session.
-      const unseenFlagged = config.flaggedIds.filter(
-        (id) => !(excludeIds ?? []).includes(id)
-      );
-      if (unseenFlagged.length > 0) {
-        p.set("ids", unseenFlagged.join(","));
-        // Clear the practiceMode param if set to avoid conflicting server logic.
-        p.delete("practiceMode");
-      }
-      // If all flagged Qs are already seen, the `ids` param stays unset and the
-      // quiz runner will naturally return null (no more questions in the pool).
-    }
-  } else if (config.filter !== "all" && practiceMode && practiceMode !== "all") {
-    // Fallback to URL-level practiceMode for non-builder paths.
-    p.set("practiceMode", practiceMode);
-  }
-
-  // Phase C: exam-year tag filter (YYYY, expands to all 12 months server-side).
-  if (config.examYear) p.set("examYear", config.examYear);
-
-  // UX-PRA-55: "Offene Fehler wiederholen" practises open mistakes only.
-  if (p.get("practiceMode") === "wrong" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("open") === "1") {
-    p.set("open", "1");
-  }
-
-  return p;
-}
 
 function QuizContent() {
   const router = useRouter();
@@ -256,6 +211,8 @@ function QuizContent() {
   // Set when the server answered [] (pool exhausted), cleared at each fetch.
   const poolEmptyRef = useRef(false);
   const [loadErrorReason, setLoadErrorReason] = useState<string | null>(null);
+  // Bumped to run the question load again (Retry, or back online after a failed load).
+  const [reloadNonce, setReloadNonce] = useState(0);
   // a-quiz-load-failed-honest: questions stored on this device for the
   // "Offline-Paket verwenden" button (null = not read). The audience goes to
   // telemetry through a ref so fetchQuestion's dependencies stay unchanged.
@@ -274,6 +231,9 @@ function QuizContent() {
   // True only when we entered the question player directly, without opening
   // the explicit quiz builder.
   const [autoStarted, setAutoStarted] = useState(false);
+  // Whether that start named a length (?limit=). Kept from the start: a tap on "Üben" changes the
+  // address during the round, and the round keeps the length it began with.
+  const [startLimited, setStartLimited] = useState(false);
   // Mistake review without a known count runs until the pool is empty; with a
   // known count the session is exactly that many mistakes (mistake-session.ts).
   const [mistakeOpenEnded, setMistakeOpenEnded] = useState(false);
@@ -285,10 +245,7 @@ function QuizContent() {
   // Dashboard Study now and topic links pass unseen mode without a limit.
   // In that path the daily goal is progress guidance, not a quiz length.
   // Explicit limits and the quiz builder remain bounded sessions.
-  const continuousPractice = (autoStarted && !wantsSetup
-    && effectiveMode === "unseen"
-    && !searchParams.has("limit"))
-    || mistakeOpenEnded;
+  const continuousPractice = (autoStarted && !startLimited && effectiveMode === "unseen") || mistakeOpenEnded;
   const scope = config ? studyScope(userId, config, effectiveMode) : "";
   const [question, setQuestion] = useState<Question | null>(null);
   const [nextQuestion, setNextQuestion] = useState<Question | null>(null);
@@ -300,6 +257,13 @@ function QuizContent() {
   // filtered / KAF pool). Without this, an identical id meant QuestionCard's
   // id-keyed reset never fired and the card stayed stuck in the answered state.
   const [advanceNonce, setAdvanceNonce] = useState(0);
+  // Set when the learner moves on, used once by the question that then appears; never by the first one.
+  const revealNextRef = useRef(false);
+  useLayoutEffect(() => {
+    if (!revealNextRef.current || loading || !question) return;
+    revealNextRef.current = false;
+    revealQuestion();
+  }, [question, loading, advanceNonce]);
   const [questionCount, setQuestionCount] = useState(0); // answered count
   const [attemptCount, setAttemptCount] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -370,6 +334,8 @@ function QuizContent() {
   const [answerRejected, setAnswerRejected] = useState(false);
   // a-fo-07: id of a question reloaded because its answer key changed while it was open.
   const [keyUpdatedId, setKeyUpdatedId] = useState<number | null>(null);
+  // Only for an answer the server refused (402 on the answer itself); a used-up
+  // free sample or a Pro-only mode shows its wall card instead.
   const [planRejected, setPlanRejected] = useState(false);
   // The learner's own result, shown in the paywall as positive context.
   const paywallAccuracy = (() => {
@@ -410,11 +376,15 @@ function QuizContent() {
   }, [paywall]);
   // A learner who becomes Pro (paid in another tab) no longer sees the wall.
   useEffect(() => { if (!isBehindFreeWall(tierAudience)) setWall(null); }, [tierAudience]);
+  // While a wall stands, the empty screen asks for no further question.
+  const walled = paywall !== null || wall !== null;
   // Randomized pool of OfflineQuestion — replenished when it empties.
   // Tracks IDs we've already served this session so repeats are avoided
   // (mirrors the server-side excludeIds behavior).
   const offlinePoolRef = useRef<OfflineQuestion[]>([]);
   const offlineServedRef = useRef<Set<number>>(new Set());
+  // Counts up when a round is closed: a load that was still running for it changes nothing in the next one.
+  const roundRef = useRef(0);
   useEffect(() => {
     const onOnline = () => setIsOffline(false);
     const onOffline = () => setIsOffline(true);
@@ -425,10 +395,13 @@ function QuizContent() {
       window.removeEventListener("offline", onOffline);
     };
   }, []);
+  // Back online with no question on screen: the round goes on by itself.
+  useReloadWhenOnline({ isOffline, hasQuestion: question !== null, loading, loadError, finished: quizFinished }, () => setReloadNonce((n) => n + 1));
 
   // ─── Init ───
+  // Before the paint: a reader of another language never sees a German frame.
+  useLayoutEffect(() => { setLangState(getLang()); }, []);
   useEffect(() => {
-    setLangState(getLang());
     if (new URLSearchParams(window.location.search).has('userId')) {
       window.history.replaceState(window.history.state, '', stripLegacyIdentity(window.location.href));
     }
@@ -462,6 +435,7 @@ function QuizContent() {
       ? Math.min(requestedLimit, 200)
       : Math.min(Math.max(storedDailyGoal, 1), 200);
     setAutoStarted(true);
+    setStartLimited(searchParams.has("limit"));
     if (searchParams.get("configured") === "1") {
       try {
         const preserved = JSON.parse(sessionStorage.getItem(`medpruef-study-config:${userId}`) || "null") as QuizConfig | null;
@@ -603,13 +577,20 @@ function QuizContent() {
     setLoadError(false);
     setLoadErrorReason(null);
     setFreeEmpty(null);
+    // The round this load belongs to; once it is closed the load changes nothing any more.
+    const round = roundRef.current;
+    const closed = () => round !== roundRef.current;
     const diag = { mode: effectiveMode, exam: config.examSource, topics: config.topics, examYear: config.examYear, tags: config.tags, filter: config.filter };
-    if (config.filter === "flagged" && !(config.flaggedIds || []).some(id => !seenIdsRef.current.includes(id))) return null;
+    poolEmptyRef.current = false;
+    if (config.filter === "flagged" && !(config.flaggedIds || []).some(id => !seenIdsRef.current.includes(id))) {
+      poolEmptyRef.current = true;
+      return null;
+    }
 
     // Offline branch reads only content explicitly downloaded to this device.
     // History-dependent modes cannot be reconstructed from this content cache.
     // a-fo-08: the same pick serves the sticky pack mode while online.
-    const pickFromPack = async (): Promise<{ question: Question } | { error: string | null }> => {
+    const pickFromPack = async (): Promise<PackPick<Question>> => {
       if (effectiveMode === "wrong" || effectiveMode === "review" || config.filter === "unused") {
         return { error: to("quiz_history_needed", lang) };
       }
@@ -624,6 +605,7 @@ function QuizContent() {
         const rows = config.topics.length === 1
           ? await getQuestionsByTopic(config.examSource, config.topics[0])
           : await getAllQuestions(config.examSource);
+        if (closed()) return { error: null };
         const allowedIds = config.filter === "flagged" ? new Set(config.flaggedIds || []) : null;
         const candidates = rows.filter((row) => {
           if (row.exam_type !== config.examSource) return false;
@@ -651,12 +633,15 @@ function QuizContent() {
         return { error: to("quiz_none_saved", lang) };
       }
     };
-    const showPick = (pick: { question: Question } | { error: string | null }): Question | null => {
+    const showPick = (pick: PackPick<Question>): Question | null => {
       if ("question" in pick) return pick.question;
       if (pick.error) { setLoadError(true); setLoadErrorReason(pick.error); }
       return null;
     };
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return showPick(await pickFromPack());
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      const pick = await pickFromPack();
+      return closed() ? null : showPick(offlinePick(pick, to("quiz_offline_next", lang)));
+    }
 
     // a-fo-08: in pack mode the next question comes from the pack, no server
     // read per tap. A pack that cannot serve this selection ends pack mode.
@@ -667,6 +652,7 @@ function QuizContent() {
     packChosenFirstRef.current = false;
     if ((packFallback || packChosen) && userId && isPackModeActive(userId)) {
       const pick = await pickFromPack();
+      if (closed()) return null;
       if ("question" in pick) { setPackMode(true); return pick.question; }
       if (packChosen) trackEvent("quiz_pack_mode", { state: "leave", reason: "pack_empty" });
       // Right after the tap, a pack that cannot serve this selection says so
@@ -683,7 +669,7 @@ function QuizContent() {
     const toPack = async (reason: "timeout" | "server" | "network"): Promise<Question | null> => {
       if (!packFallback || !userId) return null;
       const pick = await pickFromPack();
-      if (!("question" in pick)) return null;
+      if (closed() || !("question" in pick)) return null;
       enterPackMode(userId);
       setPackMode(true);
       trackEvent("quiz_pack_mode", { state: "enter", reason });
@@ -694,6 +680,7 @@ function QuizContent() {
     // parse, aborted, offline, network) with its elapsed time, error name and tier.
     // 5 s only when this device holds a pack that can serve; everyone else keeps the 8 s default.
     const hasStoredPack = packFallback && userId ? await storedPackRef.current.get(userId, config.examSource) : false;
+    if (closed()) return null;
     const startedAt = Date.now();
     const deadlineMs = questionsDeadlineMs({ flag: packFallback, hasStoredPack, defaultMs: defaultTimeoutFor("/api/questions") });
     const failure = (error: unknown, phase: "fetch" | "parse", status?: number) => ({
@@ -719,11 +706,12 @@ function QuizContent() {
         fetchThrew = true;
         throw fetchError;
       }
+      if (closed()) return null;
       // Free-tier gate: 402 → pro-only practice mode. Client can't recover,
       // only upsell.
       if (res.status === 402) {
-        setPlanRejected(true);
         const body = await res.json().catch(() => ({}));
+        if (closed()) return null;
         const gate = (body?.gate as string) || "qbank_limit";
         setPaywall({
           kind:
@@ -739,6 +727,7 @@ function QuizContent() {
         const fromPack = isServerFailureStatus(res.status) ? await toPack("server") : null;
         if (fromPack) return fromPack;
         const body = await res.json().catch(() => null) as { retryable?: boolean } | null;
+        if (closed()) return null;
         trackEvent("quiz_load_failed", { ...diag, status: res.status, reason: body?.retryable ? "retryable" : "http", elapsed_ms: Date.now() - startedAt, tier: tierAudienceRef.current });
         setLoadError(true);
         return null;
@@ -747,11 +736,13 @@ function QuizContent() {
       try {
         data = await res.json();
       } catch (e) {
+        if (closed()) return null;
         console.error(e);
         trackEvent("quiz_load_failed", failure(e, "parse", res.status));
         setLoadError(true);
         return null;
       }
+      if (closed()) return null;
       const empty = readFreeTopicEmpty(data);
       if (empty) {
         // a-first-five-1104 (NEXT_PUBLIC_TOPIC_ROLL): roll into the next topic with free questions instead of the empty state.
@@ -772,7 +763,6 @@ function QuizContent() {
       }
       // Free-tier gate: 200 with paywallHit → user has answered all free questions.
       if (data && data.paywallHit === true) {
-        setPlanRejected(true);
         setPaywall({
           kind: "qbank_limit",
           seen: typeof data.seen === "number" ? data.seen : undefined,
@@ -791,9 +781,11 @@ function QuizContent() {
         if (config.tags.length === 0 && !config.examYear && config.filter !== "flagged") setServerEmpty(true);
       }
     } catch (e) {
+      if (closed()) return null;
       const moveReason = failureMovesToPack(e, failure(e, "fetch").reason, fetchThrew);
       const fromPack = moveReason ? await toPack(moveReason) : null;
       if (fromPack) return fromPack;
+      if (closed()) return null;
       console.error(e);
       trackEvent("quiz_load_failed", failure(e, "fetch"));
       setLoadError(true);
@@ -837,7 +829,7 @@ function QuizContent() {
     setAttemptCount(resumedStats.attempts);
     setSessionHistory(resumeOffer.answered.filter((a) => !a.revealed).map((a) => ({ correct: a.correct })));
     const target = resumeOffer.targetCount ?? config.targetCount;
-    if (!mistakeOpenEnded && resumeOffer.answered.length >= target) {
+    if (!continuousPractice && resumeOffer.answered.length >= target) {
       // The saved session already reached its goal — show the terminal card.
       clearStudySession(scope, target);
       setResumeOffer(null);
@@ -850,7 +842,7 @@ function QuizContent() {
     setResumeGate("cleared");
     // The initial-load effect now fires with seeded excludeIds and serves
     // the next FRESH question — the learner continues, not restarts.
-  }, [resumeOffer, config, scope, mistakeOpenEnded]);
+  }, [resumeOffer, config, scope, continuousPractice]);
 
   const startFresh = useCallback(() => {
     resumeDecidedRef.current = true;
@@ -863,11 +855,14 @@ function QuizContent() {
   // Initial question load (or specific id from search deep-link)
   useEffect(() => {
     if (!config || question || quizFinished || resumeGate !== "cleared") return;
+    if (walled) { setLoading(false); return; }
     let cancelled = false;
     setLoading(true);
     (async () => {
       let q: Question | null = null;
-      if (initialQuestionId) {
+      // The linked question opens the round once; after it the round goes on.
+      if (initialQuestionId && !seenIdsRef.current.includes(Number(initialQuestionId))) {
+        setLoadError(false);
         try {
           const params = new URLSearchParams({ ids: initialQuestionId, examSource: config.examSource });
           const res = await fetch(`/api/questions?${params}`);
@@ -876,7 +871,6 @@ function QuizContent() {
           const empty = readFreeTopicEmpty(data);
           if (empty) setFreeEmpty(empty);
           else if (data && data.paywallHit === true) {
-            setPlanRejected(true);
             setPaywall({ kind: "qbank_limit", seen: typeof data.seen === "number" ? data.seen : undefined, limit: typeof data.limit === "number" ? data.limit : 150 });
           } else if (Array.isArray(data) && data.length > 0) {
             q = data[0];
@@ -885,6 +879,8 @@ function QuizContent() {
         } catch { setLoadError(true); }
       } else q = await fetchQuestion();
       if (cancelled) return;
+      // Same rule as advance(): a round over a fixed pool whose last load ran here (back online, Retry) ends with its result.
+      if (!q && poolRoundOver({ mode: effectiveMode, filter: config.filter, answered: answeredTrailRef.current.length, poolEmpty: poolEmptyRef.current })) setQuizFinished(true);
       setQuestion(q);
       setLoading(false);
       setStartTime(Date.now());
@@ -896,7 +892,7 @@ function QuizContent() {
     // resume offer is evaluated and only flips to "cleared" after config is
     // set. Without it in deps this effect would never re-run post-flip and
     // the first question would never load (the 09-20 no-questions outage).
-  }, [config, fetchQuestion, initialQuestionId, question, quizFinished, resumeGate]);
+  }, [config, fetchQuestion, effectiveMode, initialQuestionId, question, quizFinished, resumeGate, walled, reloadNonce]);
 
   // Clear the saved trail once the run is over (finished or timed out) so a
   // finished session is never offered again.
@@ -943,14 +939,18 @@ function QuizContent() {
       setQuizFinished(true);
       return;
     }
+    revealNextRef.current = true;
+    // An older wall (a refused self-grade) says nothing about the next load; left
+    // standing it would keep Retry and the return online from asking again.
+    setWall(null);
     if (prefetchPaywall.current) {
+      // The answer counted; the free sample is used up. The question goes, so the
+      // free-limit card stays once the sheet is closed.
       const held = prefetchPaywall.current;
       prefetchPaywall.current = null;
-      setPlanRejected(true);
       setPaywall({ kind: "qbank_limit", seen: held.seen, limit: held.limit });
-      return;
-    }
-    if (nextQuestion && !seenIdsRef.current.includes(nextQuestion.id)) {
+      setQuestion(null);
+    } else if (nextQuestion && !seenIdsRef.current.includes(nextQuestion.id)) {
       seenIdsRef.current.push(nextQuestion.id);
       setQuestion(nextQuestion);
       setNextQuestion(null);
@@ -958,10 +958,10 @@ function QuizContent() {
       setNextQuestion(null);
       // fallback: fetch synchronously if preload didn't finish
       setLoading(true);
+      const round = roundRef.current;
       fetchQuestion().then((q) => {
-        // A counted mistake session can outrun the servable pool (a mistake on
-        // a since-deactivated question is counted but never served): finish.
-        if (!q && mistakeCountKnown && questionCount > 0 && poolEmptyRef.current) setQuizFinished(true);
+        if (round !== roundRef.current) return;
+        if (!q && poolRoundOver({ mode: effectiveMode, filter: config?.filter, answered: questionCount, poolEmpty: poolEmptyRef.current })) setQuizFinished(true);
         setQuestion(q);
         setLoading(false);
       });
@@ -976,7 +976,7 @@ function QuizContent() {
     setLastReviewDays(null);
     setReportedId(null);
     setStartTime(Date.now());
-  }, [nextQuestion, fetchQuestion, questionCount, config, saving, saveError, answered, continuousPractice, planPromptOpen, userId, mistakeCountKnown]);
+  }, [nextQuestion, fetchQuestion, questionCount, config, saving, saveError, answered, continuousPractice, planPromptOpen, userId, effectiveMode]);
   const advanceRef = useRef(advance);
   advanceRef.current = advance;
 
@@ -986,15 +986,20 @@ function QuizContent() {
     if (!question || answered || saving || saveError || reportedId !== question.id) return;
     if (!seenIdsRef.current.includes(question.id)) seenIdsRef.current.push(question.id);
     prefetchPaywall.current = null;
+    revealNextRef.current = true;
     setReportedId(null);
     setLoading(true);
+    const round = roundRef.current;
+    const current = () => round === roundRef.current;
     void fetchQuestion().then((q) => {
+      if (!current()) return;
+      if (!q && poolRoundOver({ mode: effectiveMode, filter: config?.filter, answered: questionCount, poolEmpty: poolEmptyRef.current })) setQuizFinished(true);
       setQuestion(q);
       if (q && !seenIdsRef.current.includes(q.id)) seenIdsRef.current.push(q.id);
-    }).catch(() => setLoadError(true)).finally(() => setLoading(false));
+    }).catch(() => { if (current()) setLoadError(true); }).finally(() => { if (current()) setLoading(false); });
     setAdvanceNonce((n) => n + 1);
     setStartTime(Date.now());
-  }, [question, answered, saving, saveError, reportedId, fetchQuestion]);
+  }, [question, answered, saving, saveError, reportedId, fetchQuestion, effectiveMode, config?.filter, questionCount]);
 
   // UX-PRA-46: prefetch the next question once the current answer is saved
   // (after the save on slow or data-saver connections too, so the save goes
@@ -1123,12 +1128,14 @@ function QuizContent() {
       let liveStatus: number | null = null;
       // a-fo-07: the key this answer was graded against (source options as delivered, never display text).
       const keyFingerprint = answerKeyFingerprint(question.id, question.options);
+      // Open-answer reveal is navigation progress, not an answer attempt.
+      // Keep it out of answer_history and the XP ledger instead of sending
+      // isCorrect=true with an empty response to the authoritative RPC.
+      const revealedWithoutAttempt = isUnscoredAnswerReveal(isCorrect, selectedIndexes);
+      // Set once the answer is saved or safely queued: every such answer counts
+      // below, once, whichever way it got there. null = not saved, nothing counts.
+      let data: { saved: boolean; xp: number; gamification?: Record<string, unknown> | null; review?: { intervalDays?: number } | null } | null = null;
       try {
-        // Open-answer reveal is navigation progress, not an answer attempt.
-        // Keep it out of answer_history and the XP ledger instead of sending
-        // isCorrect=true with an empty response to the authoritative RPC.
-        const revealedWithoutAttempt = isUnscoredAnswerReveal(isCorrect, selectedIndexes);
-        let data: { saved: boolean; xp: number; gamification?: Record<string, unknown> | null; review?: { intervalDays?: number } | null };
         if (revealedWithoutAttempt) {
           data = { saved: true, xp: 0 };
         } else if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -1216,10 +1223,30 @@ function QuizContent() {
             data = { saved: false, xp: 0 };
           } else {
           if (!res.ok) throw new Error("Answer was not confirmed saved");
-          data = await res.json();
-          if (data?.saved !== true) throw new Error("Answer save was not confirmed");
+          const confirmed = await res.json();
+          if (confirmed?.saved !== true) throw new Error("Answer save was not confirmed");
+          data = confirmed;
           }
         }
+      } catch (e) {
+        console.error(e);
+        const userAnswer = selectedIndexes.map(index => question.options?.[index]?.text).filter(Boolean).join(" | ");
+        // A real refusal (400, 403, 413...) is not queued: replaying it cannot succeed.
+        if (pendingAnswer.current && userId && userAnswer && isRetryableSaveStatus(liveStatus)) {
+          try {
+            await queuePendingAnswer({ id: pendingAnswer.current.requestId, userId, questionId: question.id, userAnswer, isCorrect, timeSpentMs: Date.now() - startTime, keyFingerprint });
+            setAnswerQueuedOffline(true);
+            data = { saved: false, xp: 0 };
+            // A timeout or failed request while online: same request id, sent again soon.
+            if (typeof navigator === "undefined" || navigator.onLine !== false) { setAnswerQueuedServer(true); requestAnswerSync(); }
+          } catch { setSaveError(true); }
+        } else setSaveError(true);
+      } finally {
+        saveInFlight.current = false;
+        setSaving(false);
+      }
+      if (!data) return;
+      pendingAnswer.current = null;
       setAnswered(true);
       const newCount = questionCount + 1;
       setQuestionCount(newCount);
@@ -1273,23 +1300,6 @@ function QuizContent() {
             }
           } catch {} // non-critical
         }
-        pendingAnswer.current = null;
-      } catch (e) {
-        console.error(e);
-        const userAnswer = selectedIndexes.map(index => question.options?.[index]?.text).filter(Boolean).join(" | ");
-        // A real refusal (400, 403, 413...) is not queued: replaying it cannot succeed.
-        if (pendingAnswer.current && userId && userAnswer && isRetryableSaveStatus(liveStatus)) {
-          try {
-            await queuePendingAnswer({ id: pendingAnswer.current.requestId, userId, questionId: question.id, userAnswer, isCorrect, timeSpentMs: Date.now() - startTime, keyFingerprint });
-            setAnswerQueuedOffline(true); setAnswered(true); pendingAnswer.current = null;
-            // A timeout or failed request while online: same request id, sent again soon.
-            if (typeof navigator === "undefined" || navigator.onLine !== false) { setAnswerQueuedServer(true); requestAnswerSync(); }
-          } catch { setSaveError(true); }
-        } else setSaveError(true);
-      } finally {
-        saveInFlight.current = false;
-        setSaving(false);
-      }
     },
     [question, answered, userId, startTime, config, questionCount, scope, effectiveMode, initialQuestionId, wantsSetup, continuousPractice, planRejected, paywall, packMode]
   );
@@ -1300,6 +1310,7 @@ function QuizContent() {
   const handleSelfGrade = useCallback(async (known: boolean): Promise<boolean> => {
     if (!question || !answered) return false;
     if (selfGradedRef.current === question.id) return true;
+    const round = roundRef.current;
     const sending = submitSelfGrade(
       { userId, requestId: selfGradeRequestId(selfGradeRequestRef, question.id), questionId: question.id, known, timeSpentMs: Date.now() - startTime, keyFingerprint: answerKeyFingerprint(question.id, question.options) },
       {
@@ -1312,6 +1323,8 @@ function QuizContent() {
     // Next never waits for the save: a late result must not mark the card shown by then.
     const sentFor = selfGradeRequestRef.current;
     const outcome = await sending;
+    // Saved or queued for a round that has been closed meanwhile: the next one counts nothing of it.
+    if (round !== roundRef.current) return true;
     const sameCard = selfGradeRequestRef.current === sentFor;
     if (outcome.state === "paywall") {
       setPlanRejected(true);
@@ -1366,7 +1379,18 @@ function QuizContent() {
   }, [saving, saveError]);
 
   const restart = () => {
+    roundRef.current += 1;
+    // The next round comes from the builder or a new automatic start; neither inherits this one's kind.
+    setAutoStarted(false);
+    setMistakeOpenEnded(false);
+    setMistakeCountKnown(false);
+    offlineServedRef.current = new Set();
+    setLoading(false);
+    setLoadError(false);
+    setLoadErrorReason(null);
+    setPartialAnswerCount(0);
     prefetchPaywall.current = null;
+    revealNextRef.current = false;
     setKeyUpdatedId(null);
     setQuestion(null);
     setNextQuestion(null);
@@ -1387,6 +1411,16 @@ function QuizContent() {
     resumeDecidedRef.current = true;
     setConfig(null); // back to setup
   };
+
+  // "Üben" on a finished round opens the builder: the page stays mounted, so the address alone changed nothing.
+  const restartRef = useRef(restart);
+  restartRef.current = restart;
+  const inSetup = useRef(wantsSetup);
+  useEffect(() => {
+    const entered = wantsSetup && !inSetup.current;
+    inSetup.current = wantsSetup;
+    if (entered && quizFinished) restartRef.current();
+  }, [wantsSetup, quizFinished]);
 
   const sessionAccuracy = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 0;
 
@@ -1649,7 +1683,7 @@ function QuizContent() {
                   lang={lang}
                   correctCount={correctCount}
                   questionCount={attemptCount}
-                  targetCount={config.targetCount}
+                  targetCount={continuousPractice ? null : config.targetCount}
                   totalXp={totalXpSession}
                   partialCount={partialAnswerCount}
                   topicTotal={topicTotal}
@@ -1672,7 +1706,7 @@ function QuizContent() {
                       <p className="text-xs text-[var(--mp-fg-subtle)]">
                         {resumeOffer.answered.length}{" "}
                         {lang === "de"
-                          ? "Fragen in dieser Sitzung bereits beantwortet. Du machst dort weiter, wo du aufgehört hast."
+                          ? "Fragen in dieser Sitzung bereits beantwortet. Sie machen dort weiter, wo Sie aufgehört haben."
                           : "questions already answered in this session. You continue where you left off."}
                       </p>
                     </div>
@@ -1734,24 +1768,8 @@ function QuizContent() {
               ) : !question ? (
                 <div className="text-center py-12">
                   <Inbox className="w-12 h-12 text-[var(--mp-fg-subtle)] mx-auto mb-4" />
-                  <p className="text-[var(--mp-fg-muted)]" data-testid={loadHonest && loadError ? "quiz-load-error" : undefined}>{loadError ? loadErrorReason ?? (loadHonest ? quizLoadCopy("error", lang) : lang === "de" ? "Fragen konnten nicht geladen werden. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut." : "Questions could not be loaded. Check your connection and retry.") : effectiveMode === "unseen" ? (lang === "de" ? "Alle verfügbaren Fragen in dieser Auswahl sind bearbeitet. Wiederholen Sie nur, wenn Sie möchten." : "You have covered all available questions in this selection. Review only when you choose.") : effectiveMode === "review" ? (lang === "de" ? "Keine fälligen Wiederholungen in dieser Auswahl." : "No due reviews in this selection.") : t("no_questions", lang)}</p>
-                  {loadError && <button className="mp-btn mp-btn--primary mt-4" onClick={() => {
-                    setLoading(true);
-                    setLoadError(false);
-                    const load = initialQuestionId
-                      ? fetch(`/api/questions?${new URLSearchParams({ ids: initialQuestionId, examSource: config.examSource })}`).then(async response => {
-                          if (!response.ok) throw new Error("Question unavailable");
-                          const rows = await response.json();
-                          const item = Array.isArray(rows) ? rows[0] as Question | undefined : undefined;
-                          if (!item) throw new Error("Question unavailable");
-                          return item;
-                        })
-                      : fetchQuestion();
-                    void load.then(q => {
-                      setQuestion(q);
-                      if (q && !seenIdsRef.current.includes(q.id)) seenIdsRef.current.push(q.id);
-                    }).catch(() => setLoadError(true)).finally(() => setLoading(false));
-                  }}>{lang === "de" ? "Erneut versuchen" : "Retry"}</button>}
+                  <p className="text-[var(--mp-fg-muted)]" data-testid={loadHonest && loadError ? "quiz-load-error" : undefined}>{loadError ? loadErrorReason ?? (loadHonest ? quizLoadCopy("error", lang) : lang === "de" ? "Fragen konnten nicht geladen werden. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut." : "Questions could not be loaded. Check your connection and retry.") : effectiveMode === "unseen" ? (lang === "de" ? "Alle verfügbaren Fragen in dieser Auswahl sind bearbeitet. Wiederholen Sie nur, wenn Sie möchten." : "You have covered all available questions in this selection. Review only when you choose.") : effectiveMode === "review" ? (lang === "de" ? "Keine fälligen Wiederholungen in dieser Auswahl." : "No due reviews in this selection.") : t(emptyMistakesKey({ mode: effectiveMode, serverEmpty, seen: seenIdsRef.current.length, topics: config.topics.length }) ?? "no_questions", lang)}</p>
+                  {loadError && <button className="mp-btn mp-btn--primary mt-4" onClick={() => setReloadNonce((n) => n + 1)}>{lang === "de" ? "Erneut versuchen" : "Retry"}</button>}
                   {loadError && !loadErrorReason && userId && !initialQuestionId && showUsePackButton({ enabled: loadHonest && isQuizPackFallbackEnabled(), audience: tierAudience, storedCount: packStored, mode: effectiveMode, filter: config.filter }) && (
                     <button type="button" data-testid="quiz-use-pack" className="mp-btn mp-btn--secondary mt-4 ml-2" disabled={loading} onClick={() => {
                       // The learner chose the downloaded pack: same pack mode as
@@ -1763,10 +1781,13 @@ function QuizContent() {
                       trackEvent("quiz_pack_mode", { state: "enter", reason: "chosen" });
                       setLoading(true);
                       setLoadError(false);
+                      const round = roundRef.current;
+                      const current = () => round === roundRef.current;
                       void fetchQuestion().then(q => {
+                        if (!current()) return;
                         setQuestion(q);
                         if (q && !seenIdsRef.current.includes(q.id)) seenIdsRef.current.push(q.id);
-                      }).catch(() => setLoadError(true)).finally(() => setLoading(false));
+                      }).catch(() => { if (current()) setLoadError(true); }).finally(() => { if (current()) setLoading(false); });
                     }}>{quizLoadCopy("use_pack", lang)}</button>
                   )}
                 </div>
@@ -1838,7 +1859,7 @@ function QuizContent() {
                   {keyUpdatedId === question.id && !answered && !planRejected && !answerRejected && (
                     <p role="status" className="mb-3 text-sm text-[var(--mp-fg-muted)]">{t("practice_key_updated", lang)}</p>
                   )}
-                  {planRejected ? <div role="alert" className="mp-card p-6 space-y-4"><p>{t("practice_plan_limit", lang)}</p><Link href="/pricing" className="mp-btn mp-btn--primary">{t("practice_see_plans", lang)}</Link><Link href="/" className="mp-btn mp-btn--secondary">{t("back_home", lang)}</Link></div> : answerRejected ? <div role="alert" className="mp-card p-6"><p>{t("practice_rejected", lang)}</p></div> : <QuestionCard
+                  {planRejected ? <div role="alert" className="mp-card p-6 space-y-4"><p>{t("practice_plan_limit", lang)}</p><Link href="/pricing" className="mp-btn mp-btn--primary">{t("practice_see_plans", lang)}</Link><Link href="/" className="mp-btn mp-btn--secondary">{t("back_home", lang)}</Link></div> : answerRejected ? <div role="alert" className="mp-card p-6"><p>{t("practice_rejected", lang)}</p></div> : <div data-quiz-question><QuestionCard
                     key={`q-${question.id}-${advanceNonce}`}
                     question={question}
                     questionNumber={questionCount + (answered ? 0 : 1)}
@@ -1858,7 +1879,7 @@ function QuizContent() {
                     reviewDays={lastReviewDays}
                     onReported={() => setReportedId(question.id)}
                     mentorEntry
-                  />}
+                  /></div>}
 
                   {/* UX-PRA-18: a reported, unanswered question can be skipped. */}
                   {reportedId === question.id && !answered && !planRejected && !answerRejected && (
@@ -2117,7 +2138,7 @@ function QuizSharePrompt({ lang }: { lang: Lang }) {
     >
       <div
         className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-        style={{ background: "var(--mp-viridian)", color: "white" }}
+        style={{ background: "var(--mp-viridian)", color: "var(--mp-fg-on-viridian)" }}
         aria-hidden
       >
         <Gift className="w-4 h-4" />
@@ -2172,7 +2193,8 @@ function FinalCompletionCard({
   lang: Lang;
   correctCount: number;
   questionCount: number;
-  targetCount: number;
+  /** null: the round had no fixed length and ended because no further question exists. */
+  targetCount: number | null;
   totalXp: number;
   partialCount: number;
   topicTotal: number;
@@ -2195,7 +2217,7 @@ function FinalCompletionCard({
   const reviewFirst = showRoundEndReview({ enabled: roundEndReviewEnabled(), graded, correct: correctCount }) && Boolean(examType);
   // a-feedback-at-pause (FEEDBACK_ASK_ENABLED): one optional question after a finished set. The card
   // holds at most one extra block: while the ask decides, the share prompt waits; it shows only if the ask steps aside.
-  const askable = feedbackAsk && signedIn && roundQualifies({ graded, targetCount, questionCount, starterFirstWin: starter && activationOn });
+  const askable = feedbackAsk && signedIn && targetCount !== null && roundQualifies({ graded, targetCount, questionCount, starterFirstWin: starter && activationOn });
   const [askShown, setAskShown] = useState<boolean | null>(null);
   const onAskResolved = useCallback((shown: boolean) => setAskShown(shown), []);
 
@@ -2210,9 +2232,7 @@ function FinalCompletionCard({
     if (accuracy >= 40) return lang === "de" ? "Weiter dran." : "Keep going.";
     return lang === "de" ? "Jeder Fehler zählt als Lernen." : "Every miss counts as learning.";
   })();
-  const subline = lang === "de"
-    ? `${questionCount} von ${targetCount} Fragen bearbeitet`
-    : `${questionCount} of ${targetCount} questions answered`;
+  const subline = roundCountLine(questionCount, targetCount, lang);
 
   const primary = (
     <>

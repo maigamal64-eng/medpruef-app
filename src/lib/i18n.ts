@@ -88,6 +88,9 @@ const translations = {
   result_counts: { de: "{correct} von {total} richtig", en: "{correct} of {total} correct" },
   result_round_label: { de: "Ergebnis dieser Runde", en: "Result of this round" },
   result_round_value: { de: "{correct} von {total} richtig", en: "{correct} of {total} correct" },
+  result_round_count: { de: "{n} von {total} Fragen bearbeitet", en: "{n} of {total} questions answered" },
+  result_round_count_open: { de: "{n} Fragen bearbeitet", en: "{n} questions answered" },
+  result_round_count_one: { de: "1 Frage bearbeitet", en: "1 question answered" },
   result_round_short: { de: "Runde beendet.", en: "Round finished." },
   result_round_nothing_graded: { de: "In dieser Runde wurde nichts bewertet.", en: "Nothing was graded in this round." },
   // /mistakes (a10, LX-19 exemplar: every string through t(), formal Sie).
