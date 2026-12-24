@@ -1323,6 +1323,7 @@ function QuizContent() {
     // Next never waits for the save: a late result must not mark the card shown by then.
     const sentFor = selfGradeRequestRef.current;
     const outcome = await sending;
+    if (outcome.state === "queued" && outcome.serverQueued) requestAnswerSync();
     // Saved or queued for a round that has been closed meanwhile: the next one counts nothing of it.
     if (round !== roundRef.current) return true;
     const sameCard = selfGradeRequestRef.current === sentFor;
