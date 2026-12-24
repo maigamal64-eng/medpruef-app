@@ -41,7 +41,7 @@ interface Post { questionId: number; userAnswer: string; isCorrect: boolean; req
 /** Lives outside the browser context, like the server. */
 interface Store { saved: Set<number>; posts: Post[] }
 const newStore = (): Store => ({ saved: new Set(), posts: [] });
-interface Opts { lang?: Lang; dark?: boolean; flag?: boolean; tier?: "pro" | "free"; /** A test may change the status while the page is open. */ answer?: { status: number }; answerDelayMs?: number }
+interface Opts { beforeAnswer?: Promise<void>; lang?: Lang; dark?: boolean; flag?: boolean; tier?: "pro" | "free"; /** A test may change the status while the page is open. */ answer?: { status: number }; answerDelayMs?: number }
 
 async function open(browser: Browser, store: Store, o: Opts = {}): Promise<Page> {
   const { lang = "de", dark = false, flag = true, tier = "pro", answer = { status: 200 }, answerDelayMs = 0 } = o;
@@ -63,6 +63,7 @@ async function open(browser: Browser, store: Store, o: Opts = {}): Promise<Page>
     if (path === "/api/answer") {
       const body = route.request().postDataJSON() as Post;
       store.posts.push(body);
+      if (o.beforeAnswer) await o.beforeAnswer;
       if (answerDelayMs) await new Promise((r) => setTimeout(r, answerDelayMs));
       if (answer.status !== 200) return route.fulfill({ status: answer.status, json: { error: "stub" } });
       store.saved.add(body.questionId);
@@ -329,3 +330,51 @@ test("a late failed save of card 1 does not mark the untapped card 2 as saved", 
   await expect(button(page, TXT.de.known)).toBeVisible();
   await page.context().close();
 });
+
+// Deterministic delayed-success cases. The existing delayed 401/503 cases
+// cannot demonstrate that an accepted write belongs to the original card.
+for (const lang of ["de", "en"] as const) for (const change of ["next", "restart"] as const) {
+  test(`a late successful grade belongs only to its original card and round: ${change} ${lang}`, async ({ browser }) => {
+    let complete!: () => void;
+    const blocked = new Promise<void>((resolve) => { complete = resolve; });
+    const store = newStore();
+    const page = await open(browser, store, { lang, dark: lang === "en", beforeAnswer: blocked });
+    const L = TXT[lang];
+    try {
+      await startFromBuilder(page, lang);
+      await expectCard(page, 1);
+      await reveal(page, lang);
+      const accepted = page.waitForResponse("**/api/answer");
+      await button(page, L.known).click();
+      await expect.poll(() => store.posts.length).toBe(1);
+      expect(store.saved.size).toBe(0);
+      if (change === "restart") {
+        await button(page, lang === "de" ? "Quiz verlassen" : "Leave quiz").click();
+        await page.getByRole("button", { name: lang === "de" ? /^Test starten/ : /^Start test/ }).click();
+        // The first card is still in flight, so the new round can start on the same ID.
+        await expectCard(page, 1);
+      } else {
+        await next(page);
+        await expectCard(page, 2);
+      }
+      await reveal(page, lang);
+      await expect(page.getByText(L.pending, { exact: true })).toBeVisible();
+      complete();
+      expect((await accepted).status()).toBe(200);
+      await expect.poll(() => store.saved.size).toBe(1);
+      await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+      await expect(page.getByText(L.pending, { exact: true })).toBeVisible();
+      await expect(page.getByText(L.saved, { exact: true })).toHaveCount(0);
+      await expect(button(page, L.known)).toBeEnabled();
+      expect(await noOverflow(page)).toBe(true);
+      await shot(page, `card-delayed-${change}-375-${lang}`);
+      expect(store.posts).toHaveLength(1);
+      expect(store.posts[0]).toMatchObject({ questionId: 900001, userAnswer: "self:known", isCorrect: true });
+      expect(store.posts[0].requestId).toBeTruthy();
+      expect([...store.saved]).toEqual([900001]);
+    } finally {
+      complete();
+      await page.context().close();
+    }
+  });
+}
