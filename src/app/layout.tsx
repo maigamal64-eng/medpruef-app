@@ -462,7 +462,7 @@ export default function RootLayout({
                 on authenticated pages. Auto-hides on /landing (full
                 footer), /login (pre-auth), /onboarding, and /admin/*
                 (own footer). review-2026-04-25-B13. */}
-            <LegalFooter />
+            <LegalFooter renderedYear={new Date().getFullYear()} />
           </ToastProvider>
         </RootErrorBoundary>
       </body>

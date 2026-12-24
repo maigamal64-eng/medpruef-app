@@ -15,6 +15,7 @@
  * legal there).
  */
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang } from "@/lib/i18n";
@@ -67,9 +68,17 @@ export function footerLinks(pathname: string | null | undefined, L: "de" | "en")
   ];
 }
 
-export default function LegalFooter() {
+/**
+ * `renderedYear` is the year the server wrote into the HTML. A page built in
+ * December is still served in January: reading the clock during the first
+ * client render would then differ from that HTML and React would throw the
+ * whole server page away (error 418). The current year follows after mount.
+ */
+export default function LegalFooter({ renderedYear }: { renderedYear: number }) {
   const pathname = usePathname();
   const lang = useLang();
+  const [year, setYear] = useState(renderedYear);
+  useEffect(() => { setYear(new Date().getFullYear()); }, []);
 
   // Hide on routes that already have a full footer or are pre-auth.
   if (pathname && HIDDEN_PATHS.has(pathname)) return null;
@@ -88,7 +97,7 @@ export default function LegalFooter() {
       aria-label={{ de: "Rechtliche Links", en: "Legal links" }[L]}
     >
       <span className="text-[var(--mp-fg-muted)]">
-        © {new Date().getFullYear()} {COMPANY.one_line[L]}
+        © {year} {COMPANY.one_line[L]}
       </span>
       <span aria-hidden>·</span>
       {links.map((l, i) => (
