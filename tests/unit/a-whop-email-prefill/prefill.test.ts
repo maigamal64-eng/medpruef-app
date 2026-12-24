@@ -37,7 +37,7 @@ describe("prefillCheckoutUrl", () => {
   it("encodes plus, ampersand-like and non-ASCII characters", () => {
     vi.stubEnv("WHOP_CHECKOUT_PREFILL_ENABLED", "true");
     const plus = prefillCheckoutUrl(BARE, { email: "user-855dde84@example.com", email_verified_at: VERIFIED });
-    expect(plus).toContain("email=a%2Bb%40x.at");
+    expect(plus).toContain("email=[email]");
     expect(new URL(plus).searchParams.get("email")).toBe("user-855dde84@example.com");
     const umlaut = prefillCheckoutUrl(BARE, { email: "jürgen@müller.at", email_verified_at: VERIFIED });
     expect(new URL(umlaut).searchParams.get("email")).toBe("jürgen@müller.at");
