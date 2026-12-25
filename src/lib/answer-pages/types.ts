@@ -109,6 +109,11 @@ export interface AnswerPage {
    */
   exam_week?: true;
   /**
+   * The free-sample block sits right under the short answer (a-screens-cut-1228),
+   * without anything else an exam-week guide does. Never together with exam_week.
+   */
+  sample_early?: true;
+  /**
    * Campaign tag of the free-sample link (a-sipfeb-answers-1221): with it the link
    * carries utm_source=answer_page, this utm_campaign and the page slug as utm_content.
    */

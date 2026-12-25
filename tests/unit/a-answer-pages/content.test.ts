@@ -71,6 +71,9 @@ describe("answer page content (Lektor guards in code)", () => {
 
   it.each(ANSWER_PAGES.map((p) => [p.id, p] as const))("%s: shape, links and claims", (_id, page) => {
     expect(page.exams.length).toBeGreaterThan(0);
+    // Placement flags are true or absent, and one page never carries both.
+    for (const flag of [page.exam_week, page.sample_early]) expect([undefined, true]).toContain(flag);
+    expect(page.exam_week && page.sample_early, page.id).toBeFalsy();
     expect(page.description.de.length).toBeLessThanOrEqual(160);
     if (page.seo_title) for (const l of ["de", "en"] as const) expect(`${page.seo_title[l]} | MedPrüf`.length, page.id).toBeLessThanOrEqual(70);
     expect(page.description.en.length).toBeLessThanOrEqual(160);
