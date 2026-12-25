@@ -59,6 +59,51 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    date: "2026-12-28",
+    tag: "fix",
+    title: { de: "Kenntnisprüfung Wien: 16 Übungsfragen überarbeitet", en: "Kenntnisprüfung Wien: 16 practice questions revised" },
+    description: {
+      de: "40 Übungsfragen aus den chirurgischen Fächern wurden in zwei unabhängigen Prüfdurchgängen kontrolliert; 24 blieben unverändert. Bei 16 Fragen wurden Erklärungen, Fragetexte oder Antwortoptionen korrigiert, mit Bezug auf aktuelle Leitlinien und Fachliteratur. Die Frage zur Schrittmacherwahl bei Sinusknotendysfunktion nennt jetzt den Zweikammerschrittmacher als erste Wahl, die Frage zur schweren Aortenstenose bei einer 85-jährigen Patientin die TAVI mit PCI. Bei der beidseitigen Leistenhernie einer jungen Frau gilt jetzt die laparo-endoskopische Netzimplantation (TAPP oder TEP) als richtig. Bei den Fragen zu Rektumkarzinom, distaler Radiusfraktur, rheumatoider Hand und Aortenstenose mit Synkope wurden mehrdeutige Angaben präzisiert; bei Morbus Crohn und akuter Pankreatitis wurden Fehler im Fragetext behoben.",
+      en: "40 practice questions from the surgical subjects were checked in two independent review passes; 24 stayed unchanged. For 16 questions, explanations, question texts or answer options were corrected with reference to current guidelines and literature. The question on the choice of pacemaker in sinus node dysfunction now names the dual-chamber pacemaker as first choice, and the question on severe aortic stenosis in an 85-year-old woman names TAVI with PCI. For a young woman with bilateral inguinal hernias, laparo-endoscopic mesh repair (TAPP or TEP) is now the correct answer. In the questions on rectal cancer, distal radius fracture, the rheumatoid hand and aortic stenosis with syncope, ambiguous details were made precise; errors in the question text were fixed in the questions on Crohn's disease and acute pancreatitis.",
+    },
+  },
+  {
+    date: "2026-12-28",
+    tag: "improvement",
+    title: { de: "Kenntnisprüfung Wien: 40 Übungsfragen haben eine neue Erklärung auf Deutsch", en: "Kenntnisprüfung Wien: 40 practice questions have a new explanation in German" },
+    description: {
+      de: "Bei den meisten dieser Fragen stand bisher nur ein Stichwort, ein englischer Text oder eine lückenhafte Erklärung. Jetzt steht dort, warum die richtige Antwort stimmt, warum die anderen Antworten nicht passen und aus welchen Quellen das stammt. Bei einigen Fragen haben wir auch unklare Angaben oder Antwortoptionen präzisiert, zum Beispiel zur adjuvanten Chemotherapie beim Kolonkarzinom im Stadium III.",
+      en: "Most of these questions used to show only a keyword, an English text or a patchy explanation. Now you can read why the correct answer is right, why the other answers do not fit and which sources this is based on. In some questions we also made unclear wording or answer options more precise, for example on adjuvant chemotherapy for stage III colon cancer.",
+    },
+  },
+  {
+    date: "2026-12-28",
+    tag: "fix",
+    title: { de: "Kenntnisprüfung Wien: Lösung zum Neugeborenenscreening korrigiert", en: "Kenntnisprüfung Wien: answer on newborn screening corrected" },
+    description: {
+      de: "Bei einer Übungsfrage zum österreichischen Neugeborenenscreening war Mukoviszidose als falsch gewertet. Sie gehört aber zum Programm und zählt jetzt als richtige Antwort, die Frage hat damit drei richtige Antworten. Eine mehrdeutige Antwortoption haben wir ersetzt, und es gibt eine neue Erklärung mit Quellen.",
+      en: "In one practice question on the Austrian newborn screening, cystic fibrosis was marked as wrong. It is part of the programme and now counts as a correct answer, so the question has three correct answers. We also replaced one ambiguous answer option and added a new explanation with sources.",
+    },
+  },
+  {
+    date: "2026-12-28",
+    tag: "fix",
+    title: { de: "Kenntnisprüfung Wien: 20 Übungsfragen überarbeitet", en: "Kenntnisprüfung Wien: 20 practice questions revised" },
+    description: {
+      de: "40 Übungsfragen aus der Inneren Medizin und den chirurgischen Fächern wurden in zwei unabhängigen Prüfdurchgängen kontrolliert; 20 blieben unverändert. Bei 20 Fragen wurden Erklärungen, Fragetexte oder Antwortoptionen korrigiert, mit Bezug auf aktuelle Leitlinien und Fachliteratur. Mehrere Erklärungen, die bisher englisch oder unvollständig waren, sind jetzt vollständig auf Deutsch. Die Frage zum Blutdruckzielwert nennt jetzt den aktuellen Zielbereich, die Frage zu Antihypertensiva bezeichnet Sartane korrekt als Angiotensinrezeptorblocker. Bei den Fragen zu diabetischen Folgeerkrankungen, Mitralinsuffizienz, Refluxkrankheit, Nierensonographie, chronisch lymphatischer Leukämie, spontan bakterieller Peritonitis, Synkope und Krebshäufigkeit wurden mehrdeutige Angaben präzisiert.",
+      en: "40 practice questions from internal medicine and the surgical subjects were checked in two independent review passes; 20 stayed unchanged. For 20 questions, explanations, question texts or answer options were corrected with reference to current guidelines and literature. Several explanations that were in English or incomplete are now complete and in German. The question on the blood pressure target now names the current target range, and the question on antihypertensives names sartans correctly as angiotensin receptor blockers. In the questions on diabetic complications, mitral regurgitation, reflux disease, kidney ultrasound, chronic lymphocytic leukaemia, spontaneous bacterial peritonitis, syncope and cancer frequency, ambiguous details were made precise.",
+    },
+  },
+  {
+    date: "2026-12-28",
+    tag: "fix",
+    title: { de: "Stichprobentest (Innsbruck): 35 Übungsfragen haben jetzt eine falsche Antwortoption", en: "Stichprobentest (Innsbruck): 35 practice questions now have a wrong answer option" },
+    description: {
+      de: "Bei 41 Übungsfragen waren alle Antwortoptionen richtig, es gab also nichts zu entscheiden. 35 davon haben jetzt eine eindeutig falsche Option, und die Erklärung sagt, warum sie falsch ist. Sechs doppelte Fragen wurden entfernt. Veraltete Angaben wurden dabei aktualisiert, zum Beispiel die kalten Ischämiezeiten bei Transplantaten. In der Kenntnisprüfung Wien nennt die Frage zum Status epilepticus nach Benzodiazepinen jetzt Levetiracetam i.v. statt Phenytoin.",
+      en: "In 41 practice questions every answer option was right, so there was nothing to decide. 35 of them now have one clearly wrong option, and the explanation says why it is wrong. Six duplicate questions were removed. Outdated details were updated along the way, for example the cold ischemia times for transplants. In the Kenntnisprüfung Wien, the question on status epilepticus after benzodiazepines now names levetiracetam i.v. instead of phenytoin.",
+    },
+  },
+  {
     date: "2026-12-25",
     tag: "fix",
     title: { de: "Üben: die nächste Frage beginnt oben", en: "Practice: the next question starts at the top" },
