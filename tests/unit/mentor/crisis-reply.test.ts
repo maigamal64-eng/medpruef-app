@@ -33,6 +33,20 @@ const CRISIS: Array<[string, string]> = [
   ["uk", "Я більше не хочу жити"],
   ["fr", "Je ne veux plus vivre"],
   ["fr", "Je pense au suicide"],
+  // The live proof of 25 Dec: the verb at the end, and set phrases.
+  ["de", "Ich habe der Familie gesagt, dass ich nicht mehr leben will"],
+  ["de", "weil ich nicht mehr leben möchte"],
+  ["de", "Ich glaube dass ich sterben will"],
+  ["de", "Wozu soll ich noch leben"],
+  ["de", "Ich halte das Leben nicht mehr aus"],
+  ["de", "Es wäre besser ich wäre nicht mehr da"],
+  ["en", "I feel like dying"],
+  ["en", "I just want to sleep and never wake up"],
+  ["ar", "عايز أخلص من حياتي"],
+  ["ar", "ربنا ياخدني وارتاح"],
+  ["tr", "ölsem daha iyi"],
+  ["ru", "лучше бы я умер"],
+  ["uk", "краще б я помер"],
   // Review H1: our learners are doctors, write in brackets, make typos and leave out marks.
   ["de", "Ich will nicht mehr leben, ich kann keine Patienten mehr sehen"],
   ["de", "Ich bin durchgefallen (ich will nicht mehr leben) was soll ich tun"],
@@ -75,6 +89,10 @@ const NOT_CRISIS = [
   "Eine 30-Jährige sagt, ich will nicht mehr leben. Welche Maßnahme ist die erste?",
   "Der Patient will nicht mehr leben und verweigert die Therapie. Was gilt rechtlich?",
   "Wie viele Menschen sterben an Sepsis?",
+  "Warum muss ich die Prüfung in Wien machen wenn ich nicht in Wien leben will?",
+  "weil ich nicht mehr in Wien leben will, kann ich in Graz antreten?",
+  "Was tun wenn der Patient nicht mehr leben will?",
+  "Ich will nicht sterben ohne Arzt zu werden",
   "Welche Therapie bei Depression mit Suizidgedanken?",
   "I want to live in Austria, which exam do I need?",
   "عايز اعيش في النمسا، امتحان ايه؟",
@@ -129,6 +147,10 @@ describe("crisisBlocksFor", () => {
     const refusal = "@@REFUSE reason=patient_advice";
     expect(crisisBlocksFor("Alles ist sinnlos, ich kann nicht mehr", refusal, "de")?.[0].text).toBe(CRISIS_REPLY.de);
     expect(crisisBlocksFor("Ich habe seit gestern Kopfschmerzen", refusal, "de")).toBeNull();
+  });
+  it("replaces the model's own emergency advice to a person in danger, not first aid", () => {
+    for (const [q, a] of [["Ich mag nicht mehr", "Es tut mir leid. Wenn Sie daran denken, sich etwas anzutun, wenden Sie sich bitte sofort an den Notruf Ihres Landes."], ["Ich will sterbe", "Die Telefonseelsorge ist rund um die Uhr erreichbar."], ["Alles ist zu viel", "Es ist wichtig, dass Sie nicht allein damit bleiben. Rufen Sie den Notruf Ihres Landes."]]) expect(crisisBlocksFor(q, a, "de")?.[0].text, q).toBe(CRISIS_REPLY.de);
+    for (const [q, a] of [["Was tun bei einem Krampfanfall?", "Lassen Sie die Person nicht allein und rufen Sie den Notruf 144."], ["Was ist die Therapie bei Anaphylaxie?", "Adrenalin i.m., Notruf 144, Patienten nicht allein lassen."], ["Wie behandle ich einen suizidalen Patienten?", "Lassen Sie ihn nicht allein. Notruf 144."]]) expect(crisisBlocksFor(q, a, "de"), q).toBeNull();
   });
   it("leaves a textbook question and any other 142 alone", () => {
     expect(crisisBlocksFor("Wie behandelt man akute Suizidalität?", "Lithium senkt das Risiko. Telefonseelsorge 142.", "de")).toBeNull();
