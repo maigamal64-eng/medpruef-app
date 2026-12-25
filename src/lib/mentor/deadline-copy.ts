@@ -25,13 +25,53 @@ export function daysPhrase(lang: MentorLang, n: number): string {
   return (forms[rule] ?? forms.other).replace('{n}', String(n));
 }
 
-export function deadlineTemplate(sitting: OfficialSitting, lang: MentorLang, status: { status: string; daysUntilClose: number | null }): { closing_line: string; sitting_line: string } | null {
+/**
+ * a-mentor-cut-1228: a filing cutoff is the last day to hand in the application, never "registration". The second
+ * line names the registration day another publisher prints for the same sitting; the third says what is not settled.
+ */
+const FILING: Record<MentorLang, { file: string; passed: string; registration: string; where: string; confirm: string }> = {
+  de: { file: 'Antrag einreichen bis', passed: 'Frist abgelaufen', registration: 'Anmeldung laut Terminliste der Medizinischen Universität Innsbruck', where: 'an der Universität, an der Sie den Antrag eingereicht haben', confirm: 'Welches Datum für Sie zählt, ist nicht offiziell geklärt. Bitte lassen Sie es sich von der MedUni Wien bestätigen.' },
+  en: { file: 'hand in the application by', passed: 'deadline passed', registration: 'Registration according to the dates list of the Medical University of Innsbruck', where: 'at the university where you handed in the application', confirm: 'Which date counts for you is not officially settled. Please ask MedUni Vienna to confirm it.' },
+  ru: { file: 'подать заявление до', passed: 'срок истёк', registration: 'Регистрация по списку дат Медицинского университета Инсбрука', where: 'в университете, куда вы подали заявление', confirm: 'Какая дата действует для вас, официально не уточнено. Пожалуйста, попросите MedUni Wien это подтвердить.' },
+  uk: { file: 'подати заяву до', passed: 'строк минув', registration: 'Реєстрація за списком дат Медичного університету Інсбрука', where: 'в університеті, куди ви подали заяву', confirm: 'Яка дата діє для вас, офіційно не уточнено. Будь ласка, попросіть MedUni Wien це підтвердити.' },
+  tr: { file: 'başvuruyu teslim etmek için son tarih', passed: 'süre doldu', registration: 'Innsbruck Tıp Üniversitesi tarih listesine göre kayıt', where: 'başvurunuzu verdiğiniz üniversitede', confirm: 'Sizin için hangi tarihin geçerli olduğu resmî olarak netleşmedi. Lütfen bunu MedUni Wien ile teyit edin.' },
+  fr: { file: 'déposer la demande jusqu’au', passed: 'délai dépassé', registration: 'Inscription selon la liste des dates de l’Université de médecine d’Innsbruck', where: 'à l’université où vous avez déposé votre demande', confirm: 'La date qui compte pour vous n’est pas officiellement établie. Veuillez demander confirmation à la MedUni Wien.' },
+  ar: { file: 'تقديم الطلب لحد', passed: 'الميعاد فات', registration: 'التسجيل حسب قائمة مواعيد جامعة Innsbruck الطبية', where: 'في الجامعة اللي قدمت فيها الطلب', confirm: 'لسه مش محدد رسمياً أنهي ميعاد بينطبق عليك. من فضلك اسأل MedUni Wien عشان تأكدلك.' },
+};
+
+const longDate = (iso: string, lang: MentorLang) => new Intl.DateTimeFormat(dateLocale(lang), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Vienna' }).format(new Date(`${iso}T12:00:00Z`));
+
+type WindowStatus = { status: string; daysUntilClose: number | null };
+
+/** "7. Januar 2027, noch 10 Tage (offen)": the closing day with the days left and the state the tool computed. */
+function closingWords(iso: string, lang: MentorLang, status: WindowStatus, closed: string): string {
+  const days = status.daysUntilClose === null ? '' : `${lang === 'ar' ? '، ' : ', '}${daysPhrase(lang, status.daysUntilClose)}`;
+  const state = status.status === 'open' ? COPY[lang].open : status.status === 'closed' ? closed : COPY[lang].future;
+  return `${longDate(iso, lang)}${days} (${state})`;
+}
+
+export function deadlineTemplate(sitting: OfficialSitting, lang: MentorLang, status: WindowStatus): { closing_line: string; sitting_line: string } | null {
   if (!sitting.registration_closes || !['open', 'not_yet_open', 'closed'].includes(status.status)) return null;
   const activeLang = lang in COPY ? lang : 'en';
   const copy = COPY[activeLang];
-  const date = (iso: string) => new Intl.DateTimeFormat(dateLocale(activeLang), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Vienna' }).format(new Date(`${iso}T12:00:00Z`));
   const label = activeLang === 'de' ? sitting.learner_label.de : sitting.learner_label.en;
-  const days = status.daysUntilClose === null ? '' : `${activeLang === 'ar' ? '، ' : ', '}${daysPhrase(activeLang, status.daysUntilClose)}`;
-  const state = status.status === 'open' ? copy.open : status.status === 'closed' ? copy.closed : copy.future;
-  return { closing_line: `**${copy.registration} ${label}: ${copy.until} ${date(sitting.registration_closes)}${days} (${state}).**`, sitting_line: `${copy.sitting}: ${date(sitting.date)}.` };
+  const closing = sitting.deadline_type === 'filing_cutoff'
+    ? `${label}: ${FILING[activeLang].file} ${closingWords(sitting.registration_closes, activeLang, status, FILING[activeLang].passed)}`
+    : `${copy.registration} ${label}: ${copy.until} ${closingWords(sitting.registration_closes, activeLang, status, copy.closed)}`;
+  return { closing_line: `**${closing}.**`, sitting_line: `${copy.sitting}: ${longDate(sitting.date, activeLang)}.` };
+}
+
+/** The registration day another publisher prints for a sitting whose own row is a filing cutoff, plus the open question. */
+export function otherDateTemplate(registration: OfficialSitting, lang: MentorLang, status: WindowStatus): { date_line: string; confirm_line: string } | null {
+  if (!registration.registration_closes || !['open', 'not_yet_open', 'closed'].includes(status.status)) return null;
+  const activeLang = lang in COPY ? lang : 'en';
+  const copy = COPY[activeLang];
+  const t = FILING[activeLang];
+  return { date_line: `${t.registration}: ${copy.until} ${closingWords(registration.registration_closes, activeLang, status, copy.closed)}${activeLang === 'ar' ? '،' : ','} ${t.where}.`, confirm_line: t.confirm };
+}
+
+/** Day and place of a sitting, no deadline. */
+export function sittingDayLine(date: string, place: string, lang: MentorLang): string {
+  const activeLang = lang in COPY ? lang : 'en';
+  return `${COPY[activeLang].sitting}: ${longDate(date, activeLang)}${activeLang === 'ar' ? '،' : ','} MedUni ${place}.`;
 }

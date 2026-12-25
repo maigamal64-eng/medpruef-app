@@ -1,4 +1,5 @@
-import type { ToolResult, ValidatedAnswer } from "./seam";
+import type { MentorFact, ToolResult, ValidatedAnswer } from "./seam";
+import { allowedKeysFromText } from "./validator";
 
 /** One tool-issued deadline template (get_dates sittings[].deadline_template). */
 export interface DeadlineLines {
@@ -75,4 +76,59 @@ export function deadlineGap(results: ReadonlyArray<{ name: string; result: ToolR
     }
   }
   return null;
+}
+
+/** A sitting whose filing day differs from the registration day another publisher prints (get_dates other_published_date). */
+export interface SecondDate {
+  sittingId: string;
+  filingDay: string;
+  otherId: string;
+  otherDay: string;
+  date_line: string;
+  confirm_line: string;
+}
+
+export function secondDatesFromTools(results: ReadonlyArray<{ name: string; result: ToolResult }>): SecondDate[] {
+  const out: SecondDate[] = [];
+  for (const r of results) {
+    if (r.name !== "get_dates" || r.result.isError) continue;
+    try {
+      const body = JSON.parse(r.result.content) as { sittings?: Array<{ fact_id?: string; registration_closes?: string; other_published_date?: { fact_id: string; registration_closes: string; date_line: string; confirm_line: string } }> };
+      for (const s of body.sittings ?? []) {
+        const o = s.other_published_date;
+        if (!o || !s.fact_id || !s.registration_closes || out.some((x) => x.sittingId === s.fact_id)) continue;
+        out.push({ sittingId: s.fact_id, filingDay: s.registration_closes, otherId: o.fact_id, otherDay: o.registration_closes, date_line: o.date_line, confirm_line: o.confirm_line });
+      }
+    } catch {
+      /* a malformed result adds nothing */
+    }
+  }
+  return out;
+}
+
+/**
+ * a-mentor-cut-1228: whoever reads the Vienna filing day also reads the registration day and that it is not settled
+ * which one counts, also when the model left it out. Adds only the tool's own lines, right after the filing day.
+ */
+export function appendSecondDate(v: ValidatedAnswer, seconds: readonly SecondDate[], facts: readonly MentorFact[]): ValidatedAnswer {
+  if (v.refused || seconds.length === 0) return v;
+  const states = (text: string, iso: string) => allowedKeysFromText(text).has(`d:${iso}`);
+  const whole = v.blocks.filter((b) => !b.replaced).map((b) => b.text).join("\n");
+  for (const s of seconds) {
+    const at = v.blocks.findIndex((b) => !b.replaced && b.fact_ids.includes(s.sittingId) && states(b.text, s.filingDay));
+    if (at < 0) continue;
+    const add = [...(states(whole, s.otherDay) ? [] : [s.date_line]), ...(norm(whole).includes(norm(s.confirm_line)) ? [] : [s.confirm_line])];
+    if (add.length === 0) return v;
+    const block = v.blocks[at];
+    const source = facts.find((f) => f.id === s.otherId);
+    const cite = source && !v.citations.some((c) => c.fact_id === source.id)
+      ? [{ fact_id: source.id, source_label: source.source_label, source_url: source.source_url, read_on: source.read_on, review_every_days: source.review_every_days }]
+      : [];
+    return {
+      ...v,
+      blocks: v.blocks.map((b, i) => (i === at ? { ...block, text: [block.text, ...add].join("\n"), fact_ids: [...new Set([...block.fact_ids, s.otherId])] } : b)),
+      citations: [...v.citations, ...cite],
+    };
+  }
+  return v;
 }

@@ -73,7 +73,7 @@ import { SAFETY_REFUSAL_I18N, isRefusalI18nLang, type RefusalI18nLang } from "./
 import { isFallbackOnlyText, officialLinkForExam, officialLinkForUniversity, refusalLine } from "./prompt/refusals";
 import { conceptRefusalLine } from "./rulings-1017";
 import { answerDeadlineGap, isInternalFactId, trimUnaskedValues } from "./validator";
-import { deadlineGap, deadlineLinesFromTools, hoistDeadlineLine } from "./deadline-first";
+import { appendSecondDate, deadlineGap, deadlineLinesFromTools, hoistDeadlineLine, secondDatesFromTools } from "./deadline-first";
 import { APP_TRIAL_FACT_ID, addTrialCondition, answerAppTrialRefusal, isAppTrialQuestion } from "./app-trial";
 import { labelUncitedUnconfirmed, unconfirmedFromDates } from "./unconfirmed-label";
 import { MENTOR_TOOL_NAMES } from "./seam";
@@ -509,6 +509,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
       const factIds = new Set<string>();
       const toolResultsForUi: Array<{name:string;result:ToolResult}> = [];
       let needsFilingUniversity = false;
+      let universityIfAsked = false;
       let answer: string | null = null;
       const rounds = config.maxToolRounds;
       let retriesLeft = MENTOR_MAX_RETRIES;
@@ -721,7 +722,12 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
               }
               toolResultsForUi.push({ name: tu.name, result: res });
               if (tu.name === "get_dates" && !res.isError) {
-                try { needsFilingUniversity ||= JSON.parse(res.content).needs_filing_university === true; } catch { /* malformed result adds nothing */ }
+                try {
+                  const asked = JSON.parse(res.content);
+                  // With the sitting days in hand the learner may already have the answer: then the choice
+                  // appears only when the answer asks for it (a-mentor-cut-1228).
+                  if (asked.needs_filing_university === true) { if (asked.sitting_dates) universityIfAsked = true; else needsFilingUniversity = true; }
+                } catch { /* malformed result adds nothing */ }
               }
               for (const id of res.factIds ?? []) if (typeof id === "string" && id) factIds.add(id);
               toolResults.push({
@@ -898,6 +904,8 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
       }
       // Deadline first in every language: the tool's closing line opens the answer (reorder only).
       validated = hoistDeadlineLine(validated, deadlineLinesFromTools(toolResultsForUi));
+      // A Vienna filing day never stands alone: the registration day and the open question follow it.
+      validated = appendSecondDate(validated, secondDatesFromTools(toolResultsForUi), cited);
       // A filing university without its own deadline: the code-owned not-confirmed line with
       // that university's page, first and every time; no other publisher's day or name.
       const gap = deadlineGap(toolResultsForUi);
@@ -992,7 +1000,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
         conversation_id: input.conversationId,
         answer_blocks: blocks,
         citations: validated.citations,
-        ...((needsFilingUniversity || blocks.some(b => /\?/.test(b.text) && /Wien|Vienna/iu.test(b.text) && /Graz/iu.test(b.text) && /Innsbruck/iu.test(b.text))) && !ctx.filingUniversity ? { needs_filing_university: true } : {}),
+        ...((needsFilingUniversity || (universityIfAsked && blocks.some(b => /[?؟]/.test(b.text))) || blocks.some(b => /\?/.test(b.text) && /Wien|Vienna/iu.test(b.text) && /Graz/iu.test(b.text) && /Innsbruck/iu.test(b.text))) && !ctx.filingUniversity ? { needs_filing_university: true } : {}),
         // a-mentor-better-1106 (v2 only): bank provenance, the deeper offer and the bank steps follow the rows the answer cites.
         ...(!validated.refused && ctx.v2 ? (() => {
           const cited = citedQuestionIds(answer);

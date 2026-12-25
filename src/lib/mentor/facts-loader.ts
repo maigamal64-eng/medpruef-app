@@ -302,6 +302,30 @@ export function sittingFactId(s: OfficialSitting | OfficialSittingView): string 
   return `${DERIVED_ID_PREFIXES.sitting}${s.exam_key}.${s.date}.${s.filing_university ?? "all"}.${deadline}`;
 }
 
+/**
+ * a-mentor-cut-1228: day and place of one Stichprobentest sitting, without any deadline. They are the same for every
+ * learner, so they need no filing university, and as an official row they do not lapse like a dated text fact.
+ * The deadline stays out of the text: an answer citing this fact cannot state one.
+ */
+export function sittingDayFact(s: OfficialSitting): MentorFact {
+  const place = sittingPlace(s);
+  return {
+    ...sittingToFact({ ...s, filing_university: "all" }),
+    id: `${DERIVED_ID_PREFIXES.sitting}${s.exam_key}.${s.date}${DAY_ID_SUFFIX}`,
+    deadline_type: undefined,
+    text_de: `Stichprobentest: Termin ${s.date} in ${place.de} (MedUni ${place.de}). Quelle: ${s.publisher}.`,
+    text_en: `Stichprobentest: sitting ${s.date} in ${place.en} (MedUni ${place.en}). Source: ${s.publisher}.`,
+  };
+}
+
+const DAY_ID_SUFFIX = ".day";
+
+/** Place of a Stichprobentest sitting, from its label ("Stichprobentest Wien"). */
+export function sittingPlace(s: OfficialSitting): { de: string; en: string } {
+  const cut = (label: string) => label.replace(/^Stichprobentest\s+/, "");
+  return { de: cut(s.learner_label.de), en: cut(s.learner_label.en) };
+}
+
 function sittingTexts(s: OfficialSitting): { de: string; en: string } {
   const range = (a: string, b?: string) => (b ? `${a} bis ${b}` : a);
   const rangeEn = (a: string, b?: string) => (b ? `${a} to ${b}` : a);
@@ -533,6 +557,8 @@ export interface UnconfirmedPointer {
   status: MentorFact["status"];
   source_url: string;
   source_label: string;
+  /** What exactly is open, when the source itself leaves it open (never for a lapsed fact) and the text holds no figure. */
+  open_point?: { de: string; en: string };
 }
 
 export interface MentorFactsLoaderOptions {
@@ -617,10 +643,30 @@ export class MentorFactsLoader implements FactsLoader {
     return this.sittings.find((s) => sittingFactId(s) === id) ?? null;
   }
 
+  /** Upcoming Stichprobentest sittings, one row per day; the dates list (registration row) is the source shown. */
+  stichprobentestDays(now: Date): Array<{ row: OfficialSitting; fact: MentorFact }> {
+    const byDay = new Map<string, OfficialSitting>();
+    for (const s of getUpcomingOfficialSittings({ exam: "stichprobentest", now }, this.sittings)) {
+      if (!byDay.has(s.date) || s.deadline_type === "registration") byDay.set(s.date, s);
+    }
+    return [...byDay.values()].map((row) => ({ row, fact: sittingDayFact(row) }));
+  }
+
+  /** The other publisher's registration row for the same sitting, when it names a different day than this filing cutoff. */
+  otherPublishedDate(s: OfficialSitting): OfficialSitting | null {
+    if (s.deadline_type !== "filing_cutoff") return null;
+    return this.sittings.find((o) => o.exam_key === s.exam_key && o.date === s.date && o.deadline_type === "registration" && !!o.registration_closes && o.registration_closes !== s.registration_closes) ?? null;
+  }
+
   /** Synchronous lookup of one ASSERTABLE fact (data file, app fact or sitting). */
   peek(id: string, now: Date = new Date()): MentorFact | null {
     const s = this.sittingById(id);
     if (s) return sittingToFact(s);
+    if (id.startsWith(DERIVED_ID_PREFIXES.sitting) && id.endsWith(DAY_ID_SUFFIX)) {
+      const rows = this.sittings.filter((x) => x.exam_key === "stichprobentest" && id === sittingDayFact(x).id);
+      const day = rows.find((x) => x.deadline_type === "registration") ?? rows[0];
+      return day ? sittingDayFact(day) : null;
+    }
     const f = this.state().all.get(id);
     return f && isAssertable(f, now) ? f : null;
   }
@@ -706,9 +752,12 @@ export class MentorFactsLoader implements FactsLoader {
     facts.sort((a, b) => a.id.localeCompare(b.id));
     // Gaps the sources name ("not published", "two publishers disagree"), so the
     // model can say "not officially confirmed" instead of improvising (eval W3).
+    // What the sources leave open comes before facts that only wait for a new read: lapsed date
+    // facts used to take all three places (T3-04).
+    const openInSource = (f: MentorFact) => f.verdict !== "confirmed" && f.status === "live" && (!f.valid_until || f.valid_until >= viennaToday(now));
     const unconfirmed: UnconfirmedPointer[] = scoped
       .filter((f) => !isAssertable(f, now) && f.status !== "retracted")
-      .sort((a, b) => a.id.localeCompare(b.id))
+      .sort((a, b) => Number(openInSource(b)) - Number(openInSource(a)) || a.id.localeCompare(b.id))
       .slice(0, 3)
       .map((f) => ({
         id: f.id,
@@ -718,6 +767,7 @@ export class MentorFactsLoader implements FactsLoader {
         status: f.status,
         source_url: f.source_url,
         source_label: f.source_label,
+        ...(openInSource(f) && !/\d/.test(f.text_de + f.text_en) ? { open_point: { de: f.text_de, en: f.text_en } } : {}),
       }));
     // The filing university has no sitting row of its own and a source names that its
     // own deadlines are not published (MedUni Graz, Stichprobentest): the dated facts

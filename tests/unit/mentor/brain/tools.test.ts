@@ -26,8 +26,10 @@ describe("get_dates", () => {
   it("asks for the filing university before any Stichprobentest deadline", async () => {
     const r = await brain.runTool("get_dates", { exam_key: "stichprobentest", filing_university: "all" }, ctx());
     expect(parse(r.content).needs_filing_university).toBe(true);
-    expect(r.factIds).toEqual([]);
-    expect(r.content).not.toMatch(/2099/);
+    // a-mentor-cut-1228: the sitting day is the same for everyone and is given; no deadline and no row that holds one.
+    expect(r.factIds).toEqual(["sitting.stichprobentest.2099-05-06.day"]);
+    expect(r.content.match(/2099-\d\d-\d\d/g)!.filter((d) => d !== "2099-05-06")).toEqual([]);
+    expect(r.content).not.toMatch(/March|März|2099-03/);
   });
 
   it("returns only that university's rows, with citable ids the validator accepts", async () => {

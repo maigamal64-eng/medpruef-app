@@ -1,5 +1,5 @@
 import { classifyTopics, THIN_FIRST_QUESTIONS } from "@/lib/weak-topics";
-import { deadlineTemplate } from "../deadline-copy";
+import { deadlineTemplate, otherDateTemplate, sittingDayLine } from "../deadline-copy";
 /**
  * Mentor tool implementations (W2-BRAIN). Read-only, input validated in code
  * (the model's tool input can carry a prompt-injected value), identity only
@@ -25,6 +25,7 @@ import {
   FILING_UNIVERSITIES,
   RETRIEVAL_BUDGET_BYTES,
   sittingFactId,
+  sittingPlace,
   utf8Bytes,
   type MentorFactsLoader,
   type UnconfirmedPointer,
@@ -207,6 +208,16 @@ function ownDeadlineGapResult(gap: UnconfirmedPointer, fu: FilingUniversity): To
   );
 }
 
+/** a-mentor-cut-1228: when and where, from the official rows, for a learner who named no university. */
+function stichprobentestDays(env: ToolEnv, ctx: TurnContext, month?: string): Array<{ fact_id: string; date: string; place: string; sitting_line: string }> {
+  const all = env.facts.stichprobentestDays(ctx.now);
+  const named = month ? all.filter((d) => d.row.date.startsWith(month)) : [];
+  return (named.length > 0 ? named : all).map(({ row, fact }) => {
+    const place = ctx.lang === "de" ? sittingPlace(row).de : sittingPlace(row).en;
+    return { fact_id: fact.id, date: row.date, place, sitting_line: sittingDayLine(row.date, place, ctx.lang) };
+  });
+}
+
 function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
   const o = asObject(input);
   if (!o) return err("invalid input");
@@ -223,16 +234,22 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
   if (fu === "all") {
     const unis = env.facts.universitiesWithRows(examKey, ctx.now);
     if (examKey === "stichprobentest" || unis.filter((u) => u !== "all").length > 1) {
+      const days = examKey === "stichprobentest" ? stichprobentestDays(env, ctx, month) : [];
       return ok(
         {
+          ...(days.length > 0
+            ? {
+                sitting_dates: days,
+                sitting_dates_instruction:
+                  "Day and place of the upcoming sittings, the same for every learner, soonest first. If the learner asked only when or where a sitting takes place, answer with sitting_line of the sitting they mean (the first one for \"next\"), cite its fact_id and ask nothing about the university. These rows hold no deadline.",
+              }
+            : {}),
           needs_filing_university: true,
           instruction:
-            "Ask the learner where they filed their Nostrifizierung application (Wien, Graz or Innsbruck) before giving any deadline. Deadlines differ by publisher. Ask it as one direct question ending with a question mark.",
+            "For a question about a deadline or registration: ask the learner where they filed their Nostrifizierung application (Wien, Graz or Innsbruck) before giving any deadline. Deadlines differ by publisher. Ask it as one direct question ending with a question mark.",
           options: ["wien", "graz", "innsbruck"],
-          sitting_dates_hint:
-            "If the learner asked only when or where a Stichprobentest sitting takes place (no deadline), call search_facts with topic dates instead: sitting dates and places need no filing university.",
         },
-        []
+        days.map((d) => d.fact_id)
       );
     }
   }
@@ -257,12 +274,17 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
     topic: u.topic,
     status: "not officially confirmed",
     source_label: u.source_label,
+    ...(u.open_point ? { open_point_de: u.open_point.de, open_point_en: u.open_point.en } : {}),
   }));
   let bytes = utf8Bytes(JSON.stringify(ruleRefs)) + utf8Bytes(JSON.stringify(unconfirmed));
   const statusDe: string[] = [];
   const statusEn: string[] = [];
+  const otherIds: string[] = [];
   for (const s of r.sittingRows) {
     const st = registrationStatus(s, ctx.now);
+    const other = env.facts.otherPublishedDate(s);
+    const otherSt = other ? registrationStatus(other, ctx.now) : null;
+    const otherLines = other && otherSt ? otherDateTemplate(other, ctx.lang, otherSt) : null;
     const item: Record<string, unknown> = {
       fact_id: sittingFactId(s),
       exam_key: s.exam_key,
@@ -279,6 +301,10 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
       ...(st.daysUntilClose !== null ? { days_until_close: st.daysUntilClose } : {}),
       ...(s.window_unconfirmed ? { window_note: "The registration window for this sitting is not officially confirmed. Say so and send the learner to the official page." } : {}),
       deadline_type: s.deadline_type,
+      ...(s.deadline_type === "filing_cutoff" ? { deadline_note: "This is the last day to HAND IN THE APPLICATION, not to register. Never write that registration is closed because of it." } : {}),
+      ...(other && otherLines
+        ? { other_published_date: { fact_id: sittingFactId(other), registration_closes: other.registration_closes, registration_status: otherSt?.status, publisher: other.publisher, ...otherLines } }
+        : {}),
       publisher: s.publisher,
       filing_university: s.filing_university ?? "all",
       read_on: s.read_on,
@@ -291,6 +317,13 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
     const lines = statusLines(s, st);
     statusDe.push(lines.de);
     statusEn.push(lines.en);
+    if (other && otherSt && otherLines) {
+      const otherStatus = statusLines(other, otherSt);
+      statusDe.push(otherStatus.de);
+      statusEn.push(otherStatus.en);
+      otherIds.push(sittingFactId(other));
+      factIds.push(sittingFactId(other));
+    }
   }
   for (const f of r.facts) {
     if (sheetIds.has(f.id) && f.topic === "registration") continue;
@@ -328,7 +361,7 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
     fact.text_en = `Today (Vienna): ${today}. ${statusEn.join(" ")}`;
     // The official rows this status was computed from: the validator shows them
     // as the source of a block that cites only the status (display, not values).
-    fact.aliases = sittings.map((x) => x.fact_id as string);
+    fact.aliases = [...sittings.map((x) => x.fact_id as string), ...otherIds];
     env.remember(fact);
     factIds.push(statusFactId);
   }
@@ -342,6 +375,12 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
             status_fact_id: statusFactId,
             status_instruction:
               "registration_status is computed in code. State that a window is open, not yet open or closed ONLY from registration_status, and cite status_fact_id with that statement. Never work it out from today's date yourself. A closed window is closed: say so and point to a later sitting or the official page.",
+          }
+        : {}),
+      ...(otherIds.length > 0
+        ? {
+            other_published_date_instruction:
+              "For a deadline answer about a sitting with other_published_date: after closing_line and sitting_line copy its date_line and then its confirm_line exactly, in the same block, and cite its fact_id too.",
           }
         : {}),
       ...(r.monthNote ? { month_note: r.monthNote } : {}),
@@ -367,6 +406,9 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
 
 /** A query about German language requirements (Deutschniveau, Sprachnachweis, C1, GER); never "Deutschland" (review P3). */
 const LANGUAGE_QUERY_RE = /deutsch(?:kenntnis|niveau|nachweis|zertifikat|sprachig)\p{L}*|sprach(?:niveau|nachweis|kenntnis|zertifikat|prüfung|anforderung)\p{L}*|(?<![\p{L}\p{N}])C1(?![\p{L}\p{N}])|(?<![\p{L}])(?:GER|Niveau|Referenzrahmen)(?![\p{L}])/iu;
+
+/** The text fact that lists the three 2027 sittings; the official rows carry the same days and do not lapse. */
+const STP_SITTINGS_FACT_ID = "stichprobentest.dates.2027-sittings";
 
 function searchFacts(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
   const o = asObject(input);
@@ -396,6 +438,12 @@ function searchFacts(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult
     r.facts = [...lead, ...r.facts.filter((f) => !seen.has(f.id))];
     const seenU = new Set(r.unconfirmed.map((u) => u.id));
     r.unconfirmed = [...r.unconfirmed, ...c1.unconfirmed.filter((u) => !seenU.has(u.id))];
+  }
+  // a-mentor-cut-1228: day and place of the Stichprobentest come from the official rows, so they are
+  // here also when the dated summary fact waits for a new read.
+  if ((exam === "stichprobentest" || /stichproben/iu.test(q)) && (topic === "dates" || /termin|datum/iu.test(q))) {
+    r.facts = [...env.facts.stichprobentestDays(ctx.now).map((d) => d.fact), ...r.facts];
+    r.unconfirmed = r.unconfirmed.filter((u) => u.id !== STP_SITTINGS_FACT_ID);
   }
   const facts: Array<Record<string, unknown>> = [];
   const factIds: string[] = [];

@@ -194,15 +194,15 @@ describe("BRAIN reachability of registration rules", () => {
     expect(r.factIds).not.toContain(NOT_PUBLISHED.id);
   });
 
-  it("asking for the filing university points to search_facts for sitting dates and leaks no date", async () => {
+  it("asking for the filing university gives the sitting day and leaks no deadline", async () => {
     const loader = makeLoader([...FACTS, DATES_ALL]);
     const brain = createMentorBrain({ facts: loader, db: () => fakeDb({}).db });
     const r = await brain.runTool("get_dates", { exam_key: "stichprobentest", filing_university: "all" }, ctx());
     const body = parse(r.content);
     expect(body.needs_filing_university).toBe(true);
-    expect(String(body.sitting_dates_hint)).toMatch(/search_facts/);
+    expect(body.sitting_dates).toEqual([expect.objectContaining({ date: "2099-05-06" })]);
     expect(String(body.instruction)).toMatch(/question mark/);
-    expect(r.content).not.toMatch(/2099/);
+    expect(r.content).not.toMatch(/2099-03|März 2099/);
     const s = await brain.runTool("search_facts", { query_de: "Stichprobentest Termin", exam_key: "stichprobentest", topic: "dates" }, ctx());
     expect(s.factIds).toContain(DATES_ALL.id);
   });

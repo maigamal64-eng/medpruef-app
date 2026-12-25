@@ -439,6 +439,8 @@ const SRC_MERKBLATT_SEP26 =
 const SRC_IMED_STP_2027 =
   "https://www.i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf";
 const READ_ON = "2026-10-21";
+// Both Stichprobentest documents were read again on 25 Dec 2026 (a-mentor-cut-1228): every date unchanged.
+const READ_ON_STP = "2026-12-25";
 const MUW = "MedUni Wien";
 const IMED = "Medizinische Universität Innsbruck";
 
@@ -528,7 +530,7 @@ function stp(
       publisher: MUW,
       filing_university: "wien",
       source_url: SRC_MERKBLATT_SEP26,
-      read_on: READ_ON,
+      read_on: READ_ON_STP,
     },
     {
       exam_key: "stichprobentest",
@@ -540,7 +542,7 @@ function stp(
       publisher: IMED,
       filing_university: "innsbruck",
       source_url: SRC_IMED_STP_2027,
-      read_on: READ_ON,
+      read_on: READ_ON_STP,
     },
   ];
 }
