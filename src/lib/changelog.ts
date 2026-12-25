@@ -25,6 +25,15 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-28",
     tag: "fix",
+    title: { de: "Mentor: Fragen mit mehreren richtigen Antworten", en: "Mentor: questions with several right answers" },
+    description: {
+      de: "Hat eine Frage mehrere richtige Antworten, kennt der Mentor nach Ihrer Antwort jetzt alle davon und erklärt sie.",
+      en: "When a question has several right answers, the mentor now knows all of them after you have answered and explains them.",
+    },
+  },
+  {
+    date: "2026-12-28",
+    tag: "fix",
     title: { de: "Mentor: Termin des Stichprobentests", en: "Mentor: date of the Stichprobentest" },
     description: {
       de: "Der Mentor nennt den nächsten Stichprobentest wieder mit Datum und Ort. Haben Sie Ihren Antrag in Wien eingereicht, unterscheidet er jetzt zwischen dem letzten Tag für den Antrag und dem letzten Tag für die Anmeldung und sagt dazu, was nicht offiziell geklärt ist.",

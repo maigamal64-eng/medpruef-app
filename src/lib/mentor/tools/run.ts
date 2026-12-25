@@ -552,13 +552,15 @@ async function getQuestion(input: unknown, ctx: TurnContext, env: ToolEnv): Prom
         ...(keyless ? {} : { correct: c?.correct === true }),
       }))
     : [];
+  // questions.answer often holds only the first of several right options. Empty in a keyless turn: no choice carries `correct`.
+  const right = choices.filter((c) => "correct" in c && c.correct === true).map((c) => c.text);
   const base = {
     id,
     exam_type: str(pick("exam_type"), 40),
     topic: str(pick("topic"), 120),
     question: str(pick("question"), 1000),
     choices,
-    ...(questionOnly ? { question_only: true } : hintOnly ? { hint_only: true } : { keyed_answer: str(pick("answer"), 300) }),
+    ...(questionOnly ? { question_only: true } : hintOnly ? { hint_only: true } : { keyed_answer: right.length > 1 ? right : str(pick("answer"), 300) }),
   };
   // The whole row stays inside the retrieval budget: the explanation gets what is left.
   const left = RETRIEVAL_BUDGET_BYTES - utf8Bytes(JSON.stringify(base)) - 600;
