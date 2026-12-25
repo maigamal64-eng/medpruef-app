@@ -72,6 +72,11 @@ describe("next sitting, no filing university named", () => {
     expect(body.sitting_dates!.map((s) => s.date)).toEqual(["2027-05-04"]);
   });
 
+  it.each(["2027-06", "2026-05", "2028-02"])("%s: no sitting in the asked month is said, not guessed", async (month) => {
+    const { body } = await dates(DAYS.dec28, "all", { month });
+    expect((body as unknown as { month_note?: string }).month_note).toMatch(/^No upcoming sitting/);
+  });
+
   it("search_facts gives the same rows when the dated fact has lapsed", async () => {
     const now = new Date("2027-01-20T09:00:00Z");
     const r = await brain.runTool("search_facts", { query_de: "Stichprobentest Termin", exam_key: "stichprobentest", topic: "dates" }, ctx({ now }));
@@ -116,10 +121,31 @@ describe("a learner who filed in Vienna", () => {
     expect(v.citations.map((c) => c.source_url).join(" ")).toMatch(/meduniwien.*i-med|i-med.*meduniwien/);
   });
 
-  it("9 February: the May sitting is next, both publishers name the same day, no second date", async () => {
+  it("9 February: the May sitting is next, both publishers name the same day: registration is still named, nothing is called open", async () => {
     const { body } = await dates(DAYS.feb9, "wien");
     expect(body.sittings[0].date).toBe("2027-05-04");
-    expect(body.sittings[0].other_published_date).toBeUndefined();
+    expect(body.sittings[0].other_published_date!.date_line).toContain("Anmeldung laut Terminliste");
+    expect(body.sittings[0].other_published_date!.date_line).toContain("17. März 2027");
+    expect(body.sittings[0].other_published_date!.confirm_line).toBeUndefined();
+  });
+
+  it.each(LANGS)("%s: no sitting is left out silently", async (lang) => {
+    for (const now of [DAYS.dec28, new Date("2027-01-20T09:00:00Z")]) {
+      const { body } = await dates(now, "wien", {}, lang);
+      const rest = (body as unknown as { sittings_not_shown?: string[] }).sittings_not_shown ?? [];
+      expect([...body.sittings.map((s) => s.date), ...rest]).toEqual(["2027-02-03", "2027-05-04", "2027-09-22"]);
+    }
+  });
+
+  it("two sittings in one answer: each gets its own registration day, right after its filing day", async () => {
+    const { r, body } = await dates(DAYS.dec28, "wien");
+    const [feb, , sep] = body.sittings;
+    const facts = await loader.byIds(r.factIds, DAYS.dec28);
+    const status = r.factIds.find((id) => id.startsWith("status."))!;
+    const v = brain.validate(`@@LANG de\n@@BLOCK facts=${feb.fact_id},${sep.fact_id},${status}\n${feb.deadline_template.closing_line}\n${sep.deadline_template.closing_line}`, facts, r.factIds);
+    const lines = appendSecondDate(v, secondDatesFromTools([{ name: "get_dates", result: r as ToolResult }]), facts).blocks[0].text.split("\n");
+    expect(lines[1]).toBe(feb.other_published_date!.date_line);
+    expect(lines[lines.length - 1]).toBe(sep.other_published_date!.date_line);
   });
 
   it.each(Object.entries(DAYS).concat([["mar1", new Date("2027-03-01T09:00:00Z")]]))("%s: the open point reaches the model first, whatever has lapsed", async (_day, now) => {

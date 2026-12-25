@@ -195,8 +195,8 @@ describe("the question turn line of the turn context", () => {
   });
 
   it("leaves the cached prompt byte for byte as it was, v1 and v2", () => {
-    expect(sha(MENTOR_CORE_PROMPT)).toBe("f598bda1d3709709c765abf976143c7b44aa98a9593fe6a6afd6b5084a86fa24");
-    expect(sha(mentorCorePromptV2())).toBe("d59d0659e8693add8863443f0d2cdfd163d2057db3f4719774326f3c68a143c2");
+    expect(sha(MENTOR_CORE_PROMPT)).toBe("a468870bd3c010213b86a6192cd3f09fa6612f9029a142de188297ef5ee9c9cf");
+    expect(sha(mentorCorePromptV2())).toBe("aa7fed975ee2d308fa7de80e95b370910b31482910316b5015fd70ea495ee773");
     for (const build of [buildSystemBlocks, buildSystemBlocksV2]) {
       const question = build(ctx(QUESTION), FACTS);
       expect(question.slice(0, 2)).toEqual(build(ctx({ mode: "facts" }), FACTS).slice(0, 2));

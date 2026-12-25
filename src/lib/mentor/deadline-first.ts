@@ -85,7 +85,7 @@ export interface SecondDate {
   otherId: string;
   otherDay: string;
   date_line: string;
-  confirm_line: string;
+  confirm_line?: string;
 }
 
 export function secondDatesFromTools(results: ReadonlyArray<{ name: string; result: ToolResult }>): SecondDate[] {
@@ -93,7 +93,7 @@ export function secondDatesFromTools(results: ReadonlyArray<{ name: string; resu
   for (const r of results) {
     if (r.name !== "get_dates" || r.result.isError) continue;
     try {
-      const body = JSON.parse(r.result.content) as { sittings?: Array<{ fact_id?: string; registration_closes?: string; other_published_date?: { fact_id: string; registration_closes: string; date_line: string; confirm_line: string } }> };
+      const body = JSON.parse(r.result.content) as { sittings?: Array<{ fact_id?: string; registration_closes?: string; other_published_date?: { fact_id: string; registration_closes: string; date_line: string; confirm_line?: string } }> };
       for (const s of body.sittings ?? []) {
         const o = s.other_published_date;
         if (!o || !s.fact_id || !s.registration_closes || out.some((x) => x.sittingId === s.fact_id)) continue;
@@ -113,22 +113,30 @@ export function secondDatesFromTools(results: ReadonlyArray<{ name: string; resu
 export function appendSecondDate(v: ValidatedAnswer, seconds: readonly SecondDate[], facts: readonly MentorFact[]): ValidatedAnswer {
   if (v.refused || seconds.length === 0) return v;
   const states = (text: string, iso: string) => allowedKeysFromText(text).has(`d:${iso}`);
-  const whole = v.blocks.filter((b) => !b.replaced).map((b) => b.text).join("\n");
+  let out = v;
   for (const s of seconds) {
-    const at = v.blocks.findIndex((b) => !b.replaced && b.fact_ids.includes(s.sittingId) && states(b.text, s.filingDay));
+    const at = out.blocks.findIndex((b) => !b.replaced && b.fact_ids.includes(s.sittingId) && states(b.text, s.filingDay));
     if (at < 0) continue;
-    const add = [...(states(whole, s.otherDay) ? [] : [s.date_line]), ...(norm(whole).includes(norm(s.confirm_line)) ? [] : [s.confirm_line])];
-    if (add.length === 0) return v;
-    const block = v.blocks[at];
+    const whole = out.blocks.filter((b) => !b.replaced).map((b) => b.text).join("\n");
+    // One day for both: the day alone does not say that registration is a step of its own.
+    const told = s.filingDay === s.otherDay ? norm(whole).includes(norm(s.date_line)) : states(whole, s.otherDay);
+    const add = [...(told ? [] : [s.date_line]), ...(!s.confirm_line || norm(whole).includes(norm(s.confirm_line)) ? [] : [s.confirm_line])];
+    if (add.length === 0) continue;
+    const block = out.blocks[at];
+    // Right after the filing day and its sitting line, so it never reads as the date of another sitting.
+    const lines = block.text.split("\n");
+    const day = lines.findIndex((l) => states(l, s.filingDay));
+    const sitting = s.sittingId.split(".")[2];
+    const end = day < 0 ? lines.length : day + (lines[day + 1] !== undefined && states(lines[day + 1], sitting) ? 2 : 1);
     const source = facts.find((f) => f.id === s.otherId);
-    const cite = source && !v.citations.some((c) => c.fact_id === source.id)
+    const cite = source && !out.citations.some((c) => c.fact_id === source.id)
       ? [{ fact_id: source.id, source_label: source.source_label, source_url: source.source_url, read_on: source.read_on, review_every_days: source.review_every_days }]
       : [];
-    return {
-      ...v,
-      blocks: v.blocks.map((b, i) => (i === at ? { ...block, text: [block.text, ...add].join("\n"), fact_ids: [...new Set([...block.fact_ids, s.otherId])] } : b)),
-      citations: [...v.citations, ...cite],
+    out = {
+      ...out,
+      blocks: out.blocks.map((b, i) => (i === at ? { ...block, text: [...lines.slice(0, end), ...add, ...lines.slice(end)].join("\n"), fact_ids: [...new Set([...block.fact_ids, s.otherId])] } : b)),
+      citations: [...out.citations, ...cite],
     };
   }
-  return v;
+  return out;
 }

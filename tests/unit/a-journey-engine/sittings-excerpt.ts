@@ -12,6 +12,7 @@ const RIG = "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtu
 const MERKBLATT = "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf";
 const IMED = "https://www.i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf";
 const READ = "2026-10-21"; // OFFICIAL_SITTINGS re-read 2026-10-21 (a-n2-merge-pass-1022)
+const READ_STP = "2026-12-25"; // both Stichprobentest documents re-read 2026-12-25 (a-mentor-cut-1228)
 const MUW = "MedUni Wien";
 
 const sip = (exam_key: "sip4a" | "sip5a", date: string, opens: string, closes: string): OfficialSitting => ({
@@ -55,7 +56,7 @@ const stp = (date: string, cutoff: string, imed: string): OfficialSitting[] => [
     publisher: MUW,
     filing_university: "wien",
     source_url: MERKBLATT,
-    read_on: READ,
+    read_on: READ_STP,
   },
   {
     exam_key: "stichprobentest",
@@ -67,7 +68,7 @@ const stp = (date: string, cutoff: string, imed: string): OfficialSitting[] => [
     publisher: "Medizinische Universität Innsbruck",
     filing_university: "innsbruck",
     source_url: IMED,
-    read_on: READ,
+    read_on: READ_STP,
   },
 ];
 

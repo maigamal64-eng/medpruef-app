@@ -166,12 +166,13 @@ type DatesView = ReturnType<MentorFactsLoader["datesAt"]> & { monthNote?: string
  * sitting falls in that month nothing is narrowed and a note says so, so the
  * model can say there is none instead of guessing. Narrowing only removes rows.
  */
+const NO_SITTING_IN_MONTH = "No upcoming sitting of this exam in the asked month in the verified calendar. Say so; the rows below are all upcoming sittings.";
 export function narrowToMonth(r: DatesView, month: string | undefined): DatesView {
   if (!month) return r;
   const inMonth = (s: OfficialSitting) => s.date.startsWith(month) || (typeof s.date_end === "string" && s.date_end.startsWith(month));
   const rows = r.sittingRows.filter(inMonth);
   if (rows.length === 0) {
-    return { ...r, monthNote: "No upcoming sitting of this exam in the asked month in the verified calendar. Say so; the rows below are all upcoming sittings." };
+    return { ...r, monthNote: NO_SITTING_IN_MONTH };
   }
   const otherDates = new Set(r.sittingRows.filter((s) => !inMonth(s)).map((s) => `d:${s.date}`));
   const facts = r.facts.filter((f) => {
@@ -244,6 +245,7 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
                   "Day and place of the upcoming sittings, the same for every learner, soonest first. If the learner asked only when or where a sitting takes place, answer with sitting_line of the sitting they mean (the first one for \"next\"), cite its fact_id and ask nothing about the university. These rows hold no deadline.",
               }
             : {}),
+          ...(month && days.length > 0 && !days.some((d) => d.date.startsWith(month)) ? { month_note: NO_SITTING_IN_MONTH } : {}),
           needs_filing_university: true,
           instruction:
             "For a question about a deadline or registration: ask the learner where they filed their Nostrifizierung application (Wien, Graz or Innsbruck) before giving any deadline. Deadlines differ by publisher. Ask it as one direct question ending with a question mark.",
@@ -274,7 +276,7 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
     topic: u.topic,
     status: "not officially confirmed",
     source_label: u.source_label,
-    ...(u.open_point ? { open_point_de: u.open_point.de, open_point_en: u.open_point.en } : {}),
+    ...(u.open_point ? (ctx.lang === "de" ? { open_point_de: u.open_point.de } : { open_point_en: u.open_point.en }) : {}),
   }));
   let bytes = utf8Bytes(JSON.stringify(ruleRefs)) + utf8Bytes(JSON.stringify(unconfirmed));
   const statusDe: string[] = [];
@@ -284,7 +286,7 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
     const st = registrationStatus(s, ctx.now);
     const other = env.facts.otherPublishedDate(s);
     const otherSt = other ? registrationStatus(other, ctx.now) : null;
-    const otherLines = other && otherSt ? otherDateTemplate(other, ctx.lang, otherSt) : null;
+    const otherLines = other && otherSt ? otherDateTemplate(other, ctx.lang, otherSt, other.registration_closes === s.registration_closes) : null;
     const item: Record<string, unknown> = {
       fact_id: sittingFactId(s),
       exam_key: s.exam_key,
@@ -301,9 +303,8 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
       ...(st.daysUntilClose !== null ? { days_until_close: st.daysUntilClose } : {}),
       ...(s.window_unconfirmed ? { window_note: "The registration window for this sitting is not officially confirmed. Say so and send the learner to the official page." } : {}),
       deadline_type: s.deadline_type,
-      ...(s.deadline_type === "filing_cutoff" ? { deadline_note: "This is the last day to HAND IN THE APPLICATION, not to register. Never write that registration is closed because of it." } : {}),
       ...(other && otherLines
-        ? { other_published_date: { fact_id: sittingFactId(other), registration_closes: other.registration_closes, registration_status: otherSt?.status, publisher: other.publisher, ...otherLines } }
+        ? { other_published_date: { fact_id: sittingFactId(other), registration_closes: other.registration_closes, ...otherLines } }
         : {}),
       publisher: s.publisher,
       filing_university: s.filing_university ?? "all",
@@ -377,14 +378,20 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
               "registration_status is computed in code. State that a window is open, not yet open or closed ONLY from registration_status, and cite status_fact_id with that statement. Never work it out from today's date yourself. A closed window is closed: say so and point to a later sitting or the official page.",
           }
         : {}),
+      ...(sittings.some((x) => x.deadline_type === "filing_cutoff")
+        ? { deadline_note: "A row with deadline_type filing_cutoff is the last day to HAND IN THE APPLICATION, not to register. Never write that registration is closed because of it." }
+        : {}),
       ...(otherIds.length > 0
         ? {
             other_published_date_instruction:
-              "For a deadline answer about a sitting with other_published_date: after closing_line and sitting_line copy its date_line and then its confirm_line exactly, in the same block, and cite its fact_id too.",
+              "For a deadline answer about a sitting with other_published_date: after closing_line and sitting_line copy its date_line and then its confirm_line (when it has one) exactly, in the same block, and cite its fact_id too.",
           }
         : {}),
       ...(r.monthNote ? { month_note: r.monthNote } : {}),
       sittings,
+      ...(sittings.length < r.sittingRows.length
+        ? { sittings_not_shown: r.sittingRows.slice(sittings.length).map((x) => x.date), sittings_not_shown_instruction: "These sittings exist too but did not fit. Before you list all sittings or answer about one of them, call get_dates again with its month." }
+        : {}),
       facts,
       answer_instruction:
         "Give only the sittings the learner asked about. Write no offer to show other sittings, months or years, and no date, month or year outside a block that cites its fact id.",

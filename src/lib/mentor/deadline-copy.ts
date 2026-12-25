@@ -62,12 +62,12 @@ export function deadlineTemplate(sitting: OfficialSitting, lang: MentorLang, sta
 }
 
 /** The registration day another publisher prints for a sitting whose own row is a filing cutoff, plus the open question. */
-export function otherDateTemplate(registration: OfficialSitting, lang: MentorLang, status: WindowStatus): { date_line: string; confirm_line: string } | null {
+export function otherDateTemplate(registration: OfficialSitting, lang: MentorLang, status: WindowStatus, sameDay = false): { date_line: string; confirm_line?: string } | null {
   if (!registration.registration_closes || !['open', 'not_yet_open', 'closed'].includes(status.status)) return null;
   const activeLang = lang in COPY ? lang : 'en';
   const copy = COPY[activeLang];
   const t = FILING[activeLang];
-  return { date_line: `${t.registration}: ${copy.until} ${closingWords(registration.registration_closes, activeLang, status, copy.closed)}${activeLang === 'ar' ? '،' : ','} ${t.where}.`, confirm_line: t.confirm };
+  return { date_line: `${t.registration}: ${copy.until} ${closingWords(registration.registration_closes, activeLang, status, copy.closed)}${activeLang === 'ar' ? '،' : ','} ${t.where}.`, ...(sameDay ? {} : { confirm_line: t.confirm }) };
 }
 
 /** Day and place of a sitting, no deadline. */

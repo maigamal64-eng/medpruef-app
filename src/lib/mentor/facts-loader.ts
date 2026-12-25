@@ -655,7 +655,7 @@ export class MentorFactsLoader implements FactsLoader {
   /** The other publisher's registration row for the same sitting, when it names a different day than this filing cutoff. */
   otherPublishedDate(s: OfficialSitting): OfficialSitting | null {
     if (s.deadline_type !== "filing_cutoff") return null;
-    return this.sittings.find((o) => o.exam_key === s.exam_key && o.date === s.date && o.deadline_type === "registration" && !!o.registration_closes && o.registration_closes !== s.registration_closes) ?? null;
+    return this.sittings.find((o) => o.exam_key === s.exam_key && o.date === s.date && o.deadline_type === "registration" && !!o.registration_closes) ?? null;
   }
 
   /** Synchronous lookup of one ASSERTABLE fact (data file, app fact or sitting). */
