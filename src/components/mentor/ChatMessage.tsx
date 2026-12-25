@@ -23,6 +23,7 @@ import { ExplainBlocks, HintActions, ProvenanceChip } from "./ExplainDetails";
 import { r3ExplainCopy } from "./r3-explain-copy";
 import { isOlderSource, visibleAnswer } from "./answer-view";
 import SaveExplanation from "./SaveExplanation";
+import { CrisisText, isCrisisReply } from "./CrisisLine";
 import { rulingsCopy } from "./rulings-copy";
 import { PRACTICE_POINTER_HREF } from "@/lib/mentor/rulings-1017";
 import { v2Copy } from "@/lib/mentor/v2/copy";
@@ -184,9 +185,13 @@ export function AssistantBubble({
   };
   const answer = (f?.refused === "patient_advice" ? mentorT("refusal_patient_advice", lang) : blocks?.map((b) => b.text).join(" ") || msg.text).replace(/https?:\/\/[^\s)]+/g, "").trim();
 
+  // a-mentor-cut-1228: the fixed crisis reply shows its numbers as call links and says nothing about billing.
+  const doneText = blocks?.map((b) => b.text).join("\n\n") ?? msg.text;
+  const crisis = msg.status === "done" && isCrisisReply(doneText);
+
   // MUX-37 A: a hidden answer is still finished and billed by the normal rule.
   // It lands collapsed and says whether it was charged; an error shows as usual.
-  if (msg.hidden && !revealed && (msg.status === "streaming" || msg.status === "done")) {
+  if (msg.hidden && !revealed && !crisis && (msg.status === "streaming" || msg.status === "done")) {
     const done = msg.status === "done";
     return <article data-mentor-hidden-answer className="flex gap-2.5">
       <MentorAvatar lang={lang} />
@@ -215,7 +220,7 @@ export function AssistantBubble({
   }
   const dateBlocks = blocks?.filter(b => b.confirmed_dates?.length) ?? [];
   const dateFooter = visible?.citations.some(c => isOlderSource(c)) ? "older_footer" : dateBlocks.some(b => b.date_type === "deadline") ? "deadline_footer" : "sitting_footer";
-  const costLine = msg.status === "done" && f ? answerCostLine(f.credits_used, f.credits_left, lang) : null;
+  const costLine = msg.status === "done" && f && !crisis ? answerCostLine(f.credits_used, f.credits_left, lang) : null;
   return (
     <article className="flex gap-2.5">
       <span className="sr-only">{answerCopy("mentor", lang)}</span>
@@ -232,7 +237,7 @@ export function AssistantBubble({
             </p>
           )}
 
-          {msg.status === "done" && f?.refused !== "patient_advice" && (blocks ? f?.question_id ? <ExplainBlocks blocks={blocks} lang={lang} hint={!!f.explain_hint} /> : <AnswerBlocks blocks={blocks} citations={visible?.citations ?? []} lang={lang} onCitation={fact => { setHighlightedFact(null); requestAnimationFrame(() => setHighlightedFact(fact)); }} /> : msg.text && <AnswerText text={msg.text} />)}
+          {crisis ? <CrisisText text={doneText} /> : msg.status === "done" && f?.refused !== "patient_advice" && (blocks ? f?.question_id ? <ExplainBlocks blocks={blocks} lang={lang} hint={!!f.explain_hint} /> : <AnswerBlocks blocks={blocks} citations={visible?.citations ?? []} lang={lang} onCitation={fact => { setHighlightedFact(null); requestAnimationFrame(() => setHighlightedFact(fact)); }} /> : msg.text && <AnswerText text={msg.text} />)}
 
           {(msg.status === "error" || msg.status === "stopped") && msg.text !== "" && (
             <p dir="auto" className="whitespace-pre-wrap break-words text-[14.5px] leading-relaxed text-[var(--mp-fg)]">
@@ -248,7 +253,7 @@ export function AssistantBubble({
           {msg.status === "done" && f && !f.refused && f.from_bank && !f.question_id && <div data-mentor-provenance className="mt-3 flex min-h-11 items-center gap-2 rounded-lg border border-[var(--mp-border)] bg-[var(--mp-surface-sunken)] px-2.5 py-1.5 text-[12.5px] text-[var(--mp-fg)]"><BookOpen aria-hidden className="h-4 w-4 shrink-0" /><span>{v2Copy("from_bank", lang === "ar" ? "en" : lang)}</span></div>}
           {msg.status === "done" && f?.offer_deeper && onDeeper && <button type="button" data-mentor-deeper onClick={onDeeper} className="mp-btn mp-btn--secondary mt-2 min-h-11 w-full whitespace-normal text-start sm:w-auto">{v2Copy("deeper_chip", lang === "ar" ? "en" : lang)}</button>}
           {msg.status === "done" && f?.explain_hint && onExplainAction && <HintActions lang={lang} hintsUsed={f.explain_hint.hints_used} creditCost={f.explain_hint.next_credit_cost} onAction={onExplainAction} />}
-          {msg.status === "done" && f?.charged === false && <p className="mt-2 text-[12px] text-[var(--mp-fg-muted)]">{a38T("not_charged_footer", lang)}</p>}
+          {msg.status === "done" && f?.charged === false && !crisis && <p className="mt-2 text-[12px] text-[var(--mp-fg-muted)]">{a38T("not_charged_footer", lang)}</p>}
           {msg.status === "done" && f?.study_answer && <div className="mt-2 text-[12px] leading-relaxed text-[var(--mp-fg)]">{f.study_scope && <span className="inline-flex rounded-full border border-[var(--mp-border)] px-2 py-1">{r2AnswerCopy("study_scope", lang, { n: f.study_scope.answered })}</span>}<p className="mt-1">{r2AnswerCopy("study_footer", lang)}</p></div>}
           {msg.status === "done" && f?.needs_filing_university && <FilingUniversityChoice lang={lang} onChoose={onChooseUniversity} />}
           {msg.status === "done" && f?.plan_items && <StudyPlanRows items={f.plan_items} lang={lang} requestId={f.request_id} />}

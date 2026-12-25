@@ -27,6 +27,7 @@ import {
 } from "./chat-state";
 import { AssistantBubble, UserBubble } from "./ChatMessage";
 import Composer from "./Composer";
+import CrisisLine from "./CrisisLine";
 import MentorAvatar from "./MentorAvatar";
 import CreditPill from "./CreditPill";
 import { useCountdown } from "./ErrorNotice";
@@ -339,6 +340,10 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
   // depend on usage. Every other state below stays read-only.
   const blocked = cooling || paused || view?.canChat === false || (usage.status !== "ready" && usage.status !== "loading" && usage.status !== "error");
   const sendDisabled = usage.status !== "ready";
+  // Who cannot write can still call. Once shown it stays, so a link never moves away under a finger when a wait ends.
+  const locked = blocked || usage.status === "error";
+  const [crisisLine, setCrisisLine] = useState(false);
+  useEffect(() => { if (locked) setCrisisLine(true); }, [locked]);
   const exhausted = usage.status === "ready" && usage.usage.state === "exhausted" ? exhaustedState(usage.usage, offers, lang) : null;
   const firstRun = usage.status === "ready" && usage.usage.state === "none";
   // MUX-99: the breaker reset date, on its own line (the 44px phone composer clips a longer placeholder).
@@ -634,6 +639,7 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
                   </Link>
                 }
               />
+              <CrisisLine lang={answerLang} />
             </div>
           </div>
         ) : usage.status === "signin" ? (
@@ -733,6 +739,7 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
               conversationKey={String(newChatKey)}
               autoFocusKey={focusKey}
             />}
+            {crisisLine && <CrisisLine lang={answerLang} />}
           </>
         )}
       </main>

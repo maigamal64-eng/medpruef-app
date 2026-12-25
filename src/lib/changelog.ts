@@ -24,6 +24,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-28",
+    tag: "improvement",
+    title: { de: "Mentor: Telefonseelsorge unter dem gesperrten Feld", en: "Mentor: crisis line under the locked field" },
+    description: {
+      de: "Wenn Sie im Mentor gerade nicht schreiben können, steht unter dem Feld jetzt die Telefonseelsorge, mit Nummern zum Antippen. Die Nummern in der Antwort des Mentors können Sie ebenfalls direkt anrufen.",
+      en: "When you cannot write to the mentor for now, the crisis line Telefonseelsorge stands under the field, with numbers you can tap. You can also call the numbers in the mentor's own reply directly.",
+    },
+  },
+  {
+    date: "2026-12-28",
     tag: "fix",
     title: { de: "Mentor: Fragen mit mehreren richtigen Antworten", en: "Mentor: questions with several right answers" },
     description: {
