@@ -49,6 +49,14 @@ async function send(page: Page) {
   await page.locator("[data-mentor-composer] button.mp-btn--success").click();
 }
 async function check(page: Page, scope = "[data-crisis-line]") {
+  // Each link is judged where the learner taps it: scrolled into view, never behind the field or a button.
+  for (const a of await page.locator(`${scope} a`).all()) {
+    await a.scrollIntoViewIfNeeded();
+    expect(await a.evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      return b.top >= 0 && b.bottom <= innerHeight && document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === el;
+    }), `${await a.getAttribute("href")} cannot be tapped`).toBe(true);
+  }
   const r = await page.evaluate((s) => {
     const root = document.querySelector(s)!.getBoundingClientRect();
     return {
@@ -57,15 +65,14 @@ async function check(page: Page, scope = "[data-crisis-line]") {
       vw: window.innerWidth, vh: window.innerHeight,
       links: [...document.querySelectorAll<HTMLAnchorElement>(`${s} a`)].map((a) => {
         const b = a.getBoundingClientRect();
-        const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-        return { href: a.getAttribute("href"), h: b.height, w: b.width, top: b.top >= 0 && b.bottom <= innerHeight ? hit === a : true };
+        return { href: a.getAttribute("href"), h: b.height, w: b.width };
       }),
     };
   }, scope);
   expect(r.wide).toBeLessThanOrEqual(0);
   expect(r.root.left).toBeGreaterThanOrEqual(0);
   expect(r.root.right).toBeLessThanOrEqual(r.vw);
-  for (const l of r.links) { expect(l.h).toBeGreaterThanOrEqual(44); expect(l.w).toBeGreaterThanOrEqual(44); expect(l.top, `${l.href} is covered`).toBe(true); }
+  for (const l of r.links) { expect(l.h).toBeGreaterThanOrEqual(44); expect(l.w).toBeGreaterThanOrEqual(44); }
   return r;
 }
 const shot = async (page: Page, name: string) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.jpg`, type: "jpeg", quality: 72 }); };

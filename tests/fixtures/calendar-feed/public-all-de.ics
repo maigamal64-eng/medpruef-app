@@ -318,14 +318,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-761e90c8@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20261214
 DTEND;VALUE=DATE:20261215
 SUMMARY:Stichprobentest Innsbruck: Einreichungsfrist endet (MedUni Wien)
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/fil
  eadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikatio
- n/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf\nQuelle gelesen am 21.10.
+ n/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf\nQuelle gelesen am 25.12.
  2026. Bitte prüfen Sie Fristen vor wichtigen Schritten auf der offizielle
  n Seite.\nAlle Termine bei MedPrüf: https://medpruf.com/pruefungskalender
  ?utm_source=calendar&utm_medium=ics&utm_campaign=stichprobentest&utm_conte
@@ -481,7 +481,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-868f05c4@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
 SUMMARY:Stichprobentest Innsbruck: Lernhinweis: noch vier Wochen bis zur Pr
@@ -492,7 +492,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  duniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung
  /studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf\nOf
  fizielle Seite: https://www.i-med.ac.at/studium-services/media/Termine-Sti
- chprobentest-2027-1.pdf\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie F
+ chprobentest-2027-1.pdf\nQuelle gelesen am 25.12.2026. Bitte prüfen Sie F
  risten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine be
  i MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_
  medium=ics&utm_campaign=stichprobentest&utm_content=public
@@ -505,14 +505,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-dcaee8c3@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
 SUMMARY:Stichprobentest Innsbruck: Anmeldung endet (MedUni Innsbruck)
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: Medizinische Universität Innsbruck.\nOffizielle Seite: https://www.
  i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf\nQue
- lle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wichtigen Schritt
+ lle gelesen am 25.12.2026. Bitte prüfen Sie Fristen vor wichtigen Schritt
  en auf der offiziellen Seite.\nAlle Termine bei MedPrüf: https://medpruf.
  com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_campaign=stic
  hprobentest&utm_content=public
@@ -660,7 +660,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-86bf11cd@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20270203
 DTEND;VALUE=DATE:20270204
 SUMMARY:Stichprobentest Innsbruck: Prüfung
@@ -669,7 +669,7 @@ DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  ttps://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/stu
  dienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2
  026-1.pdf\nOffizielle Seite: https://www.i-med.ac.at/studium-services/medi
- a/Termine-Stichprobentest-2027-1.pdf\nQuelle gelesen am 21.10.2026. Bitte 
+ a/Termine-Stichprobentest-2027-1.pdf\nQuelle gelesen am 25.12.2026. Bitte 
  prüfen Sie Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAl
  le Termine bei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=
  calendar&utm_medium=ics&utm_campaign=stichprobentest&utm_content=public
@@ -758,7 +758,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-32665777@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20270317
 DTEND;VALUE=DATE:20270318
 SUMMARY:Stichprobentest Wien: Anmelde- bzw. Einreichungsfrist endet (MedUni
@@ -768,7 +768,7 @@ DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  : https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/
  studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9
  ._2026-1.pdf\nOffizielle Seite: https://www.i-med.ac.at/studium-services/m
- edia/Termine-Stichprobentest-2027-1.pdf\nQuelle gelesen am 21.10.2026. Bit
+ edia/Termine-Stichprobentest-2027-1.pdf\nQuelle gelesen am 25.12.2026. Bit
  te prüfen Sie Fristen vor wichtigen Schritten auf der offiziellen Seite.\
  nAlle Termine bei MedPrüf: https://medpruf.com/pruefungskalender?utm_sour
  ce=calendar&utm_medium=ics&utm_campaign=stichprobentest&utm_content=public
@@ -875,7 +875,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-a1888540@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20270406
 DTEND;VALUE=DATE:20270407
 SUMMARY:Stichprobentest Wien: Lernhinweis: noch vier Wochen bis zur Prüfun
@@ -886,7 +886,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  duniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung
  /studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf\nOf
  fizielle Seite: https://www.i-med.ac.at/studium-services/media/Termine-Sti
- chprobentest-2027-1.pdf\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie F
+ chprobentest-2027-1.pdf\nQuelle gelesen am 25.12.2026. Bitte prüfen Sie F
  risten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine be
  i MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_
  medium=ics&utm_campaign=stichprobentest&utm_content=public
@@ -937,7 +937,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-bb3ed93b@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20270504
 DTEND;VALUE=DATE:20270505
 SUMMARY:Stichprobentest Wien: Prüfung
@@ -946,7 +946,7 @@ DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  ttps://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/stu
  dienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2
  026-1.pdf\nOffizielle Seite: https://www.i-med.ac.at/studium-services/medi
- a/Termine-Stichprobentest-2027-1.pdf\nQuelle gelesen am 21.10.2026. Bitte 
+ a/Termine-Stichprobentest-2027-1.pdf\nQuelle gelesen am 25.12.2026. Bitte 
  prüfen Sie Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAl
  le Termine bei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=
  calendar&utm_medium=ics&utm_campaign=stichprobentest&utm_content=public
@@ -1104,14 +1104,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-4e18be64@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20270630
 DTEND;VALUE=DATE:20270701
 SUMMARY:Stichprobentest Graz: Einreichungsfrist endet (MedUni Wien)
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/fil
  eadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikatio
- n/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf\nQuelle gelesen am 21.10.
+ n/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf\nQuelle gelesen am 25.12.
  2026. Bitte prüfen Sie Fristen vor wichtigen Schritten auf der offizielle
  n Seite.\nAlle Termine bei MedPrüf: https://medpruf.com/pruefungskalender
  ?utm_source=calendar&utm_medium=ics&utm_campaign=stichprobentest&utm_conte
@@ -1256,14 +1256,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-a2433315@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20270825
 DTEND;VALUE=DATE:20270826
 SUMMARY:Stichprobentest Graz: Anmeldung endet (MedUni Innsbruck)
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: Medizinische Universität Innsbruck.\nOffizielle Seite: https://www.
  i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf\nQue
- lle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wichtigen Schritt
+ lle gelesen am 25.12.2026. Bitte prüfen Sie Fristen vor wichtigen Schritt
  en auf der offiziellen Seite.\nAlle Termine bei MedPrüf: https://medpruf.
  com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_campaign=stic
  hprobentest&utm_content=public
@@ -1281,7 +1281,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-151bb503@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20270825
 DTEND;VALUE=DATE:20270826
 SUMMARY:Stichprobentest Graz: Lernhinweis: noch vier Wochen bis zur Prüfun
@@ -1292,7 +1292,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  duniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung
  /studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf\nOf
  fizielle Seite: https://www.i-med.ac.at/studium-services/media/Termine-Sti
- chprobentest-2027-1.pdf\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie F
+ chprobentest-2027-1.pdf\nQuelle gelesen am 25.12.2026. Bitte prüfen Sie F
  risten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine be
  i MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_
  medium=ics&utm_campaign=stichprobentest&utm_content=public
@@ -1344,7 +1344,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-e137e101@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261225T000000Z
 DTSTART;VALUE=DATE:20270922
 DTEND;VALUE=DATE:20270923
 SUMMARY:Stichprobentest Graz: Prüfung
@@ -1353,7 +1353,7 @@ DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  ttps://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/stu
  dienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2
  026-1.pdf\nOffizielle Seite: https://www.i-med.ac.at/studium-services/medi
- a/Termine-Stichprobentest-2027-1.pdf\nQuelle gelesen am 21.10.2026. Bitte 
+ a/Termine-Stichprobentest-2027-1.pdf\nQuelle gelesen am 25.12.2026. Bitte 
  prüfen Sie Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAl
  le Termine bei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=
  calendar&utm_medium=ics&utm_campaign=stichprobentest&utm_content=public

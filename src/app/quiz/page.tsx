@@ -41,6 +41,7 @@ import { Inbox, Sparkles, Gift } from "lucide-react";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import Sidebar from "@/components/Sidebar";
+import SupportChatEntry from "@/components/SupportChatEntry";
 import BottomNav from "@/components/BottomNav";
 import QuestionCard from "@/components/QuestionCard";
 import FirstQuestionPrimer from "@/components/FirstQuestionPrimer";
@@ -1522,6 +1523,8 @@ function QuizContent() {
               onStart={(c) => setConfig(c)}
             />
           )}
+          {/* No Sidebar and no Mehr sheet on /quiz from 1025 px: the support entry sits in the page. */}
+          <div className="hidden min-[1025px]:block empty:hidden px-4 pb-4"><SupportChatEntry lang={lang} className="mx-auto max-w-xs" /></div>
         </main>
         <BottomNav lang={lang} userId={userId} />
       </div>
@@ -2003,6 +2006,7 @@ function QuizContent() {
             <button onClick={dismissShortcutsHint} className="mp-btn mp-btn--ghost min-h-11 min-w-11" aria-label={t('close', lang)}>×</button>
           </div>
         )}
+        <div className="hidden min-[1025px]:block empty:hidden px-4 pb-4"><SupportChatEntry lang={lang} className="mx-auto max-w-xs" /></div>
       </main>
 
       {/* ─── The one paywall (UX-GLOBAL-19): in place, server cap and bank ─── */}

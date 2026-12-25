@@ -27,10 +27,12 @@ export function supportChatEnabled(): boolean {
  * Practice and the exams end in a full-width action bar ("Nächste Frage", the
  * exam's own bar), which the floating Support-Chat button covered
  * (a-screens-cut-1228). There the learner opens the chat from the Mehr sheet,
- * the Sidebar or, on exam screens without a menu, from SupportChatEntry.
+ * the Sidebar or, on screens without a menu, from SupportChatEntry. In the
+ * mentor it lay on the crisis line and hid the number 142 on small phones; the
+ * mentor shows the Mehr sheet or the Sidebar at every width.
  */
 export function floatingSupportHidden(pathname: string | null | undefined): boolean {
-  return /^\/(quiz|exam)(\/|$)/.test(pathname ?? "");
+  return /^\/(quiz|exam)(\/|$)|^\/mentor(\/chat)?\/?$/.test(pathname ?? "");
 }
 
 /** Ask IntercomMessenger to open the Messenger. */

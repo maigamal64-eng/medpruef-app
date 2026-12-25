@@ -209,12 +209,16 @@ function ownDeadlineGapResult(gap: UnconfirmedPointer, fu: FilingUniversity): To
   );
 }
 
+/** Official texts exist in German and English; every other answer language reads the English one. */
+const OFFICIAL_TEXT_LANG: Partial<Record<TurnContext["lang"], "de" | "en">> = { de: "de" };
+const officialTextLang = (lang: TurnContext["lang"]) => OFFICIAL_TEXT_LANG[lang] ?? "en";
+
 /** a-mentor-cut-1228: when and where, from the official rows, for a learner who named no university. */
 function stichprobentestDays(env: ToolEnv, ctx: TurnContext, month?: string): Array<{ fact_id: string; date: string; place: string; sitting_line: string }> {
   const all = env.facts.stichprobentestDays(ctx.now);
   const named = month ? all.filter((d) => d.row.date.startsWith(month)) : [];
   return (named.length > 0 ? named : all).map(({ row, fact }) => {
-    const place = ctx.lang === "de" ? sittingPlace(row).de : sittingPlace(row).en;
+    const place = sittingPlace(row)[officialTextLang(ctx.lang)];
     return { fact_id: fact.id, date: row.date, place, sitting_line: sittingDayLine(row.date, place, ctx.lang) };
   });
 }
@@ -276,7 +280,7 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
     topic: u.topic,
     status: "not officially confirmed",
     source_label: u.source_label,
-    ...(u.open_point ? (ctx.lang === "de" ? { open_point_de: u.open_point.de } : { open_point_en: u.open_point.en }) : {}),
+    ...(u.open_point ? { [`open_point_${officialTextLang(ctx.lang)}`]: u.open_point[officialTextLang(ctx.lang)] } : {}),
   }));
   let bytes = utf8Bytes(JSON.stringify(ruleRefs)) + utf8Bytes(JSON.stringify(unconfirmed));
   const statusDe: string[] = [];

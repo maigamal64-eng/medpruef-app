@@ -17,7 +17,7 @@ type IntercomWindow = Window & { Intercom?: MessengerCommand };
  * Loads only on request, after the server verifies the current signed session.
  * Opened by its own Support-Chat button and by OPEN_SUPPORT_EVENT ("Feedback
  * und Hilfe" in the Mehr sheet and the Sidebar, the Library note report). On
- * /quiz and /exam the button is off (floatingSupportHidden) and a small dialog
+ * /quiz, /exam and the mentor the button is off (floatingSupportHidden) and a small dialog
  * the learner can close says that the chat is opening or not available.
  */
 export default function IntercomMessenger() {
