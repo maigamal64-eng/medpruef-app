@@ -28,6 +28,7 @@ import { chatCachePlan } from "@/lib/ai/cache-plan";
 import { billingNeutralLine } from "@/lib/billing-copy";
 import { reportChatFailure, type UpstreamAttempt } from "@/lib/ai/chat-failure";
 import { learnerMessageLang } from "@/lib/mentor/answer-language";
+import { crisisReply } from "@/lib/mentor/crisis-reply";
 import { AI_CHAT_COPY } from "@/components/ai-chat-copy";
 
 /** a-db-relief-1: an unreadable allowance is a retry (503), never a refusal. */
@@ -342,11 +343,31 @@ export async function GET(req: NextRequest) {
   }
 }
 
+type ChatBody = { messages?: unknown; questionId?: unknown; regenerate?: unknown; lang?: unknown };
+
+/** a-mentor-cut-1228: the fixed crisis text when the last message, typed by the learner, says they do not want to live. */
+function crisisTextFor(body: ChatBody | null): string | null {
+  const last = body && Array.isArray(body.messages) ? (body.messages[body.messages.length - 1] as { role?: unknown; content?: unknown } | null) : null;
+  if (!last || last.role === "assistant" || typeof last.content !== "string") return null;
+  const typed = last.content.slice(0, MAX_MESSAGE_CHARS);
+  return crisisReply(typed, learnerMessageLang(typed) ?? (body?.lang === "en" ? "en" : "de"))?.text ?? null;
+}
+
 // POST — Generate AI explanation (and cache it).
 export async function POST(req: NextRequest) {
   const startedAt = Date.now();
   const config = readConfig();
   addBreadcrumb({ category: "ai-chat", message: "request_received" });
+
+  const body: ChatBody | null = await req.json().catch(() => null);
+  // Before the switch, plan, burst and quota gates: a person in crisis gets the checked numbers at once. Fixed
+  // text, no model, no database write, never cached or charged, and nothing about the message is recorded.
+  const crisisText = crisisTextFor(body);
+  if (crisisText) {
+    const signedIn = await requireUser(req);
+    if ("error" in signedIn) return signedIn.error;
+    return NextResponse.json({ reply: crisisText, crisis: true }, { headers: { "Cache-Control": "no-store" } });
+  }
 
   // ──────────────────────────────────────────────────────────────────
   // GATE 1: hard kill switch.
@@ -427,13 +448,10 @@ export async function POST(req: NextRequest) {
   // prompt is a cache-poisoning vector. Context is built server-side from
   // the question row fetched by questionId below.
   // ──────────────────────────────────────────────────────────────────
-  let parsed: { messages?: unknown; questionId?: unknown; regenerate?: unknown; lang?: unknown };
-  try {
-    parsed = await req.json();
-  } catch {
+  if (!body) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
-  const { messages, questionId, regenerate, lang } = parsed;
+  const { messages, questionId, regenerate, lang } = body;
   const forceRegenerate = regenerate === true;
   // Accept "de" or "en"; default to German.
   const responseLang: "de" | "en" = lang === "en" ? "en" : "de";

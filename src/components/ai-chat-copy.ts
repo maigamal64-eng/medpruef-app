@@ -9,7 +9,7 @@ import { MENTOR_NAMES } from "@/lib/i18n-mentor";
 export type AiChatLang = "de" | "en";
 
 /** Where a shown assistant message came from. Only "ai" gets the AI trust line and note button. */
-export type AiMessageSource = "ai" | "bank" | "notice";
+export type AiMessageSource = "ai" | "bank" | "notice" | "crisis";
 
 export const AI_CHAT_COPY = {
   de: {

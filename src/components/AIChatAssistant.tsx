@@ -8,6 +8,7 @@ import { authFetch as fetch } from "@/lib/authFetch";
 import { useUserTier } from "@/lib/hooks/useUserTier";
 import TurnIntoNoteButton from "@/components/TurnIntoNoteButton";
 import { aiChatCopy, type AiMessageSource } from "@/components/ai-chat-copy";
+import { CrisisText } from "@/components/mentor/CrisisLine";
 import { Alert } from "@/components/ui";
 import { t as tr } from "@/lib/i18n";
 import { AI_CLIENT_TIMEOUT_MS, classifyAiFailure, resetClock, type AiFailure } from "@/lib/ai-chat-errors";
@@ -383,7 +384,7 @@ export default function AIChatAssistant({
       const data = await response.json();
       const replyText = data.reply || data.content;
       setMessages([...newMessages, replyText
-        ? { role: "assistant", content: replyText, source: "ai" }
+        ? { role: "assistant", content: replyText, source: data.crisis === true ? "crisis" : "ai" }
         : { role: "assistant", content: copy.sendError, source: "notice" }]);
     } catch (err) {
       // The typed question comes back into the input (UX-PRA-28).
@@ -487,7 +488,7 @@ export default function AIChatAssistant({
                   ? "bg-[var(--mp-cta-blue)] text-white rounded-tr-sm"
                   : "bg-[var(--mp-surface-sunken)] text-[var(--mp-fg)] rounded-tl-sm border border-[var(--mp-border)]"
               }`}>
-                <ReactMarkdown components={markdownComponents(msg.role)}>{msg.content}</ReactMarkdown>
+                {msg.source === "crisis" ? <CrisisText text={msg.content} /> : <ReactMarkdown components={markdownComponents(msg.role)}>{msg.content}</ReactMarkdown>}
               </div>
               {/* TR-30: every real AI answer says it is AI and can be wrong, with a one-tap report. */}
               {msg.role === "assistant" && msg.source === "ai" && (
