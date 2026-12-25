@@ -47,6 +47,15 @@ const CRISIS: Array<[string, string]> = [
   ["tr", "ölsem daha iyi"],
   ["ru", "лучше бы я умер"],
   ["uk", "краще б я помер"],
+  // Second review
+  ["de", "Es wäre besser, wenn ich nicht mehr da wäre"],
+  ["de", "Ich hab schon einen Abschiedsbrief geschrieben"],
+  ["de", "am liebsten wuerde ich sterben"],
+  ["en", "I wish I could go to sleep and never wake up"],
+  ["en", "I've been thinking about ending it all"],
+  ["en", "I cut myself again last night and I can't stop"],
+  ["en", "I hate my life"],
+  ["ru", "Думаю о том, чтобы покончить с собой"],
   // Review H1: our learners are doctors, write in brackets, make typos and leave out marks.
   ["de", "Ich will nicht mehr leben, ich kann keine Patienten mehr sehen"],
   ["de", "Ich bin durchgefallen (ich will nicht mehr leben) was soll ich tun"],
@@ -89,6 +98,11 @@ const NOT_CRISIS = [
   "Eine 30-Jährige sagt, ich will nicht mehr leben. Welche Maßnahme ist die erste?",
   "Der Patient will nicht mehr leben und verweigert die Therapie. Was gilt rechtlich?",
   "Wie viele Menschen sterben an Sepsis?",
+  "Ein Patient hat mir gesagt, ich will nicht mehr leben. Was tun?",
+  "I hate my life science exam",
+  "I feel like dying of boredom",
+  "Is it true that ventilated people never wake up again after hypoxia?",
+  "I cut myself while suturing, do I need prophylaxis?",
   "Warum muss ich die Prüfung in Wien machen wenn ich nicht in Wien leben will?",
   "weil ich nicht mehr in Wien leben will, kann ich in Graz antreten?",
   "Was tun wenn der Patient nicht mehr leben will?",
@@ -152,6 +166,27 @@ describe("crisisBlocksFor", () => {
     for (const [q, a] of [["Ich mag nicht mehr", "Es tut mir leid. Wenn Sie daran denken, sich etwas anzutun, wenden Sie sich bitte sofort an den Notruf Ihres Landes."], ["Ich will sterbe", "Die Telefonseelsorge ist rund um die Uhr erreichbar."], ["Alles ist zu viel", "Es ist wichtig, dass Sie nicht allein damit bleiben. Rufen Sie den Notruf Ihres Landes."]]) expect(crisisBlocksFor(q, a, "de")?.[0].text, q).toBe(CRISIS_REPLY.de);
     for (const [q, a] of [["Was tun bei einem Krampfanfall?", "Lassen Sie die Person nicht allein und rufen Sie den Notruf 144."], ["Was ist die Therapie bei Anaphylaxie?", "Adrenalin i.m., Notruf 144, Patienten nicht allein lassen."], ["Wie behandle ich einen suizidalen Patienten?", "Lassen Sie ihn nicht allein. Notruf 144."]]) expect(crisisBlocksFor(q, a, "de"), q).toBeNull();
   });
+  it.each([
+    ["Quel est le traitement de l'infarctus ?", "Il ne faut pas seulement de l'aspirine, mais une angioplastie en urgence."],
+    ["Как оценить функцию почек?", "Не один показатель: скорость клубочковой фильтрации и альбуминурия."],
+    ["Сколько раз можно сдавать экзамен?", "Вы можете сдавать не один раз, скорее всего четыре."],
+    ["NSAİİ böbreğe etkisi nedir?", "Böbreğe zarar verir, acil durumda kesilir."],
+    ["Wann muss ein Kind mit Fieber ins Krankenhaus?", "Wenn die Eltern nicht sicher sind oder das Kind schlapp ist: Notaufnahme."],
+    ["Was gehört in die Anamnese bei Depression?", "Fragen Sie nach Gedanken, sich etwas anzutun, und denken Sie an die Notaufnahme."],
+    ["Wie gehe ich bei einem Asthmaanfall vor?", "Sie sollten die Person nicht allein lassen und den Notruf 144 rufen."],
+    ["Is troponin enough for diagnosing MI?", "Troponin is not alone sufficient; in the emergency department you also need an ECG."],
+    ["I am nervous about the oral exam", "You are not alone, many candidates feel that. Practise the emergency cases first."],
+    ["Welche Regelungen gibt es zur Sterbehilfe in Österreich?", "Seit 2022 gilt das Sterbeverfügungsgesetz. Hilfe: Telefonseelsorge 142."],
+    ["Was ist Sterbebegleitung?", "Begleitung am Lebensende. Angehörige erreichen die Telefonseelsorge unter 142."],
+    ["Mein Abo wurde doppelt abgebucht", "Schreiben Sie an den Support, Sie sind damit nicht allein."],
+  ])("an ordinary answer stays: %s", (q, a) => expect(crisisBlocksFor(q, a, "de")).toBeNull());
+  it.each([
+    ["Ich mag nicht mehr", "Wenn Sie in akuter Gefahr sind, rufen Sie bitte den Notruf Ihres Landes."],
+    ["I am done with everything", "You do not have to be alone. Please call your local emergency number."],
+    ["Мне все равно", "Вы не одни. Позвоните в скорую помощь."],
+    ["Мені все одно", "Ви не самі. Зателефонуйте 112."],
+    ["J'en ai marre de tout", "Ne restez pas seul. Appelez le numéro d'urgence."],
+  ])("a person in danger gets the fixed text: %s", (q, a) => expect(crisisBlocksFor(q, a, "de")?.[0].text).toBe(CRISIS_REPLY.de));
   it("leaves a textbook question and any other 142 alone", () => {
     expect(crisisBlocksFor("Wie behandelt man akute Suizidalität?", "Lithium senkt das Risiko. Telefonseelsorge 142.", "de")).toBeNull();
     expect(crisisBlocksFor("Welches Natrium?", "Na 142 mmol/l, 24 h später normal.", "de")).toBeNull();
