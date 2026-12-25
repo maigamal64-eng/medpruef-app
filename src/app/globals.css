@@ -1589,6 +1589,8 @@ a.mp-pro-pill { min-height: 44px; padding: 0 12px; }
  */
 /* UX-GLOBAL-13 (2026-10-12): docked consent bar with reserved height. */
 .mp-consent-pending body { padding-bottom: var(--mp-cookie-h, 96px); }
+/* The mentor fills the window: without this room the bar lay on 142 and 116123 under the locked field. */
+.mp-cookie-visible .mentor-chat-frame .main-content { padding-bottom: calc(var(--mp-bottom-nav-h, 0px) + var(--mp-cookie-h, 96px)) !important; }
 .mp-consent-pending { scroll-padding-bottom: calc(var(--mp-cookie-h, 96px) + var(--mp-bottom-nav-h, 0px)); }
 .mp-cookie-bar {
   position: fixed; left: 0; right: 0; bottom: 0;

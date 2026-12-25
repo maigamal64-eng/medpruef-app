@@ -306,8 +306,8 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
         // Scroll the thread only: scrollIntoView also moved the document (a-mentor-mobile-2 shell-5).
         const top = el.scrollTop + answer.getBoundingClientRect().top - el.getBoundingClientRect().top;
         el.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-        // Never on the crisis reply: on small phones the button lay on 112 or 144.
-        setJumpAnswer(answer.offsetHeight > el.clientHeight && !answer.querySelector("[data-crisis-reply]") ? last.id : null);
+        // Never while the thread holds the crisis reply: on small phones the button lay on 112 or 144.
+        setJumpAnswer(answer.offsetHeight > el.clientHeight && !el.querySelector("[data-crisis-reply]") ? last.id : null);
       }
       stickRef.current = false;
     } else if (last.role === "assistant" && last.status === "streaming" && stickRef.current) el.scrollTop = el.scrollHeight;
@@ -628,8 +628,8 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
         </div>}
 
         {usage.status === "disabled" && !sheet ? (
-          <div className="flex flex-1 items-center justify-center overflow-y-auto px-4">
-            <div className="w-full max-w-md">
+          <div className="flex flex-1 justify-center overflow-y-auto px-4">
+            <div className="m-auto flex w-full max-w-md flex-col">
               <EmptyState
                 icon={<Brain className="h-10 w-10" aria-hidden />}
                 title={mentorT("err_disabled_title", lang)}
@@ -640,7 +640,8 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
                   </Link>
                 }
               />
-              <CrisisLine lang={answerLang} />
+              {/* Short phones: first, so the numbers stand on screen without scrolling. */}
+              <div className="[@media(max-height:700px)]:order-first"><CrisisLine lang={answerLang} /></div>
             </div>
           </div>
         ) : usage.status === "signin" ? (

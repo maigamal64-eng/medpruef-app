@@ -189,9 +189,13 @@ export default function AIChatAssistant({
     setFailure(null);
   }, [questionId]);
 
-  // Scroll to bottom on new messages.
+  // Scroll to bottom on new messages. The crisis reply starts at its first line:
+  // from the end, small phones showed none of its numbers.
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const end = messagesEndRef.current;
+    const crisis = messages.at(-1)?.source === "crisis" ? [...(end?.parentElement?.querySelectorAll("[data-crisis-reply]") ?? [])].at(-1) : undefined;
+    if (crisis) crisis.scrollIntoView({ behavior: "smooth", block: "start" });
+    else end?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   // Explanation cache entries now carry their source locale. Translate only
@@ -360,6 +364,7 @@ export default function AIChatAssistant({
     setLoading(true);
     trackEvent("ai_chat_message", { messageLength: text.length, topic, questionId });
 
+    let crisis = false;
     try {
       // questionId lets the server fetch the question context for this follow-up.
       // Cache-write is skipped server-side for multi-turn messages (sanitized.length > 1).
@@ -383,8 +388,9 @@ export default function AIChatAssistant({
       }
       const data = await response.json();
       const replyText = data.reply || data.content;
+      crisis = data.crisis === true;
       setMessages([...newMessages, replyText
-        ? { role: "assistant", content: replyText, source: data.crisis === true ? "crisis" : "ai" }
+        ? { role: "assistant", content: replyText, source: crisis ? "crisis" : "ai" }
         : { role: "assistant", content: copy.sendError, source: "notice" }]);
     } catch (err) {
       // The typed question comes back into the input (UX-PRA-28).
@@ -394,7 +400,8 @@ export default function AIChatAssistant({
       setFailure({ failure: classifyAiFailure({ offline: typeof navigator !== "undefined" && navigator.onLine === false, timedOut }), phase: "send" });
     } finally {
       setLoading(false);
-      inputRef.current?.focus();
+      // No keyboard over the numbers.
+      if (!crisis) inputRef.current?.focus();
     }
   };
 

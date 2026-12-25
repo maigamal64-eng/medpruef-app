@@ -13,17 +13,17 @@ const CONVERSATION = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 type Lang = keyof typeof CRISIS_REPLY;
 type State = "credits" | "minute" | "resting" | "off" | "ok";
 
-async function open(page: Page, o: { state: State; ui?: "de" | "en"; answer?: Lang; dark?: boolean; reply?: Lang }) {
+async function open(page: Page, o: { state: State; ui?: "de" | "en"; answer?: Lang; dark?: boolean; reply?: Lang; cookies?: "open" }) {
   await seedSession(page, { userId: USER, email: "mentor-crisis@example.invalid", tier: "pro" });
-  await page.addInitScript(({ ui, answer, dark, key }) => {
+  await page.addInitScript(({ ui, answer, dark, key, cookies }) => {
     localStorage.setItem("medpruef-lang", ui);
     if (answer) localStorage.setItem(key, answer);
     localStorage.setItem("medpruef_theme", dark ? "dark" : "light");
-    localStorage.setItem("medpruef_cookies", "declined");
+    if (!cookies) localStorage.setItem("medpruef_cookies", "declined");
     const w = window as unknown as { shift: number };
     w.shift = 0;
     new PerformanceObserver((l) => { for (const e of l.getEntries()) w.shift += (e as unknown as { value: number }).value; }).observe({ type: "layout-shift", buffered: true });
-  }, { ui: o.ui ?? "de", answer: o.answer, dark: !!o.dark, key: "medpruef_mentor_answer_lang" });
+  }, { ui: o.ui ?? "de", answer: o.answer, dark: !!o.dark, key: "medpruef_mentor_answer_lang", cookies: o.cookies });
   await page.context().route("**/*", (r) => (["localhost", "127.0.0.1"].includes(new URL(r.request().url()).hostname) ? r.continue() : r.abort()));
   await page.route("**/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -125,6 +125,22 @@ test.describe("phone", () => {
       await expect(page.getByText(/^(Nicht berechnet|Not charged)$/)).toHaveCount(0);
       if (["de", "en", "ar"].includes(answer)) await shot(page, `reply-375-${answer}`);
     });
+  }
+
+  for (const state of ["credits", "off"] as const) {
+    for (const answer of Object.keys(CRISIS_REPLY) as Lang[]) {
+      test(`${answer}, ${state}: the open cookie question does not lie on the line`, async ({ page }) => {
+        await open(page, { state, answer, cookies: "open" });
+        await expect(page.locator(".mp-cookie-bar")).toBeVisible();
+        await expect(line(page)).toBeVisible();
+        // As the page stands, nothing scrolled.
+        await expect.poll(() => line(page).locator("a").evaluateAll((links) => links.map((el) => {
+          const b = el.getBoundingClientRect();
+          return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === el;
+        }))).toEqual([true, true]);
+        if (answer === "de") await shot(page, `line-cookie-${state}-375-de`);
+      });
+    }
   }
 
   test("a short wait: the line comes with the lock, nothing moves when the wait ends", async ({ page }) => {
