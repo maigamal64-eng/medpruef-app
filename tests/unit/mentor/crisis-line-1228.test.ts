@@ -54,6 +54,12 @@ describe("the crisis reply in the chat", () => {
     expect(hrefs(bubble(CRISIS_REPLY.de, { final: undefined }))).toContain("tel:142");
     expect(hrefs(bubble(CRISIS_REPLY.de, { hidden: true }))).toContain("tel:142");
   });
+  it("the jump button never comes up for it: it lay on 112 or 144 on small phones", () => {
+    const calls = readFileSync("src/components/mentor/MentorChatScreen.tsx", "utf8").match(/setJumpAnswer\([^\n]*/g)!.filter((c) => !c.startsWith("setJumpAnswer(null)"));
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toContain('!answer.querySelector("[data-crisis-reply]")');
+    expect(bubble(CRISIS_REPLY.tr)).toContain("data-crisis-reply");
+  });
   it("an ordinary free answer keeps its line and gets no links", () => {
     const html = bubble("Der Notruf ist 144 oder 112.");
     expect(html).toContain("Nicht berechnet");

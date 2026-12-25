@@ -87,7 +87,7 @@ export default function IntercomMessenger() {
   if (floatingSupportHidden(pathname)) return <Dialog open={(opening || error) && !statusClosed} onOpenChange={() => setStatusClosed(true)} title={chatLabel}>
     <p role={error ? "alert" : "status"} className="text-sm text-[var(--mp-fg)]">{error ? errorText : openingLabel}</p>
   </Dialog>;
-  return <div className="fixed left-4 bottom-[calc(88px+env(safe-area-inset-bottom))] lg:bottom-6 z-40 max-w-[220px]">
+  return <div className="fixed left-4 bottom-[calc(88px+env(safe-area-inset-bottom))] min-[1025px]:bottom-6 z-40 max-w-[220px]">
     <button type="button" onClick={() => void openMessenger()} disabled={opening} className="mp-btn mp-btn--secondary shadow-lg flex items-center gap-2" aria-label={lang === "de" ? "Support-Chat öffnen" : "Open support chat"}>
       <MessageCircle size={18} aria-hidden />{opening ? openingLabel : chatLabel}
     </button>

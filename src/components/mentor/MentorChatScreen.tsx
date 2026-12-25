@@ -306,7 +306,8 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
         // Scroll the thread only: scrollIntoView also moved the document (a-mentor-mobile-2 shell-5).
         const top = el.scrollTop + answer.getBoundingClientRect().top - el.getBoundingClientRect().top;
         el.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-        setJumpAnswer(answer.offsetHeight > el.clientHeight ? last.id : null);
+        // Never on the crisis reply: on small phones the button lay on 112 or 144.
+        setJumpAnswer(answer.offsetHeight > el.clientHeight && !answer.querySelector("[data-crisis-reply]") ? last.id : null);
       }
       stickRef.current = false;
     } else if (last.role === "assistant" && last.status === "streaming" && stickRef.current) el.scrollTop = el.scrollHeight;
