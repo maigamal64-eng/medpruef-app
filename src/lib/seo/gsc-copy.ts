@@ -81,11 +81,11 @@ export const GUIDANCE_SEO_COPY: Record<string, { de: { title: string; descriptio
   "/exam-formats/stichprobentest": {
     de: {
       title: "Stichprobentest: 250 Fragen, 10 Fächer, Regeln",
-      description: "Stichprobentest der Nostrifizierung: 250 Fragen in zehn Fächern. An der MedUni Wien gelten 60 Prozent je Fach und nur ein Antritt. Mit Quellen.",
+      description: "Stichprobentest zur Nostrifizierung in Österreich: 250 Fragen, zehn Fächer. An der MedUni Wien 60 Prozent je Fach, nur ein Antritt. Mit Quellen.",
     },
     en: {
       title: "Stichprobentest: 250 questions, 10 subjects",
-      description: "Stichprobentest for nostrification in Austria: 250 questions in ten subjects. MedUni Vienna asks 60 percent per subject, one attempt. With sources.",
+      description: "Stichprobentest for nostrification in Austria: 250 questions in ten subjects. MedUni Vienna: 60 percent per subject, one attempt. With sources.",
     },
   },
   "/exam-formats/kommission": {

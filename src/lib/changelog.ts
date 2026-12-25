@@ -45,8 +45,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     tag: "fix",
     title: { de: "Mentor: Termin des Stichprobentests", en: "Mentor: date of the Stichprobentest" },
     description: {
-      de: "Der Mentor nennt den nächsten Stichprobentest wieder mit Datum und Ort. Haben Sie Ihren Antrag in Wien eingereicht, unterscheidet er jetzt zwischen dem letzten Tag für den Antrag und dem letzten Tag für die Anmeldung und sagt dazu, was nicht offiziell geklärt ist.",
-      en: "The mentor names the next Stichprobentest with its date and place again. If you handed in your application in Vienna, it now tells the last day for the application apart from the last day for registration, and says what is not officially settled.",
+      de: "Der Mentor nennt den nächsten Stichprobentest wieder mit Datum und Ort. Haben Sie Ihren Antrag in Wien eingereicht, unterscheidet er jetzt zwischen dem letzten Tag zum Einreichen des Antrags und dem letzten Tag zur Anmeldung zum Test und sagt dazu, was nicht offiziell geklärt ist.",
+      en: "The mentor names the next Stichprobentest with its date and place again. If you handed in your application in Vienna, it now distinguishes between the last day to hand in the application and the last day to register for the test, and says what is not officially settled.",
     },
   },
   {
