@@ -50,6 +50,15 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    date: "2026-12-28",
+    tag: "fix",
+    title: { de: "Üben und Simulation: nichts verdeckt mehr „Nächste Frage“", en: "Practice and simulation: nothing covers Next question any more" },
+    description: {
+      de: "Die Schaltfläche für den Support-Chat lag beim Üben und in der Simulation über den Schaltflächen am unteren Rand. Dort finden Sie den Chat jetzt unter „Feedback und Hilfe“: im Menü und in der Simulation in der Übersicht.",
+      en: "In practice and in the simulation the support chat button sat on top of the buttons at the bottom. There you now find the chat under Feedback and help: in the menu and, during a simulation, in the overview.",
+    },
+  },
+  {
     date: "2026-12-25",
     tag: "fix",
     title: { de: "Üben: die nächste Frage beginnt oben", en: "Practice: the next question starts at the top" },

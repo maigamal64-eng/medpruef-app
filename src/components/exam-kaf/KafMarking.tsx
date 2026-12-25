@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { AppLayout } from "@/components/ui";
+import SupportChatEntry from "@/components/SupportChatEntry";
+import { useLang } from "@/lib/i18n";
 import { fill, type KafCopy } from "@/lib/i18n-kaf";
 import { cleanTyped, suggestMark, type KafSession } from "@/lib/kaf-run";
 
@@ -23,6 +25,7 @@ export interface KafMarkingProps {
  * Unanswered items count as not right and need no decision.
  */
 export function KafMarking({ copy, session, keysState, onRetryKeys, onMark, onFinish }: KafMarkingProps) {
+  const lang = useLang();
   const headingRef = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, []);
   const answeredIds = session.items.filter((it) => cleanTyped(session.answers[String(it.id)], it.required).length > 0).map((it) => it.id);
@@ -100,6 +103,7 @@ export function KafMarking({ copy, session, keysState, onRetryKeys, onMark, onFi
                 })}
               </ol>
             )}
+            <SupportChatEntry lang={lang} />
           </div>
         </div>
 

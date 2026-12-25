@@ -7,7 +7,8 @@ import { getSessionToken } from "@/lib/auth";
 import { authFetch } from "@/lib/authFetch";
 import { useLang } from "@/lib/i18n";
 import { BILLING_SUPPORT_EMAIL } from "@/lib/billing-copy";
-import { OPEN_SUPPORT_EVENT, supportChatEnabled } from "@/lib/support-chat";
+import { OPEN_SUPPORT_EVENT, floatingSupportHidden, supportChatEnabled } from "@/lib/support-chat";
+import { Dialog } from "@/components/ui/Dialog";
 
 type MessengerCommand = (method: string, settings?: Record<string, unknown> | (() => void)) => void;
 type IntercomWindow = Window & { Intercom?: MessengerCommand };
@@ -15,7 +16,9 @@ type IntercomWindow = Window & { Intercom?: MessengerCommand };
 /**
  * Loads only on request, after the server verifies the current signed session.
  * Opened by its own Support-Chat button and by OPEN_SUPPORT_EVENT ("Feedback
- * und Hilfe" in the Mehr sheet and the Sidebar, the Library note report).
+ * und Hilfe" in the Mehr sheet and the Sidebar, the Library note report). On
+ * /quiz and /exam the button is off (floatingSupportHidden) and a small dialog
+ * the learner can close says that the chat is opening or not available.
  */
 export default function IntercomMessenger() {
   const pathname = usePathname();
@@ -23,6 +26,7 @@ export default function IntercomMessenger() {
   const [signedIn, setSignedIn] = useState(false);
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState(false);
+  const [statusClosed, setStatusClosed] = useState(false);
   const generation = useRef(0);
 
   useEffect(() => {
@@ -55,6 +59,7 @@ export default function IntercomMessenger() {
     if (opening) return;
     setOpening(true);
     setError(false);
+    setStatusClosed(false);
     const token = getSessionToken();
     const current = generation.current;
     try {
@@ -76,11 +81,17 @@ export default function IntercomMessenger() {
   }
 
   if (!supportChatEnabled() || !signedIn || ["/admin", "/login", "/landing", "/privacy", "/terms", "/impressum"].some((path) => pathname?.startsWith(path))) return null;
+  const openingLabel = lang === "de" ? "Wird geöffnet…" : "Opening…";
+  const chatLabel = lang === "de" ? "Support-Chat" : "Support chat";
+  const errorText = lang === "de" ? `Chat nicht verfügbar. Bitte schreiben Sie an ${BILLING_SUPPORT_EMAIL}.` : `Chat unavailable. Please write to ${BILLING_SUPPORT_EMAIL}.`;
+  if (floatingSupportHidden(pathname)) return <Dialog open={(opening || error) && !statusClosed} onOpenChange={() => setStatusClosed(true)} title={chatLabel}>
+    <p role={error ? "alert" : "status"} className="text-sm text-[var(--mp-fg)]">{error ? errorText : openingLabel}</p>
+  </Dialog>;
   return <div className="fixed left-4 bottom-[calc(88px+env(safe-area-inset-bottom))] lg:bottom-6 z-40 max-w-[220px]">
     <button type="button" onClick={() => void openMessenger()} disabled={opening} className="mp-btn mp-btn--secondary shadow-lg flex items-center gap-2" aria-label={lang === "de" ? "Support-Chat öffnen" : "Open support chat"}>
-      <MessageCircle size={18} aria-hidden />{opening ? (lang === "de" ? "Wird geöffnet…" : "Opening…") : (lang === "de" ? "Support-Chat" : "Support chat")}
+      <MessageCircle size={18} aria-hidden />{opening ? openingLabel : chatLabel}
     </button>
-    {error && <p role="alert" className="mt-2 rounded-lg bg-[var(--mp-surface-raised)] p-2 text-xs text-[var(--mp-fg)]">{lang === "de" ? `Chat nicht verfügbar. Bitte schreiben Sie an ${BILLING_SUPPORT_EMAIL}.` : `Chat unavailable. Please write to ${BILLING_SUPPORT_EMAIL}.`}</p>}
+    {error && <p role="alert" className="mt-2 rounded-lg bg-[var(--mp-surface-raised)] p-2 text-xs text-[var(--mp-fg)]">{errorText}</p>}
   </div>;
 }
 

@@ -23,6 +23,16 @@ export function supportChatEnabled(): boolean {
   return process.env.NEXT_PUBLIC_MEDPRUF_INTERCOM_ENABLED === "true";
 }
 
+/**
+ * Practice and the exams end in a full-width action bar ("Nächste Frage", the
+ * exam's own bar), which the floating Support-Chat button covered
+ * (a-screens-cut-1228). There the learner opens the chat from the Mehr sheet,
+ * the Sidebar or, on exam screens without a menu, from SupportChatEntry.
+ */
+export function floatingSupportHidden(pathname: string | null | undefined): boolean {
+  return /^\/(quiz|exam)(\/|$)/.test(pathname ?? "");
+}
+
 /** Ask IntercomMessenger to open the Messenger. */
 export function openSupportChat(): void {
   window.dispatchEvent(new CustomEvent(OPEN_SUPPORT_EVENT));

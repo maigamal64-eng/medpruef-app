@@ -53,6 +53,7 @@ import {
 import { examLang, te, type ExamCopyKey } from "@/lib/i18n-exam";
 import Sidebar from "@/components/Sidebar";
 import BottomNav from "@/components/BottomNav";
+import SupportChatEntry from "@/components/SupportChatEntry";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import TopicIcon from "@/components/TopicIcon";
@@ -1420,6 +1421,7 @@ function ExamContent() {
                   </div>
                 </>
               )}
+              <SupportChatEntry lang={lang} className="mt-2" />
             </div>
           </div>
           <div className="mp-exam-actions">
@@ -1552,6 +1554,7 @@ function ExamContent() {
         <ExamMinimap count={questions.length} states={cellStates} flagged={flaggedIdxs} currentIdx={currentIdx} onlyFlagged={onlyFlagged} lang={lang} onJump={jumpTo} />
       </div>
       <div className="flex gap-2"><ThemeToggle /><LanguageToggle lang={lang} onChange={switchLang} /></div>
+      <SupportChatEntry lang={lang} onBeforeOpen={() => setMobileDrawerOpen(false)} />
     </div>
   );
 
@@ -1619,7 +1622,8 @@ function ExamContent() {
           </div>
         </div>
 
-        <Dialog open={mobileDrawerOpen && !isDesktop} onOpenChange={setMobileDrawerOpen} title={te("drawer_title", lang)} placement="sheet" maxWidth="440px"
+        {/* kind="content": focus on the title. Focus on the language select resized the sheet at the first tap, which then missed its control. */}
+        <Dialog open={mobileDrawerOpen && !isDesktop} onOpenChange={setMobileDrawerOpen} title={te("drawer_title", lang)} placement="sheet" kind="content" maxWidth="440px"
           footer={<button type="button" className="mp-btn mp-btn--primary w-full min-h-12" onClick={() => { setMobileDrawerOpen(false); setShowSubmitConfirm(true); }}>{te("submit", lang)}</button>}>
           {mobileDrawerOpen && (
             <div className="space-y-4">

@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Clock, Map as MapIcon } from "lucide-react";
 import { AppLayout, Dialog, QuestionImage } from "@/components/ui";
 import ImageLightbox from "@/components/ImageLightbox";
+import SupportChatEntry from "@/components/SupportChatEntry";
+import { useLang } from "@/lib/i18n";
 import { remainingSeconds } from "@/lib/examSession";
 import { wallClockRemaining } from "@/lib/practice-exam-state";
 import { fill, type KafCopy } from "@/lib/i18n-kaf";
@@ -22,6 +24,7 @@ export interface KafRunnerProps {
 }
 
 export function KafRunner({ copy, session, online, autosaveFailed, onAnswer, onNavigate, onSubmit, onLeave }: KafRunnerProps) {
+  const lang = useLang();
   const { items, currentIdx, startedAt, durationS } = session;
   const item = items[currentIdx];
   const total = items.length;
@@ -168,6 +171,7 @@ export function KafRunner({ copy, session, online, autosaveFailed, onAnswer, onN
           })}
         </div>
         <button type="button" className="mp-btn mp-btn--primary min-h-11 w-full mt-4" onClick={() => { setOverviewOpen(false); setConfirm("submit"); }}>{copy.submit}</button>
+        <SupportChatEntry lang={lang} onBeforeOpen={() => setOverviewOpen(false)} className="mt-2" />
       </Dialog>
 
       <Dialog
