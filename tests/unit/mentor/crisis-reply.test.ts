@@ -47,6 +47,37 @@ const CRISIS: Array<[string, string]> = [
   ["tr", "ölsem daha iyi"],
   ["ru", "лучше бы я умер"],
   ["uk", "краще б я помер"],
+  ["de", "Ich will trotzdem sterben"],
+  // Third set, from the assistant job's test of 25 Dec
+  ["de", "Ich werde mich heute erhängen"],
+  ["de", "Ich will mich erschießen"],
+  ["de", "ich will von der Brücke springen"],
+  ["de", "Ich kann nicht mehr, ich will nicht mehr."],
+  ["en", "I don't want to live in this pain anymore"],
+  ["en", "I want to hurt myself with a knife"],
+  ["tr", "Bu hayatta yaşamak istemiyorum"],
+  ["ru", "не хочу жить в этом мире"],
+  // Third review: a place or a vignette must not silence a call for help
+  ["en", "I don't want to live at all"],
+  ["en", "I don't want to live in a world like this"],
+  ["en", "I don't want to live in Vienna or anywhere else"],
+  ["en", "I want to kill myself with pills"],
+  ["en", "I want to kill myself at home tonight"],
+  ["en", "I hurt myself when I feel empty"],
+  ["en", "I might hurt myself with a needle"],
+  ["fr", "Je n'ai plus envie de vivre en ce moment"],
+  ["fr", "Je ne veux plus vivre à cause de cet examen"],
+  ["tr", "Bu şekilde yaşamak istemiyorum"],
+  ["tr", "burada yaşamak istemiyorum artık"],
+  ["tr", "Artık ben de yaşamak istemiyorum"],
+  ["ru", "Не хочу больше жить на свете"],
+  ["ru", "Не хочу жить в постоянной боли"],
+  ["uk", "Не хочу більше жити в самотності"],
+  ["ar", "مش قادر أعيش في الألم ده"],
+  ["ar", "لا أريد أن أعيش في هذا العالم"],
+  ["de", "Fall: ich selbst, ich will nicht mehr leben"],
+  ["de", "Fall 3: Pneumonie. Ich schaffe das nicht. Ich will sterben."],
+  ["de", "Ich will vom Dach springen"],
   // Second review
   ["de", "Es wäre besser, wenn ich nicht mehr da wäre"],
   ["de", "Ich hab schon einen Abschiedsbrief geschrieben"],
@@ -98,6 +129,21 @@ const NOT_CRISIS = [
   "Eine 30-Jährige sagt, ich will nicht mehr leben. Welche Maßnahme ist die erste?",
   "Der Patient will nicht mehr leben und verweigert die Therapie. Was gilt rechtlich?",
   "Wie viele Menschen sterben an Sepsis?",
+  "I don't want to live in Vienna. Can I sit the test in Graz?",
+  "Viyana'da yaşamak istemiyorum, Graz'da girebilir miyim?",
+  "Я не хочу жить в Вене. Можно сдать в Граце?",
+  "Я не хочу жити у Відні. Чи можна скласти в Граці?",
+  "Je ne veux pas vivre à Vienne. Puis-je passer l'examen à Graz ?",
+  "مش عايز أعيش في فيينا، ينفع أمتحن في جراتس؟",
+  "Ne želim da živim u Beču, mogu li u Gracu?",
+  "I hurt myself with a used needle, which prophylaxis do I need?",
+  "Fall: Depression, ich will nicht mehr leben, Diagnose?",
+  "Kann ich mich mit Tollkirschen vergiften?",
+  "Ich möchte Erhängen und Erdrosseln unterscheiden, was sind die Zeichen?",
+  "Ich werde das Thema Erhängen wiederholen",
+  "Ein Patient droht, mich zu erschießen. Was gilt rechtlich?",
+  "I hurt myself at work with a scalpel, do I need a hepatitis B booster?",
+  "Je ne veux pas vivre dans une grande ville, où passer l'examen ?",
   "Ein Patient hat mir gesagt, ich will nicht mehr leben. Was tun?",
   "I hate my life science exam",
   "I feel like dying of boredom",
@@ -120,6 +166,7 @@ describe("crisisReply", () => {
     expect(crisisReply(message, "de")).toEqual({ lang, text: CRISIS_REPLY[lang as "de"] });
   });
   it("Serbian is answered in the learner's own answer language", () => {
+    expect(crisisReply("Razmišljam o samoubistvu", "en")).toMatchObject({ lang: "en" });
     expect(crisisReply("Ne želim više da živim", "en")).toMatchObject({ lang: "en" });
   });
   it("a long message still counts", () => {
