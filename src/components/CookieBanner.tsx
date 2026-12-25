@@ -9,7 +9,9 @@
  * - Its height is reserved before first paint (CONSENT_HEAD_SCRIPT adds
  *   html.mp-consent-pending; a ResizeObserver keeps --mp-cookie-h right).
  * - Never shown inside Onboarding, and never shown or re-shown while a text
- *   field has focus (the soft keyboard may be open).
+ *   field has focus (the soft keyboard may be open). It comes back only once a
+ *   press is over: coming back between press and release moved the pressed
+ *   button away, so Send sent nothing and 142 did not call.
  * - role=region with a name and description, placed before <main>, never a
  *   dialog and never moves focus. Two 44 px buttons of equal weight.
  * - Copy follows the build's tracking mode (src/lib/consent-copy.ts).
@@ -67,20 +69,33 @@ export default function CookieBanner({ lang }: CookieBannerProps) {
   // Hide while a text field has focus (soft keyboard) and while Onboarding is open.
   useEffect(() => {
     if (!needsChoice) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let pressed = false;
+    const inField = () => !!document.activeElement?.matches?.(FIELD_SELECTOR);
+    const settle = () => { if (!pressed) setFieldFocused(inField()); };
     const sync = () => {
-      const active = document.activeElement;
-      setFieldFocused(!!active && active.matches?.(FIELD_SELECTOR));
       setOnboarding(document.documentElement.dataset.onboarding === "open");
+      clearTimeout(timer);
+      if (inField()) setFieldFocused(true);
+      else timer = setTimeout(settle, 300);
     };
-    const later = () => setTimeout(sync, 0);
+    const press = () => { pressed = true; };
+    const release = () => { pressed = false; sync(); };
     sync();
     document.addEventListener("focusin", sync);
-    document.addEventListener("focusout", later);
+    document.addEventListener("focusout", sync);
+    document.addEventListener("pointerdown", press, true);
+    document.addEventListener("pointerup", release, true);
+    document.addEventListener("pointercancel", release, true);
     const observer = new MutationObserver(sync);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-onboarding"] });
     return () => {
+      clearTimeout(timer);
       document.removeEventListener("focusin", sync);
-      document.removeEventListener("focusout", later);
+      document.removeEventListener("focusout", sync);
+      document.removeEventListener("pointerdown", press, true);
+      document.removeEventListener("pointerup", release, true);
+      document.removeEventListener("pointercancel", release, true);
       observer.disconnect();
     };
   }, [needsChoice]);

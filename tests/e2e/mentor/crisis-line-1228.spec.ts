@@ -143,6 +143,45 @@ test.describe("phone", () => {
     }
   }
 
+  // Raw points only: the page may move between press and release, which click() would hide.
+  for (const held of [80, 500]) {
+    const press = async (page: Page, target: ReturnType<Page["locator"]>) => {
+      const b = (await target.boundingBox())!;
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(held);
+      await page.mouse.up();
+    };
+    test(`open cookie question, press of ${held} ms: Send sends on the first press`, async ({ page }) => {
+      let sent = 0;
+      page.on("request", (q) => { if (new URL(q.url()).pathname === "/api/mentor/chat") sent++; });
+      await open(page, { state: "ok", cookies: "open" });
+      await expect(page.locator(".mp-cookie-bar")).toBeVisible();
+      await expect(page.locator("[data-mentor-composer] button.mp-btn--success")).toBeVisible();
+      await box(page).fill("Test");
+      await expect(page.locator(".mp-cookie-bar")).toBeHidden();
+      await page.waitForTimeout(400);
+      await press(page, page.locator("[data-mentor-composer] button.mp-btn--success"));
+      await expect.poll(() => sent).toBe(1);
+    });
+    test(`open cookie question, press of ${held} ms: 142 answers the first press after the locked field`, async ({ page }) => {
+      await open(page, { state: "credits", cookies: "open" });
+      await expect(page.locator(".mp-cookie-bar")).toBeVisible();
+      await expect(line(page)).toBeVisible();
+      await page.evaluate(() => document.addEventListener("click", (e) => {
+        const a = (e.target as Element).closest?.("a[href='tel:142']");
+        if (a) { e.preventDefault(); (window as unknown as { called: number }).called = 1; }
+      }, true));
+      await press(page, box(page));
+      await expect(page.locator(".mp-cookie-bar")).toBeHidden();
+      await page.waitForTimeout(400);
+      await press(page, line(page).locator("a[href='tel:142']"));
+      await expect.poll(() => page.evaluate(() => (window as unknown as { called?: number }).called)).toBe(1);
+      // The bar comes back afterwards and still lies on nothing.
+      await expect(page.locator(".mp-cookie-bar")).toBeVisible();
+    });
+  }
+
   test("a short wait: the line comes with the lock, nothing moves when the wait ends", async ({ page }) => {
     await open(page, { state: "minute" });
     await expect(box(page)).toBeEditable();
