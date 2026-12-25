@@ -14,10 +14,11 @@
 
 import type { CallClaudeFn, Clock, HousePolicy, Meter, MentorDeps, MentorTurnInput, RunMentorTurn } from "@/lib/mentor/seam";
 import type { RpcClient } from "@/lib/ai/limits";
-import { creditsExactFromMicro, type MentorConfig } from "@/lib/mentor/config";
-import type { MentorFinalEvent, MentorSseEvent } from "@/lib/mentor/contract";
+import { creditsExactFromMicro, messagesLeftEstimate, type MentorConfig } from "@/lib/mentor/config";
+import type { MentorChatRequest, MentorFinalEvent, MentorLang, MentorSseEvent } from "@/lib/mentor/contract";
 import type { ConversationStore } from "@/lib/mentor/conversation";
 import { effectiveAnswerLang } from "@/lib/mentor/answer-language";
+import { crisisBlocksFor, crisisReply } from "@/lib/mentor/crisis-reply";
 import {
   MENTOR_MAX_BODY_BYTES,
   checkMentorAdmission,
@@ -186,6 +187,10 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
   const request = lang === parsed.request.lang ? parsed.request : { ...parsed.request, lang };
   // This route is the web transport. A Telegram adapter has not passed its release gates.
   if (request.channel === "telegram" || request.entry === "telegram") return errorResponse(mentorError("invalid_input"));
+  // a-crisis-reply-1225: a person who does not want to live gets the checked numbers at once, before question
+  // access, credits, limits or a failed read can stand in the way.
+  const crisis = crisisReply(request.message, request.lang);
+  if (crisis) return crisisResponse(d, userId, request, crisis);
   if (request.question_id !== undefined && !paidAccess) {
     try {
       if (!(await d.canReadQuestion(userId, request.question_id))) return errorResponse(mentorError("invalid_input", { reason: "question_access" }));
@@ -296,6 +301,9 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
     return blocked(mentorError("reserve_failed"));
   }
 
+  // Second net of a-crisis-reply-1225: the model understood words our list does not know and named the crisis
+  // line. The learner then gets the fixed text, put in on the way out, after every check that could cut it.
+  const crisisNet: { blocks: MentorFinalEvent["answer_blocks"] | null } = { blocks: null };
   const deps: MentorDeps = {
     meter: (() => {
       const meter = d.meterFor(userId);
@@ -318,7 +326,18 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
         },
       };
     })(),
-    brain: services.brain,
+    brain: {
+      tools: services.brain.tools,
+      buildSystem: (ctx) => services.brain.buildSystem(ctx),
+      runTool: (name, toolInput, ctx) => services.brain.runTool(name, toolInput, ctx),
+      validate: (answer, facts, retrievedIds) => {
+        crisisNet.blocks ??= crisisBlocksFor(request.message, answer, request.lang);
+        const checked = services.brain.validate(answer, facts, retrievedIds);
+        // replaced: the house pays for this turn. No rejected value: no second model call either.
+        return crisisNet.blocks ? { blocks: crisisNet.blocks, citations: [], replaced: true, rejected: [] } : checked;
+      },
+      ...(services.brain.resolveFact ? { resolveFact: (id: string) => services.brain.resolveFact!(id) } : {}),
+    },
     facts: services.facts,
     callClaude: d.callClaude,
     clock: d.clock,
@@ -431,11 +450,19 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
       for await (const ev of d.runTurn(deps, input)) {
         if (ev.type === "final") final = { ...ev, request_id: requestId, ...(request.question_id ? { question_id: request.question_id } : {}) };
         else if (ev.type === "error") { error = ev.error; stats.retries = ev.retries ?? 0; }
-        else emit(ev);
+        else if (!(crisisNet.blocks && ev.type === "delta")) emit(ev);
       }
     } catch (err) {
       d.alert(`mentor turn threw: ${String((err as Error)?.message ?? err)}`, { route: "/api/mentor/chat", userId, requestId: input.requestId });
       error = "upstream_error";
+    }
+    if (crisisNet.blocks) {
+      final = {
+        type: "final", request_id: requestId, result: "answer", conversation_id: input.conversationId, answer_blocks: crisisNet.blocks, citations: [], retries: final?.retries ?? 0,
+        charged: final?.charged ?? stats.chargedMicro > 0, ...(final?.credits_used !== undefined ? { credits_used: final.credits_used } : {}),
+        credits_left: final?.credits_left ?? 0, messages_left_estimate: final?.messages_left_estimate ?? 0,
+      };
+      error = undefined;
     }
     if (final && final.result !== "notice") {
       const factIds = [...new Set(final.answer_blocks.flatMap((b) => b.fact_ids))];
@@ -469,4 +496,38 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
   d.background(task);
 
   return new Response(stream, { status: 200, headers: { ...SSE_HEADERS } });
+}
+
+/** The fixed crisis reply. No model call, nothing reserved, nothing charged. A slow read is dropped, every write runs after the reply. */
+async function crisisResponse(d: ChatHandlerDeps, userId: string, request: MentorChatRequest, reply: { lang: MentorLang; text: string }): Promise<Response> {
+  const startedAt = d.clock.now();
+  const newId = d.newRequestId();
+  const soon = async <T,>(read: () => Promise<T> | undefined): Promise<T | null> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try { return (await Promise.race([read(), new Promise<null>((r) => { timer = setTimeout(() => r(null), 1_500); })])) ?? null; }
+    catch { return null; } finally { clearTimeout(timer); }
+  };
+  const [claim, thread, balance] = await Promise.all([
+    soon(() => d.requests.claim(userId, request, newId)),
+    soon(() => d.conversations.resolve(userId, request.conversation_id)),
+    soon(() => d.services()?.wallet.balance(userId)),
+  ]);
+  const claimed = claim?.claimed === true;
+  const requestId = claim?.claimed ? claim.requestId : newId;
+  const conversationId = thread?.conversationId ?? request.conversation_id ?? requestId;
+  const availableMicro = balance?.availableMicro ?? 0;
+  const final: MentorFinalEvent = {
+    type: "final", request_id: requestId, result: "answer", charged: false, credits_used: 0, conversation_id: conversationId,
+    answer_blocks: [{ text: reply.text, fact_ids: [] }], citations: [], retries: 0,
+    credits_left: creditsExactFromMicro(availableMicro), messages_left_estimate: messagesLeftEstimate(availableMicro, null),
+  };
+  if (claimed) {
+    const alert = (what: string) => d.alert(what, { route: "/api/mentor/chat", userId, requestId });
+    d.background(Promise.all([
+      d.conversations.append({ conversationId, userId, requestId, lang: reply.lang, mode: request.mode, userText: request.message, assistantText: reply.text, factIds: [] }).then((ok) => { if (!ok) alert("mentor history write failed"); }).catch(() => alert("mentor history write failed")),
+      d.recordTurn(makeTurnRow({ requestId, userId, request, startedAt, final, latencyMs: Date.now() - startedAt.getTime(), calls: 0, retries: 0, chargedMicro: 0, houseMicro: 0, coldCache: false })).catch(() => alert("mentor outcome write failed")),
+      d.requests.finish(userId, requestId, final).catch(() => alert("mentor result write failed")),
+    ]));
+  }
+  return new Response(sseFrame(final), { headers: { ...SSE_HEADERS } });
 }

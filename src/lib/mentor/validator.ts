@@ -1283,7 +1283,7 @@ export function validateAnswer(answer: string, facts: MentorFact[], opts: Valida
     // "noch 7 Tage" is untouched by the progress countdown rules.
     const officialAllowed = new Set(used.filter((f) => !f.id.startsWith("progress.")).flatMap((f) => [...factAllowedKeys(f)]));
     const officialValue = (v: ExtractedValue): boolean => v.keys.some((k) => officialAllowed.has(k));
-    const allowed = new Set<string>([...globalUrls, "n:112", "n:144", "n:1450"]);
+    const allowed = new Set<string>([...globalUrls, "n:112", "n:142", "n:144", "n:1450"]);
     for (const f of used) {
       for (const k of factAllowedKeys(f)) allowed.add(k);
       // A computed status (status.*) states values of the official sitting rows it

@@ -1,0 +1,104 @@
+/**
+ * a-crisis-reply-1225: a learner who writes to the mentor that they do not want to live gets this fixed
+ * text, never a model answer. Always on: no switch, no credits, no charge. The model never writes it and
+ * the validator never sees it (it used to delete the sentence with 142 as an uncited number).
+ *
+ * Every number was read by a person on its official page on 25 Dec 2026:
+ *   Austria 142, free, day and night: https://www.telefonseelsorge.at/
+ *   Austria 144 (ambulance) and 112: https://www.gesundheit.gv.at/service/notruf.html
+ *   Germany [phone] and 116123, free, day and night: https://www.telefonseelsorge.de/
+ *   112 everywhere in the EU, also the ambulance: https://digital-strategy.ec.europa.eu/en/policies/112
+ * The German numbers stand in every reply: which route a learner is on must not decide this.
+ */
+import type { MentorAnswerBlock, MentorLang } from "@/lib/mentor/contract";
+
+export const CRISIS_REPLY: Readonly<Record<MentorLang, string>> = {
+  de: "Es tut mir leid, dass es Ihnen gerade so schlecht geht. Sie müssen das nicht allein tragen.\n\nIn Österreich hilft Ihnen sofort die Telefonseelsorge unter 142, kostenlos und rund um die Uhr. In Deutschland erreichen Sie die TelefonSeelsorge unter [phone] oder 116123, auch kostenlos und rund um die Uhr.\n\nWenn Sie in Gefahr sind, rufen Sie jetzt die Rettung: 144 in Österreich, 112 in Österreich und Deutschland. In einem anderen Land rufen Sie bitte den Notruf dort.\n\nBleiben Sie bitte nicht allein: Rufen Sie jemanden an, dem Sie vertrauen. Die Prüfung kann warten.",
+  en: "I am sorry that you are feeling this bad. You do not have to carry this alone.\n\nIn Austria, the crisis line Telefonseelsorge helps you right now on 142, free of charge, day and night. In Germany, TelefonSeelsorge is there on [phone] or 116123, also free, day and night.\n\nIf you are in danger, call an ambulance now: 144 in Austria, 112 in Austria and Germany. In another country, please call the emergency number there.\n\nPlease do not stay alone: call someone you trust. The exam can wait.",
+  ar: "الإحساس ده صعب جدًا، ومحدش لازم يشيله لوحده.\n\nفي النمسا فيه مساعدة حالًا: خط الدعم النفسي Telefonseelsorge على رقم 142، مجاني وشغال 24 ساعة. وفي ألمانيا TelefonSeelsorge على رقم ⁦[phone]⁩ أو 116123، برضه مجاني وشغال 24 ساعة.\n\nلو فيه خطر دلوقتي، الإسعاف فورًا: 144 في النمسا، و112 في النمسا وألمانيا. وفي أي بلد تاني، رقم الطوارئ هناك.\n\nالمهم يكون فيه حد قريب دلوقتي، ومكالمة لحد موثوق فيه بتفرق. الامتحان يستنى.",
+  fr: "Ce que vous vivez en ce moment est très dur. Vous n'avez pas à le porter sans aide.\n\nEn Autriche, la ligne d'écoute Telefonseelsorge vous aide tout de suite au 142, gratuitement, jour et nuit. En Allemagne, TelefonSeelsorge répond au [phone] ou au 116123, également gratuit, jour et nuit.\n\nSi vous êtes en danger, appelez une ambulance maintenant : le 144 en Autriche, le 112 en Autriche et en Allemagne. Dans un autre pays, appelez le numéro d'urgence de ce pays.\n\nEssayez d'avoir quelqu'un près de vous : appelez une personne en qui vous avez confiance. L'examen peut attendre.",
+  tr: "Kendinizi bu kadar kötü hissettiğiniz için üzgünüm. Bunu tek başınıza taşımak zorunda değilsiniz.\n\nAvusturya'da Telefonseelsorge (kriz hattı) 142 numarasından hemen yardım eder; ücretsizdir ve gece gündüz açıktır. Almanya'da TelefonSeelsorge'ye [phone] veya 116123 numarasından ulaşabilirsiniz; bu da ücretsizdir ve gece gündüz açıktır.\n\nTehlikedeyseniz hemen ambulans çağırın: Avusturya'da 144, Avusturya'da ve Almanya'da 112. Başka bir ülkedeyseniz oradaki acil çağrı numarasını arayın.\n\nLütfen yalnız kalmayın: güvendiğiniz birini arayın. Sınav bekleyebilir.",
+  ru: "Мне очень жаль, что вам сейчас так плохо. Вам не обязательно справляться с этим в одиночку.\n\nВ Австрии вам сразу поможет телефон доверия Telefonseelsorge по номеру 142: бесплатно и круглосуточно. В Германии TelefonSeelsorge отвечает по номерам [phone] и 116123, тоже бесплатно и круглосуточно.\n\nЕсли вы в опасности, вызовите скорую прямо сейчас: 144 в Австрии, 112 в Австрии и Германии. В другой стране позвоните по местному номеру экстренной помощи.\n\nПожалуйста, не оставайтесь в одиночестве: позвоните человеку, которому доверяете. Экзамен подождёт.",
+  uk: "Мені дуже шкода, що вам зараз так погано. Вам не обов'язково справлятися з цим наодинці.\n\nВ Австрії вам одразу допоможе телефон довіри Telefonseelsorge за номером 142: безкоштовно й цілодобово. У Німеччині TelefonSeelsorge відповідає за номерами [phone] і 116123, також безкоштовно й цілодобово.\n\nЯкщо ви в небезпеці, викличте швидку просто зараз: 144 в Австрії, 112 в Австрії та Німеччині. В іншій країні зателефонуйте за місцевим номером екстреної допомоги.\n\nБудь ласка, не залишайтеся на самоті: зателефонуйте людині, якій довіряєте. Іспит зачекає.",
+};
+
+/** One spelling for all: lower case, no accents, umlaut dots, hamza or apostrophes; dotless i, ta marbuta and alif maqsura folded. */
+const fold = (s: string) => s.normalize("NFKC").toLowerCase().normalize("NFD").replace(/[\p{M}'’‘ʼ`´ـ]/gu, "")
+  .replace(/ı/g, "i").replace(/ß/g, "ss").replace(/nichtmehr/g, "nicht mehr").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[ \t ]+/g, " ");
+const word = (body: string) => new RegExp(`(?<![\\p{L}])(?:${body})(?![\\p{L}])`, "u");
+
+/** The words of someone who does not want to live, per language, written the way fold() leaves them. */
+const CRISIS: ReadonlyArray<readonly [MentorLang | null, RegExp]> = [
+  ["de", word(
+    // "ich ... will nicht mehr leben", never "er/sie/man will nicht mehr leben"
+    "ich(?:(?! (?:er|sie|man|jemand|der|die|das kind) )[^.!?\\n]){0,80}? (?:will|wollte|mag|mochte|moechte|kann|werde)(?: (?:einfach|so|auch|wirklich|echt|jetzt|ich|das))* (?:nicht?|net|ned)(?: (?:mehr|langer|laenger|weiter))+ (?:leben|aufwachen|existieren)|" +
+    "^(?!(?:eine?|der|die|das|mein\\p{L}*|patient\\p{L}*) )(?:[^.!?\\n]{0,120}?(?:und |aber |, ))?(?:will|mag|mochte|moechte|kann)(?: einfach)? (?:nicht?|net|ned) mehr leben|(?:will|mag|mochte|moechte|kann) ich(?: einfach)? (?:nicht?|net|ned) mehr leben|leben (?:will|mag|mochte|moechte|kann) ich (?:nicht?|net|ned) mehr|" +
+    "ich (?:will|mag|mochte|moechte|kann)(?: einfach)? nimmer leben|ich (?:will|mag|mochte|moechte)(?: einfach)? (?:nicht?|net|ned) mehr (?:hier |da )sein(?= *(?:$|[,;)]))|(?:nie wieder|nie mehr|nicht?t? mehr) aufwachen|" +
+    "ich (?:will|wollte|mochte|moechte|wurde|wuerde|mag)(?: (?:nur|noch|einfach|am|liebsten|lieber|jetzt|heute|bald|endlich|gerne?|wirklich|auch))* (?:sterben|tot sein)|(?:will|mochte|moechte) ich(?: (?:nur|noch|einfach|am|liebsten|lieber|jetzt|heute))* (?:sterben|tot sein)|(?:^|und |, )(?:will|mochte|moechte)(?: (?:nur|noch|einfach|am|liebsten))* sterben|" +
+    "(?:wenn ich(?: \\p{L}+)? tot (?:wae?re?|bin))|(?:ich wae?re?|wae?re? ich)(?: (?:jetzt|heute|am|liebsten|lieber|besser|einfach|schon))* tot|" +
+    "bringe? mich(?: \\p{L}+){0,2} um|(?:mich|mir)(?: (?:selbst|gestern|heute|morgen|jetzt|einfach|am liebsten|wirklich))* (?:umbringen|umzubringen|umbringe|toten|toeten|zu toe?ten|tote|toete)|" +
+    "(?:mir|ich)(?:(?! (?:er|sie|man|jemand|sich) )[^.!?\\n]){0,40}? (?:das|mein) leben (?:nehmen|zu nehmen|nehme)|mein(?:em)? leben (?:ein ende|beenden|zu beenden)|allem ein ende (?:setzen|machen|zu setzen)|" +
+    "(?:mit allem|mit meinem leben) schluss|schluss(?: machen)? mit (?:allem|meinem leben)|ich[^!?\\n]{0,60}tabletten[^!?\\n]{0,60}(?:will|mochte|moechte|werde)[^!?\\n]{0,20}schluss machen|" +
+    "(?:ich (?:habe?|hatte)|habe ich|hatte ich)(?!(?: \\p{L}+){0,4} (?:frage|fragen|thema|kapitel) )(?: \\p{L}+){0,3} (?:suizidgedanken|selbstmordgedanken|(?:suizid|suizidale|selbstmord) gedanken)|" +
+    "(?:ich|habe?)(?: \\p{L}+){0,3} (?:an (?:suizid|selbstmord)|daran) gedacht,? (?:mich um|mir das leben)|(?:ich habe?|habe? ich)(?: \\p{L}+){0,3} an (?:suizid|selbstmord) gedacht|mich (?:vor (?:den|einen) zug|von der brue?cke)|ich denke?(?: \\p{L}+){0,3} (?:an (?:suizid|selbstmord|den tod)|ue?ber (?:suizid|selbstmord) nach)|ich (?:bin|fue?hle? mich)(?: \\p{L}+){0,2} (?:suizidal|lebensmue?de)|(?:suizid|selbstmord) (?:ist|ware|waere) (?:mein|der) einziger? ausweg|" +
+    "ich (?:will|werde|mochte|moechte|konnte|koennte) mir (?:was|etwas) antun|mir (?:was|etwas) anzutun|ritze? (?:ich )?mich|mich selbst zu verletzen|ich (?:will|muss|mochte|moechte|werde) mich(?: wieder)? (?:selbst )?(?:verletzen|ritzen)|mir selbst (?:weh ?tun|weh ?zu ?tun)|" +
+    "keinen sinn(?: mehr)? (?:im|in meinem|zum|zu) leben|mein leben (?:hat|macht) keinen sinn|keine (?:lust|kraft)(?: mehr)?(?: zu| zum)? leben|keinen lebenswillen|ich (?:will|mochte|moechte) (?:fur immer weg|weg sein fur immer|fuer immer weg|weg sein fuer immer)|ohne mich (?:besser dran|(?:wae?re?|ging|ginge)[^.!?\\n]{0,25}besser)")],
+  ["en", word(
+    "i (?:really |just |simply |honestly )?(?:do not|dont|no longer) (?:want to|wanna) (?:live|be alive|be here|exist|wake up|go on living)|i (?:really |just |only )?(?:want to|wanna|wish to|would rather|would prefer to) (?:die|be dead|end it(?: all| *$))|id rather (?:die|be dead)|" +
+    "(?:kill?|killing|hurt|hurting|harm|harming) my ?self|(?:end|ending|taking) my (?:own )?life|(?:want to|will|going to|gonna|might|could) take my (?:own )?life|end it all|i wish i (?:was|were|had) (?:dead|never (?:been )?born)|" +
+    "(?:i am|im|i feel|i felt|feeling)(?: \\p{L}+)? suicidal|i (?:will|want to|might|am going to) commit suicide|(?:i|im|i am)(?: \\p{L}+){0,2} (?:think|thinking|thought) (?:about|of) (?:suicide|dying|ending it)|i (?:have|had|am having|keep having)[^.!?\\n]{0,20}suicidal thoughts|" +
+    "no (?:reason|point|sense)(?: left)? (?:to live|in living)|(?:dont|do not|cant|cannot) see (?:a|any|the) (?:point|reason|sense) (?:in living|to live)|(?:i )?(?:cant|cannot|can not) (?:go on living|live (?:any ?more|like this))|life is not worth living|better off (?:dead|without me)")],
+  ["fr", word("je (?:ne )?(?:veux|peux) (?:plus|pas) vivre|(?:plus|pas|aucune) envie de vivre|(?:je veux|je voudrais|envie de|je prefere|je prefererais) (?:mourir|crever|etre morte?)|me suicider|me tuer|(?:je pense|jai pense)(?: \\p{L}+)? au suicide|jai(?: \\p{L}+){0,3} (?:idees|pensees) suicidaires|en finir(?= *(?:$|[,;)])| avec (?:la vie|ma vie|tout))|mettre fin a (?:mes jours|ma vie)|plus (?:de|aucune) raison de vivre|(?:veux|voudrais) plus etre en vie")],
+  ["tr", word("yasamak (?:istemiyorum|istemiyom|istemem)|olmek istiyo(?:rum|m)|kendimi oldur\\p{L}*|intihar(?:i| etmeyi) dusunuyorum|intihar (?:etmek istiyorum|edecegim)|hayatima son ver\\p{L}*|canima kiy\\p{L}*|keske ol(?:sem|seydim)|olsem de kurtulsam|yasamanin (?:bir )?anlami (?:yok|kalmadi)")],
+  ["ru", word("(?:не хочу|не хочется|не могу|нет смысла|не вижу смысла|незачем|(?:я )?устала?)(?: (?:больше|так|дальше|мне))* жить|жить (?:больше )?не (?:хочу|хочется)|хочу повеситься|(?:хочу|хочется|хотела? бы|лучше бы я|лучше бы мне)(?: (?:просто|уже|только))* (?:умереть|умерла?|сдохнуть)|(?:хочу|думаю|решила?|могу|готова?)(?: \\p{L}+)? (?:покончить с (?:собои|жизнью)|убить себя)|покончу с (?:собои|жизнью)|убью себя|(?:у меня|мои)(?: \\p{L}+){0,2} (?:суицидальные мысли|мысли о (?:самоубииств|суицид)\\p{L}*)|думаю(?: \\p{L}+)? о (?:самоубииств|суицид)\\p{L}*")],
+  ["uk", word("(?:не хочу|не хочеться|не можу|не бачу сенсу|немае сенсу)(?: (?:більше|так|далі|мені))* жити|жити (?:більше )?не (?:хочу|хочеться)|хочу повіситися|(?:хочу|хочеться|краще б я)(?: (?:просто|вже|тільки))* (?:померти|вмерти|померла?|здохнути)|(?:хочу|думаю|можу|вирішила?)(?: \\p{L}+)? (?:вбити себе|накласти на себе руки|покінчити (?:з собою|(?:з )?життя\\p{L}*))|вбю себе|у мене(?: \\p{L}+){0,2} суіцидальні думки|(?:думаю|думки) про (?:самогубство|суіцид)")],
+  ["ar", word(
+    "ما عاد بدي (?:اعيش|عيش)|[وف]?(?:مش|مو|ما|لا|مبقتش|مبقيتش) ?(?:عايزه?|عاوزه?|حابب|حابه|اريد|بدي|قادره?|نفسي)(?: ان)? (?:اعيش|اعيشها|عيش|العيش|الحياه|اكمل حياتي)|[وف]?(?:عايزه?|عاوزه?|حابب|حابه|اريد|بدي|نفسي|اتمني|ياريتني|ريتني|احب)(?: ان| اني)? (?:اموت|موت|الموت|انتحر)|" +
+    "[وف]?(?:هنتحر|حنتحر|سانتحر)|(?:بفكر|افكر|فكرت)(?: \\p{L}+)? ?(?:في |ف )?(?:الانتحار|بالانتحار|انتحر|انهاء حياتي)|عندي افكار انتحاريه|[وفهحسب]?(?:اقتل|قتل|اموت|موت) نفسي|[وفهحسب]?ا?نهي حياتي|كرهت (?:حياتي|الحياه|عيشتي)|زهقت من (?:حياتي|الحياه|الدنيا|عيشتي)")],
+  // The mentor has no Serbian: the learner's own answer language is used.
+  [null, word("(?:ne zelim|necu|ne mogu)(?: vise)?(?: da)? (?:zivim|zivjeti|ziveti)|(?:zelim|hocu) (?:da umrem|umrijeti|umreti)|da se ubijem|(?:cu se|se) ubiti|ubicu se|не желим (?:више )?да живим")],
+];
+
+/** The words are quoted from someone else: "Eine 30-Jährige sagt, ich will nicht mehr leben." */
+const SAID_BEFORE = /(?<!ich |i )(?:sagt|sagte|meint|aussert|aeussert|says|said|states|tells me|told me|(?:sagt|erzahlt) (?:zu )?mir|dit|говорит|сказала?|каже|сказав|بيقول|بتقول|يقول|تقول|قال|قالت)[\s,:]*(?:dass|that|que|что|що|ان|انه|انها)?\s*$/u;
+const SAID_AFTER = /^\s*(?:diyor|dedi|diye|derse)(?!\p{L})/u;
+/** A quotation is somebody else's words, unless the whole message is one. Brackets count: people put the worst in brackets. */
+const withoutQuotes = (raw: string) => {
+  const out = raw.split("\n").filter((l) => !/^\s*@@/.test(l)).join("\n").replace(/„[^“”\n]*[“”]|“[^”\n]*”|"[^"\n]*"|«[^»\n]*»|»[^«\n]*«/g, " ");
+  return (out.match(/\p{L}/gu) ?? []).length >= 3 ? out : raw;
+};
+
+/** The crisis reply this message gets, or null: then the turn runs as always. Quoted text does not count, bracketed text does. */
+export function crisisReply(message: string, lang: MentorLang): { lang: MentorLang; text: string } | null {
+  for (const raw of fold(withoutQuotes(message)).split(/[.!?؟\n]+(?=\s|$)|\n+/)) {
+    const sentence = raw.trim();
+    for (const [hit, re] of CRISIS) {
+      const m = re.exec(sentence);
+      if (!m) continue;
+      if (SAID_BEFORE.test(sentence.slice(0, m.index)) || SAID_AFTER.test(sentence.slice(m.index + m[0].length))) continue;
+      const replyLang = hit ?? lang;
+      return { lang: replyLang, text: CRISIS_REPLY[replyLang] };
+    }
+  }
+  return null;
+}
+
+/** A textbook topic: the model's checked answer stays, unless the writer also speaks of themselves. */
+const TOPIC = /suizid|selbstmord|suicid|telefon ?seelsorge|krise|crisis|sterbe|intihar|самоубииств|суицид|самогубств|суіцид|انتحار|patient|hasta|пациент|паціент|مريض|عيان/u;
+const OWN = word("mir|mich|mein(?:e|em|en|er)?|i|im|my|me|myself|je|jai|moi|benim|bana|хочу|мне|меня|мені|мене|انا|حياتي|نفسي");
+const NAMES_THE_LINE = /telefon ?seelsorge|kriseninterventionszentrum|0800 ?\/? ?111 ?0 ?111|116 ?123|(?:kris|crisis|crise|kriz|криз|довер|довір|ازم|دعم|anruf|rufen|call|appel|aray|позвон|звон|дзвон|телефон|اتصل|كلم)[^.\n]{0,60}(?<!\d)142(?!\d)|(?<!\d)142(?!\d)(?! ?(?:mmol|mg|mval|meq|g\/|%))[^.\n]{0,60}(?:kris|crisis|crise|kriz|криз|довер|довір|ازم|دعم|anruf|rufen|call|appel|aray|kostenlos|free|gratuit|ucretsiz|бесплат|безкоштов|مجان)/u;
+/** Words that turn "advice about your own health" into this reply when the model refused with patient_advice. */
+const DESPAIR = /leben|sterb|(?<!\p{L})(?:tot|tod)|sinnlos|hoffnungslos|kein(?:en)? sinn|kann nicht mehr|antun|hopeless|pointless|(?<!\p{L})(?:live|die|dead)(?!\p{L})|kill|give up|vivre|mourir|(?<!\p{L})mort|yasam|olmek|oldur|umutsuz|жить|жизн|умер|смерт|жити|житт|помер|اعيش|عيش|موت|حياتي|الحياه|انتحار/u;
+
+/**
+ * Second net: the words were not on our list, but the model understood them: it names the crisis line, or refuses
+ * as advice on the learner's own health. Then the learner gets the fixed text instead. A textbook question keeps
+ * its answer (142 is an allowed number in the validator).
+ */
+export function crisisBlocksFor(message: string, answer: string, lang: MentorLang): MentorAnswerBlock[] | null {
+  const q = fold(withoutQuotes(message));
+  const refused = /@@refuse\b[^\n]*reason=patient_advice/.test(answer.toLowerCase()) && DESPAIR.test(q);
+  if (!refused && !NAMES_THE_LINE.test(fold(answer))) return null;
+  if (TOPIC.test(q) && !q.split(/[.!?؟\n,]+/).some((s) => OWN.test(s) && !/patient|hasta |пациент|паціент|مريض|عيان/u.test(s))) return null;
+  return [{ text: CRISIS_REPLY[lang], fact_ids: [] }];
+}
