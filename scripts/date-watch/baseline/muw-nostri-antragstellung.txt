@@ -25,7 +25,7 @@ Forschung für die Medizin der Zukunft
 Artificial Intelligence und Machine Learning
 Forschungsprojekte
 Technologien und Services
-Researcher Profiles
+Forschungsportal
 Researcher of the Month
 Studium & Weiterbildung Die Lehre an der MedUni Wien
 Diplomstudium Humanmedizin
@@ -48,9 +48,9 @@ Good health and well-being
 Mediziner:innen kontra Rauchen
 MedUni Wien-Tipp: Richtiges Händewaschen
 #expertcheck
-Karriere Karriere an der Medizinischen Universität Wien
+Karriere Offene Stellen
+Karriere an der Medizinischen Universität Wien
 Karriereentwicklung an der MedUni Wien
-Offene Stellen
 Internationales Internationales Profil
 Information für Studierende mit Flüchtlingsstatus aus der Ukraine
 Universitätskooperationen und Netzwerke
@@ -141,7 +141,7 @@ Forschung für die Medizin der Zukunft
 Artificial Intelligence und Machine Learning
 Forschungsprojekte
 Technologien und Services
-Researcher Profiles
+Forschungsportal
 Researcher of the Month
 Studium & Weiterbildung Die Lehre an der MedUni Wien
 Diplomstudium Humanmedizin
@@ -164,9 +164,9 @@ Good health and well-being
 Mediziner:innen kontra Rauchen
 MedUni Wien-Tipp: Richtiges Händewaschen
 #expertcheck
-Karriere Karriere an der Medizinischen Universität Wien
+Karriere Offene Stellen
+Karriere an der Medizinischen Universität Wien
 Karriereentwicklung an der MedUni Wien
-Offene Stellen
 Internationales Internationales Profil
 Information für Studierende mit Flüchtlingsstatus aus der Ukraine
 Universitätskooperationen und Netzwerke

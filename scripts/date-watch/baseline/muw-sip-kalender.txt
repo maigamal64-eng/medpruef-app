@@ -23,12 +23,12 @@ SIP5a | 15.02.2027 | 04.01.-18.01.2027 | MC oder KAF |
 Sommersemester 2027
 Prüfung | Termin | Anmeldefrist | Fragenformat |
 |
-SIP1a | 10.03.2027 | 26.01. - 09.02.2026 | 25.01. - 08.02.2027 |
-SIP1b | 10.03.2027 | 26.01. - 09.02.2026 | 25.01. - 08.02.2027 |
-SIP2 | 10.03.2027 | 26.01. - 09.02.2026 | 25.01. - 08.02.2027 |
-SIP3 | 10.03.2027 | 26.01. - 09.02.2026 | 25.01. - 08.02.2027 |
-SIP4a | 10.03.2027 | 26.01. - 09.02.2026 | 25.01. - 08.02.2027 |
-SIP5a | 10.03.2027 | 26.01. - 09.02.2026 | 25.01. - 08.02.2027 |
+SIP1a | 10.03.2027 | 25.01. - 08.02.2027 | MC oder KAF |
+SIP1b | 10.03.2027 | 25.01. - 08.02.2027 | MC oder KAF |
+SIP2 | 10.03.2027 | 25.01. - 08.02.2027 | MC oder KAF |
+SIP3 | 10.03.2027 | 25.01. - 08.02.2027 | MC oder KAF |
+SIP4a | 10.03.2027 | 25.01. - 08.02.2027 | MC oder KAF |
+SIP5a | 10.03.2027 | 25.01. - 08.02.2027 | MC oder KAF |
 |
 FIP2/ePTM | 26.04.-30.04.2027 | 15.03. - 29.03.2027 | MC |
 FIP3/ePTM | 26.04.-30.04.2027 | 15.03. - 29.03.2027 | MC |
@@ -126,6 +126,7 @@ Service-Center Übersicht
 First Steps an der MedUni
 Campus und Uni-Leben
 Lern-Räume
+Livestreaming Hörsaalzentrum
 Akademischer Kalender
 Vorlesungsverzeichnis
 Studienbeitrag
