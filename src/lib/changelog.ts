@@ -97,7 +97,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-28",
     tag: "fix",
-    title: { de: "Stichprobentest (Innsbruck): 35 Übungsfragen haben jetzt eine falsche Antwortoption", en: "Stichprobentest (Innsbruck): 35 practice questions now have a wrong answer option" },
+    title: { de: "Stichprobentest (Innsbruck): 35 Übungsfragen haben jetzt auch eine falsche Option zur Auswahl", en: "Stichprobentest (Innsbruck): 35 practice questions now also offer a wrong option to choose from" },
     description: {
       de: "Bei 41 Übungsfragen waren alle Antwortoptionen richtig, es gab also nichts zu entscheiden. 35 davon haben jetzt eine eindeutig falsche Option, und die Erklärung sagt, warum sie falsch ist. Sechs doppelte Fragen wurden entfernt. Veraltete Angaben wurden dabei aktualisiert, zum Beispiel die kalten Ischämiezeiten bei Transplantaten. In der Kenntnisprüfung Wien nennt die Frage zum Status epilepticus nach Benzodiazepinen jetzt Levetiracetam i.v. statt Phenytoin.",
       en: "In 41 practice questions every answer option was right, so there was nothing to decide. 35 of them now have one clearly wrong option, and the explanation says why it is wrong. Six duplicate questions were removed. Outdated details were updated along the way, for example the cold ischemia times for transplants. In the Kenntnisprüfung Wien, the question on status epilepticus after benzodiazepines now names levetiracetam i.v. instead of phenytoin.",
