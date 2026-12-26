@@ -586,7 +586,7 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
               </label>
               <button
                 type="button"
-                onClick={() => setExamDate("")}
+                onClick={() => { setExamDate(""); handleNext(); }}
                 className="mt-3 text-xs font-semibold text-[var(--mp-cta-blue)] hover:underline"
               >
                 {t("fyp_study_target_clear")}

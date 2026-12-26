@@ -25,6 +25,15 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-30",
     tag: "fix",
+    title: { de: "Ohne Lerndatum weitergehen", en: "Continue without a study date" },
+    description: {
+      de: "In der Orientierung gelangen Sie auch ohne Datum direkt zum nächsten Schritt.",
+      en: "Choosing to continue without a date takes you to the next step.",
+    },
+  },
+  {
+    date: "2026-12-30",
+    tag: "fix",
     title: { de: "Freie Sicht auf die nächste Frage", en: "Keep the next question in reach" },
     description: {
       de: "Der Cookie-Hinweis verdeckt beim Üben auf dem Handy oder Tablet die Schaltfläche für die nächste Frage nicht mehr. Im Dunkelmodus ist die Beschriftung besser lesbar.",
