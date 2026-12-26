@@ -1,0 +1,10 @@
+/* CookieBanner publishes the measured height, including wrapped text.
+   Specify the full inset so the help row never adds a second clearance. */
+@media (max-width: 1023.98px) {
+  .mp-cookie-visible .mp-quiz-sticky-next {
+    bottom: calc(var(--mp-bottom-nav-h, 0px) + var(--mp-cookie-h, 96px));
+  }
+  html.mp-cookie-visible:has(.mp-quiz-main):not(:has([data-ai-help-row])) {
+    scroll-padding-bottom: calc(var(--mp-bottom-nav-h, 0px) + var(--mp-cookie-h, 96px) + 88px);
+  }
+}

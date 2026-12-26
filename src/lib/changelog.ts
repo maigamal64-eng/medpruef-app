@@ -24,6 +24,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-30",
+    tag: "fix",
+    title: { de: "Freie Sicht auf die nächste Frage", en: "Keep the next question in reach" },
+    description: {
+      de: "Der Cookie-Hinweis verdeckt beim Üben auf dem Handy oder Tablet die Schaltfläche für die nächste Frage nicht mehr. Im Dunkelmodus ist die Beschriftung besser lesbar.",
+      en: "On phones and tablets, the cookie notice no longer covers the button to continue practice. The label is easier to read in dark mode.",
+    },
+  },
+  {
+    date: "2026-12-30",
     tag: "improvement",
     title: { de: "Üben: Hinweis auf die Prüfungssimulation", en: "Practice: a note about the mock exam" },
     description: {

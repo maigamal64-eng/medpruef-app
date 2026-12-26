@@ -205,7 +205,7 @@ export function QuizFooterAction({
   return (
     <button
       onClick={onPress}
-      className={`${base} text-white bg-[var(--mp-cta-blue)] shadow-[0_6px_16px_rgba(0,58,140,0.3)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.5)]`}
+      className={`${base} text-[color:var(--mp-fg-on-cta-blue)] bg-[var(--mp-cta-blue)] shadow-[0_6px_16px_rgba(0,58,140,0.3)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.5)]`}
     >
       {label}
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden>
