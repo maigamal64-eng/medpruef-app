@@ -1563,6 +1563,18 @@ function QuizContent() {
   // a-paywall-deadend-fix: which screen a question-less quiz shows (flag off = legacy).
   const emptyView = quizEmptyView({ enabled: freeWallUpgradeEnabled(), loadError, wall, freeTopicEmpty: freeEmpty !== null, serverEmpty, audience: tierAudience });
 
+  const doorLine = doorOpen && (
+    <MockDoorLine
+      lang={mockDoorLang(getUiLang(), lang)}
+      bank={config.examSource}
+      place="open_practice"
+      alreadyShown={mockDoor.shown.includes("open_practice")}
+      onShown={mockDoor.onShown}
+      onOpen={mockDoor.onOpen}
+      onClose={mockDoor.onClose}
+    />
+  );
+
   // ─── Quiz screen ───
   return (
     <div className="app-layout">
@@ -1938,6 +1950,9 @@ function QuizContent() {
                     />
                   </div>
 
+                  {/* a-mock-door-1227: before the answer above the empty slot of "Nächste Frage", after it below the button. */}
+                  {!answered && doorLine}
+
                   {/* ── Footer action (UX-PRA-16 A, UX-PRA-34). Single-select grades
                       on the first tap, so before answering there is no dead
                       "Antwort prüfen" bar: the slot stays reserved (no jump) and
@@ -1965,17 +1980,7 @@ function QuizContent() {
                     );
                   })()}
 
-                  {doorOpen && (
-                    <MockDoorLine
-                      lang={mockDoorLang(getUiLang(), lang)}
-                      bank={config.examSource}
-                      place="open_practice"
-                      alreadyShown={mockDoor.shown.includes("open_practice")}
-                      onShown={mockDoor.onShown}
-                      onOpen={mockDoor.onOpen}
-                      onClose={mockDoor.onClose}
-                    />
-                  )}
+                  {answered && doorLine}
 
                   {/* Milestone card — appears BELOW, doesn't replace the quiz */}
                   {milestoneVisible && (

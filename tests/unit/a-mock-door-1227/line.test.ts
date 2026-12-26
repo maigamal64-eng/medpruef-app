@@ -52,10 +52,11 @@ describe("the quiz page", () => {
     expect(between("const advance = useCallback", "const advanceRef")).not.toMatch(/door/i);
     expect(between("const fetchQuestion = useCallback", "const advance = useCallback").split("// a-mock-door-1227")[0]).not.toMatch(/door/i);
   });
-  it("stands after the question, its actions and the Next slot", () => {
-    const door = page.indexOf('place="open_practice"');
-    expect(door).toBeGreaterThan(page.indexOf("data-quiz-footer>"));
-    expect(door).toBeGreaterThan(page.indexOf("<QuestionCard"));
+  it("stands below the question and its actions: above the empty Next slot before the answer, below the button after it", () => {
+    const [actions, before, slot, after] = ["layout=\"row\"", "{!answered && doorLine}", "data-quiz-footer>", "{answered && doorLine}"].map((x) => page.indexOf(x));
+    expect(page.indexOf("<QuestionCard")).toBeGreaterThan(0);
+    expect(actions).toBeGreaterThan(page.indexOf("<QuestionCard"));
+    expect(before).toBeGreaterThan(actions); expect(slot).toBeGreaterThan(before); expect(after).toBeGreaterThan(slot);
   });
   it("tells the line only about answers the server confirmed", () => {
     expect(page).toContain("if (!revealedWithoutAttempt) noteDoorAnswer(data.saved)");
