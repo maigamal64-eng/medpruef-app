@@ -1,0 +1,16 @@
+/* Keep the chooser in document order, above the consent notice and before
+   the legal links. The inner pane scrolls only when there is enough room. */
+.mp-path-steps {
+  height: 100vh;
+  height: 100dvh;
+}
+.mp-cookie-visible .mp-path-steps {
+  height: calc(100vh - var(--mp-cookie-h, 96px));
+  height: calc(100dvh - var(--mp-cookie-h, 96px));
+}
+.mp-path-steps > div { max-height: 100%; min-height: 0; }
+@media (max-height: 560px) {
+  .mp-path-steps, .mp-cookie-visible .mp-path-steps { height: auto; }
+  .mp-path-steps > div { height: auto; max-height: none; }
+  .mp-path-steps [data-path-panel] { flex: auto; overflow: visible; }
+}

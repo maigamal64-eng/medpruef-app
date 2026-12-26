@@ -2,7 +2,8 @@
 import PublicStudyLink from "@/components/PublicStudyLink";
 import SelftestEntryLink from "@/components/selftest/SelftestEntryLink";
 import { asSelftestBank } from "@/lib/public-selftest";
-import { buildAuthHref } from "@/lib/auth-entry";
+import { buildAuthHref, freeStudyDestination } from "@/lib/auth-entry";
+import "./find-your-path.css";
 import { billingFreeOffer } from "@/lib/billing-copy";
 import { pricingV2Enabled } from "@/lib/pricing-v2/flag";
 
@@ -136,7 +137,7 @@ function DeadlineSources({ sources }: { sources: OfficialSourceStamp[] }) {
           href={source.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--mp-viridian)] underline underline-offset-2 break-words"
+          className="inline-flex min-h-11 items-center gap-1 text-[11px] font-medium text-[var(--mp-viridian)] underline underline-offset-2 break-words"
         >
           {source.text}
           <ExternalLink className="h-3 w-3 flex-shrink-0" aria-hidden />
@@ -223,6 +224,9 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
   const t = (k: Parameters<typeof tr>[0]) => tr(k, lang);
 
   const [step, setStep] = useState<FypStep>(0);
+  const previousStep = useRef(step);
+  const stepPanel = useRef<HTMLDivElement>(null);
+  const stepTitle = useRef<HTMLHeadingElement>(null);
   const [hydrated, setHydrated] = useState(false);
   const [saved, setSaved] = useState<SavedWhere>(null);
 
@@ -289,6 +293,16 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  // Next, Back and browser history can all change the step. The panel has
+  // its own scroll position, independent of the window on taller screens.
+  useEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    if (stepPanel.current) stepPanel.current.scrollTop = 0;
+    window.scrollTo?.(0, 0);
+    stepTitle.current?.focus({ preventScroll: true });
+  }, [step]);
+
   // Keep the selection across a refresh (per tab).
   useEffect(() => {
     if (!hydrated) return;
@@ -310,7 +324,6 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
     } catch {
       /* history unavailable: the in-page state still moves */
     }
-    window.scrollTo?.(0, 0);
   }, []);
 
   /** The in-page Back button mirrors the browser Back button. */
@@ -477,8 +490,8 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
   const blocked = !canProceed();
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[var(--mp-surface-sunken)] md:items-center md:justify-center md:overflow-y-auto md:p-8">
-      <div className="mx-auto flex h-full w-full max-w-lg flex-col md:h-auto md:max-h-[calc(100dvh-4rem)] md:max-w-xl md:overflow-hidden md:rounded-3xl md:border md:border-[var(--mp-border)] md:bg-[var(--mp-surface-raised)] md:shadow-[var(--shadow-card)]">
+    <main className="mp-path-steps flex flex-col bg-[var(--mp-surface-sunken)] md:items-center md:justify-center md:overflow-y-auto md:p-8">
+      <div className="mx-auto flex h-full w-full max-w-lg flex-col md:h-auto md:max-w-xl md:overflow-hidden md:rounded-3xl md:border md:border-[var(--mp-border)] md:bg-[var(--mp-surface-raised)] md:shadow-[var(--shadow-card)]">
         {/* Top bar: brand + language toggle */}
         <div className="flex shrink-0 items-center justify-between px-5 pt-5 md:px-8 md:pt-7">
           <Link href="/landing" className="flex items-center gap-2" aria-label="MedPrüf">
@@ -491,7 +504,7 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
         </div>
 
         {/* Scrollable step content */}
-        <div className="flex-1 overflow-y-auto px-5 md:px-8">
+        <div ref={stepPanel} data-path-panel className="min-h-0 flex-1 overflow-y-auto px-5 md:px-8">
           {/* Spark-filled step progress (matches Onboarding) */}
           <div className="flex gap-1.5 pt-5 pb-2">
             {Array.from({ length: STEP_COUNT }).map((_, i) => (
@@ -515,7 +528,7 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
               <StepIcon className="h-3.5 w-3.5" aria-hidden />
               {stepLabel}
             </div>
-            <h1 className="mt-1.5 font-display text-[22px] font-extrabold leading-tight text-[var(--mp-fg)]">
+            <h1 ref={stepTitle} tabIndex={-1} className="mt-1.5 font-display text-[22px] font-extrabold leading-tight text-[var(--mp-fg)]">
               {current === 0 ? t("fyp_s1_title") : current === 1 ? t("fyp_s2_title") : t("fyp_s3_title")}
             </h1>
             <p className="mt-1.5 text-[13px] text-[var(--mp-fg-muted)]">
@@ -587,7 +600,7 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
               <button
                 type="button"
                 onClick={() => { setExamDate(""); handleNext(); }}
-                className="mt-3 text-xs font-semibold text-[var(--mp-cta-blue)] hover:underline"
+                className="mt-1 min-h-11 text-sm font-semibold text-[var(--mp-cta-blue)] hover:underline"
               >
                 {t("fyp_study_target_clear")}
               </button>
@@ -595,7 +608,7 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
                 href={UNIVERSITY_LINK[examType]}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 block text-xs text-[var(--mp-viridian)] hover:underline"
+                className="flex min-h-11 items-center text-sm text-[var(--mp-viridian)] hover:underline"
               >
                 {t("fyp_university_link")}
               </a>
@@ -714,7 +727,7 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -907,7 +920,9 @@ function YourPath({
     });
   }, [hasDate, examDate, dailyGoal]);
 
-  const freeHref = `/quiz?exam=${examType}&free=1`;
+  const freeHref = freeStudyDestination(examType);
+  const resultTitle = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { resultTitle.current?.focus({ preventScroll: true }); }, []);
 
   return (
     <div className="min-h-screen bg-[var(--mp-surface-sunken)]">
@@ -928,7 +943,7 @@ function YourPath({
           <Sparkles className="h-3.5 w-3.5" aria-hidden />
           {t("fyp_out_eyebrow")}
         </div>
-        <h1 className="mt-1.5 font-display text-[26px] font-black leading-tight text-[var(--mp-fg)]">
+        <h1 ref={resultTitle} tabIndex={-1} className="mt-1.5 font-display text-[26px] font-black leading-tight text-[var(--mp-fg)]">
           {t(OUT_TITLE[examType])}
         </h1>
 
@@ -1091,7 +1106,7 @@ function YourPath({
           <button
             type="button"
             onClick={onRestart}
-            className="mx-auto mt-3 flex items-center gap-1.5 text-xs font-medium text-[var(--mp-fg-muted)] transition-colors hover:text-[var(--mp-fg)]"
+            className="mx-auto mt-3 flex min-h-11 items-center gap-1.5 text-xs font-medium text-[var(--mp-fg-muted)] transition-colors hover:text-[var(--mp-fg)]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden />
             {t("fyp_out_restart")}
@@ -1104,7 +1119,7 @@ function YourPath({
             href={UNIVERSITY_LINK[examType]}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] text-[var(--mp-fg-subtle)] hover:text-[var(--mp-viridian)] transition-colors"
+            className="inline-flex min-h-11 items-center gap-1 text-[11px] text-[var(--mp-fg-subtle)] hover:text-[var(--mp-viridian)] transition-colors"
           >
             {t("fyp_out_official_info")}
             <ExternalLink className="h-3 w-3" aria-hidden />

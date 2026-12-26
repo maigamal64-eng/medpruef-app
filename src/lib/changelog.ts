@@ -25,6 +25,15 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-30",
     tag: "fix",
+    title: { de: "Orientierung per Tastatur", en: "Keyboard navigation in the exam chooser" },
+    description: {
+      de: "Der Cookie-Hinweis und die Links in der Fußzeile bleiben zugänglich. Jeder Schritt beginnt oben.",
+      en: "The cookie notice and footer links stay accessible. Each step opens at the top.",
+    },
+  },
+  {
+    date: "2026-12-30",
+    tag: "fix",
     title: { de: "Ohne Lerndatum weitergehen", en: "Continue without a study date" },
     description: {
       de: "In der Orientierung gelangen Sie auch ohne Datum direkt zum nächsten Schritt.",
