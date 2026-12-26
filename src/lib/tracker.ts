@@ -140,6 +140,10 @@ export type TrackEventType = MentorClientEvent
   | "referral_share_prompt_shown"
   | "referral_share_prompt_clicked"
   | "round_end_review_click"
+  // a-mock-door-1227: the line that names the mock exam after ten saved answers.
+  | "mock_door_shown"
+  | "mock_door_open"
+  | "mock_door_close"
   // Direct social-share deeplink clicks from /referrals (Telegram /
   // WhatsApp / X) — added 2026-04-28 to measure which channel
   // actually drives signed-up referrals after the pricing reset.

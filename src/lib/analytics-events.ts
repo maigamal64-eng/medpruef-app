@@ -113,6 +113,11 @@ export const CANONICAL_EVENTS = {
   quiz_pack_mode: ['state', 'reason'],
   // a-round-end-review-1208: the round-end "Review your mistakes" tap; tier = free|pro|admin, signedIn boolean, examSource = the bank.
   round_end_review_click: ['signedIn', 'tier', 'examSource'],
+  // a-mock-door-1227: the line that names the mock exam after ten saved answers. place = open_practice|round_end, exam = the bank.
+  // GET /api/mock-door reads open and close back: once per learner and bank on every device.
+  mock_door_shown: ['place', 'exam'],
+  mock_door_open: ['place', 'exam'],
+  mock_door_close: ['place', 'exam'],
   // a-journey-engine: a Home moment was shown (moment is the journey code ask|m2..m6, exam the segment).
   moment_shown: ['moment', 'exam', 'surface'],
   // a-cram-card: variant sip_named|sip_bank|rezgm_a|rezgm_b; target plan|pricing|part|simulation|official. The sitting named from the card is the server-only sitting_set row (source cram_card, /api/user/exam-preference).

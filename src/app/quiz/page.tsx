@@ -26,7 +26,7 @@ import { authFetch as fetch, defaultTimeoutFor } from "@/lib/authFetch";
 import { studyShortcutsEnabled } from "@/lib/study-shortcuts";
 import { shouldIgnoreGlobalKey } from "@/lib/keyboard-guard";
 import Link from "next/link";
-import { t, getLang } from "@/lib/i18n";
+import { t, getLang, getUiLang } from "@/lib/i18n";
 import { trackEvent } from "@/lib/tracker";
 import { trackFunnelEvent } from "@/lib/funnel-events";
 import { getStoredSession, storeSession } from "@/lib/auth";
@@ -55,6 +55,10 @@ import { Alert } from "@/components/ui";
 import PaywallUpgradeModal from "@/components/PaywallUpgradeModal";
 import Onboarding from "@/components/Onboarding";
 import { planMistakeSession } from "@/lib/mistake-session";
+import MockDoorLine from "@/components/quiz/MockDoorLine";
+import { mockDoorLang } from "@/lib/mock-door/copy";
+import { doorVisible } from "@/lib/mock-door/rules";
+import { useMockDoor, type MockDoor } from "@/lib/mock-door/useMockDoor";
 import { firstRoundSize, markPlanPrompted, planPromptEligible, readPlanPromptLocal } from "@/lib/first-round-plan";
 import { nextRollTopic, topicRollLine } from "@/lib/first-five/topic-roll";
 import { topicRollEnabled } from "@/lib/first-five/flags";
@@ -496,19 +500,22 @@ function QuizContent() {
   // a-free-set issue 13: is this learner due the plan prompt after round one?
   const planPromptRef = useRef<"unknown" | "eligible" | "no">("unknown");
   const [planPromptOpen, setPlanPromptOpen] = useState(false);
+  // The same answer as state, for the mock exam line: it waits while the prompt may still come.
+  const [planPromptAhead, setPlanPromptAhead] = useState(true);
   useEffect(() => {
     if (!userId || userId.startsWith("guest_")) return;
     const free = tierAudience === "free";
     const local = readPlanPromptLocal(userId);
-    if (!free || local.alreadyPrompted || local.localOnboarding) { planPromptRef.current = "no"; return; }
+    if (!free || local.alreadyPrompted || local.localOnboarding) { planPromptRef.current = "no"; setPlanPromptAhead(false); return; }
     const controller = new AbortController();
     fetch("/api/user/onboarding-state", { signal: controller.signal, timeoutMs: 8_000 })
       .then((r) => (r.ok ? r.json() : null))
       .then((body) => {
         if (controller.signal.aborted) return;
         planPromptRef.current = planPromptEligible({ free, server: body, ...local }) ? "eligible" : "no";
+        setPlanPromptAhead(planPromptRef.current === "eligible");
       })
-      .catch(() => {});
+      .catch(() => { if (!controller.signal.aborted) setPlanPromptAhead(false); });
     return () => controller.abort();
   }, [userId, tierAudience]);
 
@@ -919,6 +926,22 @@ function QuizContent() {
     return () => clearInterval(interval);
   }, [config?.timeLimitMin, saving, saveError]);
 
+  // a-mock-door-1227 (row `mock_door`, off by default): after ten saved answers one quiet
+  // line names the mock exam of this bank. Older notices win, the line waits for the next question.
+  const mockDoor = useMockDoor({ enabled: Boolean(userId) && !userId.startsWith("guest_") && config !== null && isBehindFreeWall(tierAudience), userId, bank: config?.examSource ?? "" });
+  const [primerShowing, setPrimerShowing] = useState(false);
+  const planPromptDue = planPromptAhead && config !== null && questionCount >= firstRoundSize(config.targetCount, continuousPractice);
+  const olderNotice = milestoneVisible || planPromptOpen || planPromptDue || primerShowing || kafIntroOpen || walled || planRejected || answerRejected
+    || saveError || isOffline || packMode || answerQueuedOffline || (question !== null && (reportedId === question.id || keyUpdatedId === question.id));
+  const [doorHeldFor, setDoorHeldFor] = useState<number | null>(null);
+  useEffect(() => { if (olderNotice) setDoorHeldFor(advanceNonce); }, [olderNotice, advanceNonce]);
+  // The topic change line stays for the whole topic: only its first question is left to it.
+  const nonceRef = useRef(advanceNonce);
+  nonceRef.current = advanceNonce;
+  useEffect(() => { if (rollNotice) setDoorHeldFor(nonceRef.current); }, [rollNotice]);
+  const noteDoorAnswer = mockDoor.noteAnswer;
+  const doorOpen = continuousPractice && doorVisible({ phase: mockDoor.phase, noticeOpen: olderNotice, heldFor: doorHeldFor, question: advanceNonce });
+
   // ─── Advance to next question ───
   const advance = useCallback(() => {
     if (!config || saving || saveError || !answered || planPromptOpen) return;
@@ -926,6 +949,7 @@ function QuizContent() {
     // the exam date and daily goal steps once, after the first round.
     if (planPromptRef.current === "eligible" && userId && questionCount >= firstRoundSize(config.targetCount, continuousPractice)) {
       planPromptRef.current = "no";
+      setPlanPromptAhead(false);
       markPlanPrompted(userId);
       setPlanPromptOpen(true);
       return;
@@ -1247,6 +1271,7 @@ function QuizContent() {
         setSaving(false);
       }
       if (!data) return;
+      if (!revealedWithoutAttempt) noteDoorAnswer(data.saved);
       pendingAnswer.current = null;
       setAnswered(true);
       const newCount = questionCount + 1;
@@ -1302,7 +1327,7 @@ function QuizContent() {
           } catch {} // non-critical
         }
     },
-    [question, answered, userId, startTime, config, questionCount, scope, effectiveMode, initialQuestionId, wantsSetup, continuousPractice, planRejected, paywall, packMode]
+    [question, answered, userId, startTime, config, questionCount, scope, effectiveMode, initialQuestionId, wantsSetup, continuousPractice, planRejected, paywall, packMode, noteDoorAnswer]
   );
 
   // a-open-answer-fix-1123 (OPEN_ANSWER_SELF_GRADE_ENABLED): the tap after an open-answer
@@ -1340,6 +1365,7 @@ function QuizContent() {
       if (sameCard && outcome.authExpired) setAnswerAuthExpired(true);
       if (outcome.serverQueued) { if (sameCard) setAnswerQueuedServer(true); requestAnswerSync(); }
     }
+    noteDoorAnswer(outcome.state === "saved");
     setAttemptCount((count) => count + 1);
     if (known) setCorrectCount((c) => c + 1);
     setSessionHistory((prev) => [...prev, { correct: known }]);
@@ -1367,7 +1393,7 @@ function QuizContent() {
       }
     }
     return true;
-  }, [question, answered, userId, startTime, config, scope, effectiveMode, initialQuestionId, wantsSetup]);
+  }, [question, answered, userId, startTime, config, scope, effectiveMode, initialQuestionId, wantsSetup, noteDoorAnswer]);
 
   useEffect(() => {
     if (!saving && !saveError) return;
@@ -1698,6 +1724,7 @@ function QuizContent() {
                   examType={config.examSource}
                   topics={config.topics}
                   signedIn={Boolean(userId) && !userId.startsWith("guest_")}
+                  mockDoor={mockDoor}
                 />
               ) : resumeGate === "offered" && resumeOffer ? (
                 // Resume prompt: a saved session for this exam + filter exists.
@@ -1859,7 +1886,7 @@ function QuizContent() {
                       </div>
                     </div>
                   )}
-                  <FirstQuestionPrimer userId={userId} free={tierLive === "free" && roleLive !== "admin"} answered={answered} lang={lang} />
+                  <FirstQuestionPrimer userId={userId} free={tierLive === "free" && roleLive !== "admin"} answered={answered} lang={lang} onShowing={setPrimerShowing} />
                   {keyUpdatedId === question.id && !answered && !planRejected && !answerRejected && (
                     <p role="status" className="mb-3 text-sm text-[var(--mp-fg-muted)]">{t("practice_key_updated", lang)}</p>
                   )}
@@ -1937,6 +1964,18 @@ function QuizContent() {
                       </div>
                     );
                   })()}
+
+                  {doorOpen && (
+                    <MockDoorLine
+                      lang={mockDoorLang(getUiLang(), lang)}
+                      bank={config.examSource}
+                      place="open_practice"
+                      alreadyShown={mockDoor.shown.includes("open_practice")}
+                      onShown={mockDoor.onShown}
+                      onOpen={mockDoor.onOpen}
+                      onClose={mockDoor.onClose}
+                    />
+                  )}
 
                   {/* Milestone card — appears BELOW, doesn't replace the quiz */}
                   {milestoneVisible && (
@@ -2062,7 +2101,7 @@ function QuizContent() {
  *   - `referral_share_prompt_shown` on first render
  *   - `referral_share_prompt_clicked` when the user clicks "Teilen"
  */
-function QuizSharePrompt({ lang }: { lang: Lang }) {
+function QuizSharePrompt({ lang, onResolved }: { lang: Lang; onResolved?: (shown: boolean) => void }) {
   const LOCAL_STORAGE_KEY = "medpruef_quiz_share_shown_v1";
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -2071,13 +2110,16 @@ function QuizSharePrompt({ lang }: { lang: Lang }) {
   // Invite-only gate (2026-06-25): suppress the share chip for accounts
   // not enrolled in the referral program.
   const { referralsEnabled } = useUserTier();
+  // a-mock-door-1227: the result card learns whether this block took its one extra place.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => { if (settled) onResolved?.(visible && referralsEnabled); }, [settled, visible, referralsEnabled, onResolved]);
 
   useEffect(() => {
     setMounted(true);
     // Abort if we've shown this chip before on this device. Keeps the
     // prompt from nagging users who already said "not now".
     try {
-      if (localStorage.getItem(LOCAL_STORAGE_KEY) === "1") return;
+      if (localStorage.getItem(LOCAL_STORAGE_KEY) === "1") { setSettled(true); return; }
     } catch {
       /* swallow quota errors */
     }
@@ -2112,6 +2154,8 @@ function QuizSharePrompt({ lang }: { lang: Lang }) {
         }
       } catch {
         /* non-critical */
+      } finally {
+        if (!cancelled) setSettled(true);
       }
     })();
 
@@ -2194,6 +2238,7 @@ function FinalCompletionCard({
   examType = null,
   topics = [],
   signedIn = false,
+  mockDoor,
 }: {
   lang: Lang;
   correctCount: number;
@@ -2214,6 +2259,8 @@ function FinalCompletionCard({
   topics?: readonly string[];
   /** a-feedback-at-pause: a signed-in account (never a guest). */
   signedIn?: boolean;
+  /** a-mock-door-1227: the line that names the mock exam. */
+  mockDoor?: MockDoor;
 }) {
   const accuracy = questionCount > 0 ? Math.round((correctCount / questionCount) * 100) : 0;
   const graded = questionCount;
@@ -2225,6 +2272,11 @@ function FinalCompletionCard({
   const askable = feedbackAsk && signedIn && targetCount !== null && roundQualifies({ graded, targetCount, questionCount, starterFirstWin: starter && activationOn });
   const [askShown, setAskShown] = useState<boolean | null>(null);
   const onAskResolved = useCallback((shown: boolean) => setAskShown(shown), []);
+  const firstWin = starter && activationOn;
+  const shareAsked = accuracy >= 80 && !firstWin && (!askable || askShown === false);
+  const [shareShown, setShareShown] = useState<boolean | null>(null);
+  // a-mock-door-1227: fixed length rounds only, and only when no other extra block took the place.
+  const doorHere = mockDoor?.phase === "offer" && examType !== null && targetCount !== null && !firstWin && (!askable || askShown === false) && (!shareAsked || shareShown === false);
 
   // UX-GLOBAL-27: one ResultCard hierarchy. Tiered headlines only from 3
   // graded attempts; a round with nothing graded shows a neutral status line
@@ -2293,9 +2345,20 @@ function FinalCompletionCard({
           when the user hasn't yet copied their referral code AND we
           haven't shown it on this device. Self-gating logic lives in
           QuizSharePrompt. Rescue-sprint §4.6. */}
-      {accuracy >= 80 && !(starter && activationOn) && (!askable || askShown === false) && <QuizSharePrompt lang={lang} />}
+      {shareAsked && <QuizSharePrompt lang={lang} onResolved={setShareShown} />}
       {askable && <RoundEndFeedbackAsk lang={lang} examType={examType} onResolved={onAskResolved} />}
-      {starter && activationOn && <ActivationFirstWin lang={lang} />}
+      {firstWin && <ActivationFirstWin lang={lang} />}
+      {doorHere && mockDoor && examType && (
+        <MockDoorLine
+          lang={mockDoorLang(getUiLang(), lang)}
+          bank={examType}
+          place="round_end"
+          alreadyShown={mockDoor.shown.includes("round_end")}
+          onShown={mockDoor.onShown}
+          onOpen={mockDoor.onOpen}
+          onClose={mockDoor.onClose}
+        />
+      )}
     </ResultCard>
   );
 }

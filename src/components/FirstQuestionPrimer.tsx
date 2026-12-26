@@ -15,7 +15,7 @@ import { Info } from "lucide-react";
 
 export const primerKey = (userId: string) => `medpruef_onb_primer:${userId}`;
 
-export default function FirstQuestionPrimer({ userId, free, answered, lang }: { userId: string; free: boolean; answered: boolean; lang: Lang }) {
+export default function FirstQuestionPrimer({ userId, free, answered, lang, onShowing }: { userId: string; free: boolean; answered: boolean; lang: Lang; onShowing?: (showing: boolean) => void }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     if (!userId || !free) { setShow(false); return; }
@@ -27,6 +27,8 @@ export default function FirstQuestionPrimer({ userId, free, answered, lang }: { 
     try { safeStorage.setItem(primerKey(userId), "done"); } catch { /* blocked: hidden for this visit */ }
   };
   useEffect(() => { if (show && answered) done(); }, [show, answered]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { onShowing?.(show); }, [show, onShowing]);
 
   if (!show) return null;
   return (
