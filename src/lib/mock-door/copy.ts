@@ -1,6 +1,7 @@
 /**
  * Texts of the mock exam line (a-mock-door-1227). The facts are those of the locked mock
- * exam page (te gate_body): time limit, results, part of Pro. No length and no question
+ * exam page (te gate_body): time limit, results, part of Pro. German names it as that page
+ * and the menu do (Prüfungssimulation, Simulation). No length and no question
  * count (the official length is not settled), no price, no promise. German uses Sie,
  * Arabic is Egyptian; other languages read English.
  */
@@ -17,14 +18,14 @@ export interface MockDoorCopy {
 
 export const MOCK_DOOR_COPY: Record<MockDoorLang, MockDoorCopy> = {
   de: {
-    region: "Hinweis zur Probeprüfung",
-    line: "Für {exam} gibt es auch eine Probeprüfung mit Zeitlimit und Auswertung. Sie ist Teil von Pro.",
-    cta: "Probeprüfung ansehen",
+    region: "Hinweis zur Prüfungssimulation",
+    line: "Auch als Prüfungssimulation: {exam}, mit Zeitlimit und Auswertung. Teil von Pro.",
+    cta: "Simulation ansehen",
     close: "Hinweis schließen",
   },
   en: {
     region: "Note about the mock exam",
-    line: "There is also a mock exam for {exam}, with a time limit and results. It is part of Pro.",
+    line: "Also as a mock exam: {exam}, with a time limit and results. Part of Pro.",
     cta: "See the mock exam",
     close: "Close this note",
   },
