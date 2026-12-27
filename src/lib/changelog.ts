@@ -105,6 +105,15 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: "2026-12-27",
+    tag: "fix",
+    title: { de: "Support-Chat: unsere E-Mail-Adresse, wenn sich kein Chat öffnet", en: "Support chat: our email address when no chat window opens" },
+    description: {
+      de: "Öffnet sich nach dem Antippen kein Chat, sehen Sie nach wenigen Sekunden unsere E-Mail-Adresse und können uns direkt schreiben.",
+      en: "If no chat window opens after you tap, our email address appears within a few seconds so you can write to us directly.",
+    },
+  },
+  {
+    date: "2026-12-27",
     tag: "improvement",
     title: { de: "Selbsttest: Ergebnis leichter speichern", en: "Self-check: saving your result is easier" },
     description: {

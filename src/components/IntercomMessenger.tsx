@@ -5,13 +5,16 @@ import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { getSessionToken } from "@/lib/auth";
 import { authFetch } from "@/lib/authFetch";
-import { useLang } from "@/lib/i18n";
+import { t, useLang } from "@/lib/i18n";
 import { BILLING_SUPPORT_EMAIL } from "@/lib/billing-copy";
 import { OPEN_SUPPORT_EVENT, floatingSupportHidden, supportChatEnabled } from "@/lib/support-chat";
 import { Dialog } from "@/components/ui/Dialog";
 
 type MessengerCommand = (method: string, settings?: Record<string, unknown> | (() => void)) => void;
 type IntercomWindow = Window & { Intercom?: MessengerCommand };
+
+/** A tap must never end in nothing: no onShow from the chat within this time brings up our mail address. */
+export const CHAT_SHOW_WAIT_MS = 6000;
 
 /**
  * Loads only on request, after the server verifies the current signed session.
@@ -27,7 +30,10 @@ export default function IntercomMessenger() {
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState(false);
   const [statusClosed, setStatusClosed] = useState(false);
+  // The page on which the chat stayed silent: the notice belongs to that page only.
+  const [silentOn, setSilentOn] = useState<string | null>(null);
   const generation = useRef(0);
+  const showTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const sync = () => {
@@ -36,12 +42,15 @@ export default function IntercomMessenger() {
       setSignedIn(Boolean(getSessionToken()));
       setOpening(false);
       setError(false);
+      window.clearTimeout(showTimer.current);
+      setSilentOn(null);
     };
     sync();
     window.addEventListener("medpruef:session-changed", sync);
     window.addEventListener("storage", sync);
     return () => {
       generation.current += 1;
+      window.clearTimeout(showTimer.current);
       window.removeEventListener("medpruef:session-changed", sync);
       window.removeEventListener("storage", sync);
       (window as IntercomWindow).Intercom?.("shutdown");
@@ -60,6 +69,8 @@ export default function IntercomMessenger() {
     setOpening(true);
     setError(false);
     setStatusClosed(false);
+    window.clearTimeout(showTimer.current);
+    setSilentOn(null);
     const token = getSessionToken();
     const current = generation.current;
     try {
@@ -73,6 +84,9 @@ export default function IntercomMessenger() {
       const messenger = (window as IntercomWindow).Intercom;
       messenger?.("shutdown");
       messenger?.("boot", { ...identity, hide_default_launcher: true });
+      // The chat reports its own opening. If it stays silent, the learner gets the mail address; a late opening takes it away again.
+      messenger?.("onShow", () => { window.clearTimeout(showTimer.current); if (current === generation.current) setSilentOn(null); });
+      showTimer.current = window.setTimeout(() => { if (current !== generation.current) return; setStatusClosed(false); setSilentOn(pathname); }, CHAT_SHOW_WAIT_MS);
       messenger?.("show");
     } catch {
       (window as IntercomWindow).Intercom?.("shutdown");
@@ -83,15 +97,27 @@ export default function IntercomMessenger() {
   if (!supportChatEnabled() || !signedIn || ["/admin", "/login", "/landing", "/privacy", "/terms", "/impressum"].some((path) => pathname?.startsWith(path))) return null;
   const openingLabel = lang === "de" ? "Wird geöffnet…" : "Opening…";
   const chatLabel = lang === "de" ? "Support-Chat" : "Support chat";
-  const errorText = lang === "de" ? `Chat nicht verfügbar. Bitte schreiben Sie an ${BILLING_SUPPORT_EMAIL}.` : `Chat unavailable. Please write to ${BILLING_SUPPORT_EMAIL}.`;
+  const mail = <a href={`mailto:${BILLING_SUPPORT_EMAIL}`} className="inline-block py-1 font-semibold underline underline-offset-2">{BILLING_SUPPORT_EMAIL}</a>;
+  const notice = <>{t(error ? "support_chat_unavailable" : "support_chat_silent", lang)} {mail}.</>;
+  const silent = silentOn !== null && silentOn === pathname;
+  const failed = error || silent;
+  // Never a modal for a silent chat: a window that opened without telling us must stay usable.
+  // z-[70]: the exam choice and the loaders of /quiz are full-page layers at z-50.
+  if (floatingSupportHidden(pathname) && silent && !error && !opening) return statusClosed ? null : <div className="fixed inset-x-4 top-[calc(16px+env(safe-area-inset-top))] z-[70] mx-auto flex max-w-[380px] items-start gap-1 rounded-lg bg-[var(--mp-surface-raised)] p-3 text-sm text-[var(--mp-fg)] shadow-lg">
+    <p role="alert" className="min-w-0 flex-1 break-words">{notice}</p>
+    <button type="button" onClick={() => setStatusClosed(true)} aria-label={t("support_chat_close_notice", lang)} className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center text-base">×</button>
+  </div>;
   if (floatingSupportHidden(pathname)) return <Dialog open={(opening || error) && !statusClosed} onOpenChange={() => setStatusClosed(true)} title={chatLabel}>
-    <p role={error ? "alert" : "status"} className="text-sm text-[var(--mp-fg)]">{error ? errorText : openingLabel}</p>
+    <p role={error ? "alert" : "status"} className="text-sm text-[var(--mp-fg)]">{error ? notice : openingLabel}</p>
   </Dialog>;
   return <div className="fixed left-4 bottom-[calc(88px+env(safe-area-inset-bottom))] min-[1025px]:bottom-6 z-40 max-w-[220px]">
     <button type="button" onClick={() => void openMessenger()} disabled={opening} className="mp-btn mp-btn--secondary shadow-lg flex items-center gap-2" aria-label={lang === "de" ? "Support-Chat öffnen" : "Open support chat"}>
       <MessageCircle size={18} aria-hidden />{opening ? openingLabel : chatLabel}
     </button>
-    {error && <p role="alert" className="mt-2 rounded-lg bg-[var(--mp-surface-raised)] p-2 text-xs text-[var(--mp-fg)]">{errorText}</p>}
+    {failed && !statusClosed && <div className="mt-2 flex items-start gap-1 rounded-lg bg-[var(--mp-surface-raised)] p-2 text-xs text-[var(--mp-fg)] shadow-lg">
+      <p role="alert" className="min-w-0 break-words">{notice}</p>
+      <button type="button" onClick={() => setStatusClosed(true)} aria-label={t("support_chat_close_notice", lang)} className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center text-base">×</button>
+    </div>}
   </div>;
 }
 
