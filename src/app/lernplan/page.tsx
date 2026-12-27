@@ -29,6 +29,7 @@ import {
   arrivalBank,
   buildPublicPlan,
   parsePublicPlanQuery,
+  planLanguageHref,
   publicPlanEnabled,
   publicSittingOptions,
   resolveNarrative,
@@ -156,7 +157,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
         <Link href="/" className="text-lg font-bold">{pc("home", lang)}</Link>
         <div className="flex gap-3">
           {(["de", "en"] as const).map((l) => (
-            <Link key={l} lang={l} hrefLang={l} href={`${PUBLIC_PLAN_PATH}?${new URLSearchParams({ ...(query ? { bank: query.bank, sitting: query.sitting, hours: String(query.hours) } : picked ? { exam: picked } : {}), lang: l })}`} aria-current={l === lang ? "page" : undefined} className="mp-btn mp-btn--secondary mp-btn--sm">
+            <Link key={l} lang={l} hrefLang={l} href={planLanguageHref(params, l, now)} aria-current={l === lang ? "page" : undefined} className="mp-btn mp-btn--secondary mp-btn--sm">
               {l.toUpperCase()}
             </Link>
           ))}

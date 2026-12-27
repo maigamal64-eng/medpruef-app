@@ -179,6 +179,27 @@ export function parsePublicPlanQuery(
   return { form, query: complete ? { bank, sitting: sitting as string, hours: hours as PublicPlanHours } : null };
 }
 
+/**
+ * The same page in the other language with every choice the address already
+ * carries, each checked on its own: a link with bank and sitting but without
+ * weekly hours used to lose the sitting (a-first-paint-1229).
+ */
+export function planLanguageHref(
+  params: Record<string, string | string[] | undefined>,
+  lang: "de" | "en",
+  now: Date = new Date(),
+): string {
+  const out = new URLSearchParams();
+  const bank = arrivalBank(params);
+  if (bank) out.set(asPuypExamType(first(params.bank)) ? "bank" : "exam", bank);
+  const sitting = first(params.sitting);
+  if (sitting && publicSittingOptions(bank ?? "kenntnispruefung", now).some((o) => o.date === sitting)) out.set("sitting", sitting);
+  const hours = parseHours(params.hours);
+  if (hours !== null) out.set("hours", String(hours));
+  out.set("lang", lang);
+  return `${PUBLIC_PLAN_PATH}?${out}`;
+}
+
 export interface PlanWeekTopic {
   topic: string;
   count: number;

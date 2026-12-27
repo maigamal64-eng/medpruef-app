@@ -24,6 +24,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-29",
+    tag: "fix",
+    title: { de: "Lernplan: Der gewählte Termin bleibt beim Sprachwechsel", en: "Study plan: the chosen sitting stays when you switch language" },
+    description: {
+      de: "Wenn Sie im öffentlichen Lernplan zwischen Deutsch und Englisch wechseln, bleiben Fragenbank, Termin und Wochenstunden jetzt stehen.",
+      en: "When you switch between German and English in the public study plan, the question bank, sitting and weekly hours now stay as chosen.",
+    },
+  },
+  {
+    date: "2026-12-29",
     tag: "improvement",
     title: { de: "Anmeldung und Orientierung sind schneller lesbar", en: "Sign-in and orientation are readable sooner" },
     description: {
