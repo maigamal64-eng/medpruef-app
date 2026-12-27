@@ -34,6 +34,8 @@ import { useQuizScreenLog } from "@/lib/hooks/useQuizScreenLog";
 import { useActiveExam } from "@/lib/hooks/useActiveExam";
 import ExamSelector from "@/components/ExamSelector";
 import ExamMismatchNotice from "@/components/ExamMismatchNotice";
+import { recordSharePrompt, sharePromptOnScreen, sharePromptSeen } from "@/lib/quiz-share-prompt";
+import { safeStorage } from "@/lib/safe-storage";
 import { useUserTier } from "@/lib/hooks/useUserTier";
 import { gradeSelection } from "@/lib/practice-exam-state";
 import { recordAnswer } from "@/lib/weakness";
@@ -2102,11 +2104,10 @@ function QuizContent() {
  * Any of those failing → return null, no render.
  *
  * Analytics:
- *   - `referral_share_prompt_shown` on first render
+ *   - `referral_share_prompt_shown` once it is on screen (src/lib/quiz-share-prompt.ts)
  *   - `referral_share_prompt_clicked` when the user clicks "Teilen"
  */
 function QuizSharePrompt({ lang, onResolved }: { lang: Lang; onResolved?: (shown: boolean) => void }) {
-  const LOCAL_STORAGE_KEY = "medpruef_quiz_share_shown_v1";
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [mentorCredits, setMentorCredits] = useState<number | null>(null);
@@ -2122,11 +2123,7 @@ function QuizSharePrompt({ lang, onResolved }: { lang: Lang; onResolved?: (shown
     setMounted(true);
     // Abort if we've shown this chip before on this device. Keeps the
     // prompt from nagging users who already said "not now".
-    try {
-      if (localStorage.getItem(LOCAL_STORAGE_KEY) === "1") { setSettled(true); return; }
-    } catch {
-      /* swallow quota errors */
-    }
+    if (sharePromptSeen(safeStorage)) { setSettled(true); return; }
 
     let cancelled = false;
     (async () => {
@@ -2142,19 +2139,6 @@ function QuizSharePrompt({ lang, onResolved }: { lang: Lang; onResolved?: (shown
         if (!cancelled) {
           setMentorCredits(typeof data?.mentorCredits === "number" ? data.mentorCredits : null);
           setVisible(true);
-          // Stamp localStorage and fire the shown event once.
-          try {
-            localStorage.setItem(LOCAL_STORAGE_KEY, "1");
-          } catch {
-            /* quota */
-          }
-          try {
-            trackEvent("referral_share_prompt_shown", {
-              source: "post_quiz",
-            });
-          } catch {
-            /* non-critical */
-          }
         }
       } catch {
         /* non-critical */
@@ -2168,8 +2152,11 @@ function QuizSharePrompt({ lang, onResolved }: { lang: Lang; onResolved?: (shown
     };
   }, []);
 
-  if (!mounted || !visible || dismissed) return null;
-  if (!referralsEnabled) return null;
+  const onScreen = sharePromptOnScreen({ mounted, visible, dismissed, eligible: referralsEnabled });
+  useEffect(() => {
+    recordSharePrompt(onScreen, safeStorage, () => trackEvent("referral_share_prompt_shown", { source: "post_quiz" }));
+  }, [onScreen]);
+  if (!onScreen) return null;
 
   const handleClick = () => {
     try {
