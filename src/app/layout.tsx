@@ -36,7 +36,8 @@ import RootErrorBoundary from "@/components/RootErrorBoundary";
 import { Suspense } from "react";
 import { TELEGRAM_TOKEN_HEAD_SCRIPT } from "@/lib/telegram-login";
 
-const NO_SCRIPT_STYLE = `[data-app-loading]{display:none!important}div[hidden][id^="S:"]{display:block!important}`;
+// In @layer theme: Tailwind's base layer sets [hidden]{display:none!important}, and among !important rules the earlier layer wins over later layers and over unlayered rules.
+const NO_SCRIPT_STYLE = `[data-app-loading]{display:none!important}@layer theme{div[hidden][id^="S:"]{display:block!important}}`;
 
 // Fonts are committed woff2 files (latin subset, variable axis) served through
 // next/font/local, so a build never fetches from fonts.googleapis.com
