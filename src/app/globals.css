@@ -1744,7 +1744,7 @@ a.mp-pro-pill { min-height: 44px; padding: 0 12px; }
    src/app/landing/page.tsx. Blast radius = the marketing landing.
    Design language: "clinical exam-record" — hairline rules, a
    mono lab-header eyebrow, tabular hero numerals, a provenance stamp,
-   precision cards with a corner tick, and quiet reveal-on-scroll.
+   precision cards with a corner tick and a paper practice sheet.
    ═══════════════════════════════════════════════════════════════ */
 
 /* Landing-scoped design tokens (read only by .lp-* + the page) */
@@ -1905,15 +1905,130 @@ a.mp-pro-pill { min-height: 44px; padding: 0 12px; }
 .lp-cta:hover::before { animation: lp-sheen 0.9s var(--mp-ease-out, ease); }
 @keyframes lp-sheen { to { transform: translateX(130%); } }
 
-/* ── Reveal on scroll ── quiet rise + fade, JS toggles .is-in ──── */
-.lp-reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.7s var(--mp-ease-out, ease),
-              transform 0.7s var(--mp-ease-out, ease);
-  will-change: opacity, transform;
+/* The first visit is often on a slow phone. The HTML must be readable
+   before the client bundle, even if hydration never completes. */
+.lp-intro {
+  padding: 5.25rem 1rem 1.25rem;
+  background-image:
+    radial-gradient(ellipse at 85% 14%, rgba(0, 168, 150, .22), transparent 56%),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
 }
-.lp-reveal.is-in { opacity: 1; transform: none; }
+.lp-intro-grid, .lp-offer {
+  display: grid;
+  margin-inline: auto;
+  max-width: 34rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lp-intro-grid { gap: 1rem; }
+.lp-intro-copy h1 {
+  font-size: clamp(1.75rem, 7.6vw, 2.75rem);
+  line-height: 1.09;
+  letter-spacing: -.035em;
+  font-weight: 800;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin-top: .4rem;
+}
+/* The slogan: above the h1 on a phone, between the h1 and the lead on a laptop. */
+.lp-slogan {
+  font-size: 1.25rem;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  font-weight: 800;
+}
+.lp-slogan em { display: block; font-style: italic; color: var(--lp-teal-br); }
+.lp-slogan + h1 { margin-top: .75rem; }
+.lp-practice-panel {
+  padding: 1rem;
+  border-radius: 1.25rem;
+  background: var(--mp-surface-raised);
+  color: var(--mp-fg);
+  border: 1px solid var(--mp-border);
+  box-shadow: 0 1.25rem 4rem rgba(0, 12, 28, .22);
+}
+.lp-bank {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .625rem;
+  padding: .625rem .75rem;
+  min-height: 3rem;
+  border: 1px solid var(--mp-border);
+  border-radius: .75rem;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.lp-bank svg { color: var(--mp-fg-muted); }
+.lp-bank:has(:checked), .lp-bank:hover { border-color: var(--mp-viridian); }
+.lp-bank:has(:checked) {
+  background: var(--mp-success-bg);
+  box-shadow: inset 0 0 0 1px var(--mp-viridian);
+}
+.lp-bank:has(:checked) svg { color: var(--mp-viridian); }
+.lp-bank:has(:focus-visible) { outline: 2px solid var(--mp-viridian); outline-offset: 2px; }
+.lp-bank input { width: 1.125rem; height: 1.125rem; accent-color: var(--lp-viridian); }
+.lp-start {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .625rem;
+  min-height: 3.25rem;
+  border-radius: .75rem;
+  padding: .75rem;
+  margin-top: 1rem;
+  font-size: .9375rem;
+  line-height: 1.3;
+  text-align: center;
+  font-weight: 750;
+  color: var(--lp-ink);
+  background: var(--lp-teal-br);
+}
+.lp-start:hover { filter: brightness(1.06); }
+.lp-selftest { text-wrap: balance; }
+@media (max-width: 360px), (max-width: 639px) and (max-height: 740px) {
+  .lp-intro { padding: 4.25rem .75rem 1rem; }
+  .lp-intro-grid { gap: .625rem; }
+  .lp-intro-copy h1 { font-size: 1.5rem; }
+  .lp-slogan { font-size: 1.0625rem; }
+  .lp-slogan + h1 { margin-top: .375rem; }
+  .lp-practice-panel { padding: .75rem; }
+  .lp-practice-panel legend { font-size: 1rem; }
+  .lp-bank { grid-template-columns: minmax(0, 1fr) auto; min-height: 2.75rem; padding: .5rem; }
+  .lp-bank svg { display: none; }
+  .lp-start { min-height: 2.875rem; margin-top: .625rem; }
+  .lp-selftest { margin-top: .25rem; font-size: .8125rem; }
+}
+.lp-offer {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--lp-line-ink);
+  padding-top: 1.25rem;
+  gap: .75rem;
+}
+@media (min-width: 640px) {
+  .lp-intro { padding: 6.5rem 1.5rem 2rem; }
+  .lp-slogan { font-size: 1.75rem; }
+  .lp-practice-panel { padding: 1.75rem; }
+  .lp-bank { font-size: 1rem; min-height: 3.5rem; gap: .875rem; }
+}
+@media (min-width: 1024px) {
+  .lp-intro { padding-top: 7.5rem; }
+  .lp-intro-grid, .lp-offer {
+    max-width: 69rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .94fr);
+    column-gap: clamp(2.5rem, 6vw, 5rem);
+  }
+  .lp-intro-copy { align-self: end; display: flex; flex-direction: column; }
+  .lp-intro-copy h1 { font-size: clamp(2.875rem, 4.45vw, 4rem); margin-top: 1rem; }
+  .lp-slogan { order: 1; margin-top: 1.25rem; font-size: clamp(1.75rem, 2.7vw, 2.375rem); }
+  .lp-slogan ~ p { order: 2; }
+  .lp-practice-panel { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  .lp-intro-help { align-self: start; }
+  .lp-offer { margin-top: 2.5rem; padding-top: 1.75rem; }
+}
 
 /* ── Ticker rule ── animated dashed baseline under the hero ────── */
 .lp-ruler {
@@ -1935,9 +2050,8 @@ a.mp-pro-pill { min-height: 44px; padding: 0 12px; }
   text-transform: uppercase;
 }
 
-/* Honour reduced-motion: no reveals, no sheen, no pulse. */
+/* Honour reduced-motion: no sheen, no pulse. */
 @media (prefers-reduced-motion: reduce) {
-  .lp-reveal { opacity: 1; transform: none; transition: none; }
   .lp-cta::before { display: none; }
   .lp-stamp__pulse { animation: none; }
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { EXAM_LABEL_KEYS } from '@/lib/master-locale/exam-label'
 import { answerLangRedirect, answerPathBlocked, blogSlugUnknown } from '@/lib/answer-pages/slugs'
 import { resolveSittingSlug, sittingPagesEnabled } from '@/lib/sitting-pages'
 
@@ -91,7 +92,7 @@ function wantsMarkdown(req: NextRequest): boolean {
  * bypasses the redirect entirely for returning users.
  */
 /** Query keys that survive the `/` → `/landing` redirect (referral + campaign). */
-const LANDING_FORWARD_PARAMS = ['ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'rdt_cid'] as const
+const LANDING_FORWARD_PARAMS = ['ref', 'examSource', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'rdt_cid'] as const
 
 /**
  * a-sitting-pages: real HTTP statuses for /pruefungskalender/<slug>. The root
@@ -212,7 +213,10 @@ export function middleware(req: NextRequest) {
   const landingUrl = new URL('/landing', req.url)
   for (const key of LANDING_FORWARD_PARAMS) {
     const value = searchParams.get(key)
-    if (value) landingUrl.searchParams.set(key, value.slice(0, 200))
+    if (!value) continue
+    // Use only known bank keys. Keep attribution even for an outdated campaign link.
+    if (key === 'examSource' && !EXAM_LABEL_KEYS.some(id => id === value)) continue
+    landingUrl.searchParams.set(key, value.slice(0, 200))
   }
 
   // Redirect unauthenticated (or unknown) visitors to /landing

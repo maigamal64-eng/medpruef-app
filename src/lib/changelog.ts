@@ -151,6 +151,15 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-27",
     tag: "improvement",
+    title: { de: "Direkt mit Ihrer Prüfung starten", en: "Start with your exam" },
+    description: {
+      de: "Wählen Sie auf der Startseite die passende Fragenbank für die kostenlose Probe. Für SIP4a / SIP5a und den Stichprobentest können Sie auch ohne Konto einen Selbsttest auf Zeit machen.",
+      en: "Choose your question bank on the homepage to start the free sample. For SIP4a / SIP5a and the Stichprobentest, you can also take a timed self-check without an account.",
+    },
+  },
+  {
+    date: "2026-12-27",
+    tag: "improvement",
     title: { de: "Selbsttest: Ergebnis leichter speichern", en: "Self-check: saving your result is easier" },
     description: {
       de: "Neben dem Ergebnis des Selbsttests führt eine Schaltfläche direkt zum Speichern. Die Antworten können Sie weiterhin ohne Konto ansehen.",

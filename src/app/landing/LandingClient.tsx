@@ -12,12 +12,12 @@ import { CTA_SUBTITLE_SAMPLE, REVERSE_TRIAL_LANDING } from "./reverse-trial-copy
 import { COMPANY, FREE_TIER, TIERS } from "@/lib/content-truth";
 
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import TrialRibbon from "@/components/TrialRibbon";
 import Image from "next/image";
 import Link from "next/link";
-import { getLang, useLang, renderLang } from "@/lib/i18n";
-import { getStoredExamSource, setStoredExamSource, type ExamSourceId } from "@/lib/topics";
+import { useLang, renderLang } from "@/lib/i18n";
+import { getStoredExamSource, setStoredExamSource, EXAM_SOURCE_IDS, type ExamSourceId } from "@/lib/topics";
 import ArrivalExamPicker from "@/components/ArrivalExamPicker";
 import { arrivalExamFromSearch } from "@/lib/first-five/arrival-exam";
 import { arrivalExamPickerEnabled } from "@/lib/first-five/flags";
@@ -25,15 +25,13 @@ import UpcomingExams from "@/components/UpcomingExams";
 import { LandingGuides } from "@/components/answer-pages/GuideLinks";
 import PublicStudyLink, { useTrialAvailable } from "@/components/PublicStudyLink";
 import FreeOfferDisclosure from "@/components/FreeOfferDisclosure";
-import { buildAuthHref } from "@/lib/auth-entry";
+import { getExamLabel } from "@/lib/master-locale/exam-label";
+import { Dialog } from "@/components/ui/Dialog";
+import { buildAuthHref, freeStudyDestination } from "@/lib/auth-entry";
 import LanguagePicker from "@/components/LanguagePicker";
 
-// Free-tier CTAs default to the user's stored exam preference. SSR returns
-// kenntnispruefung (the safest default — biggest cohort) so the link resolves
-// instantly; on hydration we re-read localStorage and adjust if different.
-function freeQuizHref(exam: ExamSourceId | null): string {
-  const e = exam ?? "kenntnispruefung";
-  return buildAuthHref({ intent: "free", exam: e, next: `/quiz?examSource=${e}&practiceMode=unseen` });
+function freeQuizHref(exam: ExamSourceId): string {
+  return buildAuthHref({ intent: "free", exam, next: freeStudyDestination(exam) });
 }
 function trialEntryHref(exam: ExamSourceId): string {
   return reverseTrialCopyEnabled() ? buildAuthHref({ exam, next: "/" }) : buildAuthHref({ intent: "trial", exam });
@@ -66,15 +64,12 @@ import {
   Stethoscope,
   Target,
   Users,
-  X,
   Zap,
-  FlaskConical,
 } from "lucide-react";
-import { selftestHref } from "@/lib/public-selftest";
+import { asSelftestBank, SELFTEST_SIZE, selftestHref } from "@/lib/public-selftest";
 import { publicSelftestLinksEnabled } from "@/lib/public-selftest/flag";
-import { selftestCopy } from "@/lib/public-selftest/copy";
 import { claimsFor, claimText, claimTitle } from "@/lib/learning-claims";
-import { orientationLinks, withLang } from "@/lib/guidance/public-links";
+import { guidanceLink, orientationLinks, withLang } from "@/lib/guidance/public-links";
 
 type Lang = "de" | "en";
 
@@ -83,7 +78,7 @@ type Lang = "de" | "en";
    brand sweep). The design language is a doctor's exam record: a
    mono lab-header voice, hairline rules, a provenance stamp, big
    tabular figures, precision cards with a registration-tick, and
-   quiet reveal-on-scroll. All visual primitives live in the
+   a paper practice sheet. All visual primitives live in the
    `.lp-*` layer in globals.css; this page consumes them inside a
    single `.lp-root` scope. The two-tone wordmark SVGs replace the
    old logomark + invert-filter pattern.
@@ -98,6 +93,9 @@ const COPY = {
     dates: { de: "Termine", en: "Dates" },
     pricing: { de: "Preise", en: "Pricing" },
     login: { de: "Anmelden", en: "Sign in" },
+    home: { de: "MedPrüf Startseite", en: "MedPrüf home" },
+    signup: { de: "Registrieren", en: "Register" },
+    open: { de: "Menü öffnen", en: "Open menu" },
   },
   hero: {
     // Existing bank labels, without assigning them to recognition routes.
@@ -105,37 +103,26 @@ const COPY = {
       de: "Österreich · SIP4a / SIP5a Wien · Stichprobentest · Rezeptierkunde",
       en: "Austria · SIP4a / SIP5a Vienna · Stichprobentest · Rezeptierkunde",
     },
-    stamp: {
-      de: "Kuratierte Übungsfragen für Österreichs Prüfungen",
-      en: "Curated practice questions for Austrian exams",
-    },
-    // Headline re-directed to [name]'s (WO! Studio) signature beat (2026-07-01):
-    // "you were never unqualified, only unproven", in Sie since the a21 register
-    // pass (pick-copy-register B). title_mid is the italic teal accent.
-    // title_line2 leads with the free sample (pick-ux-pub-14 A); the Cohort
-    // is no longer featured in the hero (pick-offer-order A).
-    title_pre: { de: "Sie waren nie unqualifiziert.", en: "You were never unqualified." },
-    title_mid: { de: "Nur ungeprüft.", en: "Only unproven." },
-    title_line2: {
-      de: `Starten Sie mit der kostenlosen Probe: ${FREE_TIER.questions_per_exam_type} Fragen pro Fragenbank, ohne Karte. Tarife und Bedingungen finden Sie bei den Preisen.`,
-      en: `Start with the free sample: ${FREE_TIER.questions_per_exam_type} questions per question bank, no card. Plans and conditions are on the pricing page.`,
-    },
-    // Advertised entry repositioned 2026-06-24 ([name]'s call, decisions.json
-    // medpruef-landing-entry-price-19eur-2026-06-24): the advertised entry is
-    // now the 19 €/month single-month tier (first_month_19), un-hidden on
-    // /pricing in the same pass. All three live prices: 19/1mo, 49/3mo,
-    // 129/6mo Cohort (updated 2026-06-25, decisions.json Wave-0 price lock).
-    // The lead-with price below and the tertiary CTA both quote 19 €/month.
-    // SoT §2 + §9.
-    subtitle: {
-      de: billingSurfaceText("surface_0", "de"),
-      en: billingSurfaceText("surface_1", "en"),
+    context: { de: "Medizin in Österreich", en: "Medicine in Austria" },
+    // [name]'s signature beat (2026-07-01) stays as a strong line beside the h1.
+    slogan_pre: { de: "Sie waren nie unqualifiziert.", en: "You were never unqualified." },
+    slogan_mid: { de: "Nur ungeprüft.", en: "Only unproven." },
+    title: { de: "Übungsfragen zur Nostrifizierung", en: "Practise for your medical exams" },
+    lead: {
+      de: "Üben Sie auf Deutsch und lesen Sie die Erklärungen in Ihrer Sprache. Mit der kostenlosen Probe starten Sie ohne Karte.",
+      en: "Answer questions in German and read explanations in your language. Start with the free sample, no card needed.",
     },
     cta_primary: { de: "Kostenlose Probe starten", en: "Start the free sample" },
-    cta_primary_sub: {
-      de: "150 Fragen je Prüfung · keine Karte",
-      en: "150 questions per exam · no card",
+    allowance: {
+      de: `${FREE_TIER.questions_per_exam_type} Fragen pro Fragenbank · ohne Karte`,
+      en: `${FREE_TIER.questions_per_exam_type} questions per bank · no card`,
     },
+    selfCheck: {
+      de: `${SELFTEST_SIZE} Fragen auf Zeit ohne Konto`,
+      en: `${SELFTEST_SIZE} timed questions without an account`,
+    },
+    example: { de: "Beispiel", en: "Example" },
+    calendar: { de: "Prüfungstermine", en: "Exam dates" },
     cta_tertiary: {
       de: billingSurfaceText("surface_2", "de"),
       en: billingSurfaceText("surface_3", "en"),
@@ -147,13 +134,6 @@ const COPY = {
     cta_note: {
       de: "Lernmaterial, keine Originalfragen der Prüfung.",
       en: "Study material, not original exam questions.",
-    },
-    // Orientation entry for the confused lead (the Instagram DM who does
-    // not yet know which recognition route is theirs). Routes to the
-    // public /find-your-path flow. No em dashes.
-    find_path_label: {
-      de: "Nicht sicher, wo Sie anfangen sollen?",
-      en: "Not sure where to start?",
     },
     find_path_cta: {
       de: "Ihren Weg finden",
@@ -204,7 +184,7 @@ const COPY = {
   how: {
     index: "02 / 04",
     eyebrow: { de: "So funktioniert's", en: "How it works" },
-    title: { de: "In drei Schritten zur Prüfungsreife", en: "Exam-ready in three steps" },
+    title: { de: "So üben Sie mit MedPrüf", en: "How to practise with MedPrüf" },
     steps: [
       {
         n: "01",
@@ -296,15 +276,15 @@ const COPY = {
     },
     tiers: [
       {
-        name: { de: "Kostenlos", en: "Free" },
+        name: { de: "Kostenlose Probe", en: "Free sample" },
         price: billingSurfaceText("surface_8", "de"),
         period: { de: "dauerhaft", en: "forever" },
         pitch: {
-          de: "150 Fragen × 3 Prüfungstypen · keine Karte",
-          en: "150 questions × 3 exam types · no card",
+          de: `${FREE_TIER.questions_per_exam_type} Fragen pro Fragenbank · keine Karte`,
+          en: `${FREE_TIER.questions_per_exam_type} questions per bank · no card`,
         },
         status: "live",
-        cta: { de: "Kostenlos starten", en: "Start free" },
+        cta: { de: "Kostenlose Probe starten", en: "Start the free sample" },
         href: "/quiz?exam=pharma&free=1",
         featured: false,
         useFreeHref: true,
@@ -336,7 +316,7 @@ const COPY = {
         },
         status: "live",
         cta: { de: "3-Monats-Tarif ansehen", en: "See the 3-month plan" },
-        href: "/pricing#first-month",
+        href: "/pricing#three-months",
         featured: true,
         useFreeHref: false,
       },
@@ -362,34 +342,15 @@ const COPY = {
   proof: {
     index: "04 / 04",
     eyebrow: { de: "Inhalt & Qualität", en: "Content & quality" },
+    practise: { de: "Üben", en: "Practise" },
     title: {
       de: "Über 10.000 kuratierte Übungsfragen.",
       en: "Over 10,000 curated practice questions.",
     },
     quote: {
-      de: "Die Fragebanken dienen der Vorbereitung. Ihre Quellen und Formate unterscheiden sich je nach Prüfungsweg; sie versprechen keine identischen Prüfungsfragen.",
-      en: "The question banks are for preparation. Their sources and formats differ by exam pathway; they do not promise identical exam questions.",
+      de: "Die Fragen dienen der Vorbereitung. Die Wiener Fragenbank enthält Übungen für SIP4a und SIP5a. Sie bildet die ÖÄK-Arztprüfung für Allgemeinmedizin nicht ab.",
+      en: "These questions are for practice. The Vienna bank covers SIP4a and SIP5a. It does not simulate the postgraduate ÖÄK general medicine exam.",
     },
-    breakdown: [
-      {
-        n: "7.500+",
-        n_en: "7,500+",
-        label: { de: "Wien", en: "Vienna" },
-        sub: { de: "seit 2016", en: "since 2016" },
-      },
-      {
-        n: "2.700+",
-        n_en: "2,700+",
-        label: { de: "Stichprobentest", en: "Stichprobentest" },
-        sub: { de: "Innsbruck-Curriculum", en: "Innsbruck curriculum" },
-      },
-      {
-        n: "300+",
-        n_en: "300+",
-        label: { de: "Pharmakologie", en: "Pharmacology" },
-        sub: { de: "Rezeptierkunde", en: "Rezeptierkunde" },
-      },
-    ],
   },
   cta: {
     title: { de: "Bereit, es zu beweisen?", en: "Ready to prove it?" },
@@ -464,62 +425,6 @@ function Wordmark({
   );
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Reveal-on-scroll hook — CRITICAL: `.lp-reveal` is opacity:0 in
-   CSS and only `.is-in` (or reduced-motion) reveals it. Without
-   this observer the page builds green but renders blank. We add
-   `.is-in` as elements enter the viewport; reduced-motion users
-   are already handled by the CSS media query, but we also reveal
-   immediately on mount as a belt-and-braces fallback so nothing
-   can ever stay hidden (e.g. if IO is unavailable).
-   ───────────────────────────────────────────────────────────── */
-function useReveal(active: boolean) {
-  const ref = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    // `active` flips true only after the page mounts and renders the REAL
-    // tree (the pre-mount return is an empty shell with no ref attached).
-    // Gating on it guarantees this effect re-runs once ref.current points
-    // at the live DOM — otherwise it runs once against a null ref and the
-    // whole page stays opacity:0 (the blank-page trap).
-    if (!active) return;
-    const root = ref.current;
-    if (!root) return;
-    const targets = Array.from(root.querySelectorAll<HTMLElement>(".lp-reveal"));
-    if (targets.length === 0) return;
-
-    // Fallback: if IntersectionObserver is missing, reveal everything now.
-    if (typeof IntersectionObserver === "undefined") {
-      targets.forEach((t) => t.classList.add("is-in"));
-      return;
-    }
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-    );
-    targets.forEach((t) => io.observe(t));
-
-    // Any element already in view on first paint (above the fold) should
-    // reveal without waiting for a scroll.
-    requestAnimationFrame(() => {
-      targets.forEach((t) => {
-        const r = t.getBoundingClientRect();
-        if (r.top < window.innerHeight && r.bottom > 0) t.classList.add("is-in");
-      });
-    });
-
-    return () => io.disconnect();
-  }, [active]);
-  return ref;
-}
-
 // Same localStorage key login/page.tsx writes to, so a code captured
 // here on a bare `/?ref=CODE` → /landing redirect (middleware fix,
 // 2026-07-11) is still there when the visitor later reaches Login/
@@ -531,25 +436,19 @@ const REF_CODE_KEY = "medpruef_ref_code";
    ───────────────────────────────────────────────────────────── */
 // a-v2-readiness-surfaces-1020: v2Ready is computed on the server (page.tsx); the readiness flags are server-only env.
 export default function LandingClient({ reserveTrial = false, renderedAt, lernplanLink = false, v2Ready }: { reserveTrial?: boolean; renderedAt: string; lernplanLink?: boolean; v2Ready?: V2Readiness }) {
-  const [lang, setLangState] = useState<Lang>("de");
-  const uiLang = useLang();
-  useEffect(() => { setLangState(renderLang(uiLang)); }, [uiLang]);
+  const lang = renderLang(useLang());
   const [mounted, setMounted] = useState(false);
   const [examSource, setExamSource] = useState<ExamSourceId>("kenntnispruefung");
-  // a-first-five-1104 (NEXT_PUBLIC_ARRIVAL_EXAM_PICKER): the link names an exam, so the picker shows with it preselected.
-  const [arrivalPicker, setArrivalPicker] = useState(false);
-  const revealRoot = useReveal(mounted);
+  function chooseExam(id: ExamSourceId) {
+    setExamSource(id);
+    try { setStoredExamSource(id); } catch { /* The URL carries the choice when storage is blocked. */ }
+  }
 
   useEffect(() => {
-    setLangState(getLang());
-    setExamSource(getStoredExamSource());
-    if (arrivalExamPickerEnabled()) {
-      const fromLink = arrivalExamFromSearch(window.location.search);
-      if (fromLink) {
-        setExamSource(fromLink);
-        setStoredExamSource(fromLink);
-        setArrivalPicker(true);
-      }
+    const campaign = arrivalExamPickerEnabled() && arrivalExamFromSearch(window.location.search);
+    if (campaign) chooseExam(campaign);
+    else {
+      try { setExamSource(getStoredExamSource()); } catch { /* Keep the server default. */ }
     }
     setMounted(true);
 
@@ -574,43 +473,41 @@ export default function LandingClient({ reserveTrial = false, renderedAt, lernpl
     }
   }, []);
 
-  const switchLang = (l: Lang) => {
-    setLangState(l);
-  };
-
   const freeHref = useMemo(() => freeQuizHref(examSource), [examSource]);
-  const examPicker = arrivalPicker ? <ArrivalExamPicker tone="dark" lang={lang} value={examSource} onChange={(id) => { setExamSource(id); setStoredExamSource(id); }} /> : null;
+  const examPicker = <ArrivalExamPicker lang={lang} value={examSource} onChange={chooseExam} ready={mounted} />;
   // a-landing-418-fix: links read the stored exam through state (set on mount), never storage during render.
   const trialHref = useMemo(() => trialEntryHref(examSource), [examSource]);
 
   return (
     <div
-      ref={revealRoot as React.RefObject<HTMLDivElement>}
+      lang={lang}
       style={{ paddingTop: "var(--mp-ribbon-h, 0px)" }}
       className="lp-root min-h-screen overflow-x-clip bg-[var(--mp-surface-raised)] text-[var(--mp-fg)]"
     >
       {/* The ribbon waits for the cookie choice (UX-ACC-27): the head script
           marks a pending choice with .mp-consent-pending, so the desktop
           reservation and the server-rendered bar apply only after it. */}
-      <style>{`:root { --mp-ribbon-h: 0px; } @media (min-width: 768px) { :root:not(.mp-consent-pending) { --mp-ribbon-h: ${reserveTrial ? 64 : 0}px; } } .mp-consent-pending .mp-trial-ribbon { display: none; } #termine { scroll-margin-top: calc(var(--mp-ribbon-h, 0px) + 64px); }`}</style>
-      <TrialRibbon lang={lang === "en" ? "en" : "de"} initiallyEnabled={reserveTrial} />
-      <Nav lang={lang} onLangChange={switchLang} freeHref={freeHref} />
-      <Hero lang={lang} freeHref={freeHref} trialHref={trialHref} examPicker={examPicker} />
-      {/* UX-PUB-16: the calendar sits directly under the hero, the pricing
-          teaser follows it, nothing in between. */}
-      <div id="termine">
-        {/* a-home-lernplan-link-1018: the calendar closes with the /lernplan entry while that page is on. */}
-        <UpcomingExams lang={lang} renderedAt={renderedAt} planEntry={lernplanLink} />
-      </div>
-      <PricingPreview lang={lang} freeHref={freeHref} trialEnabled={reserveTrial} v2Ready={v2Ready} />
-      <HowItWorks lang={lang} />
-      <Features lang={lang} />
-      <Subjects lang={lang} />
-      <SourceProof lang={lang} />
-      <SwitchBlock lang={lang} />
-      <StatsStrip lang={lang} />
-      <LandingGuides lang={lang} />
-      <FinalCTA lang={lang} freeHref={freeHref} trialHref={trialHref} />
+      <style>{`:root { --mp-ribbon-h: 0px; } @media (min-width: 768px) { :root:not(.mp-consent-pending) { --mp-ribbon-h: ${reserveTrial ? 64 : 0}px; } } .mp-consent-pending .mp-trial-ribbon { display: none; } #termine, #pricing, #how, #features, #practice { scroll-margin-top: calc(var(--mp-ribbon-h, 0px) + 64px); }`}</style>
+      <TrialRibbon lang={lang} initiallyEnabled={reserveTrial} />
+      <Nav lang={lang} freeHref={freeHref} />
+      <main>
+        <Hero lang={lang} examSource={examSource} freeHref={freeHref} trialHref={trialHref} examPicker={examPicker} />
+        {/* UX-PUB-16: the calendar sits directly under the hero, the pricing
+            teaser follows it, nothing in between. */}
+        <div id="termine">
+          {/* a-home-lernplan-link-1018: the calendar closes with the /lernplan entry while that page is on. */}
+          <UpcomingExams lang={lang} renderedAt={renderedAt} planEntry={lernplanLink} />
+        </div>
+        <PricingPreview lang={lang} freeHref={freeHref} trialEnabled={reserveTrial} v2Ready={v2Ready} />
+        <HowItWorks lang={lang} />
+        <Features lang={lang} />
+        <Subjects lang={lang} />
+        <SourceProof lang={lang} />
+        <SwitchBlock lang={lang} />
+        <StatsStrip lang={lang} />
+        <LandingGuides lang={lang} />
+        <FinalCTA lang={lang} freeHref={freeHref} trialHref={trialHref} />
+      </main>
       {/* a-landing-418-fix: the year follows the server render until mount. */}
       <Footer lang={lang} year={new Date(mounted ? Date.now() : renderedAt).getUTCFullYear()} />
     </div>
@@ -622,25 +519,16 @@ export default function LandingClient({ reserveTrial = false, renderedAt, lernpl
    Wordmark swaps dark→light variant on scroll. Desktop inline
    links; mobile hamburger sheet.
    ───────────────────────────────────────────────────────────── */
-function Nav({ lang, onLangChange, freeHref }: { lang: Lang; onLangChange: (l: Lang) => void; freeHref: string }) {
+function Nav({ lang, freeHref }: { lang: Lang; freeHref: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 480);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  // Lock body scroll when the mobile sheet is open
-  useEffect(() => {
-    if (!menuOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [menuOpen]);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -657,8 +545,8 @@ function Nav({ lang, onLangChange, freeHref }: { lang: Lang; onLangChange: (l: L
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-1 sm:gap-2">
           <Link
             href="/landing"
-            className="flex items-center shrink-0"
-            aria-label="MedPrüf home"
+            className="flex min-h-11 items-center shrink-0"
+            aria-label={COPY.nav.home[lang]}
           >
             {/* Wordmark swaps dark→light on scroll. Two nodes, one
                 visible at a time, so there's no filter flash. */}
@@ -706,9 +594,9 @@ function Nav({ lang, onLangChange, freeHref }: { lang: Lang; onLangChange: (l: L
             </a>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 max-[360px]:gap-1 shrink-0">
             {/* Compact on the public header so logo, language and the start button fit at 375 px; the helper stays for screen readers. */}
-            <LanguagePicker compact onChange={onLangChange} />
+            <LanguagePicker compact />
 
             {/* Sign in (desktop only) */}
             <Link
@@ -725,26 +613,24 @@ function Nav({ lang, onLangChange, freeHref }: { lang: Lang; onLangChange: (l: L
             {/* Start CTA — always visible */}
             <PublicStudyLink
               href={freeHref}
-              aria-label={lang === "de" ? "Registrieren" : "Register"}
-              className={`lp-cta inline-flex items-center gap-1.5 text-sm max-[380px]:text-xs font-bold px-3 max-[380px]:px-2 sm:px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--mp-accent-teal)] ${
+              className={`lp-cta inline-flex min-h-11 items-center gap-1.5 text-sm max-[380px]:text-xs font-bold px-3 max-[380px]:px-2 sm:px-4 py-2 rounded-xl transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--mp-accent-teal)] ${
                 scrolled
                   ? "bg-[var(--mp-oxford-blue)] hover:bg-[var(--mp-cta-blue)] text-white"
                   : "bg-[var(--mp-accent-teal)] hover:brightness-110 text-[var(--mp-oxford-blue-dk)]"
               }`}
             >
-              <span className="hidden min-[401px]:inline">{lang === "de" ? "Registrieren" : "Register"}</span>
-              <span className="inline min-[401px]:hidden">{lang === "de" ? "Registrieren" : "Register"}</span>
-              <ArrowRight className="w-3.5 h-3.5 max-[340px]:w-4 max-[340px]:h-4" aria-hidden="true" />
+              {COPY.nav.signup[lang]}
+              <ArrowRight className="w-3.5 h-3.5 max-[360px]:hidden" aria-hidden="true" />
             </PublicStudyLink>
 
             {/* Hamburger — mobile only */}
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              aria-label={lang === "de" ? "Menü öffnen" : "Open menu"}
+              aria-label={COPY.nav.open[lang]}
               aria-expanded={menuOpen}
-              aria-controls="mobile-landing-nav"
-              className={`lg:hidden inline-flex items-center justify-center rounded-lg p-2 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--mp-accent-teal)] ${
+              aria-haspopup="dialog"
+              className={`lg:hidden inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--mp-accent-teal)] ${
                 scrolled
                   ? "text-[var(--mp-fg)] hover:bg-[var(--mp-surface-sunken)]"
                   : "text-white hover:bg-white/10"
@@ -756,336 +642,161 @@ function Nav({ lang, onLangChange, freeHref }: { lang: Lang; onLangChange: (l: L
         </div>
       </nav>
 
-      {/* Mobile menu sheet */}
-      {menuOpen && (
-        <div
-          className="fixed inset-0 z-[60] lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          id="mobile-landing-nav"
-          aria-label={lang === "de" ? "Navigation" : "Navigation"}
-        >
-          <button
-            type="button"
-            aria-label={lang === "de" ? "Menü schließen" : "Close menu"}
+      <Dialog open={menuOpen} onOpenChange={setMenuOpen} placement="sheet" title="Navigation">
+        <nav className="flex-1 overflow-y-auto px-2 py-3">
+          <a
+            href="#termine"
             onClick={closeMenu}
-            className="absolute inset-0 bg-black/55 backdrop-blur-[2px]"
-          />
-          <div
-            className="absolute right-0 top-0 bottom-0 w-[min(320px,88vw)] bg-[var(--mp-surface-raised)] border-l border-[var(--mp-border-subtle)] shadow-2xl flex flex-col"
-            style={{ paddingTop: "env(safe-area-inset-top)" }}
+            className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
           >
-            <div className="h-16 px-4 flex items-center justify-between border-b border-[var(--mp-border-subtle)]">
-              <Wordmark variant="light" height={20} />
-              <button
-                type="button"
-                onClick={closeMenu}
-                aria-label={lang === "de" ? "Schließen" : "Close"}
-                className="rounded-lg p-2 text-[var(--mp-fg-muted)] hover:bg-[var(--mp-surface-sunken)] focus:outline-none focus:ring-2 focus:ring-[var(--mp-accent-teal)]"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-            <nav className="flex-1 overflow-y-auto px-2 py-3">
-              <a
-                href="#termine"
-                onClick={closeMenu}
-                className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
-              >
-                <CalendarDays className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
-                {COPY.nav.dates[lang]}
-              </a>
-              <a
-                href="#how"
-                onClick={closeMenu}
-                className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
-              >
-                <Target className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
-                {COPY.nav.how[lang]}
-              </a>
-              <a
-                href="#features"
-                onClick={closeMenu}
-                className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
-              >
-                <Sparkles className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
-                {COPY.nav.features[lang]}
-              </a>
-              <a
-                href="#pricing"
-                onClick={closeMenu}
-                className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
-              >
-                <ShieldCheck className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
-                {COPY.nav.pricing[lang]}
-              </a>
-              <Link
-                href="/find-your-path"
-                onClick={closeMenu}
-                className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
-              >
-                <Compass className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
-                {COPY.hero.find_path_cta[lang]}
-              </Link>
-              <Link
-                href="/faq"
-                onClick={closeMenu}
-                className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
-              >
-                <MessageCircle className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
-                FAQ
-              </Link>
-              <div className="my-2 h-px bg-[var(--mp-border-subtle)]" />
-              <Link
-                href="/login?mode=login"
-                onClick={closeMenu}
-                className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg-muted)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
-              >
-                {COPY.nav.login[lang]}
-              </Link>
-            </nav>
-            <div className="p-4 border-t border-[var(--mp-border-subtle)]">
-              <PublicStudyLink
-                href={freeHref}
-                onClick={closeMenu}
-                className="mp-btn mp-btn--success mp-btn--lg w-full justify-center"
-              >
-                {lang === "de" ? "Registrieren" : "Register"}
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </PublicStudyLink>
-            </div>
-          </div>
-        </div>
-      )}
+            <CalendarDays className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
+            {COPY.nav.dates[lang]}
+          </a>
+          <a
+            href="#how"
+            onClick={closeMenu}
+            className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
+          >
+            <Target className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
+            {COPY.nav.how[lang]}
+          </a>
+          <a
+            href="#features"
+            onClick={closeMenu}
+            className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
+          >
+            <Sparkles className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
+            {COPY.nav.features[lang]}
+          </a>
+          <a
+            href="#pricing"
+            onClick={closeMenu}
+            className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
+          >
+            <ShieldCheck className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
+            {COPY.nav.pricing[lang]}
+          </a>
+          <Link
+            href="/find-your-path"
+            onClick={closeMenu}
+            className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
+          >
+            <Compass className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
+            {COPY.hero.find_path_cta[lang]}
+          </Link>
+          <Link
+            href="/faq"
+            onClick={closeMenu}
+            className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
+          >
+            <MessageCircle className="w-4 h-4 text-[var(--mp-viridian)]" aria-hidden="true" />
+            FAQ
+          </Link>
+          <div className="my-2 h-px bg-[var(--mp-border-subtle)]" />
+          <Link
+            href="/login?mode=login"
+            onClick={closeMenu}
+            className="flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--mp-fg-muted)] text-base font-semibold hover:bg-[var(--mp-surface-sunken)] transition-colors"
+          >
+            {COPY.nav.login[lang]}
+          </Link>
+        </nav>
+        <PublicStudyLink href={freeHref} onClick={closeMenu} className="mp-btn mp-btn--success mp-btn--lg mt-4 w-full justify-center">
+          {COPY.nav.signup[lang]}
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </PublicStudyLink>
+      </Dialog>
     </>
   );
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Hero — clinical exam-record ground. Deep navy, lab-header
-   eyebrow, provenance stamp, big tabular headline, dashed ruler
-   baseline. Right rail = a stylized "exam record" card.
-   ───────────────────────────────────────────────────────────── */
-function Hero({ lang, freeHref, trialHref, examPicker = null }: { lang: Lang; freeHref: string; trialHref: string; examPicker?: React.ReactNode }) {
+function Hero({ lang, examSource, freeHref, trialHref, examPicker }: {
+  lang: Lang;
+  examSource: ExamSourceId;
+  freeHref: string;
+  trialHref: string;
+  examPicker: React.ReactNode;
+}) {
   const trialAvailable = useTrialAvailable();
+  const bank = asSelftestBank(examSource);
   useEffect(() => { if (trialAvailable && cardTrialCopyEnabled()) trackCardTrialView("landing_hero"); }, [trialAvailable]);
   return (
     <section
-      className="relative overflow-hidden text-white"
-      // Without this Chrome anchors the scroll to the glow that starts 160 px above the hero and opens the page scrolled.
-      style={{ background: "var(--mp-oxford-blue-dk)", overflowAnchor: "none" }}
+      className="lp-intro relative text-white"
+      style={{ backgroundColor: "var(--mp-oxford-blue-dk)", overflowAnchor: "none" }}
+      aria-labelledby="practice-title"
     >
-      {/* Teal radial glow — top-right */}
-      <div
-        aria-hidden="true"
-        className="absolute pointer-events-none"
-        style={{
-          top: "-160px",
-          right: "-160px",
-          width: "640px",
-          height: "640px",
-          borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(0,168,150,0.26), transparent 65%)",
-        }}
-      />
-      {/* CTA blue glow — bottom-left */}
-      <div
-        aria-hidden="true"
-        className="absolute pointer-events-none"
-        style={{
-          bottom: "-200px",
-          left: "-160px",
-          width: "540px",
-          height: "540px",
-          borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(0,58,140,0.32), transparent 65%)",
-        }}
-      />
-      {/* Faint grid — like ruled exam paper */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 opacity-[0.05] pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-        }}
-      />
+      <div className="lp-intro-grid">
+        <div className="lp-intro-copy">
+          <p className="hidden items-center gap-2 text-base font-semibold text-[var(--lp-teal-br)] lg:flex">
+            <Stethoscope size={19} aria-hidden="true" />{COPY.hero.context[lang]}
+          </p>
+          <p className="lp-slogan font-display">{COPY.hero.slogan_pre[lang]} <em>{COPY.hero.slogan_mid[lang]}</em></p>
+          <h1 className="font-display" id="practice-title">{COPY.hero.title[lang]}</h1>
+          <p className="mt-5 hidden max-w-md text-lg leading-relaxed text-white/85 lg:block">{COPY.hero.lead[lang]}</p>
+        </div>
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-32 pb-20 md:pt-36 md:pb-24">
-        <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-10 items-center">
-          {/* ── Left column ── readable from the HTML, never behind the reveal */}
-          <div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 mb-7">
-              <p className="lp-eyebrow" style={{ color: "var(--lp-teal-br)" }}>
-                {COPY.hero.eyebrow[lang]}
-              </p>
-              <span className="lp-stamp">
-                <span className="lp-stamp__pulse" aria-hidden="true" />
-                {COPY.hero.stamp[lang]}
-              </span>
-            </div>
-
-            <h1
-              className="font-display font-black tracking-tight text-white mb-6"
-              style={{
-                fontSize: "clamp(38px, 6.4vw, 74px)",
-                lineHeight: "1.02",
-                letterSpacing: "-0.035em",
-              }}
-            >
-              {COPY.hero.title_pre[lang]}
-              <br />
-              <em
-                className="font-black"
-                style={{ color: "var(--lp-teal-br)", fontStyle: "italic" }}
-              >
-                {COPY.hero.title_mid[lang]}
-              </em>
-            </h1>
-
-            {/* PUYP sub-headline, scoped to the Cohort tier (not free-forever) */}
-            <p
-              className="font-display font-semibold text-white/90 mb-5 max-w-xl"
-              style={{
-                fontSize: "clamp(17px, 2.1vw, 22px)",
-                lineHeight: 1.3,
-                textWrap: "balance" as const,
-              }}
-            >
-              {COPY.hero.title_line2[lang]}
-            </p>
-
-            <p
-              className="text-white/70 mb-9 max-w-xl"
-              style={{
-                fontSize: "clamp(14px, 1.5vw, 16px)",
-                lineHeight: 1.6,
-                textWrap: "balance" as const,
-              }}
-            >
-              {COPY.hero.subtitle[lang]}
-            </p>
-
-            {/* a-first-five-1104: the exam the link named, above the free start. */}
-            {examPicker}
-
-            {/* CTAs, free-first ([name] 2026-10-11, UX-PUB-14 option A): the
-                no-card sample is the primary; the card trial is a visibly
-                lighter secondary that states its card terms. */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3 mb-4 w-full sm:w-auto sm:flex-wrap">
-              <PublicStudyLink
-                href={freeHref}
-                className="lp-cta inline-flex flex-col items-center justify-center gap-0.5 bg-[var(--mp-accent-teal)] hover:brightness-110 text-[var(--mp-oxford-blue-dk)] font-extrabold px-6 sm:px-7 py-3 sm:py-3.5 rounded-xl transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--mp-accent-teal)] focus:ring-offset-[var(--mp-oxford-blue-dk)] w-full sm:w-auto"
-                style={{ fontSize: "15px" }}
-              >
-                <span className="flex items-center gap-2 whitespace-nowrap">
-                  {COPY.hero.cta_primary[lang]}
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="text-[11px] font-semibold text-[var(--mp-oxford-blue-dk)]/70 whitespace-nowrap">
-                  {COPY.hero.cta_primary_sub[lang]}
-                </span>
-              </PublicStudyLink>
-              <div className="flex flex-col gap-1 w-full sm:w-auto sm:max-w-[18rem]">
-                <PublicStudyLink
-                  href={trialHref}
-                  onClick={() => { if (cardTrialCopyEnabled()) trackCardTrialClick("landing_hero"); }}
-                  className="inline-flex items-center justify-center gap-2 bg-transparent text-white border border-white/25 hover:border-white/60 hover:bg-white/5 font-semibold px-6 sm:px-7 py-3 sm:py-3.5 rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white focus:ring-offset-[var(--mp-oxford-blue-dk)] w-full sm:w-auto whitespace-nowrap"
-                  style={{ fontSize: "15px" }}
-                >
-                  {reverseTrialCopyEnabled() ? REVERSE_TRIAL_LANDING.button[lang] : COPY.hero.cta_trial_second[lang]}
-                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                </PublicStudyLink>
-                {reverseTrialCopyEnabled()
-                  ? <p className="text-[11px] leading-snug text-white/65" data-reverse-trial-terms>{REVERSE_TRIAL_LANDING.terms[lang]}</p>
-                  : trialAvailable && <p className="text-[11px] leading-snug text-white/65">{COPY.hero.cta_trial_terms[lang]}</p>}
-              </div>
-              {reverseTrialCopyEnabled() && (
-                <p className="w-full text-[12px] font-semibold leading-snug text-white/80" data-reverse-trial-hero-line>{REVERSE_TRIAL_LANDING.heroLine[lang]}</p>
-              )}
-              <FreeOfferDisclosure lang={lang} tone="onDark" className="w-full max-w-md" />
-            </div>
-
-            {/* Orientation entry — the confused lead (Instagram DM) who
-                does not yet know which recognition route is theirs.
-                Routes to the public /find-your-path flow. */}
-            <Link
-              href="/find-your-path"
-              className="group mb-5 inline-flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/[0.06] px-4 py-2.5 transition-all hover:border-[var(--mp-accent-teal)]/60 hover:bg-white/[0.1] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--mp-accent-teal)] focus:ring-offset-[var(--mp-oxford-blue-dk)]"
-            >
-              <span
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-                style={{ background: "rgba(0,168,150,0.16)" }}
-                aria-hidden="true"
-              >
-                <Compass className="h-4 w-4" style={{ color: "var(--lp-teal-br)" }} />
-              </span>
-              <span className="text-left leading-tight">
-                <span className="block text-white/60" style={{ fontSize: "11px" }}>
-                  {COPY.hero.find_path_label[lang]}
-                </span>
-                <span className="block font-semibold text-white" style={{ fontSize: "13.5px" }}>
-                  {COPY.hero.find_path_cta[lang]}
-                </span>
-              </span>
-              <ChevronRight
-                className="ml-1 h-4 w-4 text-white/40 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
+        <div id="practice" className="lp-practice-panel" data-testid="landing-practice">
+          {examPicker}
+          <PublicStudyLink href={freeHref} data-testid="practice-start"
+            className="lp-start focus-visible:outline-2 focus-visible:outline-offset-4">
+            <span>{COPY.hero.cta_primary[lang]}</span>
+            <ArrowRight size={19} aria-hidden="true" />
+          </PublicStudyLink>
+          <p className="mt-2 text-center text-[13px] font-medium text-[var(--mp-fg-muted)]">
+            {COPY.hero.allowance[lang]}
+          </p>
+          {publicSelftestLinksEnabled() && bank && (
+            <Link href={`${selftestHref(bank, lang)}&from=landing`} data-testid="selftest-entry"
+              className="lp-selftest mt-2 flex min-h-11 items-center justify-center gap-2 text-center text-sm font-semibold leading-snug text-[var(--mp-viridian)] hover:underline">
+              <Timer size={18} className="shrink-0" aria-hidden="true" />
+              {COPY.hero.selfCheck[lang]}
             </Link>
+          )}
+        </div>
 
-            {/* a-public-selftest: the no-account self-check (build mirror of PUBLIC_SELFTEST_ENABLED). */}
-            {publicSelftestLinksEnabled() && (
-              <Link
-                href={`${selftestHref(undefined, lang)}${lang === "en" ? "&" : "?"}from=landing`}
-                data-testid="selftest-entry"
-                className="group mb-5 ml-0 sm:ml-2 inline-flex items-center gap-2.5 rounded-xl border border-white/20 bg-white/[0.06] px-4 py-2.5 transition-all hover:border-[var(--mp-accent-teal)]/60 hover:bg-white/[0.1] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--mp-accent-teal)] focus:ring-offset-[var(--mp-oxford-blue-dk)]"
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" style={{ background: "rgba(0,168,150,0.16)" }} aria-hidden="true">
-                  <FlaskConical className="h-4 w-4" style={{ color: "var(--lp-teal-br)" }} />
-                </span>
-                <span className="text-left leading-tight">
-                  <span className="block text-white/60" style={{ fontSize: "11px" }}>{selftestCopy("entry_hint", lang)}</span>
-                  <span className="block font-semibold text-white" style={{ fontSize: "13.5px" }}>{selftestCopy("entry_link", lang)}</span>
-                </span>
-                <ChevronRight className="ml-1 h-4 w-4 text-white/40 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
-            )}
-
-            {/* Tertiary monthly entry link (amount from billing-copy) */}
-            <p className="mb-6">
-              <Link
-                href="/pricing#first-month"
-                className="lp-link text-white/70 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white focus:ring-offset-[var(--mp-oxford-blue-dk)] rounded"
-                style={{ fontSize: "13px" }}
-              >
-                <span className="font-semibold">{COPY.hero.cta_tertiary[lang]}</span>
-                <span className="text-white/50" style={{ fontSize: "12px" }}>
-                  , {COPY.hero.cta_tertiary_sub[lang]}
-                </span>
-              </Link>
-            </p>
-
-            <CodeEntry surface="landing" tone="dark" className="mb-5" />
-
-            <div className="lp-ruler max-w-md mb-4" aria-hidden="true" />
-            <span className="text-white/55 block" style={{ fontSize: "12px", letterSpacing: "0.01em" }}>
-              {COPY.hero.cta_note[lang]}
-            </span>
+        <div className="lp-intro-help">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm font-medium">
+            <Link href="/find-your-path" className="inline-flex min-h-11 items-center gap-2 hover:underline">
+              <Compass size={18} className="text-[var(--lp-teal-br)]" aria-hidden="true" />
+              {guidanceLink("/find-your-path")?.label[lang] ?? COPY.hero.find_path_cta[lang]}
+            </Link>
+            <Link href={withLang("/pruefungskalender", lang)} className="inline-flex min-h-11 items-center gap-2 hover:underline">
+              <CalendarDays size={18} className="text-[var(--lp-teal-br)]" aria-hidden="true" />
+              {COPY.hero.calendar[lang]}
+            </Link>
           </div>
+          <CodeEntry surface="landing" tone="dark" className="mt-2" />
+          <p className="mt-3 text-[13px] leading-relaxed text-white/75">{COPY.hero.cta_note[lang]}</p>
+        </div>
+      </div>
 
-          {/* ── Right column — "exam record" card ── */}
-          <div className="lp-reveal hidden lg:block">
-            <ExamRecordCard lang={lang} />
-          </div>
+      <div className="lp-offer">
+        <FreeOfferDisclosure lang={lang} tone="onDark" />
+        <div className="min-w-0">
+          <PublicStudyLink href={trialHref}
+            onClick={() => { if (cardTrialCopyEnabled()) trackCardTrialClick("landing_hero"); }}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold hover:bg-white/10">
+            {reverseTrialCopyEnabled() ? REVERSE_TRIAL_LANDING.button[lang] : COPY.hero.cta_trial_second[lang]}
+            <ChevronRight size={16} aria-hidden="true" />
+          </PublicStudyLink>
+          {reverseTrialCopyEnabled() ? (
+            <>
+              <p className="mt-2 text-[13px] text-white/80" data-reverse-trial-terms>{REVERSE_TRIAL_LANDING.terms[lang]}</p>
+              <p className="mt-2 text-[13px] text-white/80" data-reverse-trial-hero-line>{REVERSE_TRIAL_LANDING.heroLine[lang]}</p>
+            </>
+          ) : trialAvailable && <p className="mt-2 text-[13px] leading-relaxed text-white/80">{COPY.hero.cta_trial_terms[lang]}</p>}
+          <Link href={pricingV2Enabled() ? "/pricing#plan-flex-month" : "/pricing#first-month"}
+            className="inline-flex min-h-11 items-center text-[13px] text-white/80 underline underline-offset-4 hover:text-white">
+            {COPY.hero.cta_tertiary[lang]}, {COPY.hero.cta_tertiary_sub[lang]}
+          </Link>
         </div>
       </div>
     </section>
   );
 }
 
-/* A decorative, on-brand "exam record" card — reinforces the
+/* The desktop example under How it works reinforces the
    clinical-record concept. Not a real screenshot; a designed
    abstraction (a question stem, four options, one correct,
    a mono record header). */
@@ -1121,7 +832,7 @@ function ExamRecordCard({ lang }: { lang: Lang }) {
     uk: "Високий бал Уеллса, тому КТ-ангіографія (CTPA). D-димер лише за низької передтестової ймовірності. Ref: ESC 2019.",
     tr: "Yüksek Wells skoru, bu yüzden CTPA. D-dimer yalnızca düşük ön test olasılığında. Ref: ESC 2019.",
   };
-  const [explainLang, setExplainLang] = useState<DemoLang>(lang === "de" ? "de" : "en");
+  const [explainLang, setExplainLang] = useState<DemoLang>(lang);
   const rtl = explainLang === "ar";
 
   return (
@@ -1141,14 +852,14 @@ function ExamRecordCard({ lang }: { lang: Lang }) {
         <span className="lp-examtab" style={{ color: "var(--lp-teal-br)" }}>
           SIP4a · Innere
         </span>
-        <span className="lp-examtab text-white/45">№ 4127</span>
+        <span className="lp-examtab text-white/80">{COPY.hero.example[lang]}</span>
       </div>
 
       {/* Stem — always German, as on exam day */}
       <p className="text-white/90 mb-1.5" style={{ fontSize: "14px", lineHeight: 1.5 }} dir="ltr">
         Akute Dyspnoe, Tachykardie und einseitiger Pleuraschmerz nach Langstreckenflug. Wahrscheinlichste Diagnose?
       </p>
-      <p className="text-white/70 mb-4" style={{ fontSize: "10.5px" }}>
+      <p className="text-white/80 mb-4" style={{ fontSize: "13px" }}>
         {lang === "de"
           ? "Frage bleibt auf Deutsch, wie in der Prüfung."
           : "Question stays in German, as on exam day."}
@@ -1180,7 +891,7 @@ function ExamRecordCard({ lang }: { lang: Lang }) {
               className="text-white/85"
               style={{ fontSize: "13px", fontWeight: o.correct ? 600 : 400 }}
             >
-              {o.t[lang === "de" ? "de" : "en"]}
+              {o.t[lang]}
             </span>
             {o.correct && (
               <span
@@ -1216,9 +927,9 @@ function ExamRecordCard({ lang }: { lang: Lang }) {
                 type="button"
                 onClick={() => setExplainLang(l.code)}
                 aria-pressed={active}
-                className="lp-examtab rounded-md px-2 py-1 transition-colors"
+                className="lp-examtab min-h-11 min-w-11 rounded-md px-2 py-1 transition-colors"
                 style={{
-                  fontSize: "10px",
+                  fontSize: "12px",
                   color: active ? "var(--mp-oxford-blue-dk)" : "rgba(255,255,255,0.6)",
                   background: active ? "var(--lp-teal-br)" : "rgba(255,255,255,0.06)",
                 }}
@@ -1229,8 +940,8 @@ function ExamRecordCard({ lang }: { lang: Lang }) {
           })}
         </div>
         <p
-          className="text-white/70"
-          style={{ fontSize: "11.5px", lineHeight: 1.6 }}
+          className="text-white/85"
+          style={{ fontSize: "14px", lineHeight: 1.6 }}
           dir={rtl ? "rtl" : "ltr"}
           lang={explainLang}
         >
@@ -1270,14 +981,14 @@ function StatsStrip({ lang }: { lang: Lang }) {
                   {lang === "en" ? s.value_en : s.value}
                 </div>
                 <div
-                  className="mt-2 text-white/70 font-bold leading-snug"
+                  className="mt-2 max-w-full break-words hyphens-auto text-white/80 font-bold leading-snug"
                   style={{ fontSize: "11px", letterSpacing: "0.1em", textTransform: "uppercase" }}
                 >
                   {s.label[lang]}
                 </div>
                 {s.sub && (
                   <div
-                    className="mt-1 text-white/70 leading-snug"
+                    className="mt-1 max-w-full break-words text-white/80 leading-snug"
                     style={{
                       fontSize: "10.5px",
                       fontFamily: "var(--lp-mono)",
@@ -1312,7 +1023,7 @@ function SectionHead({
   center?: boolean;
 }) {
   return (
-    <div className={`lp-reveal max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
+    <div className={`max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
       {index && (
         <div
           className={`flex items-center gap-3 mb-4 ${center ? "justify-center" : ""}`}
@@ -1363,28 +1074,33 @@ function HowItWorks({ lang }: { lang: Lang }) {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-          {COPY.how.steps.map((s, i) => (
-            <div key={s.n} className="lp-reveal relative" style={{ transitionDelay: `${i * 70}ms` }}>
-              <div className="flex items-baseline gap-3 mb-4">
-                <span className="lp-figure" style={{ fontSize: "44px", color: "var(--mp-viridian)" }}>
-                  {s.n}
-                </span>
-                {i < COPY.how.steps.length - 1 && (
-                  <span
-                    className="hidden md:block h-px flex-1 bg-[var(--mp-border-subtle)] translate-y-[-6px]"
-                    aria-hidden="true"
-                  />
-                )}
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <div className="grid gap-6">
+            {COPY.how.steps.map((s, i) => (
+              <div key={s.n} className="relative">
+                <div className="flex items-baseline gap-3 mb-4">
+                  <span className="lp-figure" style={{ fontSize: "44px", color: "var(--mp-viridian)" }}>
+                    {s.n}
+                  </span>
+                  {i < COPY.how.steps.length - 1 && (
+                    <span
+                      className="hidden md:block h-px flex-1 bg-[var(--mp-border-subtle)] translate-y-[-6px]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+                <h3 className="font-display font-bold text-[var(--mp-fg)] mb-2" style={{ fontSize: "19px" }}>
+                  {s.title[lang]}
+                </h3>
+                <p className="text-[var(--mp-fg-muted)] leading-relaxed" style={{ fontSize: "15px" }}>
+                  {s.body[lang]}
+                </p>
               </div>
-              <h3 className="font-display font-bold text-[var(--mp-fg)] mb-2" style={{ fontSize: "19px" }}>
-                {s.title[lang]}
-              </h3>
-              <p className="text-[var(--mp-fg-muted)] leading-relaxed" style={{ fontSize: "15px" }}>
-                {s.body[lang]}
-              </p>
-            </div>
-          ))}
+            ))}
+          </div>
+          <div className="hidden text-white lg:block">
+            <ExamRecordCard lang={lang} key={lang} />
+          </div>
         </div>
       </div>
     </section>
@@ -1408,13 +1124,12 @@ function Features({ lang }: { lang: Lang }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {COPY.features.items.map((f, i) => {
+          {COPY.features.items.map((f) => {
             const Icon = f.icon;
             return (
               <article
                 key={f.title.en}
-                className="lp-reveal lp-card lp-card--tick p-6"
-                style={{ transitionDelay: `${(i % 3) * 70}ms` }}
+                className="lp-card lp-card--tick p-6"
               >
                 <div className="flex items-center justify-between mb-5">
                   <div
@@ -1472,8 +1187,7 @@ function Subjects({ lang }: { lang: Lang }) {
             return (
               <div
                 key={i}
-                className="lp-reveal lp-card flex flex-col items-center justify-center text-center gap-2 p-4 hover:border-[var(--mp-viridian)]/40 transition-colors"
-                style={{ transitionDelay: `${(i % 6) * 40}ms` }}
+                className="lp-card flex flex-col items-center justify-center text-center gap-2 p-4 hover:border-[var(--mp-viridian)]/40 transition-colors"
               >
                 <div
                   className="w-10 h-10 rounded-lg flex items-center justify-center"
@@ -1513,7 +1227,7 @@ function PricingPreview({ lang, freeHref, trialEnabled, v2Ready }: { lang: Lang;
         </div>
 
         <div className={`grid grid-cols-1 md:grid-cols-2 ${trialEnabled ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-4 mb-8`}>
-          {COPY.pricing.tiers.filter(t => trialEnabled || !t.href.includes("intent=trial")).map((t, i) => {
+          {COPY.pricing.tiers.filter(t => trialEnabled || !t.href.includes("intent=trial")).map((t) => {
             const planName = t.name[lang];
             const EntryLink = t.useFreeHref || t.href.includes("intent=trial") ? PublicStudyLink : Link;
             const isSoon = t.status === "soon";
@@ -1521,11 +1235,10 @@ function PricingPreview({ lang, freeHref, trialEnabled, v2Ready }: { lang: Lang;
             return (
               <div
                 key={planName}
-                className={`lp-reveal lp-card p-6 relative flex flex-col ${
+                className={`lp-card p-6 relative flex flex-col ${
                   featured ? "lp-card--tick" : ""
                 }`}
                 style={{
-                  transitionDelay: `${i * 70}ms`,
                   ...(featured
                     ? { borderColor: "rgba(0,123,95,0.55)", boxShadow: "var(--mp-shadow-hover)" }
                     : {}),
@@ -1582,7 +1295,7 @@ function PricingPreview({ lang, freeHref, trialEnabled, v2Ready }: { lang: Lang;
           })}
         </div>
 
-        <div className="lp-reveal text-center">
+        <div className="text-center">
           <Link
             href="/pricing"
             className="lp-link inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--mp-viridian)] focus:outline-none focus:ring-2 focus:ring-[var(--mp-viridian)] rounded"
@@ -1615,33 +1328,15 @@ function SourceProof({ lang }: { lang: Lang }) {
           />
         </div>
 
-        {/* Source breakdown — three precision cards, figure + label + provenance sub */}
-        <div className="grid grid-cols-3 gap-3 md:gap-6 max-w-3xl mx-auto">
-          {COPY.proof.breakdown.map((b, i) => (
-            <div
-              key={i}
-              className="lp-reveal lp-card flex flex-col items-start justify-center p-4 md:p-5 text-left"
-              style={{ transitionDelay: `${i * 70}ms` }}
-            >
-              <div
-                className="lp-figure text-[var(--mp-oxford-blue)] dark:text-white"
-                style={{ fontSize: "clamp(24px, 3vw, 34px)" }}
-              >
-                {lang === "en" ? b.n_en : b.n}
-              </div>
-              <div
-                className="mt-2 font-bold text-[var(--mp-fg-muted)] leading-snug"
-                style={{ fontSize: "11px", letterSpacing: "0.08em", textTransform: "uppercase" }}
-              >
-                {b.label[lang]}
-              </div>
-              <div
-                className="mt-0.5 text-[var(--mp-fg-faint)] leading-snug"
-                style={{ fontSize: "10.5px", fontFamily: "var(--lp-mono)", color: "var(--lp-fg-faint)" }}
-              >
-                {b.sub[lang]}
-              </div>
-            </div>
+        <div className="mx-auto grid max-w-2xl divide-y divide-[var(--mp-border)] border-y border-[var(--mp-border)]">
+          {EXAM_SOURCE_IDS.map(id => (
+            <PublicStudyLink key={id} href={freeQuizHref(id)}
+              className="flex min-h-14 items-center justify-between gap-3 py-3 font-semibold text-[var(--mp-viridian)] hover:underline">
+              <span>{getExamLabel(id, "full", lang)}</span>
+              <span className="inline-flex items-center gap-1 text-sm">
+                {COPY.proof.practise[lang]} <ArrowRight size={16} aria-hidden="true" />
+              </span>
+            </PublicStudyLink>
           ))}
         </div>
       </div>
@@ -1665,7 +1360,7 @@ function SwitchBlock({ lang }: { lang: Lang }) {
   return (
     <section aria-labelledby="switch-heading" className="py-16 md:py-20 bg-[var(--mp-surface-sunken)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="lp-reveal max-w-2xl mb-8 md:mb-10">
+        <div className="max-w-2xl mb-8 md:mb-10">
           <p className="lp-eyebrow mb-3 text-[var(--mp-viridian)]">{COPY.switchBlock.eyebrow[lang]}</p>
           <h2
             id="switch-heading"
@@ -1676,13 +1371,12 @@ function SwitchBlock({ lang }: { lang: Lang }) {
           </h2>
         </div>
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {COPY.switchBlock.items.map((item, i) => {
+          {COPY.switchBlock.items.map((item) => {
             const Icon = SWITCH_ICONS[item.id] ?? ListChecks;
             return (
               <li
                 key={item.id}
-                className="lp-reveal lp-card p-5 flex flex-col gap-3"
-                style={{ transitionDelay: `${i * 60}ms` }}
+                className="lp-card p-5 flex flex-col gap-3"
               >
                 <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-[var(--mp-success-bg)]" aria-hidden="true">
                   <Icon className="w-5 h-5 text-[var(--mp-viridian)]" />
@@ -1749,7 +1443,7 @@ function FinalCTA({ lang, freeHref, trialHref }: { lang: Lang; freeHref: string;
           backgroundSize: "56px 56px",
         }}
       />
-      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-center lp-reveal">
+      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-center">
         <ProofSeal className="mx-auto mb-6" />
         <p className="lp-eyebrow lp-eyebrow--center mb-5" style={{ color: "var(--lp-teal-br)" }}>
           {COPY.hero.eyebrow[lang]}
@@ -1761,12 +1455,12 @@ function FinalCTA({ lang, freeHref, trialHref }: { lang: Lang; freeHref: string;
           {COPY.cta.title[lang]}
         </h2>
         <p className="text-white/75 mb-9" style={{ fontSize: "17px" }}>
-          {reverseTrialCopyEnabled() ? REVERSE_TRIAL_LANDING.subtitle[lang] : COPY.cta.subtitle[lang]}
+          {reverseTrialCopyEnabled() ? REVERSE_TRIAL_LANDING.subtitle[lang] : trialAvailable ? COPY.cta.subtitle[lang] : COPY.hero.allowance[lang]}
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <PublicStudyLink
             href={freeHref}
-            className="lp-cta inline-flex items-center justify-center gap-2 bg-[var(--mp-accent-teal)] hover:brightness-110 text-[var(--mp-oxford-blue-dk)] font-extrabold px-8 py-4 rounded-xl transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--mp-accent-teal)] focus:ring-offset-[var(--mp-oxford-blue-dk)]"
+            className="lp-cta inline-flex max-w-full items-center justify-center gap-2 bg-[var(--mp-accent-teal)] hover:brightness-110 text-[var(--mp-oxford-blue-dk)] font-extrabold px-5 py-4 rounded-xl transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--mp-accent-teal)] focus:ring-offset-[var(--mp-oxford-blue-dk)]"
             style={{ fontSize: "16px" }}
           >
             {COPY.cta.button_free[lang]}
@@ -1784,7 +1478,7 @@ function FinalCTA({ lang, freeHref, trialHref }: { lang: Lang; freeHref: string;
         {reverseTrialCopyEnabled()
           ? <p className="mt-3 text-xs text-white/60 max-w-md mx-auto">{REVERSE_TRIAL_LANDING.terms[lang]}</p>
           : trialAvailable && <p className="mt-3 text-xs text-white/60 max-w-md mx-auto">{COPY.hero.cta_trial_terms[lang]}</p>}
-        <p className="mt-5 text-xs text-white/50 flex items-center justify-center gap-2 flex-wrap">
+        <p className="mt-5 text-xs text-white/75 flex items-center justify-center gap-2 flex-wrap">
           <Languages className="w-3.5 h-3.5" aria-hidden="true" />
           {COPY.cta.trust[lang]}
         </p>
@@ -1969,10 +1663,10 @@ function PricingPreviewV2({ lang, freeHref, v2Ready }: { lang: Lang; freeHref: s
           <SectionHead index={COPY.pricing.index} eyebrow={COPY.pricing.eyebrow[lang]} title={V2_PREVIEW.title[lang]} subtitle={V2_PREVIEW.subtitle[lang]} />
         </div>
         <div className={`grid grid-cols-1 md:grid-cols-2 ${cards.length >= 4 ? "lg:grid-cols-4" : cards.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"} gap-4 mb-8`} data-pricing-v2>
-          {cards.map((c, i) => {
+          {cards.map((c) => {
             const EntryLink = c.study ? PublicStudyLink : Link;
             return (
-              <div key={c.key} className="lp-reveal lp-card p-6 relative flex flex-col" style={{ transitionDelay: `${i * 70}ms` }}>
+              <div key={c.key} className="lp-card p-6 relative flex flex-col">
                 <h3 className="font-display font-bold text-[var(--mp-fg)] mb-1" style={{ fontSize: "18px" }}>{c.name}</h3>
                 <div className="flex items-baseline gap-1.5 mb-4">
                   <span className="lp-figure text-[var(--mp-fg)]" style={{ fontSize: "34px" }}>{c.price}</span>
@@ -1985,7 +1679,7 @@ function PricingPreviewV2({ lang, freeHref, v2Ready }: { lang: Lang; freeHref: s
           })}
         </div>
         <div className="text-center">
-          <Link href="/pricing" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--mp-accent-text)] hover:underline">{COPY.pricing.link[lang]}</Link>
+          <Link href="/pricing" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--mp-viridian)] hover:underline">{COPY.pricing.link[lang]}</Link>
         </div>
       </div>
     </section>

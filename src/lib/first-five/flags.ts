@@ -6,7 +6,7 @@
  *   FIRST_RUN_CONFIRM_CARD_ENABLED    server: the Mentor first-run confirm-email line (reported to the client by /api/auth/me);
  *                                     shows only while MENTOR_WELCOME_ENABLED and EMAIL_CONFIRM_ENABLED are on too
  *   NEXT_PUBLIC_TOPIC_ROLL            client: topic practice rolls into the next topic with free questions
- *   NEXT_PUBLIC_ARRIVAL_EXAM_PICKER   client: exam picker on /landing for campaign arrivals
+ *   NEXT_PUBLIC_ARRIVAL_EXAM_PICKER   client: preselect the campaign exam in the /landing picker
  *
  * NEXT_PUBLIC values are inlined at build time, so each is read as a literal
  * process.env member; tests pass their own env object.

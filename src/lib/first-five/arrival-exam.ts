@@ -14,7 +14,7 @@ export function arrivalExamFromSearch(search: string): ExamSourceId | null {
 
 export function arrivalExamCopy(lang: string): { title: string; hint: string } {
   return {
-    de: { title: "Welche Prüfung bereiten Sie vor?", hint: "Wir starten mit dem passenden Fragenpool. Sie können ihn jederzeit wechseln." },
-    en: { title: "Which exam are you preparing for?", hint: "We start with the matching question bank. You can switch any time." },
+    de: { title: "Für welche Prüfung üben Sie?", hint: "Wir starten mit dem passenden Fragenpool. Sie können ihn jederzeit wechseln." },
+    en: { title: "Choose your exam", hint: "We start with the matching question bank. You can switch any time." },
   }[dualLang(lang)];
 }
