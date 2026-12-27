@@ -40,8 +40,12 @@ export function persistAuthEntry(entry: AuthEntry): void {
   safeStorage.setItem(ENTRY_KEY, record);
   if (typeof document !== 'undefined') document.cookie = `mp_auth_entry=${encodeURIComponent(record)}; path=/; max-age=1800; SameSite=Lax`;
 }
+/** The query itself says where this sign-in leads; otherwise the stored entry counts. */
+export function hasEntryParams(params: URLSearchParams): boolean {
+  return ['intent', 'exam', 'next'].some(key => params.has(key));
+}
 export function readAuthEntry(params?: URLSearchParams): AuthEntry {
-  if (params && ['intent', 'exam', 'next'].some(key => params.has(key))) return parseAuthEntry(params);
+  if (params && hasEntryParams(params)) return parseAuthEntry(params);
   try {
     const cookie = typeof document === 'undefined' ? '' : document.cookie.split('; ').find(row => row.startsWith('mp_auth_entry='))?.slice(14);
     const record = safeSessionStorage.getItem(ENTRY_KEY) || safeStorage.getItem(ENTRY_KEY) || (cookie ? decodeURIComponent(cookie) : '');

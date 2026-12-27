@@ -45,7 +45,7 @@ import { pricingV2Enabled } from "@/lib/pricing-v2/flag";
  * from an unverified institutional mapping; prose follows SoT §§0.1–0.2.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -67,7 +67,8 @@ import {
 import { getStoredTheme } from "./ThemeProvider";
 import LanguageToggle from "./LanguageToggle";
 import { LogoMark } from "./Logo";
-import { t as tr } from "@/lib/i18n";
+import { renderLang, t as tr, useLang } from "@/lib/i18n";
+import { BothLanguages, releaseFirstWait } from "@/components/FirstPaint";
 import { getStoredSession } from "@/lib/auth";
 import { authFetch } from "@/lib/authFetch";
 import {
@@ -219,8 +220,8 @@ const NEXT_HELP_ID = "fyp-next-help";
 /** Where the choice was stored: on the account, on this device, or not confirmed. */
 export type SavedWhere = "account" | "device" | null;
 
-export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lang }) {
-  const [lang, setLang] = useState<Lang>(initialLang);
+export default function FindYourPath() {
+  const lang: Lang = renderLang(useLang());
   const t = (k: Parameters<typeof tr>[0]) => tr(k, lang);
 
   const [step, setStep] = useState<FypStep>(0);
@@ -228,6 +229,12 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
   const stepPanel = useRef<HTMLDivElement>(null);
   const stepTitle = useRef<HTMLHeadingElement>(null);
   const [hydrated, setHydrated] = useState(false);
+  /** A text of the first screen: in both languages until the reader's language has been read. */
+  const say = (k: Parameters<typeof tr>[0], values: Record<string, string> = {}) => (
+    <BothLanguages settled={hydrated} lang={lang}>
+      {(l) => Object.entries(values).reduce((text, [name, value]) => text.replace(`{${name}}`, value), tr(k, l) as string)}
+    </BothLanguages>
+  );
   const [saved, setSaved] = useState<SavedWhere>(null);
 
   // Session-awareness: the flow is anon-safe, but a LOGGED-IN confused
@@ -293,6 +300,8 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  useEffect(() => { if (hydrated) releaseFirstWait(); }, [hydrated]);
+
   // Next, Back and browser history can all change the step. The panel has
   // its own scroll position, independent of the window on taller screens.
   useEffect(() => {
@@ -342,9 +351,8 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
     );
   };
 
-  const handleLang = (next: Lang) => {
-    setLang(next);
-  };
+  // The picker stores the choice itself; useLang above follows it.
+  const handleLang = () => {};
 
   const pickRoute = (r: RouteChoice) => {
     if (r === "unsure") {
@@ -481,9 +489,7 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
   }
 
   const current = step === "result" ? 0 : step;
-  const stepLabel = t("fyp_step_label")
-    .replace("{current}", String(current + 1))
-    .replace("{total}", String(STEP_COUNT));
+  const stepLabel = say("fyp_step_label", { current: String(current + 1), total: String(STEP_COUNT) });
   const StepIcon = STEP_ICONS[current];
   const deadline = examType ? officialDeadlineText(examType, lang) : null;
   const weakAreas = examType ? WEAK_AREAS[examType] : undefined;
@@ -491,7 +497,7 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
 
   return (
     <main className="mp-path-steps flex flex-col bg-[var(--mp-surface-sunken)] md:items-center md:justify-center md:overflow-y-auto md:p-8">
-      <div className="mx-auto flex h-full w-full max-w-lg flex-col md:h-auto md:max-w-xl md:overflow-hidden md:rounded-3xl md:border md:border-[var(--mp-border)] md:bg-[var(--mp-surface-raised)] md:shadow-[var(--shadow-card)]">
+      <div data-first-wait className="mx-auto flex h-full w-full max-w-lg flex-col md:h-auto md:max-w-xl md:overflow-hidden md:rounded-3xl md:border md:border-[var(--mp-border)] md:bg-[var(--mp-surface-raised)] md:shadow-[var(--shadow-card)]">
         {/* Top bar: brand + language toggle */}
         <div className="flex shrink-0 items-center justify-between px-5 pt-5 md:px-8 md:pt-7">
           <Link href="/landing" className="flex items-center gap-2" aria-label="MedPrüf">
@@ -500,7 +506,7 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
               MedPrüf
             </span>
           </Link>
-          <LanguageToggle lang={lang} onChange={handleLang} />
+          <div className={hydrated ? undefined : "mp-first-german"}><LanguageToggle lang={lang} onChange={handleLang} /></div>
         </div>
 
         {/* Scrollable step content */}
@@ -529,10 +535,10 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
               {stepLabel}
             </div>
             <h1 ref={stepTitle} tabIndex={-1} className="mt-1.5 font-display text-[22px] font-extrabold leading-tight text-[var(--mp-fg)]">
-              {current === 0 ? t("fyp_s1_title") : current === 1 ? t("fyp_s2_title") : t("fyp_s3_title")}
+              {say(current === 0 ? "fyp_s1_title" : current === 1 ? "fyp_s2_title" : "fyp_s3_title")}
             </h1>
             <p className="mt-1.5 text-[13px] text-[var(--mp-fg-muted)]">
-              {current === 0 ? t("fyp_s1_sub") : current === 1 ? t("fyp_s2_sub") : t("fyp_s3_sub")}
+              {say(current === 0 ? "fyp_s1_sub" : current === 1 ? "fyp_s2_sub" : "fyp_s3_sub")}
             </p>
           </div>
 
@@ -542,29 +548,29 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
               <RouteCard
                 selected={route === "kenntnispruefung"}
                 icon={<Stethoscope className="h-5 w-5" aria-hidden />}
-                title={t("fyp_route_kp_name")}
-                desc={t("fyp_route_kp_desc")}
+                title={say("fyp_route_kp_name")}
+                desc={say("fyp_route_kp_desc")}
                 onClick={() => pickRoute("kenntnispruefung")}
               />
               <RouteCard
                 selected={route === "kmp_innsbruck"}
                 icon={<GraduationCap className="h-5 w-5" aria-hidden />}
-                title={t("fyp_route_stp_name")}
-                desc={t("fyp_route_stp_desc")}
+                title={say("fyp_route_stp_name")}
+                desc={say("fyp_route_stp_desc")}
                 onClick={() => pickRoute("kmp_innsbruck")}
               />
               <RouteCard
                 selected={route === "pharma"}
                 icon={<Pill className="h-5 w-5" aria-hidden />}
-                title={t("fyp_route_pharma_name")}
-                desc={t("fyp_route_pharma_desc")}
+                title={say("fyp_route_pharma_name")}
+                desc={say("fyp_route_pharma_desc")}
                 onClick={() => pickRoute("pharma")}
               />
               <RouteCard
                 selected={route === "unsure"}
                 icon={<HelpCircle className="h-5 w-5" aria-hidden />}
-                title={t("fyp_route_unsure_name")}
-                desc={t("fyp_route_unsure_desc")}
+                title={say("fyp_route_unsure_name")}
+                desc={say("fyp_route_unsure_desc")}
                 onClick={() => pickRoute("unsure")}
               />
 
@@ -707,12 +713,12 @@ export default function FindYourPath({ initialLang = "de" }: { initialLang?: Lan
             aria-describedby={blocked ? NEXT_HELP_ID : undefined}
             className="mp-btn mp-btn--primary mp-btn--lg h-[52px] w-full rounded-xl text-[15px]"
           >
-            {current === STEP_COUNT - 1 ? t("fyp_see_path") : t("fyp_next")}
+            {say(current === STEP_COUNT - 1 ? "fyp_see_path" : "fyp_next")}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </button>
           {blocked && (
             <p id={NEXT_HELP_ID} className="text-center text-xs text-[var(--mp-fg-muted)]">
-              {t("fyp_choose_option")}
+              {say("fyp_choose_option")}
             </p>
           )}
           {current > 0 && (
@@ -741,8 +747,8 @@ function RouteCard({
 }: {
   selected: boolean;
   icon: React.ReactNode;
-  title: string;
-  desc: string;
+  title: ReactNode;
+  desc: ReactNode;
   onClick: () => void;
 }) {
   return (

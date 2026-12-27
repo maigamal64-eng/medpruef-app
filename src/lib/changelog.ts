@@ -23,6 +23,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-29",
+    tag: "improvement",
+    title: { de: "Anmeldung und Orientierung sind schneller lesbar", en: "Sign-in and orientation are readable sooner" },
+    description: {
+      de: "Auf einer langsamen Verbindung stehen Überschrift und Formular der Anmeldung und die erste Frage der Orientierung jetzt früher auf dem Bildschirm. Was Sie schon eingetippt haben, bleibt erhalten.",
+      en: "On a slow connection, the heading and form of the sign-in page and the first orientation question now appear earlier. What you have already typed stays in place.",
+    },
+  },
+  {
     date: "2026-12-28",
     tag: "improvement",
     title: { de: "Erklärungen zum Stichprobentest (Innsbruck) nennen Antworten jetzt beim Wortlaut", en: "Stichprobentest (Innsbruck) explanations now name answers by their wording" },

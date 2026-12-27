@@ -36,6 +36,8 @@ import RootErrorBoundary from "@/components/RootErrorBoundary";
 import { Suspense } from "react";
 import { TELEGRAM_TOKEN_HEAD_SCRIPT } from "@/lib/telegram-login";
 
+const NO_SCRIPT_STYLE = `[data-app-loading]{display:none!important}div[hidden][id^="S:"]{display:block!important}`;
+
 // Fonts are committed woff2 files (latin subset, variable axis) served through
 // next/font/local, so a build never fetches from fonts.googleapis.com
 // (a no-cache Vercel redeploy failed on that fetch, 24 Oct 2026).
@@ -191,6 +193,9 @@ export default function RootLayout({
           without breaking i18n hreflang.
         */}
         <meta name="google" content="notranslate" />
+        {/* a-first-paint-1229: a streamed page arrives in a hidden block (id "S:…") that an inline script
+            uncovers in place of loading.tsx. Without JavaScript nothing would uncover it. */}
+        <noscript><style dangerouslySetInnerHTML={{ __html: NO_SCRIPT_STYLE }} /></noscript>
 
         {/*
           Stale-SW kill-switch — MUST run before anything else.

@@ -19,6 +19,7 @@ import { BrandedLoader } from "@/components/Logo";
 export default function RootLoading() {
   return (
     <div
+      data-app-loading
       className="min-h-[60vh] flex items-center justify-center"
       style={{ background: "var(--mp-surface-sunken)" }}
     >

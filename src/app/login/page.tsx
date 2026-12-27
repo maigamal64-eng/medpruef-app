@@ -1,7 +1,7 @@
 "use client";
 
 import { armFirstQuiz } from "@/lib/first-quiz-gate";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import LanguagePicker from "@/components/LanguagePicker";
 import FreeOfferDisclosure from "@/components/FreeOfferDisclosure";
@@ -14,10 +14,10 @@ import { selftestCopy, selftestLang } from "@/lib/public-selftest/copy";
 import { authFetch } from "@/lib/authFetch";
 import { deKpLoginContext, deKpLoginTagline, deKpReturnLang, isDeKpSignIn } from "@/components/de-kp/DeKpLoginLines";
 import { useDeKpLoginOn } from "@/components/de-kp/DeKpLoginFlag";
-import { authDestination, initialAuthMode, persistAuthEntry, readAuthEntry, signInReasonLine } from "@/lib/auth-entry";
+import { authDestination, hasEntryParams, initialAuthMode, parseAuthEntry, persistAuthEntry, readAuthEntry, signInReasonLine } from "@/lib/auth-entry";
 import { safeStorage } from "@/lib/safe-storage";
 import Link from "next/link";
-import { getLang, useLang, renderLang } from "@/lib/i18n";
+import { getLang, useLang, renderLang, type TranslationKey } from "@/lib/i18n";
 import { getStoredSession, storeSession, setSessionToken, getSessionToken } from "@/lib/auth";
 import { trackRegistration } from "@/lib/conversion-events";
 import { trackFunnelEvent } from "@/lib/funnel-events";
@@ -27,8 +27,8 @@ import { codeAtSignupSurfaceEnabled, normalizeTypedCode } from "@/lib/code-entry
 import { codeEntryCopy } from "@/lib/code-entry/copy";
 import { readPendingCode, rememberTypedCode } from "@/lib/code-entry/client";
 import { getStoredExamSource, setStoredExamSource } from "@/lib/topics";
-import { getKnownAccounts, rememberKnownAccount, type KnownAccount } from "@/lib/known-accounts";
-import { BrandedLoader } from "@/components/Logo";
+import { getKnownAccounts, KNOWN_ACCOUNTS_KEY, rememberKnownAccount, type KnownAccount } from "@/lib/known-accounts";
+import { BothLanguages, FIRST_THEME_SCRIPT, FIRST_WAIT_CLASS, releaseFirstWait, type FirstPaintLang } from "@/components/FirstPaint";
 import { Alert, TextField } from "@/components/ui";
 import ThemeToggle from "@/components/ThemeToggle";
 import { ArrowLeft, Eye, EyeOff, KeyRound, Info, ClipboardPaste } from "lucide-react";
@@ -63,6 +63,17 @@ function getTelegramDeepLink(lang: string): string {
 const PREHYDRATION_GUARD = `(function(){try{document.addEventListener('submit',function(e){var f=e.target;if(window.__mpLoginReady||!f||!f.closest||!f.closest('[data-prehydration-guard]'))return;e.preventDefault();document.documentElement.classList.add('mp-submit-waiting');},true);}catch(_){}})();`;
 const PREHYDRATION_STYLE = `.mp-submit-waiting [data-prehydration-guard] [type=submit]{opacity:.7;cursor:progress}`;
 
+/**
+ * What the query alone cannot say, the server cannot render: a device with a
+ * known account opens sign-in instead of sign-up, a stored entry brings its
+ * plan line back, a signed-in visitor is sent on. Only then does the card wait
+ * for the scripts, as the whole page did before (a-first-paint-1229).
+ */
+function firstWaitScript(modeKnown: boolean, entryKnown: boolean): string {
+  return `(function(){try{var l=localStorage,s=sessionStorage,modeKnown=${modeKnown ? 1 : 0},entryKnown=${entryKnown ? 1 : 0};if(l.getItem('medpruef_session_token')||(!modeKnown&&(l.getItem('${KNOWN_ACCOUNTS_KEY}')||'[]')!=='[]')||(!entryKnown&&(s.getItem('medpruef_auth_entry')||l.getItem('medpruef_auth_entry'))))document.documentElement.classList.add('${FIRST_WAIT_CLASS}');}catch(_){}})();`;
+}
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 /** Referral code from ?ref= survives the auth round trip in storage (src/lib/referrals.ts). */
 const REF_CODE_KEY = "medpruef_ref_code";
 
@@ -83,15 +94,21 @@ async function claimStoredReferralCode(): Promise<void> {
 const SLOW_NOTICE_MS = 8_000;
 const REQUEST_TIMEOUT_MS = 15_000;
 
-function LoginPage() {
+export default function LoginPage() {
   const router = useRouter();
   const [lang, setLangState] = useState<Lang>("de");
   const uiLang = useLang();
   useEffect(() => { setLangState(renderLang(uiLang)); }, [uiLang]);
   const searchParams = useSearchParams();
-  const [mode, setMode] = useState<AuthMode>(() => initialAuthMode(new URLSearchParams(searchParams.toString()), getKnownAccounts().length > 0));
-  const [reason, setReason] = useState(() => searchParams.get('reason') || '');
-  const entry = readAuthEntry(new URLSearchParams(searchParams.toString()));
+  // The first render uses the query only, on the server and in the browser alike; `settled` turns
+  // true once the browser's storage (language, known accounts, stored entry) has been read.
+  const [settled, setSettled] = useState(false);
+  const both = (render: (l: FirstPaintLang) => React.ReactNode, block = false) => <BothLanguages settled={settled} lang={lang} block={block}>{render}</BothLanguages>;
+  const say = (key: TranslationKey) => settled ? t(key, uiLang) : both((l) => t(key, l));
+  const [mode, setMode] = useState<AuthMode>(() => initialAuthMode(new URLSearchParams(searchParams.toString()), false));
+  const [reason, setReason] = useState(() => { const r = searchParams.get('reason') || ''; return r === 'telegram_expired' ? '' : r; });
+  const query = new URLSearchParams(searchParams.toString());
+  const entry = settled ? readAuthEntry(query) : parseAuthEntry(query);
   // A paid plan chosen on /pricing travels in `next` (UX-ACC-02): name it.
   const checkoutPlan = (() => {
     try {
@@ -102,7 +119,6 @@ function LoginPage() {
   // A sign-in on its way into the second exam track names that track, never the Austrian exams or their free limit.
   const deKpOn = useDeKpLoginOn();
   const toSecondTrack = isDeKpSignIn(deKpOn, entry.next);
-  const trackLang = deKpReturnLang(entry.next, lang);
   const [trialTerms, setTrialTerms] = useState<{ trialDays: number; priceAfterCents: number }>();
   useEffect(() => {
     if (entry.intent !== 'trial') return;
@@ -145,17 +161,32 @@ function LoginPage() {
   const typedCodeRef = useRef<HTMLInputElement>(null);
   const codeEntryOn = codeAtSignupSurfaceEnabled();
   const codeCopy = codeEntryCopy(lang);
-  useEffect(() => { if (codeEntryOn) { const pending = readPendingCode(); if (pending) setTypedCode(pending); } }, [codeEntryOn]);
+  useEffect(() => { if (codeEntryOn) { const pending = readPendingCode(); if (pending) setTypedCode((typed) => typed || pending); } }, [codeEntryOn]);
 
   // Telegram code entry (FB-08, UX-ONB-23).
-  const [showCodeField, setShowCodeField] = useState(false);
+  const [showCodeField, setShowCodeField] = useState(() => searchParams.get('reason') === 'telegram_expired' || searchParams.get('code') === '1');
   const [tgCode, setTgCode] = useState("");
   const [codeError, setCodeError] = useState("");
   const codeInputRef = useRef<HTMLInputElement>(null);
   const tgExpiredRef = useRef<HTMLDivElement>(null);
-  const [tgExpired, setTgExpired] = useState(false);
+  const [tgExpired, setTgExpired] = useState(() => searchParams.get('reason') === 'telegram_expired');
 
   const [knownAccounts, setKnownAccounts] = useState<KnownAccount[]>([]);
+
+  // Typed (or filled in by the browser) before the scripts were ready: take it over, or the first
+  // re-render would empty the fields. Before the first paint, so nothing flickers.
+  useBeforePaint(() => {
+    const form = fieldRefs.email.current?.form;
+    if (!form) return;
+    const typed = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | null)?.value || "";
+    setFirstName(typed("given-name"));
+    setLastName(typed("family-name"));
+    setEmail(typed("email"));
+    setPassword(typed("password"));
+    setTypedCode(typedCodeRef.current?.value || "");
+    setTgCode(codeInputRef.current?.value || "");
+    setMarketingOptIn((form.elements.namedItem("marketing-opt-in") as HTMLInputElement | null)?.checked === true);
+  }, []);
 
   // Hydrated: the pre-hydration submit guard steps aside.
   useEffect(() => {
@@ -165,8 +196,11 @@ function LoginPage() {
 
   useEffect(() => {
     setLangState(getLang());
-    setKnownAccounts(getKnownAccounts());
+    const known = getKnownAccounts();
+    setKnownAccounts(known);
     const params = new URLSearchParams(window.location.search);
+    if (known.length > 0) setMode(initialAuthMode(params, true));
+    setSettled(true);
     const arrival = readAuthEntry(params);
     persistAuthEntry(arrival);
     if (arrival.exam) setStoredExamSource(arrival.exam);
@@ -193,12 +227,14 @@ function LoginPage() {
     }
   }, []);
 
+  useEffect(() => { if (settled) releaseFirstWait(); }, [settled]);
+
   // The Telegram failure was not caused by the learner: focus the explanation once.
   useEffect(() => { if (tgExpired) tgExpiredRef.current?.focus(); }, [tgExpired]);
 
   useEffect(() => {
-    if (mode === "register") trackFunnelEvent("registration_view", { source: getStoredExamSource() }, { once: true });
-  }, [mode]);
+    if (settled && mode === "register") trackFunnelEvent("registration_view", { source: getStoredExamSource() }, { once: true });
+  }, [mode, settled]);
 
   // 429 countdown: announced at start and when the button is available again, never every second.
   useEffect(() => {
@@ -359,6 +395,7 @@ function LoginPage() {
   return (
     <div className="min-h-dvh bg-[var(--mp-surface-sunken)] safe-area-top safe-area-bottom pb-64 md:pb-40 flex flex-col">
       <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PREHYDRATION_GUARD }} />
+      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FIRST_THEME_SCRIPT + firstWaitScript(initialAuthMode(query, false) === initialAuthMode(query, true), hasEntryParams(query)) }} />
       <style suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PREHYDRATION_STYLE }} />
       <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
         <Link
@@ -367,32 +404,32 @@ function LoginPage() {
           className="inline-flex min-h-11 items-center gap-1.5 px-1 text-[var(--mp-fg-subtle)] hover:text-[var(--mp-fg)] text-sm transition-colors mp-focusable"
         >
           <ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden />
-          {t("login_back", uiLang)}
+          {say("login_back")}
         </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <LanguagePicker />
+          <div className={settled ? undefined : "mp-first-german"}><LanguagePicker /></div>
         </div>
       </div>
 
       <main className="flex-1 flex items-start sm:items-center justify-center px-4 py-3 sm:py-6">
-        <div className="w-full max-w-md">
-          {reason && <Alert variant="info" onClose={() => setReason('')} className="mb-4">{reason === 'signin_required' && signInReasonLine(searchParams.get('next'), lang) || t(reason === 'expired' || reason === 'refresh_required' ? 'session_expired' : 'signin_required', lang)}</Alert>}
+        <div className="w-full max-w-md" data-first-wait>
+          {reason && <Alert variant="info" onClose={() => setReason('')} className="mb-4">{both((l) => reason === 'signin_required' && signInReasonLine(searchParams.get('next'), l) || t(reason === 'expired' || reason === 'refresh_required' ? 'session_expired' : 'signin_required', l))}</Alert>}
 
           {/* UX-ONB-22: a rejected Telegram link explains itself and offers both ways back. */}
           {tgExpired && (
             <div ref={tgExpiredRef} tabIndex={-1} role="alert" className="mb-4 rounded-[var(--mp-r-card)] border border-[var(--mp-error)]/30 bg-[var(--mp-surface-raised)] p-4 outline-none" data-testid="tg-expired">
-              <p className="text-sm text-[var(--mp-fg)]">{t("a22_login_tg_expired", uiLang)}</p>
+              <p className="text-sm text-[var(--mp-fg)]">{say("a22_login_tg_expired")}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <a href={getTelegramDeepLink(lang)} target="_blank" rel="noopener noreferrer" className="mp-btn mp-btn--secondary min-h-11">{t("a22_login_open_telegram", uiLang)}</a>
-                <button type="button" className="mp-btn mp-btn--secondary min-h-11" onClick={() => { setMode("login"); fieldRefs.email.current?.focus(); }}>{t("a22_login_use_email", uiLang)}</button>
+                <a href={getTelegramDeepLink(lang)} target="_blank" rel="noopener noreferrer" className="mp-btn mp-btn--secondary min-h-11">{say("a22_login_open_telegram")}</a>
+                <button type="button" className="mp-btn mp-btn--secondary min-h-11" onClick={() => { setMode("login"); fieldRefs.email.current?.focus(); }}>{say("a22_login_use_email")}</button>
               </div>
             </div>
           )}
 
           <div className="text-center mb-3">
             <h1 className="text-2xl font-display font-extrabold text-[var(--mp-fg)] mb-1 tracking-tight">MedPr&uuml;f</h1>
-            <p className="text-sm text-[var(--mp-fg-muted)]" style={{ hyphens: "auto" }}>{toSecondTrack ? deKpLoginTagline(trackLang) : t("a22_login_tagline", uiLang)}</p>
+            <p className="text-sm text-[var(--mp-fg-muted)]" style={{ hyphens: "auto" }}>{toSecondTrack ? both((l) => deKpLoginTagline(deKpReturnLang(entry.next, l))) : say("a22_login_tagline")}</p>
           </div>
 
           <div className="card rounded-2xl p-4 sm:p-6 space-y-3 sm:space-y-4">
@@ -406,22 +443,22 @@ function LoginPage() {
                   className={`mp-tabs__tab flex-1 min-h-11 ${mode === m ? "mp-tabs__tab--active" : ""}`}
                   onClick={() => { setMode(m); setFormError(null); setFieldErrors({}); }}
                 >
-                  {t(m === "login" ? "login_sign_in" : "login_register", uiLang)}
+                  {say(m === "login" ? "login_sign_in" : "login_register")}
                 </button>
               ))}
             </div>
 
-            {toSecondTrack && entry.intent !== 'trial' && <p className="text-[14px] text-[var(--mp-fg-muted)]">{deKpLoginContext(trackLang)}</p>}
+            {toSecondTrack && entry.intent !== 'trial' && <p className="text-[14px] text-[var(--mp-fg-muted)]">{both((l) => deKpLoginContext(deKpReturnLang(entry.next, l)))}</p>}
             {!toSecondTrack && !entry.intent && !checkoutPlan && (
-              <p className="text-[14px] text-[var(--mp-fg-muted)]">{t(mode === "login" ? "a22_login_context_login" : "a22_login_context_register", uiLang)}</p>
+              <p className="text-[14px] text-[var(--mp-fg-muted)]">{say(mode === "login" ? "a22_login_context_login" : "a22_login_context_register")}</p>
             )}
             {checkoutPlan && !entry.intent && <Alert variant="info" className="bg-[var(--mp-surface-sunken)] text-sm">
-              <span role="status">{t("a22_login_checkout_context", uiLang).replace("{plan}", planFacts(checkoutPlan, lang).name).replace("{price}", planFacts(checkoutPlan, lang).price)}</span>
+              <span role="status">{both((l) => t("a22_login_checkout_context", l).replace("{plan}", planFacts(checkoutPlan, l).name).replace("{price}", planFacts(checkoutPlan, l).price))}</span>
             </Alert>}
             {entry.intent && !(toSecondTrack && entry.intent !== 'trial') && <Alert variant="info" className="bg-[var(--mp-surface-sunken)] text-sm">
-              {billingAuthContext(lang, entry.intent === 'trial' ? 'trial' : 'free', trialTerms)}
-              {entry.intent === 'selftest' && <span className="block mt-1" data-testid="login-selftest-line">{selftestCopy('login_line', selftestLang(lang))}</span>}
-              {entry.intent === 'trial' && <Link href="/faq#cancellation" className="inline-flex min-h-11 items-center underline">{t('auth_cancel', uiLang)}</Link>}
+              {both((l) => billingAuthContext(l, entry.intent === 'trial' ? 'trial' : 'free', trialTerms))}
+              {entry.intent === 'selftest' && <span className="block mt-1" data-testid="login-selftest-line">{both((l) => selftestCopy('login_line', selftestLang(l)))}</span>}
+              {entry.intent === 'trial' && <Link href="/faq#cancellation" className="inline-flex min-h-11 items-center underline">{say('auth_cancel')}</Link>}
             </Alert>}
 
             <form
@@ -437,7 +474,7 @@ function LoginPage() {
                 <div className="grid grid-cols-1 min-[430px]:grid-cols-2 gap-3">
                   <TextField
                     ref={fieldRefs.firstName}
-                    label={t("login_first_name", uiLang)}
+                    label={say("login_first_name")}
                     name="given-name"
                     type="text"
                     autoComplete="given-name"
@@ -449,7 +486,7 @@ function LoginPage() {
                     onChange={(e) => { setFirstName(e.target.value); clearField("firstName"); }}
                   />
                   <TextField
-                    label={t("login_last_name", uiLang)}
+                    label={say("login_last_name")}
                     name="family-name"
                     type="text"
                     autoComplete="family-name"
@@ -463,7 +500,7 @@ function LoginPage() {
 
               <TextField
                 ref={fieldRefs.email}
-                label={t("login_email", uiLang)}
+                label={say("login_email")}
                 name="email"
                 type="email"
                 inputMode="email"
@@ -481,7 +518,7 @@ function LoginPage() {
               <TextField
                 ref={fieldRefs.password}
                 id="login-password"
-                label={t("login_password", uiLang)}
+                label={say("login_password")}
                 name="password"
                 type={showPassword ? "text" : "password"}
                 required
@@ -489,7 +526,7 @@ function LoginPage() {
                 enterKeyHint="go"
                 value={password}
                 error={fieldError("password")}
-                helper={mode === "register" ? t("login_at_least_8_characters", uiLang) : undefined}
+                helper={mode === "register" ? say("login_at_least_8_characters") : undefined}
                 onChange={(e) => { setPassword(e.target.value); clearField("password"); }}
                 end={
                   <button
@@ -509,7 +546,7 @@ function LoginPage() {
                 <TextField
                   ref={typedCodeRef}
                   id="register-code"
-                  label={codeCopy.fieldLabel}
+                  label={both((l) => codeEntryCopy(l).fieldLabel)}
                   type="text"
                   inputMode="text"
                   autoComplete="off"
@@ -519,7 +556,7 @@ function LoginPage() {
                   maxLength={40}
                   value={typedCode}
                   error={typedCodeError || undefined}
-                  helper={typedCodeError ? undefined : codeCopy.fieldHelper}
+                  helper={typedCodeError ? undefined : both((l) => codeEntryCopy(l).fieldHelper)}
                   onChange={(e) => { setTypedCode(e.target.value); setTypedCodeError(""); }}
                 />
               )}
@@ -534,7 +571,7 @@ function LoginPage() {
                     onChange={(e) => setMarketingOptIn(e.target.checked)}
                     className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--mp-cta-blue)] mp-focusable"
                   />
-                  <span>{marketingConsentCopy(uiLang).checkbox}</span>
+                  <span>{settled ? marketingConsentCopy(uiLang).checkbox : both((l) => marketingConsentCopy(l).checkbox)}</span>
                 </label>
               )}
 
@@ -550,14 +587,14 @@ function LoginPage() {
                 </div>
               )}
 
-              {(entry.intent === 'free' || entry.intent === 'selftest') && !toSecondTrack && <FreeOfferDisclosure lang={lang} />}
+              {(entry.intent === 'free' || entry.intent === 'selftest') && !toSecondTrack && both((l) => <FreeOfferDisclosure lang={l} />, true)}
               <button
                 type="submit"
                 aria-disabled={submitBlocked}
                 aria-busy={!!pending}
                 className={`mp-btn mp-btn--primary w-full justify-center min-h-11 ${submitBlocked ? "opacity-70 pointer-events-none" : ""}`}
               >
-                {pendingLabel ?? (mode === "login" ? t("login_sign_in_with_email", uiLang) : t("login_create_account", uiLang))}
+                {pendingLabel ?? say(mode === "login" ? "login_sign_in_with_email" : "login_create_account")}
               </button>
               <p className="sr-only" role="status" aria-live="polite">{slow ? t("a22_login_slow", uiLang) : ""}</p>
               {slow && <p className="text-[13px] text-[var(--mp-fg-muted)]" aria-hidden>{t("a22_login_slow", uiLang)}</p>}
@@ -571,21 +608,21 @@ function LoginPage() {
               )}
               {mode === "register" && (
                 <p className="text-[13px] text-[var(--mp-fg-muted)]">
-                  {t("a22_login_terms_before", uiLang)}{" "}
-                  <Link href="/terms" className="inline-block min-h-6 underline underline-offset-2">{t("a22_login_terms", uiLang)}</Link>{" "}
-                  {t("a22_login_terms_and", uiLang)}{" "}
-                  <Link href="/privacy" className="inline-block min-h-6 underline underline-offset-2">{t("a22_login_privacy", uiLang)}</Link>{t("a22_login_terms_after", uiLang)}
+                  {say("a22_login_terms_before")}{" "}
+                  <Link href="/terms" className="inline-block min-h-6 underline underline-offset-2">{say("a22_login_terms")}</Link>{" "}
+                  {say("a22_login_terms_and")}{" "}
+                  <Link href="/privacy" className="inline-block min-h-6 underline underline-offset-2">{say("a22_login_privacy")}</Link>{say("a22_login_terms_after")}
                 </p>
               )}
               {entry.intent !== 'free' && entry.intent !== 'selftest' && !toSecondTrack && (
-                <p className="text-[13px] text-[var(--mp-fg-muted)]">{t("a22_login_free_line", uiLang).replace("{n}", String(FREE_TIER.questions_per_exam_type))}</p>
+                <p className="text-[13px] text-[var(--mp-fg-muted)]">{both((l) => t("a22_login_free_line", l).replace("{n}", String(FREE_TIER.questions_per_exam_type)))}</p>
               )}
             </form>
-            {mode === 'register' && <button type="button" className="min-h-11 text-sm text-[var(--mp-accent-text)] underline" onClick={() => setMode('login')}>{t('auth_existing', uiLang)}</button>}
+            {mode === 'register' && <button type="button" className="min-h-11 text-sm text-[var(--mp-accent-text)] underline" onClick={() => setMode('login')}>{say('auth_existing')}</button>}
 
             <div className="flex items-center gap-3" aria-hidden="true">
               <span className="flex-1 h-px bg-[var(--mp-border)]" />
-              <span className="text-xs text-[var(--mp-fg-subtle)]">{t("login_or", uiLang)}</span>
+              <span className="text-xs text-[var(--mp-fg-subtle)]">{say("login_or")}</span>
               <span className="flex-1 h-px bg-[var(--mp-border)]" />
             </div>
 
@@ -599,9 +636,9 @@ function LoginPage() {
               <svg viewBox="0 0 24 24" className="w-5 h-5 fill-[#229ED9]" aria-hidden="true">
                 <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.941z" />
               </svg>
-              {t("a22_login_telegram_cta", uiLang)}
+              {say("a22_login_telegram_cta")}
             </a>
-            <p className="text-center text-[13px] text-[var(--mp-fg-muted)] leading-snug">{t("a22_login_telegram_helper", uiLang)}</p>
+            <p className="text-center text-[13px] text-[var(--mp-fg-muted)] leading-snug">{say("a22_login_telegram_helper")}</p>
 
             {/* Telegram code (UX-ONB-23): a 44 px outline button, open on arrival from the hand-off or a failed link. */}
             <div className="pt-1">
@@ -613,13 +650,13 @@ function LoginPage() {
                   className="mp-btn mp-btn--secondary w-full min-h-11 justify-center"
                 >
                   <KeyRound className="w-4 h-4" aria-hidden />
-                  {t("a22_login_have_code", uiLang)}
+                  {say("a22_login_have_code")}
                 </button>
               ) : (
                 <form method="post" action="/login" noValidate data-prehydration-guard onSubmit={handleCodeAuth} className="space-y-2" aria-busy={pending === "code"}>
                   <TextField
                     ref={codeInputRef}
-                    label={t("login_telegram_code", uiLang)}
+                    label={say("login_telegram_code")}
                     name="one-time-code"
                     type="text"
                     inputMode="text"
@@ -629,7 +666,7 @@ function LoginPage() {
                     spellCheck={false}
                     value={tgCode}
                     onChange={(e) => { setTgCode(e.target.value); if (codeError) setCodeError(""); }}
-                    helper={t("a22_login_code_helper", uiLang)}
+                    helper={say("a22_login_code_helper")}
                     error={codeError || undefined}
                   />
                   {canReadClipboard && (
@@ -639,7 +676,7 @@ function LoginPage() {
                     </button>
                   )}
                   <button type="submit" aria-disabled={!!pending} aria-busy={pending === "code"} className={`mp-btn mp-btn--secondary w-full justify-center min-h-11 ${pending ? "opacity-70 pointer-events-none" : ""}`}>
-                    {pending === "code" ? t("a22_login_pending_code", uiLang) : t("login_redeem_code_sign_in", uiLang)}
+                    {pending === "code" ? t("a22_login_pending_code", uiLang) : say("login_redeem_code_sign_in")}
                   </button>
                 </form>
               )}
@@ -647,11 +684,9 @@ function LoginPage() {
           </div>
 
           {/* Contact without a session (LX-31): the form shows only while it can be sent. */}
-          <SupportContactForm lang={lang} defaultTopic="access" className="mt-6" />
+          <div className={settled ? undefined : "mp-first-german"}><SupportContactForm lang={lang} defaultTopic="access" className="mt-6" /></div>
         </div>
       </main>
     </div>
   );
 }
-
-export default function LoginRoute() { return <Suspense fallback={<BrandedLoader />}><LoginPage /></Suspense>; }

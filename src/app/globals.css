@@ -2416,3 +2416,11 @@ html[data-onboarding="open"] .mp-status-region > * { display: none; }
 @media (max-width: 1023px) {
   html:has([data-admin="1"]) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
+/* a-first-paint-1229: server HTML carries both languages until the page has
+   read the reader's choice; <html lang> (set before first paint) picks one. */
+.mp-first-de, .mp-first-en { display: contents; }
+.mp-first-block { display: block; }
+html:not([lang="de"]) .mp-first-de, html[lang="de"] .mp-first-en { display: none; }
+/* Single-language parts (language picker, contact card) wait when the reader's language is not German. */
+html:not([lang="de"]) .mp-first-german { visibility: hidden; }
+.mp-first-wait [data-first-wait] { visibility: hidden; }

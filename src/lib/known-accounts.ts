@@ -18,7 +18,7 @@
  * it must never throw and must never block login/register.
  */
 
-const KNOWN_ACCOUNTS_KEY = "medpruef_known_accounts";
+export const KNOWN_ACCOUNTS_KEY = "medpruef_known_accounts";
 const MAX_KNOWN_ACCOUNTS = 3;
 
 export interface KnownAccount {

@@ -55,7 +55,7 @@ describe("sign-in card line on the Germany route", () => {
   });
   it("source check: every changed login condition is guarded by the Germany `next`, the Austrian fallbacks stay (the browser walk renders both)", () => {
     const login = read("src/app/login/page.tsx");
-    expect(login).toContain(': t("a22_login_tagline", uiLang)');
+    expect(login).toContain(': say("a22_login_tagline")');
     expect(login).toMatch(/!toSecondTrack && !entry\.intent && !checkoutPlan/);
     expect(login).toMatch(/!toSecondTrack && \(\s*<p className="text-\[13px\]/);
     // The Austrian login file names neither the route nor the Germany copy module.

@@ -32,8 +32,8 @@
 import { forwardRef, useId } from 'react'
 
 interface FieldBaseProps {
-  label: string
-  helper?: string
+  label: React.ReactNode
+  helper?: React.ReactNode
   error?: string
   required?: boolean
   hideLabel?: boolean
