@@ -24,6 +24,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-27",
+    tag: "fix",
+    title: { de: "33 Übungsfragen korrigiert, eine aus der Übung genommen", en: "33 practice questions corrected, one taken out" },
+    description: {
+      de: "Bei 32 Übungsfragen zur Kenntnisprüfung Wien und einer Übungsfrage zum Stichprobentest (Innsbruck) haben wir abgeschnittene Texte, fehlende Normwerte, die Zahl der richtigen Antworten oder missverständliche Antwortoptionen korrigiert. Geändert hat sich die richtige Antwort bei der akuten Cholangitis mit Kreislaufzeichen (zuerst Antibiotika, dann die ERCP) und beim leicht erhöhten Calcitonin (Kontrolle statt Pentagastrintest). Bei der Schizophrenie zählen jetzt auch kognitive Beeinträchtigungen als richtig, und die Frage zur Migräneaura fragt nach Symptomen statt nach Diagnosen. Eine Frage zum Leberzellkarzinom haben wir herausgenommen, weil entscheidende Angaben fehlten.",
+      en: "In 32 questions from the Kenntnisprüfung Wien bank and one from the Stichprobentest (Innsbruck) bank we corrected cut-off texts, missing reference values, the number of correct answers or unclear answer options. The correct answer has changed for acute cholangitis with signs of circulatory failure (antibiotics first, then ERCP) and for slightly raised calcitonin (a repeat measurement instead of the pentagastrin test). In the schizophrenia question, cognitive impairment now counts as correct too, and the migraine aura question asks about symptoms instead of diagnoses. We took out one question on liver cancer because decisive details were missing.",
+    },
+  },
+  {
+    date: "2026-12-27",
     tag: "improvement",
     title: { de: "45 weitere Übungsfragen haben eine neue Erklärung auf Deutsch", en: "45 more practice questions have a new explanation in German" },
     description: {
