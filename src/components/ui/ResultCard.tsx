@@ -52,6 +52,8 @@ export interface ResultCardProps {
   thresholdNote?: string
   saveState?: ResultSaveState
   saveLabel?: string
+  /** One short action beside the number, e.g. a jump to the save section further down. */
+  beside?: React.ReactNode
   /** The one primary action. */
   primary?: React.ReactNode
   /** Counts, breakdown, secondary actions. */
@@ -68,7 +70,7 @@ const STATUS_ICON: Record<ResultStatus, typeof Info> = {
 
 export function ResultCard({
   value, label, status, statusLabel, emphasise = false, note, thresholdNote,
-  saveState = 'none', saveLabel, primary, children, className,
+  saveState = 'none', saveLabel, beside, primary, children, className,
 }: ResultCardProps) {
   const Icon = STATUS_ICON[status]
   return (
@@ -78,6 +80,7 @@ export function ResultCard({
           <p className="mp-result-card__label">{label}</p>
           <p className={`mp-result-card__value ${emphasise ? 'text-[var(--mp-success-text)]' : 'text-[var(--mp-fg)]'}`}>{value}</p>
         </div>
+        {beside}
         {saveState !== 'none' && saveLabel && (
           <span className={`mp-result-chip mp-result-chip--save-${saveState}`}>
             {saveState === 'saved' ? <CheckCircle2 className="w-4 h-4" aria-hidden /> : <CircleDashed className="w-4 h-4" aria-hidden />}

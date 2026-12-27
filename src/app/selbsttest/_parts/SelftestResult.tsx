@@ -115,6 +115,8 @@ export default function SelftestResult({ lang, run, source, onRestart }: { lang:
         status="practice"
         statusLabel={selftestCopy("result_status", lang)}
         note={selftestCopy("result_note", lang)}
+        // The save section stands more than two phone screens further down.
+        beside={<a href="#selftest-save-title" className="mp-btn mp-btn--primary min-h-11" data-testid="selftest-save-jump">{selftestCopy("save_title", lang)}</a>}
       >
         <h3 className="text-base font-bold">{selftestCopy("fields_title", lang)}</h3>
         <ul className="mt-2 divide-y divide-[var(--mp-border)]" data-testid="selftest-fields">
@@ -168,7 +170,7 @@ export default function SelftestResult({ lang, run, source, onRestart }: { lang:
       </section>
 
       <section className="mp-card min-w-0 space-y-3 border-[var(--mp-viridian)] p-5 sm:p-6" aria-labelledby="selftest-save-title" data-testid="selftest-save">
-        <h3 id="selftest-save-title" className="text-lg font-bold">{selftestCopy("save_title", lang)}</h3>
+        <h3 id="selftest-save-title" tabIndex={-1} className="scroll-mt-6 text-lg font-bold focus:outline-none">{selftestCopy("save_title", lang)}</h3>
         <p className="text-sm leading-relaxed text-[var(--mp-fg-muted)]">{selftestCopy(named ? "save_body_named" : "save_body_open", lang)}</p>
         <a href={href} onClick={save} aria-busy={saving || undefined} className="mp-btn mp-btn--primary min-h-11 w-full sm:w-auto" data-testid="selftest-save-cta">
           {saving ? selftestCopy("save_saving", lang) : selftestCopy(signedIn ? "save_cta_signed_in" : "save_cta", lang)}

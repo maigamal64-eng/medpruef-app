@@ -25,6 +25,15 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-30",
     tag: "improvement",
+    title: { de: "Selbsttest: Ergebnis leichter speichern", en: "Self-check: saving your result is easier" },
+    description: {
+      de: "Neben dem Ergebnis des Selbsttests führt eine Schaltfläche direkt zum Speichern. Die Antworten können Sie weiterhin ohne Konto ansehen.",
+      en: "A button beside the self-check result takes you straight to saving it. You can still look at your answers without an account.",
+    },
+  },
+  {
+    date: "2026-12-30",
+    tag: "improvement",
     title: { de: "SIP4a und SIP5a: Anmeldefrist ganz oben", en: "SIP4a and SIP5a: registration window at the top" },
     description: {
       de: "Der Prüfungskalender und die Seiten zu SIP4a und SIP5a zeigen die nächste Anmeldefrist jetzt ganz oben, mit der offiziellen Seite und dem Einstieg in die kostenlose Probe. Im Ratgeber zur Nostrifizierung in Wien steht die Probe direkt nach der kurzen Antwort.",
