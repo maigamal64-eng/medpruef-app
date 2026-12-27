@@ -23,6 +23,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-30",
+    tag: "improvement",
+    title: { de: "Üben: Hinweis auf die Prüfungssimulation", en: "Practice: a note about the mock exam" },
+    description: {
+      de: "Nach zehn gespeicherten Antworten zeigt eine Zeile unter der Frage, dass es für Ihre Prüfung auch eine Prüfungssimulation gibt. Sie ist Teil von Pro. Sie können die Zeile schließen, dann kommt sie nicht wieder.",
+      en: "After ten saved answers, a line under the question tells you that there is also a mock exam for your exam. It is part of Pro. You can close the line and it will not come back.",
+    },
+  },
+  {
     date: "2026-12-28",
     tag: "improvement",
     title: { de: "Mentor: Telefonseelsorge unter dem gesperrten Feld", en: "Mentor: crisis line under the locked field" },
