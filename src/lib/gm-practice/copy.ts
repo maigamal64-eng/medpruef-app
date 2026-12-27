@@ -5,9 +5,9 @@
  * de and en are authored; every other account language reads English until a
  * native review exists (Arabic additionally needs [name]'s sign-off). German in
  * formal Sie, no em or en dashes. The questions are MedPrüf-authored practice
- * questions, never real exam questions, and no official oral format is
- * claimed: Vienna's format is not published (GM_FACTS gm.wien), the oral
- * description comes from two candidate accounts and is labelled as such.
+ * questions, never real exam questions. The official Vienna page names an oral
+ * exam (GM_FACTS gm.wien); duration and questions are not official: they come
+ * from two candidate accounts and are labelled as such.
  */
 import type { Lang } from "@/lib/i18n";
 
@@ -19,7 +19,7 @@ export const gmLang = (lang: Lang | string): GmLang => GM_LANGS.find((l) => l ==
 const DE = {
   title: "Gerichtsmedizin: mündliche Übung",
   intro: "Sie sehen eine Frage ohne Antwortoptionen, antworten laut und ohne Vorbereitungszeit und vergleichen danach mit der Musterantwort. Ein Durchgang dauert 10 Minuten.",
-  bankNote: "Die Fragen sind von MedPrüf verfasste Übungsfragen zu Rechtsmedizin und Medizinrecht in Österreich, jede zweimal gegen ihre zitierte Quelle geprüft. Es sind keine echten Prüfungsfragen.",
+  bankNote: "Die Fragen sind von MedPrüf verfasste Übungsfragen zu Rechtsmedizin und Medizinrecht in Österreich, jede zweimal gegen ihre zitierte Quelle geprüft. Es sind keine echten Prüfungsfragen. Die Prüfung in Wien ist mündlich; die Universität nennt ein Lehrbuch und einen Schwerpunkt und weist darauf hin, dass im Internet kursierende Fragenkataloge nicht gültig sind. Unsere Fragen sind Übung zum Stoff, keine Liste von Prüfungsfragen.",
   formatTitle: "Was über das Prüfungsformat bekannt ist",
   reportedTitle: "Berichte aus Wien",
   reportedText: "Zwei Kandidatinnen und Kandidaten aus Wien beschrieben im Mai und Juni 2025 eine kurze mündliche Prüfung von etwa 5 bis 15 Minuten ohne Vorbereitungszeit. Das ist nicht amtlich und kann sich ändern; die Übung bildet kein amtliches Format nach.",
@@ -67,12 +67,13 @@ const DE = {
   pageDrill: "Mündliche Übung starten",
   pageMcq: "Als Multiple Choice üben",
   pagePro: "Die Gerichtsmedizin-Fragen sind Teil von Pro.",
+  pageOral: "Pro enthält außerdem eine mündliche Übung, in der Sie Fragen ohne Antwortoptionen laut beantworten.",
 };
 
 const EN: typeof DE = {
   title: "Forensic medicine: oral practice",
   intro: "You see a question without answer options, answer aloud with no preparation time, then compare with the model answer. A run lasts 10 minutes.",
-  bankNote: "The questions are practice questions written by MedPrüf on forensic medicine and medical law in Austria, each checked twice against its cited source. They are not real exam questions.",
+  bankNote: "The questions are practice questions written by MedPrüf on forensic medicine and medical law in Austria, each checked twice against its cited source. They are not real exam questions. The Vienna exam is oral; the university names a textbook and an emphasis and warns that question lists circulating on the internet are not valid. Our questions are practice for the subject matter, written by MedPrüf, not a list of exam questions.",
   formatTitle: "What is known about the exam format",
   reportedTitle: "Reports from Vienna",
   reportedText: "Two candidates from Vienna described a short oral exam of about 5 to 15 minutes with no preparation time in May and June 2025. This is not official and may change; this practice does not reproduce an official format.",
@@ -120,6 +121,7 @@ const EN: typeof DE = {
   pageDrill: "Start oral practice",
   pageMcq: "Practise as multiple choice",
   pagePro: "The forensic medicine questions are part of Pro.",
+  pageOral: "Pro also has an oral exercise in which you answer questions aloud without answer options.",
 };
 
 export type GmCopy = typeof DE;

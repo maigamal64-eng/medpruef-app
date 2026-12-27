@@ -16,15 +16,15 @@
     {
       "id": "gm.wien",
       "title": {
-        "de": "Wien: Format nicht öffentlich bestätigt",
-        "en": "Vienna: format not publicly confirmed"
+        "de": "Wien: mündliche Prüfung laut Universität",
+        "en": "Vienna: oral exam according to the university"
       },
       "text": {
-        "de": "Die gelesenen öffentlichen Wiener Unterlagen nennen kein bestätigtes Format, keine Fragenzahl und keine Dauer für Gerichtsmedizin. Prüfen Sie die aktuelle Ausschreibung oder fragen Sie die Universität. Eine mündliche Prüfung in Wien wird hier nicht als amtliche Tatsache behauptet.",
-        "en": "The public Vienna documents read do not confirm the format, question count or duration for forensic medicine. Check the current announcement or ask the university. An oral Vienna exam is not asserted here as an official fact."
+        "de": "Das Zentrum für Gerichtsmedizin der MedUni Wien nennt die Prüfungen zum Teilrigorosum Gerichtsmedizin mündlich. Genannt sind das Lehrbuch Hochmeister, Grassberger, Stimpfl (2007) und der besondere Schwerpunkt Körperverletzung und Rechtsteil; kursiv gedruckter Text ist nicht zu lernen. Im Internet kursierende Fragenkataloge sind laut Universität nicht gültig. Dauer und Fragenzahl nennt die Seite nicht.",
+        "en": "The Zentrum für Gerichtsmedizin of MedUni Vienna states that the exams of the Teilrigorosum Gerichtsmedizin are oral. It names the textbook Hochmeister, Grassberger, Stimpfl (2007) and a special emphasis on bodily injury and the legal part; text printed in italics is not to be learned. According to the university, question lists circulating on the internet are not valid. The page gives no duration and no number of questions."
       },
-      "sourceId": "source-15",
-      "status": "not_confirmed"
+      "sourceId": "source-23",
+      "status": "official"
     },
     {
       "id": "gm.registration",

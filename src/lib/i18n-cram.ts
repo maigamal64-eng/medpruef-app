@@ -37,7 +37,7 @@ const DE = {
   rezgm_b_title: "Rezeptierkunde und Gerichtsmedizin: Ihre Vorbereitungswoche",
   // Lektor 15 Oct (a-cram-card): the kit line promises the 7-day plan page, which is not built; restore the kit wording when it ships and Lektor re-gates it.
   rezgm_b_body: "Falls Sie für die Prüfungswoche der MedUni Wien angemeldet sind ({weekRange}): Üben Sie Rezeptierkunde und Gerichtsmedizin in eigenen Übungsblöcken.",
-  rezgm_b_gmnote: "Die Gerichtsmedizin-Fragen sind von MedPrüf verfasste Übungsfragen, keine echten Prüfungsfragen. Die offiziellen Seiten der MedUni Wien beschreiben das Prüfungsformat nicht.",
+  rezgm_b_gmnote: "Die Gerichtsmedizin-Prüfung in Wien ist laut MedUni Wien mündlich. Die Fragen hier sind von MedPrüf verfasste Übung zum Stoff, keine Prüfungsfragen.",
   rezgm_dismiss: "Ausblenden",
   rezgm_official: "Offizielle Informationen der MedUni Wien",
   // New in a-cram-card (Lektor gate in the handover): naming the part.
@@ -69,7 +69,7 @@ const EN: Record<CramKey, string> = {
   rezgm_a_countdown_one: "1 day to the exam week.",
   rezgm_b_title: "Rezeptierkunde and Gerichtsmedizin: your preparation week",
   rezgm_b_body: "If you are registered for the MedUni Wien exam week ({weekRange}): practise Rezeptierkunde and Gerichtsmedizin in separate practice blocks.",
-  rezgm_b_gmnote: "The Gerichtsmedizin questions are practice questions written by MedPrüf, not real exam questions. The official MedUni Wien pages do not describe the exam format.",
+  rezgm_b_gmnote: "According to MedUni Wien the Gerichtsmedizin exam in Vienna is oral. The questions here are practice for the subject matter, written by MedPrüf, not exam questions.",
   rezgm_dismiss: "Hide",
   rezgm_official: "Official MedUni Wien information",
   part_prompt: "Which sitting are you studying for?",

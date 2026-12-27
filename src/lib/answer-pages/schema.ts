@@ -19,6 +19,8 @@ export const ANSWER_PLACEHOLDERS: Record<string, string | number> = {
   referralCreditDays: REFERRAL_MENTOR_EXPIRY_DAYS,
   referralMonthlyCap: REFERRAL_MENTOR_MONTHLY_CAP,
   DAYS: REVERSE_TRIAL_DAYS,
+  // The Vienna Gerichtsmedizin textbook as the university cites it: its year is no exam date (gm-format-1230).
+  gmTextbook: "Hochmeister, Grassberger, Stimpfl (2007)",
   ...SITTING_PLACEHOLDERS,
   // The day the February page read the calendar: its own source entry (a-sipfeb-answers-1221).
   ...(ANSWER_DATA.sources["sf-kalender"] ? {

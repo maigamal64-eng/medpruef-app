@@ -7,7 +7,8 @@ import { GM_FORMAT_FACT_IDS } from "@/lib/gm-practice";
 /**
  * SIM-07 format card: the official Vienna and Innsbruck facts with their
  * status and source stamps (b17 GM_FACTS), then the two Vienna candidate
- * accounts labelled "Berichtet". It never states an official oral format.
+ * accounts labelled "Berichtet". The official Vienna page names an oral exam;
+ * duration and questions are not official.
  */
 export function GmFormatCard({ lang }: { lang: string }) {
   const l = gmLang(lang);

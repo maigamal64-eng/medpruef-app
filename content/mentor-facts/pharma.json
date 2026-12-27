@@ -679,12 +679,12 @@
     "status": "live"
   },
   {
-    "id": "gerichtsmedizin.format.wien-not-published",
+    "id": "gerichtsmedizin.format.wien-oral",
     "exam_key": "gerichtsmedizin",
     "topic": "format",
     "filing_university": "wien",
-    "text_de": "Nicht amtlich bestätigt: Für Gerichtsmedizin an der MedUni Wien nennt keines der gelesenen öffentlichen Dokumente Prüfungsformat, Fragenzahl oder Dauer; die Ausschreibungen für SIP verlangen einen Login. Bitte die Ausschreibung bzw. die Universität fragen.",
-    "text_en": "Not officially confirmed: for Gerichtsmedizin at MedUni Wien, none of the public documents read states the exam format, number of questions or duration; the SIP Ausschreibungen require a login. Ask the Ausschreibung or the university.",
+    "text_de": "Amtlich (Zentrum für Gerichtsmedizin, MedUni Wien, Seite Nostrifikation): Die Prüfungen zum Teilrigorosum Gerichtsmedizin finden mündlich statt. Unterlage: Hochmeister, Grassberger, Stimpfl (2007), Forensische Medizin für Studium und Praxis; besonderer Schwerpunkt Körperverletzung und Rechtsteil, kursiv gedruckter Text ist nicht zu lernen. Im Internet kursierende Fragenkataloge sind nicht gültig. Dauer und Fragenzahl sind nicht genannt, bitte die Ausschreibung bzw. die Universität fragen. Innsbruck hat eine eigene Regel.",
+    "text_en": "Official (Zentrum für Gerichtsmedizin, MedUni Wien, page Nostrifikation): the exams of the Teilrigorosum Gerichtsmedizin are oral. Material: Hochmeister, Grassberger, Stimpfl (2007), Forensische Medizin für Studium und Praxis; special emphasis bodily injury and the legal part, italic text is not to be learned. Question lists circulating on the internet are not valid. Duration and number of questions are not stated: ask the Ausschreibung or the university. Innsbruck has its own rule.",
     "aliases": [
       "Gerichtsmedizin",
       "Gerichtliche Medizin",
@@ -697,13 +697,16 @@
       "how many questions",
       "wie viele Fragen",
       "oral or written",
-      "mündlich oder schriftlich"
+      "mündlich oder schriftlich",
+      "mündlich",
+      "oral",
+      "Hochmeister"
     ],
-    "source_url": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/pruefungen/",
-    "source_label": "MedUni Wien, Nostrifizierung, Prüfungen",
-    "edition": "page read 2026-10-10",
-    "read_on": "2026-10-10",
-    "verdict": "not_in_sources",
+    "source_url": "https://gerichtsmedizin.meduniwien.ac.at/studium-aus-und-weiterbildung/nostrifikation/",
+    "source_label": "Zentrum für Gerichtsmedizin, MedUni Wien, Nostrifikation",
+    "edition": "page read 2026-12-27",
+    "read_on": "2026-12-27",
+    "verdict": "confirmed",
     "review_every_days": 30,
     "status": "live"
   },

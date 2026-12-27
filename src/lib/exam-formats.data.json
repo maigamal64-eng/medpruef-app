@@ -159,6 +159,13 @@
       "edition": "overview GZ 13 Sep 2018, read 2026-12-15",
       "verifiedOn": "2026-12-15",
       "sha256": "34f689a8a1c207d721836890ba8538f5c5f9f19a812b72613e892587bc72d9cd"
+    },
+    "source-23": {
+      "url": "https://gerichtsmedizin.meduniwien.ac.at/studium-aus-und-weiterbildung/nostrifikation/",
+      "label": "Zentrum für Gerichtsmedizin, MedUni Wien, Nostrifikation",
+      "edition": "page read 2026-12-27",
+      "verifiedOn": "2026-12-27",
+      "sha256": "6a8d251db01e0602a0e6d2bcabe79774959afaf382d47f243ba9af3cecf6d51a"
     }
   },
   "exams": [
@@ -816,15 +823,15 @@
       "id": "gm.format",
       "topic": "format",
       "title": {
-        "de": "Wien: Format und Dauer offen",
-        "en": "Vienna: format and duration unconfirmed"
+        "de": "Wien: mündliche Prüfung laut Universität",
+        "en": "Vienna: oral exam according to the university"
       },
       "text": {
-        "de": "Die öffentlich gelesenen Wiener Unterlagen bestätigen weder Fragenformat noch Fragenzahl oder Dauer für die kommenden Gerichtsmedizin-Termine. Berichte über mündliche Prüfungen sind hier keine amtliche Bestätigung. Nutzen Sie Ihre aktuelle Ausschreibung.",
-        "en": "The public Vienna documents checked do not confirm format, question count or duration for upcoming legal-medicine sittings. Reports of oral exams are not official confirmation here. Use your current announcement."
+        "de": "Das Zentrum für Gerichtsmedizin der MedUni Wien nennt die Prüfungen zum Teilrigorosum Gerichtsmedizin mündlich. Genannt sind das Lehrbuch Hochmeister, Grassberger, Stimpfl (2007) und der besondere Schwerpunkt Körperverletzung und Rechtsteil; kursiv gedruckter Text ist nicht zu lernen. Im Internet kursierende Fragenkataloge sind laut Universität nicht gültig. Dauer und Fragenzahl nennt die Seite nicht.",
+        "en": "The Zentrum für Gerichtsmedizin of MedUni Vienna states that the exams of the Teilrigorosum Gerichtsmedizin are oral. It names the textbook Hochmeister, Grassberger, Stimpfl (2007) and a special emphasis on bodily injury and the legal part; text printed in italics is not to be learned. According to the university, question lists circulating on the internet are not valid. The page gives no duration and no number of questions."
       },
-      "sourceId": "source-15",
-      "status": "not_confirmed",
+      "sourceId": "source-23",
+      "status": "official",
       "scope": {
         "de": "MedUni Wien",
         "en": "MedUni Vienna"
@@ -1310,17 +1317,17 @@
     {
       "examKey": "gerichtsmedizin",
       "date": "2027-01-18",
-      "format": "not_announced",
-      "status": "not_confirmed",
+      "format": "oral",
+      "status": "official",
       "expectedBy": null,
       "expectedByStatus": "not_confirmed",
-      "verifiedOn": "2026-12-15",
-      "sourceId": "source-12",
-      "sourceUrl": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/WS26Pr%C3%BCf_modus_EW_03062026.pdf",
-      "sourceLabel": "MedUni Wien, Prüfungstermine Gerichtsmedizin und Rezeptierkunde WS 2026/27",
+      "verifiedOn": "2026-12-27",
+      "sourceId": "source-23",
+      "sourceUrl": "https://gerichtsmedizin.meduniwien.ac.at/studium-aus-und-weiterbildung/nostrifikation/",
+      "sourceLabel": "Zentrum für Gerichtsmedizin, MedUni Wien, Nostrifikation",
       "note": {
-        "de": "Der Kalender nennt den Beginn der Prüfungswoche; Format und Dauer des Termins sind damit nicht bestätigt. Der frühere Termin bestätigt sie nicht automatisch.",
-        "en": "The calendar gives the start of the exam week; it does not confirm the format or duration of this sitting. The earlier sitting does not confirm them automatically."
+        "de": "Das Zentrum für Gerichtsmedizin der MedUni Wien nennt die Prüfungen zum Teilrigorosum Gerichtsmedizin mündlich. Dauer und Fragenzahl nennt die Seite nicht.",
+        "en": "The Zentrum für Gerichtsmedizin of MedUni Vienna states that the exams of the Teilrigorosum Gerichtsmedizin are oral. The page gives no duration and no number of questions."
       }
     }
   ],

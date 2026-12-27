@@ -101,11 +101,11 @@ export const GUIDANCE_SEO_COPY: Record<string, { de: { title: string; descriptio
   "/exam-formats/gerichtsmedizin": {
     de: {
       title: "Gerichtsmedizin Wien: Abmeldung und Kommission",
-      description: "Abmeldung und Kommission bei der Gerichtsmedizin-Prüfung der MedUni Wien. Format und Bestehensgrenze nennen die Quellen für Wien nicht. Mit Quellen.",
+      description: "Abmeldung und Kommission bei der Gerichtsmedizin-Prüfung der MedUni Wien. Wien: mündliche Prüfung laut Universität. Mit Quellen.",
     },
     en: {
       title: "Legal medicine Vienna: withdrawal, commission",
-      description: "Withdrawal and commission for the Gerichtsmedizin (legal medicine) exam at MedUni Vienna. The sources do not confirm its Vienna format. With sources.",
+      description: "Withdrawal and commission for the Gerichtsmedizin (legal medicine) exam at MedUni Vienna. Vienna: oral exam according to the university. With sources.",
     },
   },
   "/graz-innsbruck": {

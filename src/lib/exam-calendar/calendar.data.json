@@ -63,6 +63,13 @@
       "edition": "Web page, read 2026-10-11",
       "verifiedOn": "2026-10-11",
       "sha256": "337f4426044d0c0af8278caedf9ded4ad9bbc5cd0ae82ba0c223424a82068aa4"
+    },
+    "source-23": {
+      "url": "https://gerichtsmedizin.meduniwien.ac.at/studium-aus-und-weiterbildung/nostrifikation/",
+      "label": "Zentrum für Gerichtsmedizin, MedUni Wien, Nostrifikation",
+      "edition": "page read 2026-12-27",
+      "verifiedOn": "2026-12-27",
+      "sha256": "6a8d251db01e0602a0e6d2bcabe79774959afaf382d47f243ba9af3cecf6d51a"
     }
   },
   "unconfirmedWindows": [

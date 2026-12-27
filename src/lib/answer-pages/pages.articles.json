@@ -168,6 +168,13 @@
       "edition": "Webseite",
       "read_on": "2026-12-08",
       "sha256": null
+    },
+    "art-gm-zentrum": {
+      "url": "https://gerichtsmedizin.meduniwien.ac.at/studium-aus-und-weiterbildung/nostrifikation/",
+      "label": "Zentrum für Gerichtsmedizin, MedUni Wien, Nostrifikation",
+      "edition": "Webseite",
+      "read_on": "2026-12-27",
+      "sha256": "6a8d251db01e0602a0e6d2bcabe79774959afaf382d47f243ba9af3cecf6d51a"
     }
   },
   "pages": [
@@ -1930,12 +1937,13 @@
           },
           "paragraphs": [
             {
-              "de": "Für Gerichtsmedizin beschreiben die öffentlichen Wiener Unterlagen, die MedPrüf geprüft hat, nur die Anmeldung, nicht das Format, die Fragenzahl oder die Dauer. Berichte anderer Kandidat:innen sind keine offizielle Bestätigung. Maßgeblich sind die Angaben der MedUni Wien zu Ihrem Termin.",
-              "en": "For forensic medicine, the public Vienna documents MedPrüf checked describe only how to register, not the format, the number of questions or the length. Accounts from other candidates are not official confirmation. What MedUni Vienna states for your sitting is what counts."
+              "de": "Die Gerichtsmedizin ist an der MedUni Wien mündlich: Das Zentrum für Gerichtsmedizin schreibt auf seiner Seite zur Nostrifikation, dass die Prüfungen mündlich stattfinden. Als Prüfungsunterlage nennt es {gmTextbook}, Forensische Medizin für Studium und Praxis, mit dem besonderen Schwerpunkt Körperverletzung und Rechtsteil; kursiv gedruckter Text ist nicht zu lernen. Die Universität weist außerdem darauf hin, dass im Internet kursierende Fragenkataloge nicht gültig sind. Zu Dauer und Fragenzahl macht die Seite keine Angabe. Unsere Multiple-Choice-Fragen zur Rechtsmedizin sind von MedPrüf verfasste Übung zum Stoff, keine Liste von Prüfungsfragen.",
+              "en": "Forensic medicine at MedUni Vienna is oral: the Zentrum für Gerichtsmedizin states on its nostrification page that the exams are held orally. It names {gmTextbook}, Forensische Medizin für Studium und Praxis, with a special emphasis on bodily injury and the legal part; text printed in italics is not to be learned. The university also warns that question lists circulating on the internet are not valid. The page does not state a duration or a number of questions. MedPrüf's multiple-choice questions on forensic medicine are practice for the subject matter, written by MedPrüf, not a list of exam questions."
             }
           ],
           "claims": [
-            "r.gm-only-registration"
+            "r.gm-registration",
+            "r.gm-oral"
           ]
         },
         {
@@ -2061,11 +2069,12 @@
             "en": "Is the forensic medicine exam in Vienna oral?"
           },
           "a": {
-            "de": "Das ist in den öffentlichen Wiener Unterlagen, die MedPrüf geprüft hat, nicht beschrieben. Sie nennen nur die Anmeldung. Maßgeblich sind die Angaben der MedUni Wien zu Ihrem Termin.",
-            "en": "The public Vienna documents MedPrüf checked do not say. They describe only the registration. What MedUni Vienna states for your sitting is what counts."
+            "de": "Ja. Laut dem Zentrum für Gerichtsmedizin der MedUni Wien finden die Prüfungen mündlich statt. Zu Dauer und Fragenzahl macht die Seite keine Angabe. Maßgeblich bleibt, was die MedUni Wien für Ihren Termin angibt.",
+            "en": "Yes. According to the Zentrum für Gerichtsmedizin of MedUni Vienna, the exams are held orally. The page gives no duration and no number of questions. What MedUni Vienna states for your sitting is what counts."
           },
           "claims": [
-            "r.gm-only-registration"
+            "r.gm-registration",
+            "r.gm-oral"
           ]
         },
         {
@@ -2179,10 +2188,16 @@
           "quote": "Die Gesamtprüfungsdauer der Prüfung beträgt eine Stunde. Davon sind 45 Minuten für die Beantwortung der Fragen vorgesehen und 15 Minuten für das Übertragen der Antworten auf den Antwortbogen."
         },
         {
-          "id": "r.gm-only-registration",
+          "id": "r.gm-registration",
           "source_id": "art-rig",
-          "status": "not_confirmed",
+          "status": "official",
           "quote": "Die Anmeldung zur Prüfung Gerichtsmedizin erfolgt durch Senden eines Anmeldeformulars"
+        },
+        {
+          "id": "r.gm-oral",
+          "source_id": "art-gm-zentrum",
+          "status": "official",
+          "quote": "Die Prüfungen finden mündlich"
         },
         {
           "id": "r.imed-rez",
@@ -6769,14 +6784,15 @@
         "en": "Rezeptierkunde and forensic medicine at MedUni Vienna: what the exam week tests, the format, the syllabus blocks, a 3-week study plan and official links."
       },
       "answer": {
-        "de": "Rezeptierkunde und Gerichtsmedizin legen Nostrifizierungswerber:innen laut Merkblatt der MedUni Wien in jedem Fall ab. In Wien finden beide in Prüfungswochen statt, die im Semesterkalender stehen. Für die Rezeptierkunde nennt die Ausschreibung 30 Fragen im One-best-Answer-Format in 45 Minuten; für die Gerichtsmedizin beschreiben die öffentlichen Wiener Unterlagen nur die Anmeldung. Der Plan unten verteilt drei Wochen auf beide Fächer.",
-        "en": "According to the MedUni Vienna information sheet, nostrification candidates sit Rezeptierkunde and forensic medicine in every case. In Vienna both take place in exam weeks listed in the semester calendar. For Rezeptierkunde the exam notice gives 30 one-best-answer questions in 45 minutes; for forensic medicine the public Vienna documents describe only the registration. The plan below spreads three weeks across both subjects."
+        "de": "Rezeptierkunde und Gerichtsmedizin legen Nostrifizierungswerber:innen laut Merkblatt der MedUni Wien in jedem Fall ab. In Wien finden beide in Prüfungswochen statt, die im Semesterkalender stehen. Für die Rezeptierkunde nennt die Ausschreibung 30 Fragen im One-best-Answer-Format in 45 Minuten; für die Gerichtsmedizin nennt die MedUni Wien eine mündliche Prüfung. Der Plan unten verteilt drei Wochen auf beide Fächer.",
+        "en": "According to the MedUni Vienna information sheet, nostrification candidates sit Rezeptierkunde and forensic medicine in every case. In Vienna both take place in exam weeks listed in the semester calendar. For Rezeptierkunde the exam notice gives 30 one-best-answer questions in 45 minutes; for forensic medicine MedUni Vienna states that the exam is oral. The plan below spreads three weeks across both subjects."
       },
       "answer_claims": [
         "wr.every-case",
         "wr.weeks",
         "wr.rez-30",
-        "wr.rez-time"
+        "wr.rez-time",
+        "wr.gm-oral"
       ],
       "sections": [
         {
@@ -6913,12 +6929,13 @@
           },
           "paragraphs": [
             {
-              "de": "Für die Gerichtsmedizin beschreiben die öffentlichen Wiener Unterlagen, die MedPrüf geprüft hat, nur die Anmeldung, nicht Format, Fragenzahl oder Dauer. Klären Sie den Stoff mit den Angaben der MedUni Wien zu Ihrem Termin. Zum Üben gibt es in Pro von MedPrüf verfasste Fragen zu Rechtsmedizin und Medizinrecht in Österreich, in der Fragenbank Pharmakologie / Rezeptierkunde. Es sind keine offiziellen Prüfungsfragen.",
-              "en": "For forensic medicine the public Vienna documents MedPrüf checked describe only the registration, not the format, the number of questions or the duration. Settle the content with MedUni Vienna's information for your date. For practice, Pro has questions written by MedPrüf on forensic medicine and medical law in Austria, in the Pharmacology / Rezeptierkunde bank. They are not official exam questions."
+              "de": "Die Gerichtsmedizin ist in Wien mündlich; Buch, Schwerpunkt und die Warnung vor kursierenden Fragenkatalogen stehen oben. Planen Sie die Gerichtsmedizin-Tage mit dem genannten Lehrbuch und dem Schwerpunkt Körperverletzung und Rechtsteil. Zum Üben gibt es in Pro von MedPrüf verfasste Fragen zu Rechtsmedizin und Medizinrecht in Österreich, in der Fragenbank Pharmakologie / Rezeptierkunde. Sie sind Übung zum Stoff, keine offiziellen Prüfungsfragen und keine Liste der Prüfung.",
+              "en": "Forensic medicine in Vienna is oral; the book, the emphasis and the warning about circulating question lists are stated above. Plan the forensic medicine days around the named textbook and the emphasis on bodily injury and the legal part. For practice, Pro has questions written by MedPrüf on forensic medicine and medical law in Austria, in the Pharmacology / Rezeptierkunde bank. They are practice for the subject matter, not official exam questions and not a list of the exam."
             }
           ],
           "claims": [
-            "wr.gm-only-registration",
+            "wr.gm-registration",
+            "wr.gm-oral",
             "wp.gm-bank-pro"
           ]
         },
@@ -7125,10 +7142,16 @@
           "quote": "Die Gesamtprüfungsdauer der Prüfung beträgt eine Stunde. Davon sind 45 Minuten für die Beantwortung der Fragen vorgesehen und 15 Minuten für das Übertragen der Antworten auf den Antwortbogen."
         },
         {
-          "id": "wr.gm-only-registration",
+          "id": "wr.gm-registration",
           "source_id": "art-rig",
-          "status": "not_confirmed",
+          "status": "official",
           "quote": "Die Anmeldung zur Prüfung Gerichtsmedizin erfolgt durch Senden eines Anmeldeformulars"
+        },
+        {
+          "id": "wr.gm-oral",
+          "source_id": "art-gm-zentrum",
+          "status": "official",
+          "quote": "Die Prüfungen finden mündlich"
         },
         {
           "id": "wr.withdraw",

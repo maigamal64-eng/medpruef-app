@@ -25,6 +25,15 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-30",
     tag: "fix",
+    title: { de: "Gerichtsmedizin in Wien: mündliche Prüfung", en: "Gerichtsmedizin in Vienna: an oral exam" },
+    description: {
+      de: "Die Seiten zur Gerichtsmedizin, die Hinweise zum Prüfungsformat und der Mentor nennen jetzt, was die MedUni Wien angibt: Die Prüfung ist mündlich, mit Lehrbuch und Schwerpunkt. Dauer und Fragenzahl nennt die Universität nicht.",
+      en: "The pages on Gerichtsmedizin (forensic medicine), the notes on the exam format and the mentor now say what MedUni Vienna states: the exam is oral, with a named textbook and emphasis. The university gives no duration and no number of questions.",
+    },
+  },
+  {
+    date: "2026-12-30",
+    tag: "fix",
     title: { de: "Orientierung per Tastatur", en: "Keyboard navigation in the exam chooser" },
     description: {
       de: "Der Cookie-Hinweis und die Links in der Fußzeile bleiben zugänglich. Jeder Schritt beginnt oben.",
