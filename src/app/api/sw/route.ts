@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { OFFLINE_IMAGE_CACHE } from "@/lib/master-pwa/offline-images";
+import REMOVED_PICTURES from "@/lib/master-pwa/removed-pictures.json";
 import {
   RSC_CONTENT_TYPE,
   SW_STATIC_EXTENSIONS,
@@ -53,6 +54,8 @@ const STATIC_PATHS = ${JSON.stringify(SW_STATIC_PATHS)};
 const STATIC_PREFIXES = ${JSON.stringify(SW_STATIC_PREFIXES)};
 const STATIC_EXTENSIONS = ${JSON.stringify(SW_STATIC_EXTENSIONS)};
 const RSC_CONTENT_TYPE = ${JSON.stringify(RSC_CONTENT_TYPE)};
+// Objects that left the question-images bucket (src/lib/master-pwa/removed-pictures.json).
+const REMOVED_PICTURES = new Set(${JSON.stringify(REMOVED_PICTURES)});
 
 // App Router flight (RSC) requests: navigations, prefetches and refreshes.
 // They must always reach the network so Vercel skew protection picks the
@@ -105,6 +108,36 @@ function sweepRscEntries(cacheName) {
     });
 }
 
+function isRemovedPicture(address) {
+  try {
+    const path = decodeURIComponent(new URL(address).pathname);
+    const bucket = "/question-images/";
+    const at = path.indexOf(bucket);
+    return at > 0 && path.startsWith("/storage/") && REMOVED_PICTURES.has(path.slice(at + bucket.length));
+  } catch (e) {
+    return false;
+  }
+}
+
+// A picture deleted from the bucket must not live on in a downloaded pack.
+// Only the listed objects go, whatever their query string.
+function removeDeletedPictures(cacheName) {
+  return caches
+    .open(cacheName)
+    .then((cache) =>
+      cache.keys().then((requests) =>
+        Promise.all(
+          requests
+            .filter((request) => isRemovedPicture(request.url))
+            .map((request) => cache.delete(request, { ignoreVary: true }))
+        )
+      )
+    )
+    .catch(() => {
+      /* a failed clean-up must never block activation */
+    });
+}
+
 const PRECACHE_URLS = [
   "/manifest.json",
   "/offline.html",
@@ -147,6 +180,7 @@ self.addEventListener("activate", (event) => {
         )
       )
       .then(() => sweepRscEntries(CACHE_NAME))
+      .then(() => Promise.all([OFFLINE_IMAGE_CACHE, CACHE_NAME].map(removeDeletedPictures)))
       .then(() => self.clients.claim())
       .then(() =>
         self.clients.matchAll({ type: "window" }).then((clients) => {
