@@ -22,7 +22,7 @@ for (const [width, height] of [[320, 480], [375, 667], [375, 812], [768, 1024]])
       for (const pixels of [112, 152, 0]) {
         await bar.evaluate((el, size) => {
           el.style.height = size + "px";
-          el.hidden = !size;
+          (el as HTMLElement).hidden = !size;
           const root = document.documentElement;
           root.classList.toggle("mp-cookie-visible", !!size);
           root.classList.toggle("mp-consent-pending", !!size);
