@@ -24,6 +24,24 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-27",
+    tag: "improvement",
+    title: { de: "45 weitere Übungsfragen haben eine neue Erklärung auf Deutsch", en: "45 more practice questions have a new explanation in German" },
+    description: {
+      de: "Bei 42 Übungsfragen zur Kenntnisprüfung Wien und drei Übungsfragen zum Stichprobentest (Innsbruck) steht jetzt, warum die richtige Antwort stimmt, warum die anderen Antworten nicht passen und aus welchen Quellen das stammt. Bei 38 davon haben wir auch die Frage oder Antwortoptionen präzisiert. In drei Fragen aus der Psychiatrie hat sich die richtige Antwort geändert: beim Erkrankungsrisiko eines Kindes, wenn ein Elternteil an Schizophrenie oder beide Eltern an einer bipolaren Störung erkrankt sind, und bei der Unterscheidung von Manie und Hypomanie. Geändert ist sie auch bei der Frage zum Kontrastmittel im kardiogenen Schock: Statt einer festen Literzahl ist jetzt isotone Kochsalzlösung ohne Mengenangabe richtig.",
+      en: "For 42 questions from the Kenntnisprüfung Wien bank and three from the Stichprobentest (Innsbruck) bank you can now read why the correct answer is right, why the other answers do not fit and which sources this is based on. In 38 of them we also made the question or the answer options more precise. In three psychiatry questions the correct answer has changed: the risk for a child when one parent has schizophrenia or both parents have bipolar disorder, and the difference between mania and hypomania. It has also changed in the question on contrast medium in cardiogenic shock: instead of a fixed number of litres, isotonic saline without a stated amount is now correct.",
+    },
+  },
+  {
+    date: "2026-12-27",
+    tag: "fix",
+    title: { de: "Kenntnisprüfung Wien: 16 Übungsfragen überarbeitet", en: "Kenntnisprüfung Wien: 16 practice questions revised" },
+    description: {
+      de: "40 Übungsfragen aus den chirurgischen Fächern und der Inneren Medizin wurden in zwei unabhängigen Prüfdurchgängen kontrolliert; 24 blieben unverändert. Bei 16 Fragen wurden Erklärungen, Fragetexte oder Antwortoptionen korrigiert, mit Bezug auf aktuelle Leitlinien und Fachliteratur. Beim Bridenileus ohne Zeichen einer Strangulation gilt jetzt der konservative Therapieversuch mit wasserlöslichem Kontrastmittel als richtig, beim akuten Hydrozephalus mit möglicher Infektion die externe Ventrikeldrainage. Die Frage zur hochgradigen Mitralinsuffizienz hat jetzt drei richtige Antworten, und bei den obstruktiven Miktionsbeschwerden wurde eine fehlerhafte Antwortoption ersetzt. Bei den Fragen zu Knochentumoren, Leberkarzinom, pertrochantärer Fraktur, Bildgebung der Hüftfraktur, Prostatakarzinom und Pneumothorax wurden mehrdeutige Angaben präzisiert.",
+      en: "40 practice questions from the surgical subjects and internal medicine were checked in two independent review passes; 24 stayed unchanged. For 16 questions, explanations, question texts or answer options were corrected with reference to current guidelines and literature. For adhesive small bowel obstruction without signs of strangulation, the conservative trial with water-soluble contrast is now the correct answer, and for acute hydrocephalus with a possible infection, external ventricular drainage. The question on severe mitral regurgitation now has three correct answers, and a faulty answer option was replaced in the question on obstructive voiding symptoms. In the questions on bone tumours, liver cancer, pertrochanteric fracture, hip fracture imaging, prostate cancer and pneumothorax, ambiguous details were made precise.",
+    },
+  },
+  {
+    date: "2026-12-27",
     tag: "fix",
     title: { de: "Innsbruck: Buchstaben in Erklärungen passen wieder", en: "Innsbruck: letters in explanations match again" },
     description: {
