@@ -25,6 +25,15 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-30",
     tag: "improvement",
+    title: { de: "SIP4a und SIP5a: Anmeldefrist ganz oben", en: "SIP4a and SIP5a: registration window at the top" },
+    description: {
+      de: "Der Prüfungskalender und die Seiten zu SIP4a und SIP5a zeigen die nächste Anmeldefrist jetzt ganz oben, mit der offiziellen Seite und dem Einstieg in die kostenlose Probe. Im Ratgeber zur Nostrifizierung in Wien steht die Probe direkt nach der kurzen Antwort.",
+      en: "The exam calendar and the SIP4a and SIP5a pages now show the next registration window at the top, with the official page and the start of the free sample. In the guide on nostrification in Vienna, the sample stands right after the short answer.",
+    },
+  },
+  {
+    date: "2026-12-30",
+    tag: "improvement",
     title: { de: "Ratgeber: Prüfungen und Antrag", en: "Guides: exams and application" },
     description: {
       de: "Der Ratgeber zur Ärzteliste beginnt jetzt damit, welche Prüfungen vorkommen können, mit dem Leitfaden der Österreichischen Ärztekammer. Der Ratgeber zur Nostrifizierung in Wien verlinkt das Antragsformular der MedUni Wien direkt bei den Unterlagen.",

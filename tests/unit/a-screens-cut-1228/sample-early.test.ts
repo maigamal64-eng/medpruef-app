@@ -20,8 +20,8 @@ beforeEach(() => { vi.stubEnv("ANSWER_PAGES_ENABLED", "true"); });
 afterEach(() => { vi.unstubAllEnvs(); });
 
 describe("sample_early", () => {
-  it("is set on the Stichprobentest article only, which is no exam-week guide", () => {
-    expect(ANSWER_PAGES.filter((p) => p.sample_early !== undefined).map((p) => p.slug)).toEqual([PAGE.slug]);
+  it("is set on the Stichprobentest article and the Vienna steps article (push plan, move 3), no exam-week guide", () => {
+    expect(ANSWER_PAGES.filter((p) => p.sample_early !== undefined).map((p) => p.slug)).toEqual(["nostrifizierung-medizin-wien-ablauf-schritte", PAGE.slug]);
     expect(PAGE.sample_early).toBe(true);
     expect(PAGE.exam_week).toBeUndefined();
     expect(PAGE.bank).toBe("kmp_innsbruck");

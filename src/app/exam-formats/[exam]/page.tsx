@@ -4,6 +4,8 @@ import { EXAM_FORMAT_KEYS, formatLanguage, getExamFormatProfile, rulesForExam, u
 import { FORMAT_COPY } from "@/lib/i18n-lb-formats";
 import { RuleCard, RulesShell, SittingCard } from "@/components/exam-rules/RulesSurface";
 import FormatLanguageSync from "@/components/exam-rules/FormatLanguageSync";
+import SipStart from "@/components/exam-calendar/SipStart";
+import { isSipKey } from "@/lib/exam-calendar/sip-window";
 import ExamAnswerLinks from "@/components/exam-rules/ExamAnswerLinks";
 import Sip4aAnkiSection from "@/components/exam-rules/Sip4aAnkiSection";
 import { guidanceMetadata } from "@/lib/seo/gsc";
@@ -30,7 +32,7 @@ export default async function ExamRulesPage({ params, searchParams }: { params: 
   const t = FORMAT_COPY[lang];
   const now = new Date();
   const cards = upcomingFormatCards(now, exam);
-  return <RulesShell lang={lang} path={`/exam-formats/${exam}`} title={profile.label[lang]}>
+  return <RulesShell lang={lang} path={`/exam-formats/${exam}`} title={profile.label[lang]} top={isSipKey(exam) && <SipStart lang={lang} now={now} exam={exam} />}>
     <FormatLanguageSync lang={lang} explicit={query.lang === "de" || query.lang === "en"} />
     <Link href={`/exam-formats?lang=${lang}`} className="mb-8 inline-block text-sm font-semibold underline underline-offset-4">{t.back}</Link>
     <section aria-labelledby="exam-rules">

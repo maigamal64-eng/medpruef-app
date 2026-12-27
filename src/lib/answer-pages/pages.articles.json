@@ -193,6 +193,7 @@
       "exams": [
         "stichprobentest"
       ],
+      "sample_early": true,
       "article": {
         "published_on": "2026-10-19"
       },

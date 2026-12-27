@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import CalendarLanguageSync from "@/components/exam-calendar/CalendarLanguageSync";
 import { CalendarShell } from "@/components/exam-calendar/CalendarSurface";
+import SipStart from "@/components/exam-calendar/SipStart";
+import { isSipKey } from "@/lib/exam-calendar/sip-window";
 import FreeSampleLink from "./FreeSampleLink";
 import SelftestEntryLink from "@/components/selftest/SelftestEntryLink";
 import { asSelftestBank } from "@/lib/public-selftest";
@@ -85,6 +87,7 @@ export default async function Page({ params, searchParams }: { params: Promise<P
     <CalendarShell lang={lang} path={path} title={title}>
       <CalendarLanguageSync lang={lang} explicit={sp.lang !== undefined} />
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />}
+      {isSipKey(page.examKey) && <SipStart lang={lang} now={now} exam={page.examKey} date={page.date} />}
       <div className="grid max-w-3xl gap-6" data-sitting-page={page.slug}>
         <p className="text-sm leading-relaxed">{c.lede}</p>
         {frozen ? (

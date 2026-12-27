@@ -14,7 +14,7 @@ export function SourceStamp({ source, lang }: { source: FormatSource; lang: Form
     {t.checked} <time dateTime={source.verifiedOn}>{formatDisplayDate(source.verifiedOn, lang)}</time> {t.against} <a className="underline underline-offset-4" href={source.url}>{source.label}</a>. {t.edition}: {source.edition}.
   </p>;
 }
-export function RulesShell({ lang, path, title, children }: { lang: FormatLanguage; path: string; title: string; children: React.ReactNode }) {
+export function RulesShell({ lang, path, title, top, children }: { lang: FormatLanguage; path: string; title: string; /** Shown right under the page title, before the notice. */ top?: React.ReactNode; children: React.ReactNode }) {
   const t = FORMAT_COPY[lang];
   return <main lang={lang} className="mx-auto min-w-0 max-w-6xl px-5 pb-24 pt-8 text-[var(--mp-fg)] sm:px-8" data-format-surface>
     <nav className="mb-10 flex flex-wrap items-center justify-between gap-4" aria-label={t.home}>
@@ -28,6 +28,7 @@ export function RulesShell({ lang, path, title, children }: { lang: FormatLangua
       <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{title}</h1>
       <p className="mt-5 text-base leading-relaxed text-[var(--mp-fg-muted)]">{t.intro}</p>
     </header>
+    {top}
     <aside className="mb-10 rounded-xl border border-[var(--mp-border)] bg-[var(--mp-surface-raised)] p-5 text-sm leading-relaxed">
       <ClipboardCheck className="mb-3 size-5" aria-hidden="true" />{t.officialNotice}
     </aside>
