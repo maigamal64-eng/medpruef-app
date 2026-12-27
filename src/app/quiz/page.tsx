@@ -44,6 +44,7 @@ import Sidebar from "@/components/Sidebar";
 import SupportChatEntry from "@/components/SupportChatEntry";
 import BottomNav from "@/components/BottomNav";
 import QuestionCard from "@/components/QuestionCard";
+import { AiHelpFooterRow } from "@/components/ai-help/AiHelpDoor";
 import FirstQuestionPrimer from "@/components/FirstQuestionPrimer";
 import QuestionActions from "@/components/QuestionActions";
 import OfflineSyncNotice from "@/components/question/OfflineSyncNotice";
@@ -1966,11 +1967,9 @@ function QuizContent() {
                       <div className={`mt-4 min-h-[56px] ${mode ? "mp-quiz-sticky-next" : ""}`} data-quiz-footer>
                         {mode && (
                           <div className="space-y-2 animate-fade-in">
-                            <QuizFooterAction
-                              lang={lang}
-                              mode={mode}
-                              onPress={advance}
-                            />
+                            <AiHelpFooterRow questionId={question.id} lang={lang}>
+                              <QuizFooterAction lang={lang} mode={mode} onPress={advance} />
+                            </AiHelpFooterRow>
                             <p className="mp-study-shortcut-hint justify-center text-[12px] text-[var(--mp-fg-muted)]">
                               {t("a23_quiz_next_hint", lang)}
                             </p>

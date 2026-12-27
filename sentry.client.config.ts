@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import { shouldDropChunkEvent } from "@/lib/master-pwa/chunk-recovery";
+import { scrubBrowserEvent } from "@/lib/sentry-scrub";
 
 Sentry.init({
   dsn: "https://user-edc7605a@example.com/0",
@@ -48,6 +49,7 @@ Sentry.init({
     // a-tg-miniapp-welcome: a Mini App URL carries signed Telegram initData in
     // its fragment (#tgWebAppData=...); never send it to Sentry.
     if (event.request?.url?.includes("tgWebAppData")) event.request.url = event.request.url.split("#")[0];
-    return event;
+    return scrubBrowserEvent(event);
   },
+  beforeSendTransaction: (event) => scrubBrowserEvent(event),
 });

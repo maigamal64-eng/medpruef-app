@@ -6,8 +6,11 @@
  */
 const TOKEN_RE = /bot\d{3,}:[A-Za-z0-9_-]{10,}/g;
 
+/** The sign-in link of the bot (/?tg_token=<uuid>), plain or encoded inside another address. */
+const LOGIN_TOKEN_RE = /(tg_token(?:=|%3D|%253D))[^&#%\s"'<>]+/gi;
+
 export function scrubTelegramToken(text: string): string {
-  return text.replace(TOKEN_RE, "bot<redacted>");
+  return text.replace(TOKEN_RE, "bot<redacted>").replace(LOGIN_TOKEN_RE, "$1<redacted>");
 }
 
 function walk(value: unknown, depth: number): unknown {
@@ -32,4 +35,17 @@ export function scrubSentryPayload<T>(payload: T): T {
   } catch {
     return payload;
   }
+}
+
+const BROWSER_EVENT_KEYS = ["transaction", "message", "request", "contexts", "spans", "breadcrumbs", "exception", "tags", "extra"] as const;
+
+/**
+ * The same for the browser. Page load spans carry the first address of the page,
+ * also after the token left the address bar. Only the parts that are sent are
+ * walked: the event also holds live SDK objects.
+ */
+export function scrubBrowserEvent<T extends object>(event: T): T {
+  const parts = event as Record<string, unknown>;
+  for (const key of BROWSER_EVENT_KEYS) if (parts[key]) parts[key] = scrubSentryPayload(parts[key]);
+  return event;
 }

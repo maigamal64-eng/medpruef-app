@@ -23,6 +23,8 @@ const MODE_DOT: Record<MentorMode, string> = { facts: "bg-[var(--mp-viridian)]",
 export interface ComposerProps {
   lang: MentorUiLang;
   draft: string;
+  /** assistant-1225: the question the app wrote for the learner. Its language says nothing about theirs. */
+  prepared?: string;
   onDraft: (v: string) => void;
   mode: MentorMode;
   modes: MentorMode[];
@@ -46,6 +48,11 @@ export interface ComposerProps {
   autoFocusKey?: number;
   conversationKey?: string | number;
   hasThread?: boolean;
+  /**
+   * assistant-1225: on the start page. The mode row leaves the first screen (every starter brings its mode,
+   * a typed message goes out in `mode` as before; the options button shows the modes once a chat runs).
+   */
+  start?: { placeholder: string };
 }
 
 export default function Composer(p: ComposerProps) {
@@ -57,11 +64,11 @@ export default function Composer(p: ComposerProps) {
   const offered = useRef(false);
   useEffect(() => { offered.current = false; setLanguageOffer(null); }, [p.conversationKey]);
   useEffect(() => {
-    if (offered.current) return;
+    if (offered.current || (p.prepared !== undefined && p.draft === p.prepared)) return;
     const typed = typedLanguage(p.draft);
     // a-ai-fix-1106: no offer for Arabic; an Arabic message is answered in Arabic and the picker follows on send.
     if (typed && typed !== "ar" && typed !== p.answerLang) { offered.current = true; setLanguageOffer(typed); }
-  }, [p.draft, p.answerLang]);
+  }, [p.draft, p.prepared, p.answerLang]);
   const status = draftStatus(p.draft);
   const sendable = canSubmit(p.draft, p.busy) && !p.blocked && !p.sendDisabled;
   useEffect(() => {
@@ -71,7 +78,8 @@ export default function Composer(p: ComposerProps) {
     if (!p.draft) { el.style.height = "44px"; return; }
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 144)}px`;
-  }, [p.draft]);
+    // The options button comes with the thread and narrows the field, so a draft may wrap to one line more.
+  }, [p.draft, p.hasThread]);
   useEffect(() => { if (p.autoFocusKey) { const el = ref.current; el?.focus(); el?.setSelectionRange(el.value.length, el.value.length); } }, [p.autoFocusKey]);
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
@@ -83,11 +91,11 @@ export default function Composer(p: ComposerProps) {
     <div data-mentor-composer className="relative border-t border-[var(--mp-border)] bg-[var(--mp-surface-raised)] px-3 py-0 sm:px-4 lg:px-8">
       <div className="relative mx-auto w-full max-w-3xl">
         {!p.hasThread && <div className="pb-1">
-          <p className="text-[12px] font-semibold">{r3T("topic", p.lang)}</p>
+          {!p.start && <><p className="text-[12px] font-semibold">{r3T("topic", p.lang)}</p>
           <div data-mentor-scope role="radiogroup" aria-label={r3T("topic", p.lang)} className="grid gap-1" style={{gridTemplateColumns: `repeat(${p.modes.length}, minmax(0,1fr))`}}>
             {p.modes.map((m, index) => <button key={m} type="button" role="radio" tabIndex={m === p.mode ? 0 : -1} aria-checked={m === p.mode} onKeyDown={e => { if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End"].includes(e.key)) { e.preventDefault(); const next = e.key === "Home" ? 0 : e.key === "End" ? p.modes.length-1 : (index + (["ArrowLeft","ArrowUp"].includes(e.key) ? -1 : 1) + p.modes.length)%p.modes.length; p.onMode(p.modes[next]); (e.currentTarget.parentElement?.children[next] as HTMLButtonElement)?.focus(); } }} onClick={() => p.onMode(m)} className={`min-h-11 min-w-0 rounded-lg px-1 text-[12px] leading-tight ${m === p.mode ? "bg-[var(--mp-success-bg)] text-[var(--mp-viridian)]" : "text-[var(--mp-fg-muted)]"}`}>{mentorT(MODE_LABEL[m], p.lang)}</button>)}
           </div>
-          <p className="text-[12px] text-[var(--mp-fg-muted)]">{r3T(`${p.mode}_hint`, p.lang)}</p>
+          <p className="text-[12px] text-[var(--mp-fg-muted)]">{r3T(`${p.mode}_hint`, p.lang)}</p></>}
           <button type="button" onClick={() => setLanguageOpen(true)} className="flex min-h-11 items-center gap-2 text-[13px]"><Globe className="h-4 w-4" aria-hidden />{mentorT("lang_label", p.lang)}: {p.answerLang.toUpperCase()}<ChevronDown className="h-4 w-4" aria-hidden /></button>
         </div>}
         {languageOffer && <div dir="auto" data-language-offer className="mb-2 rounded-lg border border-[var(--mp-border)] p-2 text-[13px] text-[var(--mp-fg)]">
@@ -104,7 +112,7 @@ export default function Composer(p: ComposerProps) {
           {!p.blocked && p.hasThread && <button type="button" onClick={() => setOptionsOpen((v) => !v)} aria-expanded={optionsOpen} aria-label={`${shellT("options", p.lang)}: ${mentorT(MODE_LABEL[p.mode], p.lang)} · ${answerLangLabel(p.answerLang)}`} data-mentor-mode-chip className="flex min-h-11 min-w-11 max-w-28 shrink-0 items-center justify-center gap-1 rounded-xl px-1.5 text-[12px] text-[var(--mp-fg-muted)] sm:justify-start"><Settings2 className="h-4 w-4 shrink-0" aria-hidden /><span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full sm:hidden ${MODE_DOT[p.mode]}`} /><span aria-hidden className="hidden truncate sm:inline">{mentorT(MODE_LABEL[p.mode], p.lang)} · {answerLangLabel(p.answerLang)}</span></button>}
           <div className="relative min-w-0 flex-1">
             {p.blocked && <p id="mentor-blocked-reason" aria-live="off" className={p.draft ? "absolute start-2 top-0 max-w-full truncate text-[12px] leading-tight text-[var(--mp-fg-muted)]" : "sr-only"}>{reason}</p>}
-            <textarea ref={ref} value={p.draft} onChange={(e) => p.onDraft(e.target.value)} onKeyDown={onKeyDown} rows={1} dir="auto" readOnly={p.blocked || p.inputReady === false} aria-readonly={p.blocked || p.inputReady === false} aria-describedby={p.blocked ? "mentor-blocked-reason" : undefined} aria-label={mentorT("composer_label", p.lang)} aria-invalid={status.over} placeholder={p.blocked ? reason : mentorT(MODE_PLACEHOLDER[p.mode], p.lang)} enterKeyHint="send" className={`max-h-36 min-h-11 w-full min-w-0 resize-none bg-transparent [&&]:!bg-transparent [&&]:!border-transparent px-2 ${p.blocked && p.draft ? "pb-1 pt-4" : "py-2.5"} text-[15px] leading-snug text-[var(--mp-fg)] outline-none placeholder:text-[var(--mp-fg-subtle)]`} />
+            <textarea ref={ref} value={p.draft} onChange={(e) => p.onDraft(e.target.value)} onKeyDown={onKeyDown} rows={1} dir="auto" readOnly={p.blocked || p.inputReady === false} aria-readonly={p.blocked || p.inputReady === false} aria-describedby={p.blocked ? "mentor-blocked-reason" : undefined} aria-label={mentorT("composer_label", p.lang)} aria-invalid={status.over} placeholder={p.blocked ? reason : p.start?.placeholder ?? mentorT(MODE_PLACEHOLDER[p.mode], p.lang)} enterKeyHint="send" className={`max-h-36 min-h-11 w-full min-w-0 resize-none bg-transparent [&&]:!bg-transparent [&&]:!border-transparent px-2 ${p.blocked && p.draft ? "pb-1 pt-4" : "py-2.5"} text-[15px] leading-snug text-[var(--mp-fg)] outline-none placeholder:text-[var(--mp-fg-subtle)]`} />
           </div>
           {p.blocked ? p.blockedActionHref && <Link href={p.blockedActionHref} className="mp-btn mp-btn--primary !h-12 !min-h-12 shrink-0 !px-3 text-[12px]">{mentorT("btn_see_packages", p.lang)}</Link> : p.busy ? <button type="button" onClick={p.answerHidden ? undefined : p.onStop} aria-disabled={p.answerHidden || undefined} className="mp-btn mp-btn--secondary h-11 w-11 shrink-0 !p-0 aria-disabled:opacity-60" aria-label={a38T("hide", p.lang)} aria-describedby="mentor-hide-hint" title={a38T("hide_hint", p.lang)}><EyeOff className="h-4 w-4" aria-hidden /><span id="mentor-hide-hint" className="sr-only">{a38T("hide_hint", p.lang)}</span></button> : <button type="button" onClick={p.onSend} disabled={!sendable} aria-describedby={p.sendDisabled && p.sendDisabledReason ? "mentor-send-reason" : undefined} className="mp-btn mp-btn--success h-11 w-11 shrink-0 !p-0 disabled:cursor-not-allowed disabled:bg-[var(--mp-surface-sunken)] disabled:text-[var(--mp-fg-muted)] disabled:border disabled:border-[var(--mp-border)]" aria-label={mentorT("btn_send", p.lang)}><SendHorizontal className="h-[18px] w-[18px] rtl:-scale-x-100" aria-hidden />{p.sendDisabled && p.sendDisabledReason && <span id="mentor-send-reason" className="sr-only">{p.sendDisabledReason}</span>}</button>}
         </div>

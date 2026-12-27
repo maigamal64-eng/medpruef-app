@@ -106,6 +106,99 @@ export function isTouchFirstDevice(): boolean {
 const TG_TOKEN_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export const PENDING_TELEGRAM_LOGIN_KEY = "medpruef_pending_tg_token";
+
+type TelegramLoginWindow = Window & {
+  __medpruefPendingTelegramToken?: string;
+};
+
+/**
+ * Runs from the root head before hydration or any public integration mounts.
+ * The bearer remains available to this tab, while history and third-party URL
+ * collection see only the non-credential query parameters. tg_start=1 takes
+ * the token's place: the middleware sends a bare "/" to /landing, so a reload
+ * (service worker take-over, pull to refresh) would lose the hand-off page.
+ */
+export const TELEGRAM_TOKEN_HEAD_SCRIPT = `(function(){
+  try {
+    var url=new URL(window.location.href),token=null,keys=[];
+    url.searchParams.forEach(function(value,key){
+      if(key.toLowerCase()==='tg_token'){
+        keys.push(key);
+        if(token===null&&value&&value.length<=200)token=value;
+      }
+    });
+    if(!token)return;
+    var retained=false;
+    try{window.__medpruefPendingTelegramToken=token;retained=true;}catch(e){}
+    try{
+      window.sessionStorage.setItem(${JSON.stringify(PENDING_TELEGRAM_LOGIN_KEY)},token);
+      retained=window.sessionStorage.getItem(${JSON.stringify(PENDING_TELEGRAM_LOGIN_KEY)})===token||retained;
+    }catch(e){}
+    if(!retained)return;
+    keys.forEach(function(key){url.searchParams.delete(key);});
+    url.searchParams.set('tg_start','1');
+    window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash);
+  } catch(e) {}
+})();`;
+
+function boundedToken(value: unknown): string | null {
+  return typeof value === "string" && value.length > 0 && value.length <= 200 ? value : null;
+}
+
+/** Read the pre-hydration hand-off, with the original query as a safe legacy fallback. */
+export function readPendingTelegramLoginToken(
+  target: Window | undefined = typeof window === "undefined" ? undefined : window,
+): string | null {
+  if (!target) return null;
+  const win = target as TelegramLoginWindow;
+  const inMemory = boundedToken(win.__medpruefPendingTelegramToken);
+  if (inMemory) return inMemory;
+  try {
+    const stored = boundedToken(target.sessionStorage.getItem(PENDING_TELEGRAM_LOGIN_KEY));
+    if (stored) return stored;
+  } catch { /* storage can be blocked; the same-document memory hand-off remains */ }
+  try {
+    const url = new URL(target.location.href);
+    for (const [key, value] of url.searchParams.entries()) {
+      if (key.toLowerCase() === "tg_token") return boundedToken(value);
+    }
+  } catch { /* malformed or unavailable location */ }
+  return null;
+}
+
+/** Remove every retained copy after the server accepts or permanently rejects the bearer. */
+export function clearPendingTelegramLoginToken(
+  target: Window | undefined = typeof window === "undefined" ? undefined : window,
+): void {
+  if (!target) return;
+  const win = target as TelegramLoginWindow;
+  try { delete win.__medpruefPendingTelegramToken; } catch { win.__medpruefPendingTelegramToken = undefined; }
+  try { target.sessionStorage.removeItem(PENDING_TELEGRAM_LOGIN_KEY); } catch { /* storage can be blocked */ }
+  try {
+    const url = new URL(target.location.href);
+    const keys = [...url.searchParams.keys()].filter((key) => key.toLowerCase() === "tg_token");
+    if (keys.length === 0) return;
+    keys.forEach((key) => url.searchParams.delete(key));
+    target.history.replaceState(target.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  } catch { /* the retained copies are already cleared */ }
+}
+
+/** Recreate the copyable cross-browser link without putting the bearer back in this tab's history. */
+export function telegramLoginLink(
+  token: string,
+  target: Window | undefined = typeof window === "undefined" ? undefined : window,
+): string {
+  if (!target) return "";
+  try {
+    const url = new URL(target.location.href);
+    url.searchParams.set("tg_token", token);
+    return url.toString();
+  } catch {
+    return "";
+  }
+}
+
 /** True when `value` looks like a well-formed Telegram login token. */
 export function looksLikeLoginCode(value: string): boolean {
   return TG_TOKEN_RE.test(value.trim());

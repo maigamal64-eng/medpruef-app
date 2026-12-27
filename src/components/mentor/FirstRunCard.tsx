@@ -8,7 +8,7 @@ import type { MentorUiLang } from "@/lib/i18n-mentor";
 import { r3T } from "./r3-copy";
 import { a39T } from "./a39-copy";
 import { formatDate, formatEur } from "./view-model";
-import { sampleAnswer } from "./sample-answer";
+import { sampleAnswer, type SampleAnswer } from "./sample-answer";
 import { SourceChips } from "./AnswerDetails";
 import ReferralShareActions from "@/components/referrals/ReferralShareActions";
 import { useReferralInvite } from "@/lib/hooks/useReferralInvite";
@@ -59,6 +59,22 @@ export function ReferCreditsNote({ credits, lang }: { credits: number | undefine
   );
 }
 
+/** The sample as question and answer; shared with the start page (assistant-1225, MentorStart). */
+export function SampleAnswerBody({ sample, lang, learnerId, now }: { sample: SampleAnswer; lang: MentorUiLang; learnerId?: string; now?: Date }) {
+  return (
+    <>
+      <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--mp-fg-subtle)]">{a39T("sample_label", lang, { date: formatDate(sample.readOn, lang) })}</p>
+      <p dir="auto" className="ms-auto w-fit max-w-[90%] rounded-2xl rounded-ee-md bg-[var(--mp-oxford-blue)] px-3 py-2 text-[14px] text-white">{sample.question}</p>
+      <div dir="auto" className="rounded-2xl border border-[var(--mp-border)] bg-[var(--mp-surface)] px-3 py-2 text-[14px] leading-relaxed text-[var(--mp-fg)]">
+        <p className="font-semibold">{sample.lead}</p>
+        <p className="mt-1">{sample.body}</p>
+        <SourceChips citations={[sample.citation]} lang={lang} learnerId={learnerId} now={now} />
+      </div>
+      <p className="text-[12px] text-[var(--mp-fg-muted)]">{a39T("sample_note", lang)}</p>
+    </>
+  );
+}
+
 /**
  * MUX-19: state "none" is a first-run state. The price comes from the package
  * row, the sample answer is a static asset (no model call, no ledger write)
@@ -90,14 +106,7 @@ export default function FirstRunCard({ offers, lang, learnerId, now, referCredit
       <ReferCreditsNote credits={referCredits} lang={lang} />
       {sample && open && (
         <div id="mentor-sample-answer" className="mt-4 space-y-2 border-t border-[var(--mp-border)] pt-3">
-          <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--mp-fg-subtle)]">{a39T("sample_label", lang, { date: formatDate(sample.readOn, lang) })}</p>
-          <p dir="auto" className="ms-auto w-fit max-w-[90%] rounded-2xl rounded-ee-md bg-[var(--mp-oxford-blue)] px-3 py-2 text-[14px] text-white">{sample.question}</p>
-          <div dir="auto" className="rounded-2xl border border-[var(--mp-border)] bg-[var(--mp-surface)] px-3 py-2 text-[14px] leading-relaxed text-[var(--mp-fg)]">
-            <p className="font-semibold">{sample.lead}</p>
-            <p className="mt-1">{sample.body}</p>
-            <SourceChips citations={[sample.citation]} lang={lang} learnerId={learnerId} now={now} />
-          </div>
-          <p className="text-[12px] text-[var(--mp-fg-muted)]">{a39T("sample_note", lang)}</p>
+          <SampleAnswerBody sample={sample} lang={lang} learnerId={learnerId} now={now} />
         </div>
       )}
       <p className="mt-3 text-[12px] leading-snug text-[var(--mp-fg-muted)]">{r3T("disclaimer", lang)} {r3T("dates", lang)}</p>

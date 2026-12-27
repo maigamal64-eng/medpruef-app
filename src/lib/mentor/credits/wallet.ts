@@ -121,8 +121,9 @@ export function welcomeEligible(user: EntitlementUser, distinctAnswered: number 
  * an unverified account) its distinct answered questions, then this Vienna
  * month's welcome lots against the breaker. null = no welcome lot now.
  * Throws on a read error (the caller skips the bonus, never 503s for it).
+ * `quiet`: only asked, nothing would be granted now, so a used up month is no warning.
  */
-export async function decideWelcome(sb: Db, user: EntitlementUser, fc: FreeCreditConfig, now: Date): Promise<{ micro: number; expiryDays: number } | null> {
+export async function decideWelcome(sb: Db, user: EntitlementUser, fc: FreeCreditConfig, now: Date, opts: { quiet?: boolean } = {}): Promise<{ micro: number; expiryDays: number } | null> {
   if (!fc.welcomeEnabled || user.is_banned === true) return null;
   const existing = await sb.from("ai_credit_lot").select("id").eq("source", "welcome_taste").eq("source_id", user.id).limit(1);
   if (existing.error) throw new Error(`welcome lot read failed: ${existing.error.code ?? "unknown"}`);
@@ -139,7 +140,7 @@ export async function decideWelcome(sb: Db, user: EntitlementUser, fc: FreeCredi
     .gte("created_at", viennaMonthStart(now).toISOString()).limit(fc.welcomeMonthlyCap);
   if (month.error) throw new Error(`welcome breaker read failed: ${month.error.code ?? "unknown"}`);
   if ((month.data ?? []).length >= fc.welcomeMonthlyCap) {
-    Sentry.captureMessage("mentor welcome breaker reached for this Vienna month", { level: "warning", tags: { route: "mentor-wallet", step: "welcome_breaker" } });
+    if (!opts.quiet) Sentry.captureMessage("mentor welcome breaker reached for this Vienna month", { level: "warning", tags: { route: "mentor-wallet", step: "welcome_breaker" } });
     return null;
   }
   return { micro: creditsToMicro(fc.welcomeCredits), expiryDays: fc.welcomeExpiryDays };

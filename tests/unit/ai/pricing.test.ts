@@ -19,12 +19,15 @@ import { validateCallParams, AiInputRejected, type MessageParam } from "@/lib/ai
 
 /**
  * Expected values transcribed from the live pricing page
- * (https://platform.claude.com/docs/en/about-claude/pricing, read 2026-10-10),
+ * (https://platform.claude.com/docs/en/about-claude/pricing, read 2026-10-10;
+ * all rows re-read and the two 5.6 rows added 2026-12-25),
  * in USD per MTok: [input, 5m write, 1h write, cache read, output].
  * main-Claude re-diffs this block against the live page before R2.
  */
 const LIVE_PAGE_USD: Record<string, [number, number, number, number, number]> = {
   "claude-haiku-5-5": [0.1, 0.125, 0.2, 0.01, 0.5], // prompts up to 100,000 tokens
+  "claude-sonnet-5-6": [2, 2.5, 4, 0.1, 10], // cache read 0.05x input (footnote 2)
+  "claude-opus-5-6": [4, 5, 8, 0.2, 20], // cache read 0.05x input (footnote 2)
   "claude-sonnet-5-5": [2, 2.5, 4, 0.1, 10], // cache read 0.05x input (footnote 2)
   "claude-sonnet-5": [2, 2.5, 4, 0.2, 10],
   "claude-sonnet-4-6": [3, 3.75, 6, 0.3, 15],
@@ -50,7 +53,7 @@ describe("price table", () => {
       thresholdTokens: 100_000,
       price: { input: toMicro(inp), cacheWrite5m: toMicro(w5), cacheWrite1h: toMicro(w1), cacheRead: toMicro(cr), output: toMicro(out) },
     });
-    expect(PRICE_TABLE_SOURCE.readOn).toBe("2026-10-10");
+    expect(PRICE_TABLE_SOURCE.readOn).toBe("2026-12-25");
   });
 
   it("Sonnet 5.5 cache read is 100000 (live page), not the 200000 in the plan text", () => {
@@ -148,7 +151,7 @@ describe("costMicroUsd", () => {
     const usage = { input_tokens: 1000, output_tokens: 2000, cache_read_input_tokens: 500, cache_creation_input_tokens: 300 };
     const charged = costMicroUsd("gpt-4o-mini", usage, { onUnknown: "top_row", alert });
     for (const id of Object.keys(MODEL_SPECS)) expect(charged).toBeGreaterThanOrEqual(costMicroUsd(id, usage));
-    expect(charged).toBe(Math.ceil((1000 * 3_000_000 + 2000 * 15_000_000 + 500 * 300_000 + 300 * 3_750_000) / 1e6));
+    expect(charged).toBe(Math.ceil((1000 * 4_000_000 + 2000 * 20_000_000 + 500 * 200_000 + 300 * 5_000_000) / 1e6));
     expect(charged).toBeGreaterThan(0);
     expect(alert).toHaveBeenCalledWith({ model: "gpt-4o-mini", policy: "top_row", chargedMicro: charged });
   });

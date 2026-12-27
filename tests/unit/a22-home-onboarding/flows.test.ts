@@ -6,6 +6,12 @@ import { goalPaceLine, goalTierKey } from '@/lib/onboarding-goal';
 import { verifyContent } from '@/lib/verify-email-content';
 import { HOME_CTA_SLOTS } from '@/lib/home-events';
 import { isAllowedEvent, sanitizeEventData } from '@/lib/analytics-events';
+import {
+  clearPendingTelegramLoginToken,
+  readPendingTelegramLoginToken,
+  TELEGRAM_TOKEN_HEAD_SCRIPT,
+  telegramLoginLink,
+} from '@/lib/telegram-login';
 
 beforeAll(() => vi.stubGlobal('React', React));
 const res = (status: number, body: unknown) => ({ ok: status >= 200 && status < 300, status, json: async () => body }) as Response;
@@ -50,6 +56,47 @@ describe('UX-ONB-22 Telegram token exchange', () => {
     let n = 0;
     const r = await exchangeTelegramToken('t', async () => (++n < 2 ? res(503, {}) : res(200, { user: {}, sessionToken: 's' })), { sleep });
     expect(r.kind).toBe('ok');
+  });
+});
+
+describe('Telegram credential hand-off', () => {
+  const token = '00000000-0000-4000-8000-000000000022';
+
+  function browser(href: string) {
+    const values = new Map<string, string>();
+    const target = {
+      location: { href },
+      history: {
+        state: { page: 1 },
+        replaceState: vi.fn((_state: unknown, _title: string, next: string) => {
+          target.location.href = new URL(next, href).toString();
+        }),
+      },
+      sessionStorage: {
+        getItem: (key: string) => values.get(key) ?? null,
+        setItem: (key: string, value: string) => { values.set(key, value); },
+        removeItem: (key: string) => { values.delete(key); },
+      },
+    };
+    return target as unknown as Window;
+  }
+
+  it('moves the bearer out of history before integrations mount and preserves campaign context', () => {
+    const win = browser(`https://medpruf.com/?tg_token=${token}&next=%2Fquiz&utm_source=telegram`);
+    new Function('window', TELEGRAM_TOKEN_HEAD_SCRIPT)(win);
+
+    const scrubbed = new URL(win.location.href);
+    expect(scrubbed.searchParams.has('tg_token')).toBe(false);
+    expect(scrubbed.searchParams.get('next')).toBe('/quiz');
+    expect(scrubbed.searchParams.get('utm_source')).toBe('telegram');
+    expect(readPendingTelegramLoginToken(win)).toBe(token);
+
+    const copied = new URL(telegramLoginLink(token, win));
+    expect(copied.searchParams.get('tg_token')).toBe(token);
+    expect(new URL(win.location.href).searchParams.has('tg_token')).toBe(false);
+
+    clearPendingTelegramLoginToken(win);
+    expect(readPendingTelegramLoginToken(win)).toBeNull();
   });
 });
 

@@ -17,6 +17,7 @@ import { recordReviewSnapshot } from "@/lib/mentor/review";
 import { mentorBetaAllowed } from "@/lib/mentor/beta";
 import { mentorScopeReads } from "@/lib/mentor/access";
 import { explainButtonOn } from "@/lib/mentor/explain-button-flag";
+import { aiHelpFlagOn } from "@/lib/ai-help/flags";
 import { readFreeCreditConfig } from "@/lib/mentor/credits/free-credits";
 import { readHouseCostThisMonth } from "@/lib/mentor/credits/house-cap";
 import { writeMentorTurn } from "@/lib/mentor/outcomes";
@@ -71,6 +72,7 @@ export async function POST(req: NextRequest) {
     conversations: createConversationStore(db),
     canReadQuestion: (userId, questionId) => canFreeUserReadQuestion(db, userId, questionId),
     explainButtonOn: (userId) => explainButtonOn(userId, { config }),
+    answerFixesOn: (userId) => aiHelpFlagOn("fixes", userId),
     callClaude,
     clock: { now: () => new Date() },
     newRequestId: () => crypto.randomUUID(),

@@ -504,25 +504,32 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      // Claim and return the token in one conditional UPDATE. PostgreSQL
+      // rechecks used_at after any row-lock wait, so concurrent exchanges
+      // cannot both receive the bearer row and mint sessions.
+      const claimedAt = new Date().toISOString();
       const { data: row, error: e } = await sb
         .from("telegram_login_tokens")
-        .select("*")
+        .update({ used_at: claimedAt })
         .eq("token", tokenExchange)
+        .is("used_at", null)
+        .gte("expires_at", claimedAt)
+        .select("*")
         .maybeSingle();
       if (e) {
-        console.error("[auth] Token lookup error:", e);
-        return NextResponse.json({ error: "Token lookup failed" }, { status: 500 });
+        console.error("[auth] Token claim error:", e);
+        return NextResponse.json({ error: "Token claim failed" }, { status: 500 });
       }
-      if (!row) return NextResponse.json({ error: "Invalid token" }, { status: 401 });
-      if (row.used_at)
-        return NextResponse.json({ error: "Token already used" }, { status: 401 });
-      if (new Date(row.expires_at).getTime() < Date.now()) {
-        return NextResponse.json({ error: "Token expired" }, { status: 401 });
+      if (!row) {
+        // Nothing was claimed. Read only to name the reason for the code field on /login.
+        const { data: known } = await sb
+          .from("telegram_login_tokens")
+          .select("used_at, expires_at")
+          .eq("token", tokenExchange)
+          .maybeSingle();
+        const error = known?.used_at ? "Token already used" : known?.expires_at ? "Token expired" : "Invalid token";
+        return NextResponse.json({ error }, { status: 401 });
       }
-      await sb
-        .from("telegram_login_tokens")
-        .update({ used_at: new Date().toISOString() })
-        .eq("token", tokenExchange);
       telegramUser = {
         id: Number(row.telegram_id),
         first_name: row.first_name || "User",

@@ -7,6 +7,8 @@ import { dbUnavailableResponse } from "@/lib/db-unavailable-route";
 import { checkRateLimit, rateKey, rateLimitHeaders } from "@/lib/rate-limit";
 import { getLegacyAiLimits } from "@/lib/ai/limits";
 import { anthropicFallbackModel, resolveFallback } from "@/lib/ai/fallback";
+import { aiHelpFlagOn } from "@/lib/ai-help/flags";
+import { nextModel } from "@/lib/ai/model-next";
 import { legacyGate, logAiCall, meteredClaude, type MeterDb } from "@/lib/notes-safety";
 import { logTranslateCapHit, translateDailyLimit } from "@/lib/ai/translate-cap";
 import {
@@ -391,14 +393,20 @@ export async function POST(req: NextRequest) {
   const user = buildTranslationUser(sourceText, targetLangLabel);
   // A reply that is blank, a stub or still the source text counts as a failed
   // call, so the next slot runs (a-reeval-haiku55-1020).
-  const usable = (text: string) => isUsableTranslation(text.trim(), sourceText, lang);
+  // assistant-1225 M4 (switch ai_answer_fixes): so does one cut at the length limit.
+  const dropCut = await aiHelpFlagOn("fixes", userId);
+  const usable = (text: string, cut: boolean) => !(cut && dropCut) && isUsableTranslation(text.trim(), sourceText, lang);
 
   let translatedText = "";
   let sourceModel = "";
 
   // Haiku 5.5 since a-reeval-haiku55-1020: the prompt names the detected
   // source language and an untranslated reply is rejected (usable above).
-  const primaryModel = process.env.ANTHROPIC_TRANSLATE_MODEL || "claude-haiku-5-5";
+  const todayModel = process.env.ANTHROPIC_TRANSLATE_MODEL || "claude-haiku-5-5";
+  // assistant-1225 (SPEC section 7): with ai_model_translate on, the next model translates the listed
+  // languages first and today's model is the one second try; the fallback slot rests for that call.
+  const primaryModel = await nextModel("translate", userId, todayModel, { lang });
+  const switched = primaryModel !== todayModel;
   const fallback = resolveFallback([process.env.OPENAI_TRANSLATE_MODEL, process.env.AI_FALLBACK_MODEL]);
   let primaryRefused = false;
 
@@ -414,11 +422,11 @@ export async function POST(req: NextRequest) {
       timeoutMs: UPSTREAM_TIMEOUT_MS,
       questionId,
     });
-    if (res.ok && usable(res.text)) {
+    if (res.ok && usable(res.text, res.stopReason === "max_tokens")) {
       translatedText = res.text;
       sourceModel = primaryModel;
     } else if (res.ok) {
-      console.warn("[translate] primary reply unusable (blank, stub or untranslated)", { questionId, lang, model: primaryModel });
+      console.warn("[translate] primary reply unusable (blank, stub, cut or untranslated)", { questionId, lang, model: primaryModel });
     } else if (!res.ok && !res.skipped && res.status === "refusal") {
       primaryRefused = true;
     }
@@ -427,7 +435,7 @@ export async function POST(req: NextRequest) {
   // Anthropic fallback (the slot is a Claude model, for example
   // claude-sonnet-5-5): same wrapper, same key, own ai_call_log row. A refusal
   // is never re-sent to another model; a slot naming the primary is skipped.
-  const fallbackClaudeModel = anthropicFallbackModel(fallback, primaryModel);
+  const fallbackClaudeModel = switched ? todayModel : anthropicFallbackModel(fallback, primaryModel);
   if (!translatedText && !primaryRefused && fallbackClaudeModel) {
     const res = await meteredClaude({
       db: meterDb,
@@ -440,13 +448,13 @@ export async function POST(req: NextRequest) {
       timeoutMs: UPSTREAM_TIMEOUT_MS,
       questionId,
     });
-    if (res.ok && usable(res.text)) {
+    if (res.ok && usable(res.text, res.stopReason === "max_tokens")) {
       translatedText = res.text;
       sourceModel = fallbackClaudeModel;
     }
   }
 
-  if (!translatedText && fallback.provider === "openai") {
+  if (!translatedText && fallback.provider === "openai" && !switched) {
     const openaiKey = process.env.OPENAI_API_KEY;
     if (openaiKey) {
       const model = fallback.model;
@@ -469,11 +477,13 @@ export async function POST(req: NextRequest) {
       });
       let usage: { input_tokens: number; output_tokens: number } | null = null;
       let text = "";
+      let cut = false;
       let ok = false;
       if (resp?.ok) {
         try {
           const data = await resp.json();
           text = data.choices?.[0]?.message?.content || "";
+          cut = data.choices?.[0]?.finish_reason === "length";
           const pt = Number(data.usage?.prompt_tokens);
           const ct = Number(data.usage?.completion_tokens);
           if (Number.isFinite(pt) && Number.isFinite(ct) && pt >= 0 && ct >= 0) {
@@ -506,7 +516,7 @@ export async function POST(req: NextRequest) {
         questionId,
         errorCode: ok ? null : resp ? `http_${resp.status}` : "network_or_timeout",
       });
-      if (ok && usable(text)) {
+      if (ok && usable(text, cut)) {
         translatedText = text;
         sourceModel = model;
       }

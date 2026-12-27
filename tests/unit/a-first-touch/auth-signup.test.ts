@@ -58,7 +58,7 @@ function emailDb(opts: { existing?: Record<string, unknown> | null; priorRow?: b
 
 function telegramDb(opts: { existing?: boolean; lookupError?: boolean; createdAt?: string } = {}) {
   return database((call) => {
-    if (call.table === "telegram_login_tokens" && call.op === "select") return { data: { token: "t", telegram_id: 4242, first_name: "T", expires_at: new Date(Date.now() + 60_000).toISOString(), used_at: null } };
+    if (call.table === "telegram_login_tokens" && call.op === "update") return { data: { token: "t", telegram_id: 4242, first_name: "T", expires_at: new Date(Date.now() + 60_000).toISOString(), used_at: new Date().toISOString() } };
     if (call.table === "users" && call.op === "select") return opts.lookupError ? { error: { code: "PGRST000", message: "timeout" } } : { data: opts.existing ? { id: UID } : null };
     if (call.table === "users" && call.op === "upsert") return { data: { id: UID, telegram_id: 4242, role: "user", tier: "free", created_at: opts.createdAt ?? null } };
     if (call.table === "user_events" && call.op === "select") return { data: [] };
@@ -101,11 +101,44 @@ describe.each([["flag off", undefined], ["flag on", "true"]])("%s", (_label, fla
   it("a new Telegram account (bot deep link) writes one row; a returning one writes none", async () => {
     let fake = telegramDb();
     expect((await post({ tokenExchange: "[secret]" })).status).toBe(200);
+    const claim = fake.calls.find((call) => call.table === "telegram_login_tokens");
+    expect(claim).toMatchObject({ op: "update", payload: { used_at: expect.any(String) } });
+    expect(claim?.filters).toEqual(expect.arrayContaining([
+      { kind: "eq", column: "token", value: "00000000-0000-4000-8000-0000000000aa" },
+      { kind: "is", column: "used_at", value: null },
+      { kind: "gte", column: "expires_at", value: expect.any(String) },
+    ]));
+    expect(fake.calls.filter((call) => call.table === "telegram_login_tokens")).toHaveLength(1);
     expect(signupRows(fake.calls)).toHaveLength(1);
     expect(eventData(signupRows(fake.calls)[0])).toMatchObject({ source: "telegram", method: "bot_deeplink" });
     fake = telegramDb({ existing: true });
     expect((await post({ tokenExchange: "[secret]" })).status).toBe(200);
     expect(signupRows(fake.calls)).toHaveLength(0);
+  });
+
+  it("a token that loses the conditional claim cannot mint a session", async () => {
+    const fake = database((call) => {
+      if (call.table === "telegram_login_tokens" && call.op === "update") return { data: null };
+      return { data: {} };
+    });
+    const response = await post({ tokenExchange: "[secret]" });
+    expect(response.status).toBe(401);
+    expect(fake.calls.filter((call) => call.table === "telegram_login_tokens")).toHaveLength(2);
+    expect(fake.calls.some((call) => call.table === "users" && call.op === "upsert")).toBe(false);
+  });
+
+  it.each([
+    [{ used_at: "2026-12-27T10:00:00Z", expires_at: "2026-12-27T10:05:00Z" }, "Token already used"],
+    [{ used_at: null, expires_at: "2026-12-27T10:05:00Z" }, "Token expired"],
+    [null, "Invalid token"],
+  ])("names why a token was refused (%#)", async (known, error) => {
+    database((call) => {
+      if (call.table === "telegram_login_tokens") return { data: call.op === "select" ? known : null };
+      return { data: {} };
+    });
+    const response = await post({ tokenExchange: "[secret]" });
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ error });
   });
 
   it("a new Mini App account writes one row; a returning one writes none", async () => {

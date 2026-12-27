@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Check, Copy, Smartphone, ExternalLink } from "lucide-react";
 import { BrandedLoader } from "@/components/Logo";
 import { trackEvent } from "@/lib/tracker";
+import { telegramLoginLink } from "@/lib/telegram-login";
 
 /**
  * Telegram sign-in hand-off on phones (FB-08, UX-ONB-21).
@@ -66,7 +67,7 @@ export default function TelegramCodeHandoff({
   const codeId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => { setLink(window.location.href); }, []);
+  useEffect(() => { setLink(telegramLoginLink(code)); }, [code]);
 
   const handleCopy = useCallback(async (what: "code" | "link") => {
     if (await copyText(what === "code" ? code : link)) {

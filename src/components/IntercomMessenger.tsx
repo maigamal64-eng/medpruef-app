@@ -9,6 +9,7 @@ import { t, useLang } from "@/lib/i18n";
 import { BILLING_SUPPORT_EMAIL } from "@/lib/billing-copy";
 import { OPEN_SUPPORT_EVENT, floatingSupportHidden, supportChatEnabled } from "@/lib/support-chat";
 import { Dialog } from "@/components/ui/Dialog";
+import { hasSensitiveAnalyticsLocation } from "@/lib/telemetry-normalize";
 
 type MessengerCommand = (method: string, settings?: Record<string, unknown> | (() => void)) => void;
 type IntercomWindow = Window & { Intercom?: MessengerCommand };
@@ -66,6 +67,7 @@ export default function IntercomMessenger() {
 
   async function openMessenger() {
     if (opening) return;
+    if (hasSensitiveAnalyticsLocation(window.location)) return;
     setOpening(true);
     setError(false);
     setStatusClosed(false);
@@ -94,6 +96,7 @@ export default function IntercomMessenger() {
     } finally { if (current === generation.current) setOpening(false); }
   }
 
+  if (typeof window !== "undefined" && hasSensitiveAnalyticsLocation(window.location)) return null;
   if (!supportChatEnabled() || !signedIn || ["/admin", "/login", "/landing", "/privacy", "/terms", "/impressum"].some((path) => pathname?.startsWith(path))) return null;
   const openingLabel = lang === "de" ? "Wird geöffnet…" : "Opening…";
   const chatLabel = lang === "de" ? "Support-Chat" : "Support chat";

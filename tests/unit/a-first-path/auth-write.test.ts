@@ -61,7 +61,7 @@ function emailDb(existing: Record<string, unknown> | null = null, pathError = fa
 
 function telegramDb(existing = false, pathError = false) {
   return database((call) => {
-    if (call.table === "telegram_login_tokens" && call.op === "select") return { data: { token: "t", telegram_id: 4343, first_name: "T", expires_at: new Date(Date.now() + 60_000).toISOString(), used_at: null } };
+    if (call.table === "telegram_login_tokens" && call.op === "update") return { data: { token: "t", telegram_id: 4343, first_name: "T", expires_at: new Date(Date.now() + 60_000).toISOString(), used_at: new Date().toISOString() } };
     if (call.table === "users" && call.op === "select") return { data: existing ? { id: UID } : null };
     if (call.table === "users" && call.op === "upsert") return { data: { id: UID, telegram_id: 4343, role: "user", tier: "free", created_at: null } };
     if (pathError && isUpdateWith("first_landing_path")(call)) return { error: { code: "42703", message: "column does not exist" } };

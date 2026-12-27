@@ -54,7 +54,9 @@ export type SurfaceId =
   // a-growth-lines-1102 (A2): the Home pointer from the Stichprobentest to Rezeptierkunde.
   | "spt_next_track"
   // a-c1-stp-card-1119 (C1): the Home Stichprobentest deadline card.
-  | "stp_deadline_card";
+  | "stp_deadline_card"
+  // a-home-lines-1224: the one approved Home line of a learner with a February sitting.
+  | "home_line";
 
 const DAY = 86_400_000;
 
@@ -131,6 +133,10 @@ export const SURFACES: Record<SurfaceId, SurfaceSpec> = {
   spt_next_track: { kind: "inline", priority: 3, laterMs: 14 * DAY, noInterestMs: 30 * DAY, marketing: true },
   // a-c1-stp-card-1119 (C1): carries a plan line and a /pricing link for free learners, so it is promotion and waits in the sitting week. "Ausblenden" 7 days.
   stp_deadline_card: { kind: "inline", priority: 3, laterMs: 7 * DAY, noInterestMs: 7 * DAY, marketing: true },
+  // a-home-lines-1224: tied to an official date, so priority 2 (at 3 the winback note would take the slot);
+  // equal priorities sort by id, so checkout follow-up, first_steps and home_cram come first. It can link
+  // /pricing, so it is promotion and waits in the sitting week. "Ausblenden" is kept per line by the card.
+  home_line: { kind: "inline", priority: 2, laterMs: 7 * DAY, noInterestMs: 7 * DAY, marketing: true },
 };
 
 export const POINTER_QUIET_MS = 800;

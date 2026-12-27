@@ -100,7 +100,7 @@ describe("3. the signup event carries the first-touch tags", () => {
 
   it("Telegram code sign-in of a new account: the browser's tags reach user_registered", async () => {
     const fake = database((call) => {
-      if (call.table === "telegram_login_tokens" && call.op === "select") return { data: { token: "t", telegram_id: 4242, first_name: "T", expires_at: new Date(Date.now() + 60_000).toISOString(), used_at: null } };
+      if (call.table === "telegram_login_tokens" && call.op === "update") return { data: { token: "t", telegram_id: 4242, first_name: "T", expires_at: new Date(Date.now() + 60_000).toISOString(), used_at: new Date().toISOString() } };
       if (call.table === "users" && call.op === "select") return { data: null };
       if (call.table === "users" && call.op === "upsert") return { data: { id: "00000000-0000-4000-8000-000000000002", telegram_id: 4242, role: "user", tier: "free" } };
       return { data: {} };

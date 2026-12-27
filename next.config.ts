@@ -51,8 +51,8 @@ if (cardTrialGateError) throw new Error(cardTrialGateError);
 // Content Security Policy — starts as report-only so a bad directive
 // can't break the site. Once Clarity / Vercel logs show no violations
 // for 1-2 weeks, flip `Content-Security-Policy-Report-Only` to
-// `Content-Security-Policy` below. The two inline <script> blocks in
-// layout.tsx (SW kill-switch, GA init, Clarity init, JSON-LD) all need
+// `Content-Security-Policy` below. The inline <script> blocks in
+// layout.tsx (credential scrub, SW kill-switch, GA init, Clarity init, JSON-LD) all need
 // 'unsafe-inline' since they're not nonce'd; that's the pragmatic
 // choice given the existing inline scripts.
 const CSP = [

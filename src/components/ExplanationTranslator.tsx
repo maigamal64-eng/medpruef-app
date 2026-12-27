@@ -50,7 +50,7 @@ function explainLangKey(): string {
   const id = getStoredSession()?.user?.id;
   return id ? `${EXPLAIN_LANG_KEY}:${id}` : EXPLAIN_LANG_KEY;
 }
-function readExplainLang(): TargetLang | null {
+export function readExplainLang(): TargetLang | null {
   const raw = safeStorage.getItem(explainLangKey());
   return TARGETS.some((tg) => tg.code === raw) ? (raw as TargetLang) : null;
 }

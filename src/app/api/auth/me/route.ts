@@ -9,6 +9,7 @@ import { sptNextTrackEnabled } from "@/lib/spt-next-track/flag";
 import { freeEmptySittingEnabled } from "@/lib/free-empty-sitting/flag";
 import { mockGateSittingEnabled } from "@/lib/mock-gate-sitting/flag";
 import { stpDeadlineCardEnabled } from "@/lib/stp-deadline-card/flag";
+import { enabledHomeLines } from "@/lib/home-lines/flag";
 import { openAnswerSelfGradeEnabled } from "@/lib/open-answer-self-grade/flag";
 import { freeSetIds } from "@/lib/free-set";
 import { readFreeCreditConfig } from "@/lib/mentor/credits/free-credits";
@@ -232,6 +233,8 @@ async function handleGET(req: NextRequest) {
           mock_gate_sitting: mockGateSittingEnabled(),
           // a-c1-stp-card-1119 (C1): env only, no read. The Home Stichprobentest deadline card asks /api/stp-deadline-card/line only when this is true.
           stp_deadline_card: stpDeadlineCardEnabled(),
+          // a-home-lines-1224: env only, no read. Home shows one of these approved lines to a learner with a February sitting; empty while the flags are off or the source read is old.
+          home_lines: enabledHomeLines(),
           // a-open-answer-fix-1123: env only, no read. The quiz shows the Gewusst / Nicht gewusst buttons after an open-answer reveal only when this is true.
           open_answer_self_grade: openAnswerSelfGradeEnabled(),
           // a-pricing-v2: present only while a reverse trial runs.

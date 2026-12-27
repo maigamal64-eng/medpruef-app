@@ -19,6 +19,7 @@ import type { MentorChatRequest, MentorFinalEvent, MentorLang, MentorSseEvent } 
 import type { ConversationStore } from "@/lib/mentor/conversation";
 import { effectiveAnswerLang } from "@/lib/mentor/answer-language";
 import { crisisBlocksFor, crisisReply } from "@/lib/mentor/crisis-reply";
+import { fixedBlocks, fixedLine, whoReply, withAnswerFixes } from "@/lib/ai-help/mentor-fixes";
 import {
   MENTOR_MAX_BODY_BYTES,
   checkMentorAdmission,
@@ -31,6 +32,7 @@ import {
   type MentorServices,
 } from "@/lib/mentor/guard";
 import type { MentorRequestStore } from "@/lib/mentor/requests";
+import { checkRateLimit, rateKey } from "@/lib/rate-limit";
 import { makeTurnRow, type MentorTurnRow } from "@/lib/mentor/outcomes";
 import { admitTurn } from "@/lib/mentor/turn";
 import { TICKET_HOUSE_GRANT_TIERS, houseGrantsAllowed, ticketOnlyHouseGrants, type MentorScopeReads } from "@/lib/mentor/access";
@@ -100,6 +102,8 @@ export interface ChatHandlerDeps {
    * Omitted or false: explain_action "question" gets the same 400 as any unknown action.
    */
   explainButtonOn?(userId: string): Promise<boolean>;
+  /** assistant-1225: the answer fixes switch for this user (`ai_answer_fixes`). Omitted, false or unreadable: today's answers. */
+  answerFixesOn?(userId: string): Promise<boolean>;
   callClaude: CallClaudeFn;
   clock: Clock;
   newRequestId(): string;
@@ -167,14 +171,23 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
   if (!auth.ok) return errorResponse(authFailureError(auth.reason));
   const { userId, paidAccess } = auth;
 
+  const body = await readBody(req);
+  const parsed = body.ok ? parseChatRequest(body.value) : body;
+  // This route is the web transport. A Telegram adapter has not passed its release gates.
+  const telegram = parsed.ok && (parsed.request.channel === "telegram" || parsed.request.entry === "telegram");
+  // a-crisis-reply-1225: a person who does not want to live gets the checked numbers at once, before any switch,
+  // question access, credits, limits or a failed read can stand in the way.
+  if (parsed.ok && !telegram) {
+    const asked = { ...parsed.request, lang: effectiveAnswerLang(parsed.request.message, parsed.request.lang) };
+    const crisis = crisisReply(asked.message, asked.lang);
+    if (crisis) return crisisResponse(d, userId, asked, crisis);
+  }
+
   // 2 + 3. switches (AI master, mentor master, DB flag, admission)
   const admission = await checkMentorAdmission(d.config, userId, d.flag, d.betaAllowed, d.scopeReads?.(userId, paidAccess));
   if (admission.error) return errorResponse(admission.error);
 
   // 4. input
-  const body = await readBody(req);
-  if (!body.ok) return errorResponse(body.error);
-  const parsed = parseChatRequest(body.value);
   if (!parsed.ok) return errorResponse(parsed.error);
   if (parsed.request.explain_action === "question") {
     let on = false;
@@ -184,19 +197,28 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
   // a-ai-fix-1106 ([name], 6 Nov): the Mentor answers in the language the learner writes in. Applied
   // before the claim so a retry of the same message resolves to the same language.
   const lang = effectiveAnswerLang(parsed.request.message, parsed.request.lang);
-  const request = lang === parsed.request.lang ? parsed.request : { ...parsed.request, lang };
-  // This route is the web transport. A Telegram adapter has not passed its release gates.
-  if (request.channel === "telegram" || request.entry === "telegram") return errorResponse(mentorError("invalid_input"));
-  // a-crisis-reply-1225: a person who does not want to live gets the checked numbers at once, before question
-  // access, credits, limits or a failed read can stand in the way.
-  const crisis = crisisReply(request.message, request.lang);
-  if (crisis) return crisisResponse(d, userId, request, crisis);
+  let request = lang === parsed.request.lang ? parsed.request : { ...parsed.request, lang };
+  if (telegram) return errorResponse(mentorError("invalid_input"));
+  // assistant-1225 M3: also when long German terms outweigh the Arabic letters. Never before the answer.
+  if (request.lang !== "ar" && request.answered !== false && effectiveAnswerLang(request.message, request.lang, { ignoreTerms: true }) === "ar") {
+    try { if (await d.answerFixesOn?.(userId)) request = { ...request, lang: "ar" }; } catch { /* today's language */ }
+  }
   if (request.question_id !== undefined && !paidAccess) {
     try {
       if (!(await d.canReadQuestion(userId, request.question_id))) return errorResponse(mentorError("invalid_input", { reason: "question_access" }));
     } catch {
       return errorResponse(mentorError("reserve_failed"));
     }
+  }
+
+  const fixesOn = async () => { try { return (await d.answerFixesOn?.(userId)) === true; } catch { return false; /* today's answers */ } };
+  // assistant-1225: "are you a person" and nothing else, as the first message. No model call, nothing reserved, nothing
+  // charged, so no other limit counts it: it has its own, asked before anything is written.
+  const who = request.conversation_id ? null : whoReply(request.message);
+  const whoOn = who !== null && (await fixesOn());
+  if (whoOn) {
+    const gate = checkRateLimit({ key: rateKey("mentor-who", userId), limit: 5, windowMs: 60_000 });
+    if (!gate.allowed) return errorResponse(mentorError("rate_limited", { limit: "minute", credits_deducted: false, retry_after_seconds: gate.retryAfterSec }));
   }
 
   const now = d.clock.now();
@@ -232,6 +254,23 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
     return errorResponse(e);
   };
 
+  const fixes = who ? whoOn : await fixesOn();
+  const reply = whoOn ? who : null;
+  if (reply) {
+    const { conversationId } = await d.conversations.resolve(userId, undefined);
+    let availableMicro = 0;
+    try { availableMicro = (await d.services()?.wallet.balance(userId))?.availableMicro ?? 0; } catch { /* the balance is asked again by the page */ }
+    const final: MentorFinalEvent = {
+      type: "final", request_id: requestId, result: "answer", charged: false, credits_used: 0, conversation_id: conversationId,
+      answer_blocks: [{ text: reply.text, fact_ids: [] }], citations: [], retries: 0,
+      credits_left: creditsExactFromMicro(availableMicro), messages_left_estimate: messagesLeftEstimate(availableMicro, null),
+    };
+    const saved = await d.conversations.append({ conversationId, userId, requestId, lang: reply.lang, mode: request.mode, userText: request.message, assistantText: reply.text, factIds: [] }).catch(() => false);
+    if (!saved) d.alert("mentor history write failed", { route: "/api/mentor/chat", userId, requestId });
+    await record(final);
+    await finish(final);
+    return new Response(sseFrame(final), { headers: { ...SSE_HEADERS } });
+  }
 
   // 6. global breaker
   const resting = await checkMentorBreaker(d.rpc, d.config, now);
@@ -304,6 +343,7 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
   // Second net of a-crisis-reply-1225: the model understood words our list does not know and named the crisis
   // line. The learner then gets the fixed text, put in on the way out, after every check that could cut it.
   const crisisNet: { blocks: MentorFinalEvent["answer_blocks"] | null } = { blocks: null };
+  const brain = fixes ? withAnswerFixes(services.brain) : services.brain;
   const deps: MentorDeps = {
     meter: (() => {
       const meter = d.meterFor(userId);
@@ -327,16 +367,16 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
       };
     })(),
     brain: {
-      tools: services.brain.tools,
-      buildSystem: (ctx) => services.brain.buildSystem(ctx),
-      runTool: (name, toolInput, ctx) => services.brain.runTool(name, toolInput, ctx),
+      tools: brain.tools,
+      buildSystem: (ctx) => brain.buildSystem(ctx),
+      runTool: (name, toolInput, ctx) => brain.runTool(name, toolInput, ctx),
       validate: (answer, facts, retrievedIds) => {
         crisisNet.blocks ??= crisisBlocksFor(request.message, answer, request.lang);
-        const checked = services.brain.validate(answer, facts, retrievedIds);
+        const checked = brain.validate(answer, facts, retrievedIds);
         // replaced: the house pays for this turn. No rejected value: no second model call either.
         return crisisNet.blocks ? { blocks: crisisNet.blocks, citations: [], replaced: true, rejected: [] } : checked;
       },
-      ...(services.brain.resolveFact ? { resolveFact: (id: string) => services.brain.resolveFact!(id) } : {}),
+      ...(brain.resolveFact ? { resolveFact: (id: string) => brain.resolveFact!(id) } : {}),
     },
     facts: services.facts,
     callClaude: d.callClaude,
@@ -447,7 +487,8 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
     let final: MentorFinalEvent | null = null;
     let error: import("@/lib/mentor/contract").MentorErrorCode | undefined;
     try {
-      for await (const ev of d.runTurn(deps, input)) {
+      for await (const raw of d.runTurn(deps, input)) {
+        const ev = !fixes ? raw : raw.type === "delta" ? { ...raw, text: fixedLine(raw.text, request.lang) } : raw.type === "final" ? { ...raw, answer_blocks: fixedBlocks(raw.answer_blocks, request.lang) } : raw;
         if (ev.type === "final") final = { ...ev, request_id: requestId, ...(request.question_id ? { question_id: request.question_id } : {}) };
         else if (ev.type === "error") { error = ev.error; stats.retries = ev.retries ?? 0; }
         else if (!(crisisNet.blocks && ev.type === "delta")) emit(ev);

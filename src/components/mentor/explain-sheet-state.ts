@@ -5,6 +5,7 @@
  */
 import type { MentorMode, MentorUsageResponse } from "@/lib/mentor/contract";
 import type { ChatMsg } from "./chat-state";
+import { isCrisisReply } from "./CrisisLine";
 import type { MentorEntryContext } from "./entry";
 
 export type ExplainMoment = "before_answer" | "after_answer";
@@ -18,6 +19,8 @@ export interface ExplainSheetProps {
   onClose: () => void;
   /** A question turn got a 400 (the flag went off): leave the sheet for today's entry. */
   onFallback?: () => void;
+  /** assistant-1225 (SPEC 3.4): send the prepared question once the balance allows it. Absent = the learner sends it. */
+  autoSend?: boolean;
 }
 
 /**
@@ -40,13 +43,37 @@ export function lastCachedQuestionId(messages: readonly ChatMsg[]): number | und
   return undefined;
 }
 
+/** What the sheet stores beside the messages. */
+interface CachedSheet { messages: readonly ChatMsg[]; sheetQuestionId?: unknown; sheetAsked?: unknown }
+
+/** The chosen answers as one word to compare: the card shuffles its options, so their order says nothing. */
+export const sheetChoice = (selected: string | undefined): string => (selected ?? "").split("; ").sort().join("; ");
+
+/** The choice whose prepared question already went out; it outlives the messages ("Neuer Chat", a deleted history). */
+export function cachedSheetChoice(cached: CachedSheet | null): string | undefined {
+  return typeof cached?.sheetAsked === "string" ? cached.sheetAsked : undefined;
+}
+
+/**
+ * assistant-1225: the question a cached sheet thread belongs to. A thread read back from the server
+ * carries no request, so the sheet stores its question beside the messages; without it the next opening
+ * would start fresh and send (and charge) the prepared question again. An empty thread counts only when
+ * its prepared question was asked.
+ */
+export function cachedSheetQuestion(cached: CachedSheet | null): number | undefined {
+  if (!cached || (cached.messages.length === 0 && cachedSheetChoice(cached) === undefined)) return undefined;
+  return lastCachedQuestionId(cached.messages) ?? (typeof cached.sheetQuestionId === "number" ? cached.sheetQuestionId : undefined);
+}
+
 /**
  * R16, the client half of leak path (c): a pre-answer open always starts a new conversation, so no
  * earlier turn that saw the key is in the context. An open after answering continues the cached
- * thread only when it is the thread of this same question (the one the pre-answer sheet opened).
+ * thread only when it is the thread of this same question (the one the pre-answer sheet opened), and
+ * not when it explains another choice.
  */
-export function sheetStartsFresh(i: { moment: ExplainMoment; questionId?: number; cachedLastQuestionId?: number | null }): boolean {
+export function sheetStartsFresh(i: { moment: ExplainMoment; questionId?: number; cachedLastQuestionId?: number | null; choice?: string; cachedChoice?: string }): boolean {
   if (i.moment === "before_answer") return true;
+  if (i.cachedChoice !== undefined && i.cachedChoice !== i.choice) return true;
   return i.questionId === undefined || i.cachedLastQuestionId !== i.questionId;
 }
 
@@ -88,4 +115,43 @@ export function mentorStorageKeys(userId: string, sheet: boolean): { chat: strin
   return sheet
     ? { chat: `medpruef_mentor_sheet_${userId}_chat`, draft: null }
     : { chat: `medpruef_mentor_${userId}_chat`, draft: `medpruef_mentor_${userId}_draft` };
+}
+
+export interface AutoSendInput {
+  autoSend?: boolean;
+  moment?: ExplainMoment;
+  /** Storage is read and the balance is confirmed by the server (never a remembered one). */
+  ready: boolean;
+  canWrite: boolean;
+  busy: boolean;
+  mode: MentorMode;
+  questionId?: number;
+  /** The prepared message of the entry. */
+  message: string;
+  messages: readonly ChatMsg[];
+  /** The prepared question of this card and choice went out before, also when its messages are gone. */
+  asked?: boolean;
+}
+
+/**
+ * assistant-1225 (SPEC 3.4): whether the sheet sends the prepared question by itself. Only after the
+ * answer, only with a confirmed balance that allows writing, only into an empty thread or the thread of
+ * this question. "asked": the question was already sent, so opening the sheet again costs nothing; an
+ * empty thread then shows its starters and the learner decides.
+ * Never into a thread that holds the crisis reply: no paid medical answer follows the numbers unasked.
+ * "skip" is final for this open: a balance that comes back later never sends by surprise.
+ */
+export function autoSendDecision(i: AutoSendInput): "wait" | "send" | "skip" | "asked" {
+  const message = i.message.trim();
+  if (!i.autoSend || i.moment !== "after_answer" || !message) return "skip";
+  if (i.asked || i.messages.some((m) => m.role === "user" && m.text.trim() === message)) return "asked";
+  if (!i.ready || i.busy) return "wait";
+  if (i.messages.some((m) => m.role === "assistant" && isCrisisReply(m.final?.answer_blocks.map((b) => b.text).join("\n\n") ?? m.text))) return "skip";
+  // Their last message has no answer they saw: it stands there with its retry, and nothing else goes out over it.
+  const end = i.messages.at(-1);
+  if (end?.role === "assistant" && end.status !== "done") return "skip";
+  if (i.mode !== "explain" || i.questionId === undefined) return "skip";
+  const last = lastCachedQuestionId(i.messages);
+  if (last !== undefined && last !== i.questionId) return "skip";
+  return i.canWrite ? "send" : "skip";
 }

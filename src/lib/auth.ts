@@ -1,5 +1,6 @@
 import { safeStorage } from './safe-storage';
 import { bindAccountState, clearAccountState } from './master-locale/storage-keys';
+import { clearPendingTelegramLoginToken, readPendingTelegramLoginToken } from './telegram-login';
 /**
  * Client-side authentication utilities.
  * Supports Telegram Mini App, Telegram Login Widget, and Email/Password.
@@ -40,6 +41,8 @@ export function getSessionToken(): string | null {
  */
 export function setSessionToken(token: string | null | undefined): void {
   if (typeof window === 'undefined' || !token) return;
+  // Any sign-in ends a waiting Telegram link: it must not replace this session later.
+  clearPendingTelegramLoginToken();
   try {
     safeStorage.setItem(SESSION_TOKEN_KEY, token);
     window.dispatchEvent(new Event('medpruef:session-changed'));
@@ -289,7 +292,7 @@ export function clearSession(options: { logout?: boolean } = {}): void {
     safeStorage.removeItem('medpruef_session_issued_at'); // legacy pre-S-1 key
     // Explicit logout clears the account mirrors; an expired token (401) keeps
     // them for the same learner, and an account switch is caught by the owner check.
-    if (options.logout) clearAccountState();
+    if (options.logout) { clearAccountState(); clearPendingTelegramLoginToken(); }
     // Remove the skip-landing cookie so the middleware redirects them to
     // /landing after logout (F6 fix companion).
     document.cookie = 'mp_skip_landing=; path=/; max-age=0; SameSite=Lax';
@@ -301,6 +304,15 @@ export function clearSession(options: { logout?: boolean } = {}): void {
 export function isAdmin(session?: StoredSession | null): boolean {
   const s = session === undefined ? getStoredSession() : session;
   return s?.user?.role === 'admin';
+}
+
+/**
+ * A Telegram link waits for its sign-in: chat, statistics and pixels stay off
+ * until it is used. Not for a signed-in phone: no choice page is shown there,
+ * the token is never used, so nothing may wait for it.
+ */
+export function telegramSignInPending(): boolean {
+  return Boolean(readPendingTelegramLoginToken()) && !getStoredSession()?.user?.id;
 }
 
 /**

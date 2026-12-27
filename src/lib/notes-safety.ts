@@ -168,7 +168,7 @@ export function failureCostMicro(model: string, err: unknown, inputBytes: number
 }
 
 export type MeteredResult =
-  | { ok: true; text: string; costMicro: number; usage: ClaudeUsage; model: string }
+  | { ok: true; text: string; costMicro: number; usage: ClaudeUsage; model: string; stopReason: string | null }
   | { ok: false; skipped: true }
   | { ok: false; skipped: false; status: AiLogStatus; costMicro: number; error: unknown };
 
@@ -221,7 +221,7 @@ export async function meteredClaude(a: MeteredArgs): Promise<MeteredResult> {
       durationMs: Date.now() - started,
       questionId: a.questionId,
     });
-    return { ok: true, text: res.text, costMicro, usage: res.usage, model: a.model };
+    return { ok: true, text: res.text, costMicro, usage: res.usage, model: a.model, stopReason: res.stop_reason };
   } catch (err) {
     const status = statusOf(err);
     const costMicro = failureCostMicro(a.model, err, inputBytes, a.maxTokens);

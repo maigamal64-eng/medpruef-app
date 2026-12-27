@@ -34,6 +34,8 @@ export type TrackEventType = MentorClientEvent
   // a-cram-card: Home cram card shown / tapped (the sitting named from it is a server-only row).
   | "cram_card_shown"
   | "cram_card_click"
+  // a-home-lines-1224: an approved Home line was shown (once per line and browser session).
+  | "home_line_shown"
   // a-activation-48h first 48 hours.
   | "activation_step"
   | "trial_end_card_shown"
@@ -152,7 +154,13 @@ export type TrackEventType = MentorClientEvent
   // Fires when a free user hits /api/ai-chat and gets 402/tier-gated.
   // Lets us measure paywall-hit rate per free user and verify the
   // explicit "Pro feature" copy reduces "KI funktioniert nicht" feedback.
-  | "ai_chat_paywall_shown";
+  | "ai_chat_paywall_shown"
+  // assistant-1225: the help on the answered card (listed words only, analytics-events.ts).
+  | "ai_help_seen"
+  | "ai_help_open"
+  | "ai_help_answer"
+  | "ai_help_vote"
+  | "ai_help_fail";
 
 interface QueuedEvent {
   type: TrackEventType;

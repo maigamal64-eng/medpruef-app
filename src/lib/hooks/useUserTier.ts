@@ -38,6 +38,7 @@ import { useSyncExternalStore } from "react";
 import { authFetch } from "@/lib/authFetch";
 import { getStoredSession, storeSession, type StoredSession } from "@/lib/auth";
 import { audienceOf, type Audience } from "@/lib/entitlements";
+import { HOME_LINE_IDS, type HomeLineId } from "@/lib/home-lines/ids";
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -89,6 +90,8 @@ export interface UserTierState {
   mockGateSitting: boolean;
   /** a-c1-stp-card-1119: STP_DEADLINE_CARD_ENABLED (env only). */
   stpDeadlineCard: boolean;
+  /** a-home-lines-1224: the enabled Home lines (from /api/auth/me, env only). A new array after each refresh. */
+  homeLines: readonly HomeLineId[];
   /** a-open-answer-fix-1123: OPEN_ANSWER_SELF_GRADE_ENABLED (env only). */
   openAnswerSelfGrade: boolean;
   /** a-email-confirm-trial: the Home confirmation line may ask its status (from /api/auth/me, env and account age only). */
@@ -128,6 +131,7 @@ interface MeResponse {
     free_empty_sitting?: boolean | null;
     mock_gate_sitting?: boolean | null;
     stp_deadline_card?: boolean | null;
+    home_lines?: unknown;
     open_answer_self_grade?: boolean | null;
     email_confirm?: boolean | null;
     trial_telegram_link?: boolean | null;
@@ -140,6 +144,11 @@ interface MeResponse {
 function parseFirstRunConfirm(raw: { credits?: unknown; questions?: unknown } | null | undefined): { credits: number; questions: number } | null {
   if (!raw || typeof raw.credits !== "number" || typeof raw.questions !== "number") return null;
   return raw.credits > 0 && raw.questions > 0 ? { credits: raw.credits, questions: raw.questions } : null;
+}
+
+/** Known ids only, in precedence order. */
+function parseHomeLines(raw: unknown): HomeLineId[] {
+  return Array.isArray(raw) ? HOME_LINE_IDS.filter((id) => raw.includes(id)) : [];
 }
 
 /**
@@ -214,6 +223,7 @@ export interface UserTierSnapshot {
   freeEmptySitting: boolean;
   mockGateSitting: boolean;
   stpDeadlineCard: boolean;
+  homeLines: readonly HomeLineId[];
   openAnswerSelfGrade: boolean;
   /** a-email-confirm-trial (env and account age only). */
   emailConfirm: boolean;
@@ -232,7 +242,7 @@ export interface UserTierSnapshot {
 }
 
 export const SERVER_TIER_SNAPSHOT: UserTierSnapshot = {
-  tier: "free", tierExpiresAt: null, role: "user", emailStatus: null, referralsEnabled: false, referralSurface: false, referralPrompt: false, campaignCodes: false, experienceReward: false, activation: false, reverseTrialEndsAt: null, seedSeatEndsAt: null, trialEndCard: false, homeCramCard: false, sptNextTrack: false, sptNextTrackSample: false, freeEmptySitting: false, mockGateSitting: false, stpDeadlineCard: false, openAnswerSelfGrade: false, emailConfirm: false, trialTelegramLink: false, feedbackAsk: false, firstRunConfirm: null,
+  tier: "free", tierExpiresAt: null, role: "user", emailStatus: null, referralsEnabled: false, referralSurface: false, referralPrompt: false, campaignCodes: false, experienceReward: false, activation: false, reverseTrialEndsAt: null, seedSeatEndsAt: null, trialEndCard: false, homeCramCard: false, sptNextTrack: false, sptNextTrackSample: false, freeEmptySitting: false, mockGateSitting: false, stpDeadlineCard: false, homeLines: [], openAnswerSelfGrade: false, emailConfirm: false, trialTelegramLink: false, feedbackAsk: false, firstRunConfirm: null,
   isLoading: true, error: null, userId: null, fetchedAt: null,
 };
 
@@ -317,6 +327,7 @@ export function createUserTierStore(deps: UserTierStoreDeps): UserTierStore {
         freeEmptySitting: u.free_empty_sitting === true,
         mockGateSitting: u.mock_gate_sitting === true,
         stpDeadlineCard: u.stp_deadline_card === true,
+        homeLines: parseHomeLines(u.home_lines),
         openAnswerSelfGrade: u.open_answer_self_grade === true,
         emailConfirm: u.email_confirm === true,
         trialTelegramLink: u.trial_telegram_link === true,
@@ -463,6 +474,7 @@ export function useUserTier(): UserTierState {
     freeEmptySitting: snap.freeEmptySitting,
     mockGateSitting: snap.mockGateSitting,
     stpDeadlineCard: snap.stpDeadlineCard,
+    homeLines: snap.homeLines,
     openAnswerSelfGrade: snap.openAnswerSelfGrade,
     emailConfirm: snap.emailConfirm,
     trialTelegramLink: snap.trialTelegramLink,

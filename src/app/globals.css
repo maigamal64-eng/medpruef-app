@@ -2107,6 +2107,29 @@ main[data-mentor-packages] [class*="text-[12px]"] { font-size: var(--mp-text-cap
   html:has(.mp-quiz-main) { scroll-padding-bottom: calc(var(--mp-bottom-nav-h, 0px) + 88px); }
 }
 
+/* assistant-1225: the help panel stands in the page flow and grows with the conversation. The reveal of the
+   tab area ends at max-height 1000px with hidden overflow: that cut a longer text, the first letter at the
+   rounded corners and the focus ring. (!important: a finished animation wins over a normal rule.) */
+.animate-slide-reveal:has([data-ai-help-panel]) { max-height: none !important; overflow: visible; }
+
+/* assistant-1225: while ai_card_help is on (the row exists only then) the footer sticks at every width,
+   so the help and the next question are on the screen right after the answer. */
+@media (min-width: 1024px) {
+  .mp-quiz-sticky-next:has([data-ai-help-row]) {
+    position: sticky;
+    bottom: var(--mp-bottom-nav-h, 0px);
+    z-index: var(--mp-z-sticky);
+    padding: 16px 0 12px;
+    background: linear-gradient(to bottom, transparent, var(--mp-surface-sunken) 16px);
+  }
+  html:has([data-ai-help-row]) { scroll-padding-bottom: calc(var(--mp-bottom-nav-h, 0px) + 112px); }
+}
+/* The cookie question lay on both buttons: while it is open the row stands above it. */
+.mp-cookie-visible .mp-quiz-sticky-next:has([data-ai-help-row]) { bottom: calc(var(--mp-bottom-nav-h, 0px) + var(--mp-cookie-h, 96px)); }
+html.mp-cookie-visible:has([data-ai-help-row]) { scroll-padding-bottom: calc(var(--mp-bottom-nav-h, 0px) + var(--mp-cookie-h, 96px) + 112px); }
+/* The door scrolls the tab row to the top: below a banner and the status bar of the installed app. */
+html:has([data-ai-help-panel]) { scroll-padding-top: calc(var(--mp-banner-h) + env(safe-area-inset-top, 0px) + 8px); }
+
 .mp-study-shortcut-help, .mp-study-shortcut-hint { display: none; }
 @media (pointer: fine) and (min-width: 1024px) {
   .mp-study-shortcut-help { display: inline-flex; min-width: 44px; min-height: 44px; }

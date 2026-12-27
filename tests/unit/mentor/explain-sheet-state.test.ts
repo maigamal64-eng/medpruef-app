@@ -89,11 +89,7 @@ describe("R18 which learner sees the credits panel", () => {
 
 describe("R16 wiring in the chat screen", () => {
   const src = readFileSync("src/components/mentor/MentorChatScreen.tsx", "utf8");
-  it("the restore effect asks sheetStartsFresh, drops the cached thread and never fetches an older history for a fresh sheet", () => {
-    expect(src).toContain("sheetStartsFresh({ moment: sheetRef.current.moment");
-    expect(src).toMatch(/if \(freshSheet\) cached = null;/);
-    expect(src).toMatch(/if \(freshSheet && !\(state\.conversationId \?\? cached\?\.conversationId\)\) return;/);
-  });
+  // The fresh start, the dropped thread and the history that is never asked without a conversation run in the real screen: ../ai-help/mentor-screen.test.ts.
   it("every sheet turn is built through questionTurnFields, and a 400 on a question turn falls back", () => {
     expect(src).toContain("...(qTurn ?? {}),");
     expect(src).toMatch(/isFlagOffFallback\(res\) && req\.explain_action === "question"/);

@@ -4,6 +4,8 @@ import { isAdminPath } from "@/lib/admin-route";
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { trackPageView } from "@/lib/tracker";
+import { analyticsPagePath } from "@/lib/telemetry-normalize";
+import { telegramSignInPending } from "@/lib/auth";
 
 /**
  * Fires GA4 `config` + an internal `page_view` tracker event on every
@@ -50,9 +52,13 @@ export default function TrackRouteChange() {
       const win = window as unknown as {
         gtag?: (...args: unknown[]) => void;
       };
-      if (!isAdminPath(pathname) && typeof win.gtag === "function" && process.env.NEXT_PUBLIC_GA_ID) {
-        const qs = searchParams?.toString();
-        const path = qs ? `${pathname}?${qs}` : pathname;
+      if (
+        !telegramSignInPending()
+        && !isAdminPath(pathname)
+        && typeof win.gtag === "function"
+        && process.env.NEXT_PUBLIC_GA_ID
+      ) {
+        const path = analyticsPagePath(pathname, searchParams?.toString());
         win.gtag("config", process.env.NEXT_PUBLIC_GA_ID, { page_path: path });
       }
     } catch {

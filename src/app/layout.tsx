@@ -34,6 +34,7 @@ import WebMCP from "@/components/WebMCP";
 import { ToastProvider } from "@/components/ui";
 import RootErrorBoundary from "@/components/RootErrorBoundary";
 import { Suspense } from "react";
+import { TELEGRAM_TOKEN_HEAD_SCRIPT } from "@/lib/telegram-login";
 
 // Fonts are committed woff2 files (latin subset, variable axis) served through
 // next/font/local, so a build never fetches from fonts.googleapis.com
@@ -172,6 +173,8 @@ export default function RootLayout({
   return (
     <html lang="de" dir="ltr" translate="no" suppressHydrationWarning>
       <head>
+        {/* Remove the bot login bearer before any client integration can inspect the page URL. */}
+        <script dangerouslySetInnerHTML={{ __html: TELEGRAM_TOKEN_HEAD_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LANGUAGE_HEAD_SCRIPT }} />
         {/* UX-GLOBAL-13: reserve the consent bar's height before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: CONSENT_HEAD_SCRIPT }} />

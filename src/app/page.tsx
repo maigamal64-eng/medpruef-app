@@ -26,7 +26,12 @@ import { t, getUiLang, useLang, renderLang, type Lang } from "@/lib/i18n";
 import { getExamLabel } from "@/lib/master-locale/exam-label";
 import { CheckCircle, ChevronRight, Search, Target, ArrowRight } from "lucide-react";
 import { isTelegramMiniApp, getMiniAppInitData, getStoredSession, getSessionToken, storeSession, setSessionToken, clearSession } from "@/lib/auth";
-import { isStandalonePWA, isTouchFirstDevice } from "@/lib/telegram-login";
+import {
+  clearPendingTelegramLoginToken,
+  isStandalonePWA,
+  isTouchFirstDevice,
+  readPendingTelegramLoginToken,
+} from "@/lib/telegram-login";
 import TelegramCodeHandoff from "@/components/TelegramCodeHandoff";
 import { useUserTier } from "@/lib/hooks/useUserTier";
 import {
@@ -45,6 +50,7 @@ import TopicCard from "@/components/TopicCard";
 import HomeHero, { type HeroReadiness, type HeroAction } from "@/components/HomeHero";
 import HomeStatStrip from "@/components/HomeStatStrip";
 import HomeJourney from "@/components/journey/HomeJourney";
+import HomeOfficialLine from "@/components/HomeOfficialLine";
 import HomeCramCard from "@/components/HomeCramCard";
 import SptNextTrackCard from "@/components/SptNextTrackCard";
 import StpDeadlineCard from "@/components/StpDeadlineCard";
@@ -159,7 +165,7 @@ type TopicProgressMap = Record<string, { answered: number; correct: number; wron
 
 export default function Home() {
   const router = useRouter();
-  const { referralsEnabled, audience } = useUserTier();
+  const { referralsEnabled, audience, reverseTrialEndsAt } = useUserTier();
   // a-activation-48h: the first-48-hours step (no request while the flag is off).
   const activation = useActivation({ fresh: true });
 
@@ -201,8 +207,7 @@ export default function Home() {
   const [processingTgToken, setProcessingTgToken] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     try {
-      const hasToken = new URLSearchParams(window.location.search).has("tg_token");
-      if (!hasToken) return false;
+      if (!readPendingTelegramLoginToken()) return false;
       return isStandalonePWA() || !isTouchFirstDevice();
     } catch {
       return false;
@@ -211,7 +216,7 @@ export default function Home() {
   const [handoffToken, setHandoffToken] = useState<string | null>(() => {
     if (typeof window === "undefined") return null;
     try {
-      const tok = new URLSearchParams(window.location.search).get("tg_token");
+      const tok = readPendingTelegramLoginToken();
       if (!tok) return null;
       const autoExchange = isStandalonePWA() || !isTouchFirstDevice();
       return autoExchange ? null : tok;
@@ -263,20 +268,17 @@ export default function Home() {
     if (mode === "handoff") setHandoffBusy(true); else setProcessingTgToken(true);
     try {
       const result = await exchangeTelegramToken(token, fetch);
-      const url = new URL(window.location.href);
       if (result.kind === "ok") {
         const data = result.data as { user: User; gamification: unknown; sessionToken: string };
         storeSession({ user: data.user, gamification: data.gamification } as Parameters<typeof storeSession>[0]);
         setSessionToken(data.sessionToken);
-        url.searchParams.delete("tg_token");
-        window.history.replaceState({}, "", url.toString());
+        clearPendingTelegramLoginToken();
         window.location.replace(await completeAuthEntry(new URLSearchParams(window.location.search)));
         return;
       }
       if (result.kind === "rejected") {
         trackEvent("tg_token_failed", { reason: result.reason });
-        url.searchParams.delete("tg_token");
-        window.history.replaceState({}, "", url.toString());
+        clearPendingTelegramLoginToken();
         // A used token on a device that already holds a session just goes home.
         if (getStoredSession()?.user?.id) { window.location.replace("/"); return; }
         window.location.replace(buildAuthHref(readAuthEntry(), "telegram_expired"));
@@ -294,7 +296,7 @@ export default function Home() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const tgToken = new URL(window.location.href).searchParams.get("tg_token");
+    const tgToken = readPendingTelegramLoginToken();
     if (!tgToken) return;
     // Hand-off context: keep the token for the learner's choice.
     if (!isStandalonePWA() && isTouchFirstDevice()) return;
@@ -879,6 +881,14 @@ export default function Home() {
               />
             )}
             <HomeJourney className="mt-3" userId={user.id} lang={uiLang} canMock={canUse("mock_exam", audience)} />
+            <HomeOfficialLine
+              userId={user.id}
+              lang={uiLang}
+              bank={snap?.activeExam ?? null}
+              examDate={snap?.examDate ?? null}
+              suppressed={freeWallHome || Boolean(reverseTrialEndsAt)}
+              className="mt-3"
+            />
             <HomeCramCard
               userId={user.id}
               lang={uiLang}

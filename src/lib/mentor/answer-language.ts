@@ -152,14 +152,29 @@ export function languageRetryInstruction(requested: MentorLang, detected: string
  * in starter questions in the UI language, so "When is the next SIP4a?" may not be the learner's own
  * words (review P1); for those the answer-language picker and its typed-language offer decide.
  * Quoted and bracketed text (German option names) does not count.
+ *
+ * ignoreTerms (assistant-1225 M3, switch ai_answer_fixes): a message of a few Arabic words around long
+ * German terms has more Latin than Arabic letters. Then words are counted instead, and a Latin word
+ * counts only when it carries a sentence (function and request words); terms are ignored.
  */
-export function learnerMessageLang(message: unknown): "ar" | null {
+export function learnerMessageLang(message: unknown, opts: { ignoreTerms?: boolean } = {}): "ar" | null {
   if (typeof message !== "string") return null;
   const p = proseScores(message);
-  return p.letters >= 2 && p.arabic / p.letters > 0.5 ? "ar" : null;
+  if (p.letters >= 2 && p.arabic / p.letters > 0.5) return "ar";
+  if (!opts.ignoreTerms || p.arabic === 0) return null;
+  const words = proseOf(message).toLowerCase().match(/\p{L}+/gu) ?? [];
+  const arabic = words.filter((w) => /[\u0600-\u06ff]/.test(w)).length;
+  const sentence = words.filter((w) => REQUEST_WORDS.has(w) || Object.values(WORDS).some((set) => set.has(w))).length;
+  return arabic > sentence ? "ar" : null;
 }
 
+/** Words that ask for something: they make a Latin sentence of a message that names one Arabic word. */
+const REQUEST_WORDS: ReadonlySet<string> = new Set(
+  ("bitte erkläre erklären erklär erklärung bedeutet bedeutung heißt warum welche welcher welches übersetze übersetzen auf deutsch " +
+    "please explain explanation mean means meaning which translate tell me in english").split(" ")
+);
+
 /** The answer language of a turn: Arabic when the learner writes Arabic, else the requested one. */
-export function effectiveAnswerLang(message: unknown, requested: MentorLang): MentorLang {
-  return learnerMessageLang(message) ?? requested;
+export function effectiveAnswerLang(message: unknown, requested: MentorLang, opts: { ignoreTerms?: boolean } = {}): MentorLang {
+  return learnerMessageLang(message, opts) ?? requested;
 }

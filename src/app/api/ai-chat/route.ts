@@ -30,6 +30,10 @@ import { reportChatFailure, type UpstreamAttempt } from "@/lib/ai/chat-failure";
 import { learnerMessageLang } from "@/lib/mentor/answer-language";
 import { crisisReply } from "@/lib/mentor/crisis-reply";
 import { AI_CHAT_COPY } from "@/components/ai-chat-copy";
+import { aiHelpFlagOn } from "@/lib/ai-help/flags";
+import { matchSelected, questionOptions } from "@/lib/ai-help/question";
+import { buildCardHelpPrompt, cardHelpConversation, parseCardHelp } from "@/lib/ai/card-help-prompt";
+import { nextModel } from "@/lib/ai/model-next";
 
 /** a-db-relief-1: an unreadable allowance is a retry (503), never a refusal. */
 async function freeReadVerdict(db: ReturnType<typeof getServiceClient>, userId: string | null, questionId: number): Promise<"allowed" | "denied" | "unavailable"> {
@@ -343,7 +347,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-type ChatBody = { messages?: unknown; questionId?: unknown; regenerate?: unknown; lang?: unknown };
+type ChatBody = { messages?: unknown; questionId?: unknown; regenerate?: unknown; lang?: unknown; help?: unknown };
 
 /** a-mentor-cut-1228: the fixed crisis text when the last message, typed by the learner, says they do not want to live. */
 function crisisTextFor(body: ChatBody | null): string | null {
@@ -451,12 +455,26 @@ export async function POST(req: NextRequest) {
   if (!body) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
-  const { messages, questionId, regenerate, lang } = body;
+  const { questionId, regenerate, lang } = body;
   const forceRegenerate = regenerate === true;
   // Accept "de" or "en"; default to German.
   const responseLang: "de" | "en" = lang === "en" ? "en" : "de";
+  const qidNum =
+    typeof questionId === "number" && Number.isInteger(questionId) && questionId > 0
+      ? questionId
+      : null;
 
-  if (!Array.isArray(messages) || messages.length === 0) {
+  // assistant-1225 (SPEC section 4): the personal answer on the card. Honoured only for a known kind,
+  // on a question, with the switch on for this learner; otherwise the request is answered as before.
+  const wantedHelp = qidNum ? parseCardHelp(body.help) : null;
+  const help = wantedHelp && (await aiHelpFlagOn("card", userId)) ? wantedHelp : null;
+  // The server writes the user turn of every kind but "own", so the thread may be empty there.
+  const serverTurn = help !== null && help.kind !== "own";
+  // assistant-1225 (SPEC section 6): the answer faults M1 to M3, on their own switch.
+  const fixes = await aiHelpFlagOn("fixes", userId);
+  const messages = serverTurn ? (body.messages ?? []) : body.messages;
+
+  if (!Array.isArray(messages) || (messages.length === 0 && !serverTurn)) {
     return NextResponse.json({ error: "messages[] required" }, { status: 400 });
   }
   if (messages.length > MAX_MESSAGES) {
@@ -481,7 +499,7 @@ export async function POST(req: NextRequest) {
       content: mo.content,
     });
   }
-  if (sanitized.length === 0) {
+  if (sanitized.length === 0 && !serverTurn) {
     return NextResponse.json({ error: "No valid messages" }, { status: 400 });
   }
   // The cache write below applies only to a single-message request, judged on
@@ -491,18 +509,19 @@ export async function POST(req: NextRequest) {
   // such an answer must never become the shared de/en cache row. Review P2: only the app's own
   // first prompt is cached (a custom single message, in any language, never is), and the reply
   // itself must read as the chat language (checked after the call).
-  const writtenIn = learnerMessageLang(sanitized[sanitized.length - 1].content);
+  const writtenIn = serverTurn ? null : learnerMessageLang(sanitized[sanitized.length - 1].content, { ignoreTerms: fixes });
   // Any of the app's first prompts: learners on a ru, uk, tr or ar app language send the English one
   // while the explanation is German (re-check P2); replyFitsCache still requires a German or English reply.
-  const isAppFirstPrompt = clientMessageCount === 1 && Object.values(AI_CHAT_COPY).some((c) => c.firstPrompt === sanitized[0].content.trim());
-  if (sanitized[sanitized.length - 1].role !== "user") {
+  // assistant-1225: an answer about the learner's own choice is personal, so it is never the shared one.
+  const isAppFirstPrompt = help === null && clientMessageCount === 1 && Object.values(AI_CHAT_COPY).some((c) => c.firstPrompt === sanitized[0].content.trim());
+  if (!serverTurn && sanitized[sanitized.length - 1].role !== "user") {
     return NextResponse.json({ error: "Last message must be from the user" }, { status: 400 });
   }
   // The follow-up UI seeds the chat with the explanation as an ASSISTANT turn,
   // so a follow-up arrives as [assistant, user, ...]. The Messages API (and
   // the shared wrapper) need the first turn to be the user's.
-  const conversation: MessageParam[] =
-    sanitized[0].role === "assistant"
+  let conversation: MessageParam[] =
+    sanitized[0]?.role === "assistant"
       ? [
           {
             role: "user",
@@ -511,11 +530,6 @@ export async function POST(req: NextRequest) {
           ...sanitized,
         ]
       : sanitized.map((m) => ({ role: m.role, content: m.content }));
-
-  const qidNum =
-    typeof questionId === "number" && Number.isInteger(questionId) && questionId > 0
-      ? questionId
-      : null;
 
   // ──────────────────────────────────────────────────────────────────
   // Fetch question context server-side (fix 4A).
@@ -537,6 +551,8 @@ export async function POST(req: NextRequest) {
     ai_explanation: string | null;
     ai_explanation_lang: "de" | "en" | null;
     key_revision: number | null;
+    /** Read only for the card help and the answer fixes: the options of a question without structured choices. */
+    distractors?: unknown;
   };
   let questionRow: QuestionRow | null = null;
   if (qidNum) {
@@ -550,6 +566,7 @@ export async function POST(req: NextRequest) {
         const columns = ["question", "answer", "explanation", "topic", "choices", "ai_explanation"];
         if (withLocale) columns.push("ai_explanation_lang");
         if (withRevision) columns.push("key_revision");
+        if (help || fixes) columns.push("distractors");
         ({ data, error } = await db.from("questions").select(columns.join(", ")).eq("id", qidNum).maybeSingle());
         if (!error) break;
         if (withRevision && isMissingKeyRevisionColumn(error)) { withRevision = false; continue; }
@@ -581,7 +598,14 @@ export async function POST(req: NextRequest) {
   // available (no questionId, fetch error, or missing row) we fall back to
   // the bare SYSTEM_PROMPT so existing behaviour for question-less calls is
   // unchanged.
-  const composedSystemPrompt = buildLegacyExplainPrompt(questionRow, responseLang, writtenIn);
+  let composedSystemPrompt = buildLegacyExplainPrompt(questionRow, responseLang, writtenIn, { fixes });
+  if (help && questionRow) {
+    const options = questionOptions(questionRow);
+    const choice = matchSelected(help.selected, options);
+    const helpLang = writtenIn ?? help.lang ?? responseLang;
+    composedSystemPrompt = buildCardHelpPrompt({ row: questionRow, choice, lang: helpLang, own: help.kind === "own" && !writtenIn });
+    conversation = cardHelpConversation({ kind: help.kind, lang: helpLang, choice, open: options.length === 0, history: sanitized });
+  }
 
   // Keep the whole request inside the wrapper's input cap (and so below the
   // cheap price step). Oldest turns go first; the newest user turn must fit.
@@ -709,8 +733,12 @@ export async function POST(req: NextRequest) {
   const attempts: UpstreamAttempt[] = [];
 
   const tryAnthropic = config.mode === "auto" || config.mode === "claude_oauth";
-  const tryOpenAI = config.mode === "openai" || (config.mode === "auto" && config.fallback.provider === "openai");
-  const fallbackClaudeModel = tryAnthropic ? anthropicFallbackModel(config.fallback, config.primaryModel) : null;
+  // assistant-1225 (SPEC section 7): with ai_model_explain on, the next model answers first and today's
+  // model takes the one second try (25 s plus 20 s as before), so the fallback slot rests for that turn.
+  const primaryModel = tryAnthropic ? await nextModel("explain", userId, config.primaryModel) : config.primaryModel;
+  const switched = primaryModel !== config.primaryModel;
+  const tryOpenAI = config.mode === "openai" || (config.mode === "auto" && config.fallback.provider === "openai" && !switched);
+  const fallbackClaudeModel = !tryAnthropic ? null : switched ? config.primaryModel : anthropicFallbackModel(config.fallback, config.primaryModel);
   const openaiModel = config.fallback.provider === "openai" ? config.fallback.model : DEFAULT_FALLBACK_MODEL;
 
   /**
@@ -816,13 +844,13 @@ export async function POST(req: NextRequest) {
   }
 
   if (tryAnthropic && isClaudeConfigured()) {
-    const primary = await attemptAnthropic(config.primaryModel, ANTHROPIC_TIMEOUT_MS, "primary");
+    const primary = await attemptAnthropic(primaryModel, ANTHROPIC_TIMEOUT_MS, "primary");
     reply = primary.reply;
     truncated = primary.truncated;
     refused = primary.refused;
     if (reply) {
       upstreamProvider = "anthropic";
-      upstreamModel = config.primaryModel;
+      upstreamModel = primaryModel;
     }
 
     // Anthropic fallback (AI_FALLBACK_MODEL is a Claude model, for example
@@ -986,7 +1014,7 @@ export async function POST(req: NextRequest) {
   // TR-30: the chat has no source corpus, so any citation in the reply is
   // invented. Strip it in code (the prompt already forbids it) before the
   // reply is cached or shown, and say once that the detail is not certain.
-  const guarded = guardCitations(reply, responseLang === "en" ? "en" : "de");
+  const guarded = guardCitations(reply, help?.lang === "de" || help?.lang === "en" ? help.lang : responseLang);
   if (guarded.removed > 0) {
     addBreadcrumb({ category: "ai-chat", message: "citation_removed", level: "info", data: { removed: guarded.removed } });
     reply = guarded.text;

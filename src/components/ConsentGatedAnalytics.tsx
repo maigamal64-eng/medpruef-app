@@ -4,6 +4,8 @@ import { isAdminPath } from "@/lib/admin-route";
 import { useEffect } from "react";
 import { getCookieConsent } from "@/components/CookieBanner";
 import { TRACKING_OPT_OUT } from "@/lib/consent-copy";
+import { analyticsPagePath, hasSensitiveAnalyticsLocation } from "@/lib/telemetry-normalize";
+import { telegramSignInPending } from "@/lib/auth";
 
 /**
  * Loads Google Analytics 4 and Microsoft Clarity ONLY after the user
@@ -42,8 +44,16 @@ function analyticsAllowed(): boolean {
   return OPT_OUT_MODE ? consent !== "declined" : consent === "accepted";
 }
 
+function authenticationPending(): boolean {
+  return Boolean(
+    telegramSignInPending()
+    || hasSensitiveAnalyticsLocation(window.location),
+  );
+}
+
 function loadGA4() {
   if (isAdminPath(window.location.pathname)) return;
+  if (authenticationPending()) return;
   if (!GA_ID) return;
   if (document.getElementById("ga-loader")) return; // already loaded
   const s1 = document.createElement("script");
@@ -52,24 +62,22 @@ function loadGA4() {
   s1.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
   document.head.appendChild(s1);
 
-  // page_path MUST include the query string (fixed 2026-07-03): GA4 derives
-  // campaign attribution from the utm_* params in the page URL. The old
-  // pathname-only value stripped them, so every FIRST-visit accepter (i.e.
-  // every paid ad click that consented) was recorded as Direct instead of
-  // e.g. reddit/cpc. (Returning accepters were fine — TrackRouteChange
-  // re-fires config with the query on mount — but ad clicks are first visits.)
+  // Ordinary query strings remain available for campaign attribution. Any
+  // credential or OAuth callback key reduces the analytics URL to pathname.
+  const pagePath = analyticsPagePath(window.location.pathname, window.location.search);
   const s2 = document.createElement("script");
   s2.id = "ga-init";
   s2.textContent =
     `window.dataLayer=window.dataLayer||[];` +
     `function gtag(){dataLayer.push(arguments);}` +
     `gtag('js',new Date());` +
-    `gtag('config','${GA_ID}',{page_path:window.location.pathname+window.location.search});`;
+    `gtag('config',${JSON.stringify(GA_ID)},{page_path:${JSON.stringify(pagePath)}});`;
   document.head.appendChild(s2);
 }
 
 function loadClarity() {
   if (isAdminPath(window.location.pathname)) return;
+  if (authenticationPending()) return;
   if (!CLARITY_ID) return;
   if (document.getElementById("clarity-loader")) return;
   const s = document.createElement("script");

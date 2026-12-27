@@ -23,6 +23,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-28",
+    tag: "improvement",
+    title: { de: "Erklärungen zum Stichprobentest (Innsbruck) nennen Antworten jetzt beim Wortlaut", en: "Stichprobentest (Innsbruck) explanations now name answers by their wording" },
+    description: {
+      de: "Die App mischt die Antworten bei jedem Aufruf. In 176 Übungsfragen zum Stichprobentest (Innsbruck) stand in der Erklärung trotzdem noch „Option A“ oder „Antwort C“. Dort steht jetzt der Wortlaut der Antwort. Bei 57 dieser Fragen haben wir auch Fehler in der Erklärung, in der Frage oder in den Antwortoptionen korrigiert und die Quellen angegeben. In drei Fragen hat sich geändert, welche Aussagen richtig sind: zu Streptococcus pyogenes, zur Unterbringung im geschlossenen Bereich einer psychiatrischen Abteilung und zum Konsum von legalen und illegalen Drogen bei Jugendlichen in Österreich.",
+      en: "The app shuffles the answers every time a question opens. In 176 practice questions for the Stichprobentest (Innsbruck) the explanation still said \"Option A\" or \"Answer C\". It now quotes the wording of the answer. In 57 of these questions we also corrected mistakes in the explanation, the question or the answer options and named the sources. In three questions the set of correct statements has changed: on Streptococcus pyogenes, on involuntary admission to a closed psychiatric ward in Austria, and on legal and illegal drug use among young people in Austria.",
+    },
+  },
+  {
+    date: "2026-12-28",
+    tag: "fix",
+    title: { de: "Anmeldung mit Telegram: sicherer Link", en: "Telegram sign-in: a safer link" },
+    description: {
+      de: "Beim Öffnen des Anmeldelinks aus Telegram verschwindet der Anmeldecode aus der Adresszeile. Jeder Link lässt sich nur einmal einlösen.",
+      en: "When you open the sign-in link from Telegram, the sign-in code leaves the address bar. Each link can be used only once.",
+    },
+  },
+  {
     date: "2026-12-27",
     tag: "fix",
     title: { de: "33 Übungsfragen korrigiert, eine aus der Übung genommen", en: "33 practice questions corrected, one taken out" },

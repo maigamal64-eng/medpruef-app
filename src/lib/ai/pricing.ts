@@ -9,11 +9,13 @@
  * 2026-10-10). The live page wins over any cached or briefed figure. Note:
  * the plan text for this contract listed Sonnet 5.5 cache reads as 200_000,
  * but the live page prices them at 0.05x input = $0.10 = 100_000 (footnote 2),
- * so 100_000 is what this table carries.
+ * so 100_000 is what this table carries. Every row re-read on 2026-12-25
+ * (assistant-1225), when Sonnet 5.6 and Opus 5.6 were added so that a model
+ * switch by env can be priced and metered instead of failing closed.
  *
- * Deliberately NOT in the table: Opus/Fable tiers. "Unknown model, price at
- * the top row" must stay a sane upper bound for the models MedPruef actually
- * runs, not $50/MTok output.
+ * Deliberately NOT in the table: Fable tiers and older Opus. "Unknown model,
+ * price at the top row" must stay a sane upper bound for the models MedPruef
+ * may run (Opus 5.6, $20/MTok output), not $50/MTok output.
  *
  * Pure module: no imports, no env, no I/O. Callers pass an `alert` callback
  * (for example captureServerError) when they want unknown-model alerts shipped.
@@ -40,13 +42,15 @@ export interface ModelSpec {
 
 export const PRICE_TABLE_SOURCE = {
   url: "https://platform.claude.com/docs/en/about-claude/pricing",
-  readOn: "2026-10-10",
+  readOn: "2026-12-25",
 } as const;
 
 /** Model ids from the Anthropic docs (no date suffixes). Confirm with the
  * Models API once the production key is verified. */
 export const MODEL_IDS = {
   HAIKU_5_5: "claude-haiku-5-5",
+  SONNET_5_6: "claude-sonnet-5-6",
+  OPUS_5_6: "claude-opus-5-6",
   SONNET_5_5: "claude-sonnet-5-5",
   SONNET_5: "claude-sonnet-5",
   HAIKU_4_5: "claude-haiku-4-5",
@@ -62,6 +66,18 @@ export const MODEL_SPECS: Readonly<Record<string, ModelSpec>> = Object.freeze({
       thresholdTokens: 100_000,
       price: { input: 500_000, output: 2_500_000, cacheRead: 50_000, cacheWrite5m: 625_000, cacheWrite1h: 1_000_000 },
     },
+    supportsEffort: true,
+  },
+  [MODEL_IDS.SONNET_5_6]: {
+    id: MODEL_IDS.SONNET_5_6,
+    label: "Claude Sonnet 5.6",
+    base: { input: 2_000_000, output: 10_000_000, cacheRead: 100_000, cacheWrite5m: 2_500_000, cacheWrite1h: 4_000_000 },
+    supportsEffort: true,
+  },
+  [MODEL_IDS.OPUS_5_6]: {
+    id: MODEL_IDS.OPUS_5_6,
+    label: "Claude Opus 5.6",
+    base: { input: 4_000_000, output: 20_000_000, cacheRead: 200_000, cacheWrite5m: 5_000_000, cacheWrite1h: 8_000_000 },
     supportsEffort: true,
   },
   [MODEL_IDS.SONNET_5_5]: {

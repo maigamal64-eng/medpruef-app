@@ -14,6 +14,7 @@
  * [name]'s PUB-48 sign-off. Pure module.
  */
 import { normalizeTrackedPath } from './telemetry-normalize';
+import { AI_HELP_KINDS, AI_HELP_MS_BUCKETS, AI_HELP_OUTCOMES, AI_HELP_WAYS } from './ai-help/contract';
 
 /** Canonical names (duplicates merged: paywall_view, language_switch, offline_banner_shown...). */
 export const CANONICAL_EVENTS = {
@@ -123,6 +124,8 @@ export const CANONICAL_EVENTS = {
   // a-cram-card: variant sip_named|sip_bank|rezgm_a|rezgm_b; target plan|pricing|part|simulation|official. The sitting named from the card is the server-only sitting_set row (source cram_card, /api/user/exam-preference).
   cram_card_shown: ['variant', 'plan', 'credits'],
   cram_card_click: ['variant', 'target'],
+  // a-home-lines-1224: line g1|g2|h1|h3, variant all|pro|free; once per line and browser session.
+  home_line_shown: ['line', 'variant'],
   // a-activation-48h: a step of the first 48 hours (step from ACTIVATION_STEPS, exam the segment, lang the UI language).
   activation_step: ['step', 'exam', 'lang'],
   // a-trial-end-decision: the "your plan to your sitting" card (written by /api/trial-end; surface banner|home|paywall,
@@ -161,6 +164,13 @@ export const CANONICAL_EVENTS = {
   // de_kp_profession is signed (tracker, after sign-up); the _answer twin is anonymous (funnel endpoint).
   de_kp_profession: ['profession', 'lang'],
   de_kp_profession_answer: ['profession', 'lang'],
+  // assistant-1225 (SPEC 3.7): the help on the answered card. Listed words only (AI_HELP_VALUES), never text.
+  // seen = the door at least half visible for one second, once per card; ms = a waiting time bucket; stored = a stored text was shown.
+  ai_help_seen: ['way', 'outcome'],
+  ai_help_open: ['way', 'outcome', 'from'],
+  ai_help_answer: ['kind', 'ms', 'stored'],
+  ai_help_vote: ['kind', 'vote'],
+  ai_help_fail: ['reason'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type CanonicalEvent = keyof typeof CANONICAL_EVENTS;
@@ -206,6 +216,18 @@ const MAX_ARRAY_ITEMS = 12;
 
 const PROFESSION_WORDS: readonly string[] = ['doctor', 'dentist', 'pharmacist'];
 
+/** assistant-1225: every value the ai_help events may carry; anything else is dropped. Reasons are the AiFailure kinds of ai-chat-errors.ts. */
+const AI_HELP_VALUES: Readonly<Record<string, readonly unknown[]>> = {
+  way: AI_HELP_WAYS,
+  outcome: AI_HELP_OUTCOMES,
+  from: ['door', 'tab'],
+  kind: AI_HELP_KINDS,
+  ms: AI_HELP_MS_BUCKETS,
+  stored: [true, false],
+  vote: ['yes', 'no'],
+  reason: ['offline', 'timeout', 'burst', 'daily_limit', 'monthly_limit', 'plan', 'server', 'network'],
+};
+
 export type SanitizedValue = string | number | boolean | string[];
 
 function cleanValue(key: string, value: unknown): string | number | boolean | null {
@@ -244,6 +266,7 @@ export function sanitizeEventData(name: string, data: Record<string, unknown> | 
     if (value === null) continue;
     // a-profession-poll-1202: the profession is an enum; any other word is dropped, never stored.
     if (key === 'profession' && (name === 'de_kp_profession' || name === 'de_kp_profession_answer') && !PROFESSION_WORDS.includes(String(value))) continue;
+    if (name.startsWith('ai_help_') && !AI_HELP_VALUES[key]?.includes(value)) continue;
     out[key] = value;
   }
   return out;

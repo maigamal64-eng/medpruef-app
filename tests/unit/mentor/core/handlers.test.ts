@@ -130,7 +130,7 @@ describe("POST /api/mentor/chat handler: gates in order", () => {
     expect(await res.json()).toEqual({ error: "upstream_error", retry_after_seconds: 15 });
   });
 
-  it("switch gates run before the body is read", async () => {
+  it("switch gates answer before a bad body does", async () => {
     const off = chatSetup([], { config: config({ aiFeaturesEnabled: false }) });
     expect((await handleMentorChat(post("not json"), off.deps)).status).toBe(503);
     const dark = chatSetup([], { config: config({ enabled: false }) });

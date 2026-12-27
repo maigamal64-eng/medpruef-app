@@ -38,7 +38,7 @@ import { recoverMentorTurn, type MentorApi } from "./api";
 import PurchaseNotice from "./PurchaseNotice";
 import QuestionContextCard, { choiceWasWrong } from "./QuestionContextCard";
 import { r3T } from "./r3-copy";
-import { countdownAnnouncement, parseChatCache, threadState } from "./r3-session";
+import { countdownAnnouncement, dropSheetCache, parseChatCache, readSheetCache, threadState, writeSheetCache } from "./r3-session";
 import { parseMentorEntry } from "./entry";
 import MentorMoreSheet from "./MentorMoreSheet";
 import StarterChips from "./StarterChips";
@@ -56,7 +56,12 @@ import { a39T } from "./a39-copy";
 import { v2Copy } from "@/lib/mentor/v2/copy";
 import ExplainCreditsPanel from "./ExplainCreditsPanel";
 import { entryT } from "./entries/entry-copy";
-import { explainPanelKind, isFlagOffFallback, lastCachedQuestionId, mentorStorageKeys, questionTurnFields, sheetStartsFresh, type ExplainSheetProps } from "./explain-sheet-state";
+import { aiHelpCopy } from "@/components/ai-help/ai-help-copy";
+import { useAiHelp } from "@/lib/ai-help/useAiHelp";
+import { actionHref } from "@/lib/mentor/actions";
+import MentorStart from "./MentorStart";
+import { startCopy, startEntry, startPhase, startSearch, type MentorStarter, type StarterQuestion } from "./mentor-start";
+import { autoSendDecision, cachedSheetChoice, cachedSheetQuestion, explainPanelKind, isFlagOffFallback, mentorStorageKeys, questionTurnFields, sheetChoice, sheetStartsFresh, type ExplainSheetProps } from "./explain-sheet-state";
 
 const ANSWER_LANG_KEY = "medpruef_mentor_answer_lang";
 const PACKAGES_HREF = "/mentor/packages";
@@ -80,8 +85,17 @@ function nextId(prefix: string): string {
  */
 export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps } = {}) {
   const session = useMentorSession();
+  // assistant-1225 (row `mentor_start_v3`): the start page. Off = today's empty state, unchanged.
+  const help = useAiHelp();
+  const startShown = useRef(false);
+  const [ownQuestion, setOwnQuestion] = useState<StarterQuestion | null>(null);
+  /** The page looks for the learner's last conversation, which would take the place of the start page. */
+  const [restoring, setRestoring] = useState(false);
   const sheetRef = useRef(sheet);
   sheetRef.current = sheet;
+  // assistant-1225: the choice whose prepared question went out. Beside the messages, so that no new chat in the
+  // sheet and no deleted history makes the next opening send it again.
+  const [asked, setAsked] = useState<string | null>(null);
   const lang = session.uiLang;
 
   const [newChatKey, setNewChatKey] = useState(0);
@@ -93,10 +107,16 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
   const [usageRefresh, setUsageRefresh] = useState<UsageRefresh>("idle");
   const usageLoader = useRef<UsageLoader | null>(null);
   const [draft, setDraft] = useState("");
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  /** The last failed turn left the learner's own text in the field, so nothing was restored. */
+  const keptOwn = useRef(false);
   const [focusKey, setFocusKey] = useState(0);
   const [questionId, setQuestionId] = useState<number | undefined>(undefined);
   const entryContext = useRef<ReturnType<typeof parseMentorEntry> | null>(null);
   const eraseEpoch = useRef(0);
+  /** The learner emptied this chat: coming back to the tab does not bring the old one, as a reload does not. */
+  const emptiedRef = useRef(false);
   const [answered, setAnswered] = useState(true);
   const [answeredWrong, setAnsweredWrong] = useState(false);
   const [mode, setMode] = useState<MentorMode>("facts");
@@ -112,6 +132,8 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
   const [jumpAnswer, setJumpAnswer] = useState<string | null>(null);
   const [filingUniversity, setFilingUniversity] = useState<"wien" | "graz" | "innsbruck" | undefined>();
   const abortRef = useRef<AbortController | null>(null);
+  /** From the tap to the request: `busy` shows only after the next paint, and a second tap before it must not send too. */
+  const startingRef = useRef(false);
   const activeRef = useRef<{ request: MentorChatRequest; api: MentorApi; ctrl: AbortController; lastEventAt: number; startedAt: number; probing: boolean; onEvent: (e: MentorSseEvent) => void } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
@@ -142,11 +164,13 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
     let deliberateEmpty = false;
     let freshSheet = false;
     try {
-      const raw = sessionStorage.getItem(keys.chat);
+      const raw = sheetRef.current ? readSheetCache(keys.chat, sheetRef.current.entry.questionId) : sessionStorage.getItem(keys.chat);
       cached = parseChatCache(raw);
       // R16: a pre-answer sheet never continues an earlier thread (it may have seen the key).
-      freshSheet = !!sheetRef.current && sheetStartsFresh({ moment: sheetRef.current.moment, questionId: sheetRef.current.entry.questionId, cachedLastQuestionId: cached ? lastCachedQuestionId(cached.messages) : undefined });
+      const cachedChoice = cachedSheetChoice(cached);
+      freshSheet = !!sheetRef.current && sheetStartsFresh({ moment: sheetRef.current.moment, questionId: sheetRef.current.entry.questionId, cachedLastQuestionId: cachedSheetQuestion(cached), choice: sheetChoice(sheetRef.current.entry.selectedOptionText), cachedChoice });
       if (freshSheet) cached = null;
+      else if (sheetRef.current) setAsked(cachedChoice ?? null);
       deliberateEmpty = !!cached && cached.messages.length === 0;
       if (cached) dispatch({type:"restore",state:cached});
       setDraft(entryContext.current?.draft || (keys.draft ? sessionStorage.getItem(keys.draft) : null) || "");
@@ -158,9 +182,10 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
     let restoreTimer: ReturnType<typeof setTimeout> | undefined;
     const restore = async () => {
       const epoch = eraseEpoch.current;
-      if (chatRef.current.busy || deliberateEmpty) return;
+      if (chatRef.current.busy || deliberateEmpty || (emptiedRef.current && chatRef.current.messages.length === 0)) return;
       const api = await loadMentorApi();
-      const state = chatRef.current;
+      // The sheet asks for the answer it was closed on by its own message, also before the cached thread is painted.
+      const state = sheetRef.current && cached && chatRef.current.messages.length === 0 ? cached : chatRef.current;
       const pending = state.messages.at(-1);
       const request = lastUserRequest(state) ?? (cached ? lastUserRequest(cached) : undefined);
       if (pending?.role === "assistant" && pending.status === "error" && request) {
@@ -178,12 +203,13 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
         }
         if (!result.ok) return;
       }
-      // A fresh sheet with no conversation yet has nothing to restore (never the latest older thread).
-      if (freshSheet && !(state.conversationId ?? cached?.conversationId)) return;
+      // A sheet with no conversation yet has nothing to restore: the latest one is about another question.
+      if (sheetRef.current && !(state.conversationId ?? cached?.conversationId)) return;
       const history = await api.history?.(state.conversationId ?? cached?.conversationId);
       if (!cancelled && epoch === eraseEpoch.current && !chatRef.current.busy && history?.ok && history.thread.messages.length) dispatch({type:"restore",state:threadState(history.thread)});
     };
-    void restore();
+    setRestoring(!deliberateEmpty);
+    void restore().finally(() => { if (!cancelled) setRestoring(false); });
     const visible = () => { if (document.visibilityState === "visible") void restore(); };
     document.addEventListener("visibilitychange", visible);
     return () => { cancelled = true; clearTimeout(restoreTimer); document.removeEventListener("visibilitychange",visible); };
@@ -193,11 +219,13 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
     const key = `medpruef_mentor_${session.userId}`;
     const keys = mentorStorageKeys(session.userId, !!sheetRef.current);
     try {
-      sessionStorage.setItem(keys.chat, JSON.stringify({...chat,messages:chat.messages.slice(-60)}));
+      const state = {...chat,messages:chat.messages.slice(-60)};
+      if (sheetRef.current) writeSheetCache(keys.chat, sheetRef.current.entry.questionId, JSON.stringify({...state,sheetQuestionId:sheetRef.current.entry.questionId,sheetAsked:asked}));
+      else sessionStorage.setItem(keys.chat, JSON.stringify(state));
       if (keys.draft) sessionStorage.setItem(keys.draft, draft);
       sessionStorage.setItem(`${key}_limit`, JSON.stringify({until:blockedUntil,kind:limitKind}));
     } catch { /* storage is optional */ }
-  }, [chat,draft,blockedUntil,limitKind,storageReady,session.userId]);
+  }, [chat,asked,draft,blockedUntil,limitKind,storageReady,session.userId]);
 
   useEffect(() => {
     let stored: string | null = null;
@@ -371,7 +399,7 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
       else if (last?.role === "assistant") {
         if (last.status === "streaming") setAnnouncement(last.phase ? (lang === "de" ? last.phase === "checking_sources" ? "Der Mentor prüft die offiziellen Quellen" : "Antwort wird verfasst" : last.phase === "checking_sources" ? "The mentor is checking the official sources" : "Writing the answer") : shellT(last.inProgress ? "waiting" : "thinking", lang));
         else if (last.status === "done" && last.final) setAnnouncement(`${shellT(last.final.refused ? "refused" : "complete", lang, { n: last.final.citations.length })} ${shellT("balance", lang, { n: Math.max(0, Math.floor(last.final.credits_left)) })}`);
-        else if (last.status === "error") setAnnouncement(r3T("restored",lang));
+        else if (last.status === "error" && !keptOwn.current) setAnnouncement(r3T("restored",lang));
       }
     }
     coolingRef.current = cooling;
@@ -392,11 +420,21 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
     return () => clearTimeout(timer);
   }, [announcement]);
 
+  /** A failed message comes back into the field, but never over what the learner wrote meanwhile. */
+  const giveBack = useCallback((message: string) => {
+    const own = draftRef.current.trim();
+    keptOwn.current = own !== "" && own !== message;
+    if (keptOwn.current) return;
+    setDraft((current) => (current.trim() ? current : message));
+    setFocusKey((k) => k + 1);
+    setAnnouncement(r3T("restored", lang));
+  }, [lang]);
+
   useEffect(() => {
     const probe = async (visible = false) => {
       const active = activeRef.current;
       if (active && Date.now()-active.startedAt >= 8_000) dispatch({type:"slow"});
-      if (active && Date.now()-active.startedAt >= 55_000) { setDraft(active.request.message); setFocusKey(k => k+1); setAnnouncement(r3T("restored",lang)); dispatch({type:"fail",error:"upstream_error",reason:"answer_timeout"}); activeRef.current = null; abortRef.current = null; active.ctrl.abort(); return; }
+      if (active && Date.now()-active.startedAt >= 55_000) { giveBack(active.request.message); dispatch({type:"fail",error:"upstream_error",reason:"answer_timeout"}); activeRef.current = null; abortRef.current = null; active.ctrl.abort(); return; }
       if (!active || active.probing || active.ctrl.signal.aborted || (!visible && Date.now() - active.lastEventAt < TURN_SILENCE_MS)) return;
       active.probing = true;
       const result = await active.api.result(active.request.client_request_id, active.ctrl.signal);
@@ -419,11 +457,16 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
     document.addEventListener("visibilitychange", visible);
     const timer = setInterval(() => void probe(), 1_000);
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", visible); };
-  }, [loadUsage,lang]);
+  }, [loadUsage,giveBack]);
 
   const runTurn = useCallback(
-    async (text: string, retry: boolean, universityOverride?: "wien" | "graz" | "innsbruck", provenNoticeRetry = false, explainAction?: "hint" | "solution", explainContext?: {questionId:number;hintCount:0|1|2}, v2Opts?: { mode?: MentorMode; depth?: "deep"; bankIds?: number[] }) => {
-      const api = await loadMentorApi();
+    async (text: string, retry: boolean, universityOverride?: "wien" | "graz" | "innsbruck", provenNoticeRetry = false, explainAction?: "hint" | "solution", explainContext?: {questionId:number;hintCount:0|1|2;answered?:true}, v2Opts?: { mode?: MentorMode; depth?: "deep"; bankIds?: number[] }) => {
+      if (startingRef.current || activeRef.current) return;
+      startingRef.current = true;
+      keptOwn.current = false;
+      let api: MentorApi;
+      // Nothing waits between this and activeRef below, which holds the lock until the turn ends in any way.
+      try { api = await loadMentorApi(); } finally { startingRef.current = false; }
       const ctrl = new AbortController();
       abortRef.current = ctrl;
       stickRef.current = true;
@@ -450,7 +493,7 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
         questionId: explainContext?.questionId ?? questionId,
         ...(v2Opts?.depth ? { depth: v2Opts.depth, ...(v2Opts.bankIds?.length ? { bankIds: v2Opts.bankIds } : {}) } : {}),
         clientRequestId: crypto.randomUUID(),
-        answered,
+        answered: explainContext?.answered ?? answered,
         entry: entryContext.current?.entry ?? "nav",
         selectedOptionText: entryContext.current?.selectedOptionText,
         filingUniversity: universityOverride ?? filingUniversity,
@@ -467,7 +510,7 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
         if (event.type === "final" || event.type === "error") {
           activeRef.current = null;
           if (event.type === "final" && event.result !== "notice" && !event.refused) setDraft(current => current.trim() === req.message ? "" : current);
-          else { setDraft(req.message); setFocusKey(k => k+1); setAnnouncement(r3T("restored",lang)); }
+          else giveBack(req.message);
         }
         if (event.type === "error" && (event.error === "ai_disabled" || event.error === "global_cap" || event.error === "mentor_resting")) setPaused(true);
         dispatch({ type: "event", event });
@@ -491,20 +534,20 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
         return;
       }
       if (!res.ok) {
-        setDraft(req.message); setFocusKey(k => k+1); setAnnouncement(r3T("restored",lang));
+        giveBack(req.message);
         if (res.error === "credits_required" || res.error === "credits_exhausted") { trackMentor("mentor_paywall_hit", {entry: "mentor", lang: answerLang, mode, reason: "402"}); trackMentor("mentor_credits_exhausted", {entry: "mentor", lang: answerLang, mode, source: "402"}); }
         if (res.error === "ai_disabled" || res.error === "global_cap" || res.error === "mentor_resting") setPaused(true);
         dispatch({ type: "fail", error: res.error, retryAfterSeconds: res.retryAfterSeconds, packagesUrl: res.packagesUrl, limit: res.limit, reason: res.reason, notCharged: res.notCharged, admitMinCredits: res.admitMinCredits, creditsLeft: res.creditsLeft });
         if (res.error === "rate_limited" && res.retryAfterSeconds) { setBlockedUntil(Date.now() + res.retryAfterSeconds * 1000); setLimitKind(res.limit ?? "minute"); countdownRef.current = res.retryAfterSeconds; }
       } else if (!ctrl.signal.aborted) {
-        if (!res.sawFinal) { setDraft(req.message); setFocusKey(k => k+1); setAnnouncement(r3T("restored",lang)); }
+        if (!res.sawFinal) giveBack(req.message);
         dispatch({ type: "end" });
       }
       abortRef.current = null; activeRef.current = null;
       // Balance changes with every turn (and after 402s): re-read it.
       void loadUsage();
     },
-    [answerLang, mode, questionId, answered, filingUniversity, loadUsage, session.userId, lang],
+    [answerLang, mode, questionId, answered, filingUniversity, loadUsage, session.userId, giveBack],
   );
 
   const send = () => {
@@ -526,6 +569,16 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
     setFocusKey((k) => k + 1);
   };
 
+  /** Another topic: the question leaves the chat. With the start page it leaves the address too, or a reload brings it back. */
+  const detachQuestion = () => {
+    setQuestionId(undefined);
+    setMode("facts");
+    if (entryContext.current) entryContext.current.selectedOptionText = undefined;
+    if (!help.start) return;
+    entryContext.current = parseMentorEntry("");
+    try { window.history.replaceState(null, "", window.location.pathname); } catch { /* a reload then opens the question again */ }
+  };
+
   const newChat = () => {
     abortRef.current?.abort();
     activeRef.current = null;
@@ -534,12 +587,20 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
     setDraft("");
     setFilingUniversity(undefined);
     setJumpAnswer(null);
+    emptiedRef.current = help.start || !!sheet?.autoSend;
+    if (!help.start || sheet) return;
+    // The start page shows no mode row, so the study mode of the last chat must not stay on unseen.
+    if (questionId === undefined) setMode("facts");
+    // The question came from the start page, so the way back leads there.
+    else if (questionId === ownQuestion?.id) detachQuestion();
   };
 
+  /** Also true for the taps before the next paint, which `busy` does not know yet. */
+  const turnRuns = () => chatRef.current.busy || startingRef.current || activeRef.current !== null;
   // a-mentor-better-1106 (v2): one tap sends (8 learners clicked in with credits and never sent a
   // message). A tap is the learner's own choice to ask, so a charge follows only from it.
   const tapSend = (text: string, nextMode?: MentorMode) => {
-    if (blocked || sendDisabled || chatRef.current.busy) return;
+    if (blocked || sendDisabled || turnRuns()) return;
     if (nextMode) setMode(nextMode);
     void runTurn(text, false, undefined, false, undefined, undefined, nextMode ? { mode: nextMode } : undefined);
   };
@@ -549,9 +610,28 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
     setDraft(mentorT(key, lang));
     setFocusKey((k) => k + 1);
   };
+  // assistant-1225 (SPEC section 5): a starter of the start page. The own mistake becomes the entry its card would
+  // have made (question, chosen option, answered) and is asked at once; the others are a typed message in their mode.
+  const pickStart = (starter: MentorStarter) => {
+    if (blocked || sendDisabled || turnRuns()) return;
+    trackMentor("mentor_start_tap", { entry: "mentor", lang, mode: starter.mode, starter: starter.kind });
+    const q = starter.question;
+    if (q) {
+      entryContext.current = startEntry(q);
+      setAnswered(true);
+      setQuestionId(q.id);
+      setOwnQuestion(q);
+      try { window.history.replaceState(null, "", `${window.location.pathname}${startSearch(q)}`); } catch { /* a reload then opens the chat without its question */ }
+    }
+    // The tapped button goes with the page: keep the keyboard in the conversation.
+    const log = scrollRef.current;
+    if (log) { log.tabIndex = -1; log.style.outline = "none"; log.focus({ preventScroll: true }); }
+    setMode(starter.mode);
+    void runTurn(starter.text, false, undefined, false, undefined, q ? { questionId: q.id, hintCount: 0, answered: true } : undefined, { mode: starter.mode });
+  };
   // The deeper turn carries the answer's own subject: its question (explain) or the bank rows it cited.
   const deeper = (final: { question_id?: number; bank_ids?: number[] }) => {
-    if (blocked || sendDisabled || chatRef.current.busy) return;
+    if (blocked || sendDisabled || turnRuns()) return;
     const explain = typeof final.question_id === "number";
     trackMentor("mentor_next_step_click", { entry: "mentor", lang: answerLang, kind: "go_deeper", mode: explain ? "explain" : "facts" });
     void runTurn(v2Copy("deeper_message", answerLang), false, undefined, false, undefined, explain ? { questionId: final.question_id!, hintCount: 0 } : undefined, explain ? { mode: "explain", depth: "deep" } : { mode: "facts", depth: "deep", bankIds: final.bank_ids });
@@ -565,9 +645,37 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
   const modes: MentorMode[] = freeTasteOnly ? ["facts"] : questionId !== undefined ? ["explain"] : ["facts", "study"];
   useEffect(() => { if (freeTasteOnly && mode !== "facts") setMode("facts"); }, [freeTasteOnly, mode]);
   const empty = chat.messages.length === 0;
+  // Not for the free taste: it pays for deadlines and rules only, which is what today's page offers it.
+  const startOn = help.start && !sheet && empty && questionId === undefined && !freeTasteOnly;
+  const startNow = startPhase({ status: usage.status, ...(usage.status === "ready" ? { state: usage.usage.state } : {}) }, cooling || paused);
+  const planToday = (text: string) => { if (v2) { tapSend(text, "study"); return; } setMode("study"); setDraft(text); setFocusKey((k) => k + 1); };
   // a-explain-button-1214 (R18): a free learner in the sheet sees the credits panel, never a price.
   const panelKind = sheet ? explainPanelKind(usage.status, usage.status === "ready" ? usage.usage : undefined) : null;
   const showPanel = panelKind !== null && empty;
+  // assistant-1225 (SPEC 3.4): the door on the answered card sends the prepared question, once per open.
+  const autoSent = useRef(false);
+  /** The learner wrote something of their own meanwhile: that text stays, and nothing goes out for them. */
+  const [ownText, setOwnText] = useState(false);
+  const prepared = sheet?.autoSend ? sheet.entry.draft ?? "" : "";
+  // The sheet was closed on a message whose answer it had not seen: that one is read first, it may be the crisis reply.
+  const lastMessage = chat.messages.at(-1);
+  const unseen = restoring && lastMessage?.role === "assistant" && lastMessage.status === "error";
+  const auto = autoSendDecision({
+    autoSend: sheet?.autoSend, moment: sheet?.moment, message: prepared, mode, questionId, busy: chat.busy, messages: chat.messages,
+    ready: storageReady && !unseen && ((usage.status === "ready" && !usage.stale) || usage.status === "disabled" || usage.status === "signin"),
+    canWrite: usage.status === "ready" && !blocked && !freeTasteOnly && panelKind === null, asked: asked !== null,
+  });
+  const choice = sheetChoice(sheet?.entry.selectedOptionText);
+  useEffect(() => { if (auto === "asked") setAsked(choice); }, [auto, choice]);
+  useEffect(() => {
+    if (autoSent.current || auto === "wait" || !sheet?.autoSend) return;
+    autoSent.current = true;
+    if (auto === "skip") return;
+    if (draft.trim() !== prepared.trim()) { setOwnText(true); return; }
+    setDraft("");
+    if (auto === "send") void runTurn(prepared.trim(), false);
+  }, [auto, draft, prepared, runTurn, sheet?.autoSend]);
+  const autoWaiting = !!sheet?.autoSend && !ownText && (auto === "wait" || auto === "send") && empty && newChatKey === 0 && usage.status !== "error";
   const explainStarters: Array<{ key: string; text: string }> = sheet?.moment === "before_answer"
     ? [{ key: "explain_before", text: entryT("explain_draft_before", lang) }]
     : (v2 && answered && answeredWrong ? ["starter_wrong", "starter_steps"] as const : ["starter_steps", ...(answered && answeredWrong ? ["starter_wrong"] as const : [])] as const).map((key) => ({ key, text: a39T(key, lang) }));
@@ -591,27 +699,29 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
     try { if (value) sessionStorage.setItem(mentorReturnKey(session.userId), value); } catch { /* storage can be blocked: the return falls back to /mentor */ }
   };
 
+  /** The sheet the door opens: narrow at every width, so the header gives its room to the name. */
+  const overCard = !!sheet?.autoSend;
   const content = (
       <main onClickCapture={questionEntryV2 ? rememberReturn : undefined} className={sheet ? "safe-area-top flex h-full flex-col overflow-hidden bg-[var(--mp-bg)] pb-[env(safe-area-inset-bottom)]" : "main-content safe-area-top flex h-[calc(var(--mentor-visible-height,100dvh)_-_var(--mp-banner-h,0px))] flex-col overflow-hidden bg-[var(--mp-bg)]"}>
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</div>
         <header data-mentor-header className="border-b border-[var(--mp-border)] bg-[var(--mp-surface-raised)] px-3 py-0 sm:px-4 sm:py-1 lg:px-8">
-          <div className="mx-auto flex w-full max-w-3xl items-center gap-3">
+          <div className={`mx-auto flex w-full max-w-3xl items-center ${overCard ? "gap-1" : "gap-3"}`}>
             {sheet && <button type="button" data-explain-sheet-close onClick={sheet.onClose} className="mp-btn mp-btn--ghost min-h-11 shrink-0 !px-2" aria-label={a39T("back_to_question", lang)}><ArrowLeft className="h-5 w-5 rtl:rotate-180" aria-hidden /><span className="sr-only">{a39T("back_to_question", lang)}</span></button>}
             <MentorAvatar lang={lang} className={sheet ? "!hidden" : "!hidden sm:!inline-flex"} />
             <div className="min-w-0 flex-1">
-              <h1 className="mp-h3 truncate leading-tight text-[var(--mp-fg)]">{mentorT("page_title", lang)}</h1>
-              <p className="hidden truncate text-[12px] text-[var(--mp-fg-muted)] sm:block">{shellT("subtitle", lang)}</p>
+              <h1 className={`mp-h3 truncate leading-tight text-[var(--mp-fg)]${overCard ? " !text-[16px]" : ""}`}>{mentorT("page_title", lang)}</h1>
+              {!overCard && <p className="hidden truncate text-[12px] text-[var(--mp-fg-muted)] sm:block">{shellT("subtitle", lang)}</p>}
             </div>
             {(
               <button type="button" onClick={newChat} disabled={empty || chat.busy} aria-disabled={empty || chat.busy} className="mp-btn mp-btn--ghost min-h-11 min-w-11 shrink-0 !p-2" aria-label={mentorT("btn_new_chat", lang)} title={mentorT("btn_new_chat", lang)}>
                 <Plus className="h-5 w-5" aria-hidden /><span className={sheet ? "hidden" : "hidden text-[12px] sm:inline"}>{mentorT("btn_new_chat", lang)}</span>
               </button>
             )}
-            <MentorMoreSheet lang={lang} busy={chat.busy} onDeleted={() => {
+            <MentorMoreSheet lang={lang} busy={chat.busy} compact={overCard} onDeleted={() => {
               eraseEpoch.current += 1;
               newChat();
               if (entryContext.current) entryContext.current.draft = "";
-              try { sessionStorage.removeItem(`medpruef_mentor_${session.userId}_chat`); sessionStorage.removeItem(`medpruef_mentor_sheet_${session.userId}_chat`); sessionStorage.removeItem(`medpruef_mentor_${session.userId}_draft`); sessionStorage.removeItem(usageCacheKey(session.userId)); } catch { /* optional cache */ }
+              try { dropSheetCache(`medpruef_mentor_sheet_${session.userId}_chat`); sessionStorage.removeItem(`medpruef_mentor_${session.userId}_chat`); sessionStorage.removeItem(`medpruef_mentor_${session.userId}_draft`); sessionStorage.removeItem(usageCacheKey(session.userId)); } catch { /* optional cache */ }
               setAnnouncement(r4T("deleted",lang));
             }} />
             {usage.status === "ready" && <CreditPill view={view} lang={lang} href={pillPackagesHref} details={view?.trialNoticeText ?? exhausted?.reason ?? infoText} refreshing={pillRefreshing} />}
@@ -664,10 +774,30 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
             <div ref={scrollRef} onScroll={onScroll} role="log" aria-live="off" aria-relevant="additions" className="flex-1 overflow-y-auto overscroll-contain px-1.5 py-3 sm:px-4 lg:px-8" aria-label={mentorT("page_title", lang)}>
               <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
                 <PurchaseNotice usage={usage.status === "ready" ? usage.usage : undefined} lang={lang} />
-                {questionId !== undefined && <QuestionContextCard questionId={questionId} lang={lang} answered={answered} selectedOptionText={entryContext.current?.selectedOptionText} onQuestion={(q) => setAnsweredWrong(choiceWasWrong(q, entryContext.current?.selectedOptionText))} onBack={sheet?.onClose} onDetach={sheet ? undefined : () => { setQuestionId(undefined); setMode("facts"); if (entryContext.current) entryContext.current.selectedOptionText = undefined; }} />}
+                {questionId !== undefined && <QuestionContextCard questionId={questionId} lang={lang} answered={answered} selectedOptionText={entryContext.current?.selectedOptionText} onQuestion={(q) => setAnsweredWrong(choiceWasWrong(q, entryContext.current?.selectedOptionText))} onBack={sheet?.onClose} backHref={questionId === ownQuestion?.id ? actionHref({ kind: "open_question", question_id: questionId, exam_source: ownQuestion.exam }) : undefined} onDetach={sheet ? undefined : detachQuestion} />}
 
                 {showPanel && panelKind ? (
                   <ExplainCreditsPanel lang={lang} kind={panelKind} moment={sheet!.moment} learnerId={session.userId} referCredits={usage.status === "ready" ? usage.usage.referral_credits : undefined} onBack={sheet!.onClose} />
+                ) : autoWaiting ? (
+                  <p role="status" className="px-1 py-6 text-center text-[14px] text-[var(--mp-fg-muted)]">{aiHelpCopy(lang).sheetSending}</p>
+                ) : startOn ? (
+                  <MentorStart
+                    lang={lang}
+                    phase={restoring ? "loading" : startNow}
+                    usage={usage.status === "ready" ? usage.usage : null}
+                    offers={offers}
+                    way={help.way}
+                    learnerId={session.userId}
+                    exhausted={exhausted}
+                    canSend={!blocked && !sendDisabled}
+                    onPick={pickStart}
+                    onPlan={planToday}
+                    onShown={() => {
+                      if (startShown.current) return;
+                      startShown.current = true;
+                      trackMentor("mentor_start_shown", { entry: "mentor", lang, ...(startNow === "no_credits" && usage.status === "ready" ? { reason: usage.usage.state } : {}) });
+                    }}
+                  />
                 ) : empty ? (
                   <section className="flex flex-col items-center px-1 pb-2 pt-2 text-center sm:pt-6">
                     <span aria-hidden className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--mp-viridian)]/25 bg-[var(--mp-success-bg)] text-[var(--mp-viridian)] [@media(max-height:699px)]:hidden">
@@ -677,7 +807,7 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
                     {questionId === undefined && <p id="mentor-explain-unavailable" className="mt-1 max-w-md text-[12px] text-[var(--mp-fg-subtle)]">{shellT("question_needed", lang)}</p>}
                     {firstRun && <div className="mt-3 w-full max-w-md"><FirstRunCard offers={offers} lang={lang} learnerId={session.userId} referCredits={usage.status === "ready" ? usage.usage.referral_credits : undefined}{...(preparedFirstRun ? { prepared: true } : {})} /></div>}
                     {exhausted && usage.status === "ready" && usage.usage.credits_left <= 0 && <div className="w-full max-w-md text-start"><ReferCreditsNote credits={usage.usage.referral_credits} lang={lang} /></div>}
-                    {!blocked && usage.status !== "error" && questionId === undefined && !freeTasteOnly && <div className="mt-3 flex w-full justify-center"><TodayCard lang={lang} onPlan={(text) => { if (v2) { tapSend(text, "study"); return; } setMode("study"); setDraft(text); setFocusKey((k) => k + 1); }} /></div>}
+                    {!blocked && usage.status !== "error" && questionId === undefined && !freeTasteOnly && <div className="mt-3 flex w-full justify-center"><TodayCard lang={lang} onPlan={planToday} /></div>}
                     {!blocked && <p className="mb-2 mt-3 text-[12px] font-semibold uppercase tracking-wide text-[var(--mp-fg-subtle)]">{mentorT("starters_label", lang)}</p>}
                     {!blocked && (mode === "explain" && questionId !== undefined ? <ul className="flex w-full max-w-md flex-col gap-2">{explainStarters.map(({ key, text }, i) => <li key={key}><button type="button" className={v2 && i === 0 ? "mp-btn mp-btn--primary flex min-h-11 w-full items-center whitespace-normal text-start text-[13.5px]" : "flex min-h-11 w-full items-center rounded-xl border border-[var(--mp-border)] bg-[var(--mp-surface-raised)] px-3.5 py-2.5 text-start text-[13.5px] text-[var(--mp-fg)]"} onClick={() => { if (v2) { tapSend(text); return; } setDraft(text); setFocusKey((k) => k + 1); }}>{text}</button></li>)}</ul> : <StarterChips lang={lang} mode={mode} onPick={pickStarter} />)}
                     {!blocked && mode === "facts" && !freeTasteOnly && <div className="mt-2 flex w-full max-w-md gap-2"><button type="button" className="min-h-11 flex-1 rounded-lg border border-[var(--mp-border)] px-2 text-[12px]" onClick={() => { setMode("study"); pickStarter("starter_study_1", "study"); }}>{mentorT("starter_study_1",lang)}</button><button type="button" disabled={questionId === undefined} aria-describedby={questionId === undefined ? "mentor-explain-unavailable" : undefined} className="min-h-11 flex-1 rounded-lg border border-[var(--mp-border)] px-2 text-[12px]" onClick={() => { setMode("explain"); pickStarter("starter_explain_1", "explain"); }}>{mentorT("starter_explain_1",lang)}</button></div>}
@@ -720,8 +850,10 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
             {restingLine && <p data-mentor-resting-until className="px-3 text-[12px] text-[var(--mp-fg)]">{restingLine}</p>}
             {!showPanel && <Composer
               hasThread={!empty}
+              start={startOn ? { placeholder: startCopy(lang)[v2 || usage.status !== "ready" ? "placeholder" : "placeholderNoBank"] } : undefined}
               lang={lang}
               draft={draft}
+              prepared={prepared || undefined}
               onDraft={setDraft}
               mode={mode}
               modes={modes}
@@ -734,7 +866,7 @@ export default function MentorChatScreen({ sheet }: { sheet?: ExplainSheetProps 
               inputReady={storageReady}
               sendDisabledReason={usage.status === "error" ? mentorT("credits_load_failed", lang) : mentorT("credits_loading", lang)}
               blockedReason={blockedReason}
-              blockedActionHref={blockedActionHref}
+              blockedActionHref={startOn ? null : blockedActionHref}
               onSend={send}
               onStop={stop}
               answerHidden={(() => { const last = chat.messages[chat.messages.length - 1]; return last?.role === "assistant" && last.status === "streaming" && !!last.hidden; })()}

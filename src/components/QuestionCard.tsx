@@ -22,6 +22,7 @@ import { cleanExplanation } from "@/lib/explanation";
 import { intervalLabel } from "@/lib/master-learning/srs";
 import { Lightbulb, FileText, Bot, Flag, CheckCircle2, Languages, ListChecks } from "lucide-react";
 import AIChatAssistant from "@/components/AIChatAssistant";
+import { useCardHelp } from "@/components/ai-help/useCardHelp";
 import TranslateButton from "@/components/TranslateButton";
 import QuestionReportForm from "@/components/question/QuestionReportForm";
 import QuestionNotesPanel from "@/components/question/QuestionNotesPanel";
@@ -191,6 +192,8 @@ export default function QuestionCard({
   }, [answered, hideExplanation, question.id]);
 
   const options: MCQOption[] = question.options || [];
+  // assistant-1225 (row ai_card_help): the help on the answered card; off = the assistant tab below, unchanged.
+  const cardHelp = useCardHelp({ questionId: question.id, topic: question.topic, options, selectedIdxs, answered: answered && !examMode && !hideExplanation, lang, sheetAllowed: mentorEntry, showTab: () => { setActiveTab("ki"); setAiEverOpened(true); } });
   const nCorrect = question.n_correct ?? options.filter(o => o.correct).length;
   const isMulti = nCorrect >= 2;
   const [firstMultiHint, setFirstMultiHint] = useState(false);
@@ -768,7 +771,7 @@ export default function QuestionCard({
                     when the question changes. */}
                 {aiEverOpened && (
                   <div className={activeVisible === "ki" ? "pt-4 animate-fade-in" : "hidden"}>
-                    <AIChatAssistant
+                    {cardHelp.panel ? cardHelp.panel(activeVisible === "ki", () => { setReportPreset({ reason: "ai_explanation_wrong" }); setShowReportForm(true); }) : <AIChatAssistant
                       active={activeVisible === "ki"}
                       lang={lang}
                       questionId={question.id}
@@ -780,7 +783,7 @@ export default function QuestionCard({
                       userTier={userTier}
                       userRole={userRole}
                       onReport={() => { setReportPreset({ reason: "ai_explanation_wrong" }); setShowReportForm(true); }}
-                    />
+                    />}
                     {mentorEntry && <MentorQuestionEntry placement="explanation" questionId={question.id} answered examMode={examMode} lang={lang} className="mt-3" wasCorrect={isOpenAnswer ? null : gradeSelection(options, [...selectedIdxs]).isCorrect} selectedOptionText={[...selectedIdxs].sort((a, b) => a - b).map(i => options[i]?.text).filter(Boolean).join("; ") || undefined} />}
                   </div>
                 )}
@@ -841,6 +844,7 @@ export default function QuestionCard({
           "KI-Erklärung" tab panel above, where the tab is. */}
 
       <StudyShortcutHelp lang={lang} />
+      {cardHelp.sheet}
 
       {/* Lightbox — opens for whichever image was clicked (question or extra) */}
       {lightboxSrc && (

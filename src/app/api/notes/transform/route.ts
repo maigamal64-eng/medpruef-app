@@ -14,6 +14,11 @@ import {
 } from "@/lib/notes";
 import { dbUnavailableResponse, withDbUnavailable } from "@/lib/db-unavailable-route";
 import { isDbUnavailable } from "@/lib/db-unavailable";
+import { anthropicFallbackModel, resolveFallback } from "@/lib/ai/fallback";
+import { nextModel } from "@/lib/ai/model-next";
+import { aiHelpFlagOn } from "@/lib/ai-help/flags";
+import { noteLanguageMismatch } from "@/lib/ai-help/note-language";
+import { questionOptions } from "@/lib/ai-help/question";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -56,11 +61,22 @@ const AI_PROVIDER_MODE: ProviderMode =
   (process.env.AI_PROVIDER_MODE as ProviderMode | undefined) ?? "auto";
 
 const UPSTREAM_TIMEOUT_MS = 25_000;
+// assistant-1225 M5: the calls for a note in the wrong language must end inside maxDuration, with room
+// for the inserts, and before the browser gives up (authFetch waits 45 s here, a second tap would make a
+// second note); with less than the minimum left the note stays as it is.
+const LANGUAGE_RETRY_END_MS = 40_000;
+const LANGUAGE_RETRY_MIN_MS = 10_000;
 const TRANSFORM_BURST_LIMIT = { limit: 8, windowMs: 60_000 };
 const MAX_NOTES_PER_TRANSFORM = 4;
 const MAX_INPUT_CHARS = 8000;
 // Free users get the same small daily allowance as translate (R2-06). Number to be confirmed by [name].
 const FREE_TRANSFORM_DAILY = 5;
+
+/** The question columns a note is built from (choices only with the answer fixes). */
+interface QuestionSourceRow {
+  id: number; question: string | null; answer: string | null; explanation: string | null; ai_explanation: string | null;
+  topic: string | null; exam_type: string | null; image_url: string | null; choices?: unknown;
+}
 
 type TransformKind = "question" | "user_note" | "ai_explanation";
 const KIND_SOURCE_TYPE: Record<TransformKind, NoteSourceType> = {
@@ -149,30 +165,33 @@ function parseNotesJson(raw: string): unknown[] | null {
 // eval vs 15/20 for Haiku 4.5, at about a tenth of the cost.
 const NOTES_MODEL = () => process.env.ANTHROPIC_NOTES_MODEL || "claude-haiku-5-5";
 
-/** One metered Haiku call. Returns the text, or "" on any failure (already logged). */
-async function callHaiku(
+/** One metered call of the note model. Returns the text, or "" on any failure (already logged). */
+async function callNoteModel(
+  model: string,
   db: MeterDb,
   userId: string,
   system: string,
   user: string,
   questionId: number | null,
-): Promise<{ text: string; failed: boolean }> {
+  timeoutMs: number = UPSTREAM_TIMEOUT_MS,
+): Promise<{ text: string; failed: boolean; refused?: boolean }> {
   const res = await meteredClaude({
     db,
     userId,
     route: "notes_transform",
-    model: NOTES_MODEL(),
+    model,
     system,
     user,
     maxTokens: 2000,
-    timeoutMs: UPSTREAM_TIMEOUT_MS,
+    timeoutMs,
     questionId,
     ...(structuredOutputsEnabled() ? { outputFormat: NOTES_TRANSFORM_FORMAT } : {}),
   });
-  return res.ok ? { text: res.text, failed: false } : { text: "", failed: true };
+  return res.ok ? { text: res.text, failed: false } : { text: "", failed: true, refused: res.skipped || res.status === "refusal" };
 }
 
 async function handlePOST(req: NextRequest) {
+  const startedAt = Date.now();
   // GATE 1: AI kill-switch — same contract as /api/translate + /api/ai-chat.
   if (!AI_FEATURES_ENABLED || AI_PROVIDER_MODE === "disabled") {
     return NextResponse.json(
@@ -208,6 +227,8 @@ async function handlePOST(req: NextRequest) {
 
     const sb = getServiceClient();
     const sourceType = KIND_SOURCE_TYPE[kind];
+    // assistant-1225 (SPEC section 6): the answer faults M1 and M5, on their own switch.
+    const fixes = await aiHelpFlagOn("fixes", userId);
 
     const sourceRefIn =
       body?.source_ref && typeof body.source_ref === "object" ? body.source_ref : {};
@@ -286,7 +307,7 @@ async function handlePOST(req: NextRequest) {
       }
       const { data: q, error: qErr } = await sb
         .from("questions")
-        .select("id, question, answer, explanation, ai_explanation, topic, exam_type, image_url")
+        .select<string, QuestionSourceRow>(`id, question, answer, explanation, ai_explanation, topic, exam_type, image_url${fixes ? ", choices" : ""}`)
         .eq("id", questionId)
         .maybeSingle();
       if (qErr) {
@@ -304,9 +325,11 @@ async function handlePOST(req: NextRequest) {
         (q.explanation as string | null)?.trim() ||
         (q.ai_explanation as string | null)?.trim() ||
         "";
+      // M1: `answer` often names only the first of several right options.
+      const right = fixes ? questionOptions(q).filter((o) => o.correct).map((o) => o.text) : [];
       sourceText = [
         `Question: ${q.question ?? ""}`,
-        `Answer: ${q.answer ?? ""}`,
+        right.length > 1 ? `Answers (all of them are right): ${right.join("; ")}` : `Answer: ${q.answer ?? ""}`,
         expl ? `Explanation: ${expl}` : "",
       ]
         .filter(Boolean)
@@ -404,20 +427,53 @@ async function handlePOST(req: NextRequest) {
       focus,
       answerContext,
     });
-    const first = await callHaiku(meterDb, userId, system, user, questionId);
+    const todayModel = NOTES_MODEL();
+    const model = await nextModel("notes", userId, todayModel);
+    let first = await callNoteModel(model, meterDb, userId, system, user, questionId);
+    let writtenBy = model;
+    // assistant-1225: the next model is down or too slow: today's model writes the note (as in translate). A refusal is not sent on.
+    if (first.failed && !first.refused && model !== todayModel) {
+      const timeoutMs = Math.min(UPSTREAM_TIMEOUT_MS, LANGUAGE_RETRY_END_MS - (Date.now() - startedAt));
+      if (timeoutMs >= LANGUAGE_RETRY_MIN_MS) {
+        first = await callNoteModel(todayModel, meterDb, userId, system, user, questionId, timeoutMs);
+        writtenBy = todayModel;
+      }
+    }
     let notesRaw = parseNotesJson(first.text);
-    if ((!notesRaw || notesRaw.length === 0) && !first.failed) {
+    // Two calls fit as before; behind a next model that was tried first the repair gets what time is left.
+    const repairMs = writtenBy === model ? UPSTREAM_TIMEOUT_MS : Math.min(UPSTREAM_TIMEOUT_MS, LANGUAGE_RETRY_END_MS - (Date.now() - startedAt));
+    if ((!notesRaw || notesRaw.length === 0) && !first.failed && repairMs >= LANGUAGE_RETRY_MIN_MS) {
       notesRaw = parseNotesJson(
         (
-          await callHaiku(
+          await callNoteModel(
+            writtenBy,
             meterDb,
             userId,
             system,
             user + '\n\nReturn ONLY the JSON object {"notes":[...]} and nothing else.',
             questionId,
+            repairMs,
           )
         ).text,
       );
+    }
+
+    // assistant-1225 M5: a note that is clearly in another language than the chosen one is asked for once
+    // more with the language named, then from the second model. Still wrong: the note stays, never lost.
+    const wrong = fixes && noteLang && notesRaw && notesRaw.length > 0 ? noteLanguageMismatch(notesRaw, noteLang) : null;
+    if (wrong && noteLang) {
+      const again = `${user}\n\nYour last note was written in ${NOTE_LANGS[wrong]}. The learner chose ${NOTE_LANGS[noteLang]}: write every title and every block in ${NOTE_LANGS[noteLang]}. Return only the JSON object.`;
+      const second = anthropicFallbackModel(resolveFallback([process.env.AI_FALLBACK_MODEL]), model) ?? (model === todayModel ? null : todayModel);
+      for (const next of second ? [model, second] : [model]) {
+        const timeoutMs = Math.min(UPSTREAM_TIMEOUT_MS, LANGUAGE_RETRY_END_MS - (Date.now() - startedAt));
+        if (timeoutMs < LANGUAGE_RETRY_MIN_MS) break;
+        const retried = parseNotesJson((await callNoteModel(next, meterDb, userId, system, again, questionId, timeoutMs)).text);
+        if (retried && retried.length > 0 && !noteLanguageMismatch(retried, noteLang)) {
+          notesRaw = retried;
+          writtenBy = next;
+          break;
+        }
+      }
     }
 
     // Build candidate rows (normalized). Fallback to a single raw note so the
@@ -433,7 +489,7 @@ async function handlePOST(req: NextRequest) {
             rawContent: n,
             exam_type: examType,
             topic,
-            metadata: { created_from: "haiku_transform", source_model: NOTES_MODEL(), note_lang: noteLang },
+            metadata: { created_from: "haiku_transform", source_model: writtenBy, note_lang: noteLang },
           }),
         )
         // drop any note that normalized to zero blocks

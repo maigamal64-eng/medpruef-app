@@ -16,10 +16,14 @@
  * a-explain-button-1214 (server flag `explain_button`, read by useExplainButton): when on, the
  * "explanation" and "erklaerung" placements render nothing and "answer" is the one "Frage erklären"
  * button (ExplainQuestionButton). Off: the code path above, unchanged.
+ *
+ * assistant-1225 (row `ai_card_help`, read by useAiHelp): when on, nothing here renders. The door in the
+ * quiz footer (ai-help/AiHelpDoor) is the one way to an explanation. Off: unchanged.
  */
 import { MentorEntryLink } from "./MentorEntryLink";
 import { ExplainQuestionButton } from "./ExplainQuestionButton";
 import { useExplainButton } from "../useExplainButton";
+import { useAiHelp } from "@/lib/ai-help/useAiHelp";
 import { entryLang, entryT } from "./entry-copy";
 import { a39T } from "../a39-copy";
 import { mentorQuestionEntryV2 } from "@/lib/mentor/question-entry-flag";
@@ -69,7 +73,8 @@ export function questionEntryShape(p: Pick<MentorQuestionEntryProps, "wasCorrect
 
 export function MentorQuestionEntry({ questionId, selectedOptionText, wasCorrect, answered, examMode = false, placement, explanationPane, lang, className, v2, explain }: MentorQuestionEntryProps) {
   const explainHook = useExplainButton();
-  if (examMode || !answered) return null;
+  const { card } = useAiHelp();
+  if (examMode || !answered || card) return null;
   if (explain ?? explainHook) {
     if (placement !== "answer") return null;
     return <ExplainQuestionButton placement="answer" questionId={questionId} answered examMode={examMode} on wasCorrect={wasCorrect} selectedOptionText={selectedOptionText} lang={lang} className={className} />;

@@ -4,6 +4,7 @@
  */
 
 import { detectAnswerLang } from "@/lib/mentor/answer-language";
+import { questionOptions } from "@/lib/ai-help/question";
 
 // Upgraded 2026-04-17 per user feedback (Mounzer 3/5 + Hu "bessere
 // Erklärungen"). Enforces strict structure that makes explanations
@@ -49,6 +50,8 @@ export interface LegacyExplainRow {
   explanation: string | null;
   topic: string | null;
   choices: { text: string; correct: boolean }[] | null;
+  /** Read only with the answer fixes: the options of a question without structured choices. */
+  distractors?: unknown;
 }
 
 // Build the composed system prompt from the fetched row. When no row is
@@ -70,18 +73,29 @@ function languageLine(responseLang: "de" | "en", learnerLang?: string | null): s
   return responseLang === "en" ? "Respond in English." : "Respond in German.";
 }
 
-export function buildLegacyExplainPrompt(row: LegacyExplainRow | null, responseLang: "de" | "en", learnerLang?: string | null): string {
+/** assistant-1225 M2: the format of an open question, without the section on the other answers. */
+const OPEN_SYSTEM_PROMPT = [
+  ...SYSTEM_PROMPT.replace("multiple-choice questions", "questions").split("\n").filter((l) => !l.startsWith("3. Section")),
+  "- This is an open question without answer choices: write nothing about other or wrong answers, also when the message asks for it.",
+].join("\n");
+
+/**
+ * opts.fixes (assistant-1225, switch ai_answer_fixes): M1 names every right option of a question, not
+ * only the first; M2 an open question is not asked for the other answers. Off: today's prompt byte for byte.
+ */
+export function buildLegacyExplainPrompt(row: LegacyExplainRow | null, responseLang: "de" | "en", learnerLang?: string | null, opts: { fixes?: boolean } = {}): string {
   if (!row || !row.question) return learnerLang && learnerLang !== responseLang ? `${SYSTEM_PROMPT}\n${languageLine(responseLang, learnerLang)}` : SYSTEM_PROMPT;
 
+  const shown = opts.fixes ? questionOptions(row) : null;
   const lines: string[] = [
-    SYSTEM_PROMPT,
+    shown?.length === 0 ? OPEN_SYSTEM_PROMPT : SYSTEM_PROMPT,
     "",
     "--- QUESTION CONTEXT (use this; do not ask the user for it) ---",
   ];
   if (row.topic) lines.push(`TOPIC: ${row.topic}`);
   lines.push(`QUESTION: ${row.question}`);
 
-  const choices = row.choices;
+  const choices = shown ?? row.choices;
   if (Array.isArray(choices) && choices.length > 0) {
     lines.push("ANSWER CHOICES (the interface shuffles their display order):");
     choices.forEach((c) => {
@@ -90,7 +104,9 @@ export function buildLegacyExplainPrompt(row: LegacyExplainRow | null, responseL
     lines.push("Refer to each choice by its exact wording. Never use A/B/C letters or positional labels, because learners see a shuffled order.");
   }
 
-  if (row.answer) lines.push(`CORRECT ANSWER: ${row.answer}`);
+  const right = (shown ?? []).filter((c) => c.correct).map((c) => c.text);
+  if (right.length > 1) lines.push(`CORRECT ANSWERS (${right.length}, all of them are right): ${right.map((t) => JSON.stringify(t)).join(", ")}`);
+  else if (row.answer) lines.push(`CORRECT ANSWER: ${row.answer}`);
   if (row.explanation && row.explanation.trim().length > 0) {
     lines.push(`STATIC EXPLANATION: ${row.explanation}`);
   }

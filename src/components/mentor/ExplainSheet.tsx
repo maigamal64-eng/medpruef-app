@@ -18,24 +18,31 @@ import type { MentorEntryContext } from "./entry";
 
 const MentorChatScreen = dynamic(() => import("./MentorChatScreen"), { ssr: false, loading: () => <div role="status" className="flex-1" aria-busy="true" /> });
 
+/** A double click on the door: the shade comes under the pointer before its second click. */
+const SAME_PRESS_MS = 600;
+
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export interface ExplainSheetInput {
   questionId: number;
   moment: ExplainMoment;
   lang: string;
-  /** The drafted message for the composer (never auto-sent). */
+  /** The drafted message for the composer (never auto-sent, unless `autoSend`). */
   draft: string;
   /** After answering: the chosen option text(s), as the v1 entry sends them. */
   selectedOptionText?: string;
+  /** assistant-1225: the door on the card sends the prepared question itself (explain-sheet-state.ts autoSendDecision). */
+  autoSend?: boolean;
   onClose: () => void;
   onFallback?: () => void;
 }
 
-export function ExplainSheet({ questionId, moment, lang, draft, selectedOptionText, onClose, onFallback }: ExplainSheetInput) {
+export function ExplainSheet({ questionId, moment, lang, draft, selectedOptionText, autoSend, onClose, onFallback }: ExplainSheetInput) {
   const root = useRef<HTMLDivElement>(null);
   const pushed = useRef(false);
   const closing = useRef(false);
+  const openedAt = useRef(0);
+  useEffect(() => { openedAt.current = Date.now(); }, []);
   const [viewport, setViewport] = useState<{ h: number; top: number } | null>(null);
 
   const entry = useMemo<MentorEntryContext>(() => ({
@@ -98,8 +105,8 @@ export function ExplainSheet({ questionId, moment, lang, draft, selectedOptionTe
   const dialogLabel = entryT("explain_cta", entryLang(lang));
   const frame = (
     <div data-explain-sheet className="fixed inset-0 z-[var(--mp-z-sheet)]" style={style}>
-      {/* From lg the card stays visible beside a 480 px panel; a tap on the shade closes it. */}
-      <div aria-hidden className="absolute inset-0 hidden bg-black/30 lg:block" onClick={requestClose} />
+      {/* From lg the card stays visible beside a 480 px panel; a tap on the shade closes it, not the second click of the one that opened it. */}
+      <div aria-hidden className="absolute inset-0 hidden bg-black/30 lg:block" onClick={() => { if (Date.now() - openedAt.current > SAME_PRESS_MS) requestClose(); }} />
       <div
         ref={root}
         role="dialog"
@@ -109,7 +116,7 @@ export function ExplainSheet({ questionId, moment, lang, draft, selectedOptionTe
         onKeyDown={onKeyDown}
         className="absolute inset-x-0 top-[var(--sheet-top)] flex h-[var(--sheet-h)] flex-col overflow-hidden bg-[var(--mp-bg)] outline-none lg:inset-x-auto lg:end-0 lg:top-0 lg:h-full lg:w-[480px] lg:border-s lg:border-[var(--mp-border)] lg:shadow-xl"
       >
-        <MentorChatScreen sheet={{ entry, moment, onClose: requestClose, onFallback }} />
+        <MentorChatScreen sheet={{ entry, moment, autoSend, onClose: requestClose, onFallback }} />
       </div>
     </div>
   );
