@@ -32,7 +32,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    date: "2026-12-28",
+    date: "2026-12-27",
     tag: "improvement",
     title: { de: "Mentor: Telefonseelsorge unter dem gesperrten Feld", en: "Mentor: crisis line under the locked field" },
     description: {
@@ -41,7 +41,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    date: "2026-12-28",
+    date: "2026-12-27",
     tag: "fix",
     title: { de: "Mentor: Fragen mit mehreren richtigen Antworten", en: "Mentor: questions with several right answers" },
     description: {
@@ -50,7 +50,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    date: "2026-12-28",
+    date: "2026-12-27",
     tag: "fix",
     title: { de: "Mentor: Termin des Stichprobentests", en: "Mentor: date of the Stichprobentest" },
     description: {
@@ -59,7 +59,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    date: "2026-12-28",
+    date: "2026-12-27",
     tag: "fix",
     title: { de: "Üben und Simulation: nichts verdeckt mehr „Nächste Frage“", en: "Practice and simulation: nothing covers Next question any more" },
     description: {
@@ -68,7 +68,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    date: "2026-12-28",
+    date: "2026-12-27",
     tag: "fix",
     title: { de: "Kenntnisprüfung Wien: 16 Übungsfragen überarbeitet", en: "Kenntnisprüfung Wien: 16 practice questions revised" },
     description: {
@@ -77,7 +77,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    date: "2026-12-28",
+    date: "2026-12-27",
     tag: "improvement",
     title: { de: "Kenntnisprüfung Wien: 40 Übungsfragen haben eine neue Erklärung auf Deutsch", en: "Kenntnisprüfung Wien: 40 practice questions have a new explanation in German" },
     description: {
@@ -86,7 +86,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    date: "2026-12-28",
+    date: "2026-12-27",
     tag: "fix",
     title: { de: "Kenntnisprüfung Wien: Lösung zum Neugeborenenscreening korrigiert", en: "Kenntnisprüfung Wien: answer on newborn screening corrected" },
     description: {
@@ -95,7 +95,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    date: "2026-12-28",
+    date: "2026-12-27",
     tag: "fix",
     title: { de: "Kenntnisprüfung Wien: 20 Übungsfragen überarbeitet", en: "Kenntnisprüfung Wien: 20 practice questions revised" },
     description: {
@@ -104,7 +104,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    date: "2026-12-28",
+    date: "2026-12-27",
     tag: "fix",
     title: { de: "Stichprobentest (Innsbruck): 35 Übungsfragen haben jetzt auch eine falsche Option zur Auswahl", en: "Stichprobentest (Innsbruck): 35 practice questions now also offer a wrong option to choose from" },
     description: {
