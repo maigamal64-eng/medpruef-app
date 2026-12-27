@@ -116,7 +116,7 @@ export default function SelftestResult({ lang, run, source, onRestart }: { lang:
         statusLabel={selftestCopy("result_status", lang)}
         note={selftestCopy("result_note", lang)}
         // The save section stands more than two phone screens further down.
-        beside={<a href="#selftest-save-title" className="mp-btn mp-btn--primary min-h-11" data-testid="selftest-save-jump">{selftestCopy("save_title", lang)}</a>}
+        beside={<a href="#selftest-save-title" className="mp-btn mp-btn--primary min-h-11 mb-3 sm:mb-0" data-testid="selftest-save-jump">{selftestCopy("save_title", lang)}</a>}
       >
         <h3 className="text-base font-bold">{selftestCopy("fields_title", lang)}</h3>
         <ul className="mt-2 divide-y divide-[var(--mp-border)]" data-testid="selftest-fields">
