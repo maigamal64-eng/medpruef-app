@@ -145,7 +145,9 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
   // a-pricing-v2: "When is your exam?" (v2 only).
   const [timingBank, setTimingBank] = useState<PuypExamType>("kenntnispruefung");
   const [timing, setTiming] = useState<TimingChoice | null>(null);
-  const [sittingNeeded, setSittingNeeded] = useState(false);
+  // Counts the taps that still need an exam date (0 = none open), so a second tap brings the request back into view too.
+  const [sittingNeeded, setSittingNeeded] = useState(0);
+  const sittingRequest = useRef<HTMLParagraphElement>(null);
   // a-pricing-v2-fit (decision returning-payer-price, D-A): a learner with a
   // succeeded Whop payment also sees the old recurring plans. The server
   // decides (GET /api/pricing/returning) and checkout checks it again.
@@ -308,10 +310,15 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
   /** True when this plan still needs the exam sitting: shows the request at the date question. */
   const askForSitting = useCallback((tier: PaidTier) => {
     if ((tier !== "sitting_pass" && tier !== "half_year") || sittingFor(tier)) return false;
-    setSittingNeeded(true);
-    document.getElementById("exam-timing")?.scrollIntoView({ block: "start" });
+    setSittingNeeded((n) => n + 1);
     return true;
   }, [sittingFor]);
+  // The request stands above the dates: bring it into view and give it the focus once it is on the page.
+  useEffect(() => {
+    if (!sittingNeeded) return;
+    document.getElementById("exam-timing")?.scrollIntoView({ block: "start" });
+    sittingRequest.current?.focus({ preventScroll: true });
+  }, [sittingNeeded]);
 
   const createCheckout = useCallback(async (tier: PaidTier) => {
     const slot = SLOT_FOR[tier];
@@ -560,19 +567,19 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
         {/* a-pricing-v2: "When is your exam?" marks the fitting plan; all stay visible. */}
         {offer.v2 && (
           <div id="exam-timing" className="max-w-5xl mx-auto px-4 lg:px-8 pb-4 scroll-mt-20">
+            {sittingNeeded > 0 && timing?.kind !== "sitting" && (
+              <p ref={sittingRequest} tabIndex={-1} role="alert" className="mp-card p-4 mb-3 mt-0 text-sm" data-sitting-needed>
+                {t("account_sitting_required", lang)}
+              </p>
+            )}
             <ExamTimingPicker
               lang={lang}
               renderedAt={renderedAt}
               bank={timingBank}
               onBankChange={(bank) => { setTimingBank(bank); setTiming((t) => (t?.kind === "sitting" ? null : t)); }}
               value={timing}
-              onChange={(choice) => { setTiming(choice); setSittingNeeded(false); }}
+              onChange={(choice) => { setTiming(choice); setSittingNeeded(0); }}
             />
-            {sittingNeeded && timing?.kind !== "sitting" && (
-              <p role="alert" className="mp-card p-4 mt-3 text-sm m-0" data-sitting-needed>
-                {t("account_sitting_required", lang)}
-              </p>
-            )}
           </div>
         )}
 

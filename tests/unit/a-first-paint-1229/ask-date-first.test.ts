@@ -17,7 +17,15 @@ describe("the exam date is asked before the confirm sheet", () => {
     expect(b.indexOf("askForSitting(tier)")).toBeLessThan(b.indexOf("/api/whop/checkout"));
   });
   it("the request leaves the screen once a date is chosen, also when the saved date arrives late", () => {
-    expect(src).toContain('{sittingNeeded && timing?.kind !== "sitting" && (');
+    expect(src).toContain('{sittingNeeded > 0 && timing?.kind !== "sitting" && (');
+  });
+  it("the request stands above the dates, is scrolled to and gets the focus, on every tap", () => {
+    expect(src.indexOf("data-sitting-needed")).toBeGreaterThan(src.indexOf('id="exam-timing"'));
+    expect(src.indexOf("data-sitting-needed")).toBeLessThan(src.indexOf("<ExamTimingPicker"));
+    expect(body("askForSitting")).toContain("setSittingNeeded((n) => n + 1)");
+    const effect = src.slice(src.indexOf("if (!sittingNeeded) return;"), src.indexOf("}, [sittingNeeded]);"));
+    expect(effect).toContain('getElementById("exam-timing")?.scrollIntoView({ block: "start" })');
+    expect(effect).toContain("sittingRequest.current?.focus({ preventScroll: true })");
   });
   it("only the pass and the 6 months need a date", () => {
     expect(body("askForSitting")).toContain('(tier !== "sitting_pass" && tier !== "half_year") || sittingFor(tier)) return false;');
