@@ -9,7 +9,9 @@ import { ANSWER_PAGES, answerPath } from "@/lib/answer-pages/registry";
 // corrected the provenance, exam-name and free-sample claims; re-pinned by a-maker-line-1205 (5 Dec 2026):
 // maker title "founder of [name]" (canonical title, [name]'s yes 5 Dec). Change it only with a Lektor read.
 // re-pinned by a-hub-oesterreich-1208 (8 Dec 2026): one line listing /kenntnispruefung-oesterreich (no price).
-const PUBLIC_LLMS_SHA = "ad2b9867a9a781ab2bb73705653438359ff03a655b49ac3d011b6fd9b1d0621f";
+// re-pinned by a-wed-build2-1230 (27 Dec 2026): one sentence on /selbsttest, ordered in PLAN.md move 3;
+// Lektor's read of that sentence is a release condition in the handover of a-wed-build-1230.
+const PUBLIC_LLMS_SHA = "24af041defd23cb9a49cbeb913954f0b4037edfb86c5f8668e3ac37634c8f1c3";
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 describe("llms.txt route body", () => {
