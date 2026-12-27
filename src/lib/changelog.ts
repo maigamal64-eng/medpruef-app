@@ -25,6 +25,12 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-29",
     tag: "improvement",
+    title: { de: "Bilder in Offline-Paketen aktualisiert", en: "Pictures in offline packs updated" },
+    description: { de: "Bilder in Offline-Paketen aktualisiert.", en: "Pictures in offline packs updated." },
+  },
+  {
+    date: "2026-12-29",
+    tag: "improvement",
     title: { de: "Prüfungskalender: vom Datum zur Terminseite", en: "Exam calendar: from the date to the page of the sitting" },
     description: {
       de: "Im Prüfungskalender führt das Datum eines Termins jetzt auf dessen eigene Seite, sofern es eine gibt.",

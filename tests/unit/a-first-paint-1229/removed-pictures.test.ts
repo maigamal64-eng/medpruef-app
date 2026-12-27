@@ -50,3 +50,13 @@ describe("activate removes the pictures that left the store", () => {
   });
   it("the offline store keeps its name", () => expect(OFFLINE_IMAGE_CACHE).toBe("medpruef-offline-images-v1"));
 });
+
+describe("the delivered list", () => {
+  it("holds plain object names: no address, no query, no double", async () => {
+    const { readFileSync } = await import("node:fs");
+    const list: string[] = JSON.parse(readFileSync("src/lib/master-pwa/removed-pictures.json", "utf8"));
+    expect(list).toHaveLength(103);
+    expect(new Set(list).size).toBe(list.length);
+    for (const name of list) expect(name).toMatch(/^[^/?#%\s][^?#%\s]*\.(gif|jpe?g|png|webp)$/i);
+  });
+});
