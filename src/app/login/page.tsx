@@ -28,7 +28,7 @@ import { codeEntryCopy } from "@/lib/code-entry/copy";
 import { readPendingCode, rememberTypedCode } from "@/lib/code-entry/client";
 import { getStoredExamSource, setStoredExamSource } from "@/lib/topics";
 import { getKnownAccounts, KNOWN_ACCOUNTS_KEY, rememberKnownAccount, type KnownAccount } from "@/lib/known-accounts";
-import { BothLanguages, FIRST_THEME_SCRIPT, FIRST_WAIT_CLASS, releaseFirstWait, type FirstPaintLang } from "@/components/FirstPaint";
+import { BothLanguages, EARLY_TAP_SCRIPT, FIRST_THEME_SCRIPT, FIRST_WAIT_CLASS, releaseFirstWait, takeEarlyTap, type FirstPaintLang } from "@/components/FirstPaint";
 import { Alert, TextField } from "@/components/ui";
 import ThemeToggle from "@/components/ThemeToggle";
 import { ArrowLeft, Eye, EyeOff, KeyRound, Info, ClipboardPaste } from "lucide-react";
@@ -200,6 +200,8 @@ export default function LoginPage() {
     setKnownAccounts(known);
     const params = new URLSearchParams(window.location.search);
     if (known.length > 0) setMode(initialAuthMode(params, true));
+    const tapped = takeEarlyTap();
+    if (tapped === "login" || tapped === "register") setMode(tapped);
     setSettled(true);
     const arrival = readAuthEntry(params);
     persistAuthEntry(arrival);
@@ -395,7 +397,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-dvh bg-[var(--mp-surface-sunken)] safe-area-top safe-area-bottom pb-64 md:pb-40 flex flex-col">
       <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PREHYDRATION_GUARD }} />
-      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FIRST_THEME_SCRIPT + firstWaitScript(initialAuthMode(query, false) === initialAuthMode(query, true), hasEntryParams(query)) }} />
+      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FIRST_THEME_SCRIPT + EARLY_TAP_SCRIPT + firstWaitScript(initialAuthMode(query, false) === initialAuthMode(query, true), hasEntryParams(query)) }} />
       <style suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PREHYDRATION_STYLE }} />
       <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
         <Link
@@ -439,6 +441,7 @@ export default function LoginPage() {
                 <button
                   key={m}
                   type="button"
+                  data-early-tap={m}
                   aria-pressed={mode === m}
                   className={`mp-tabs__tab flex-1 min-h-11 ${mode === m ? "mp-tabs__tab--active" : ""}`}
                   onClick={() => { setMode(m); setFormError(null); setFieldErrors({}); }}
@@ -618,7 +621,7 @@ export default function LoginPage() {
                 <p className="text-[13px] text-[var(--mp-fg-muted)]">{both((l) => t("a22_login_free_line", l).replace("{n}", String(FREE_TIER.questions_per_exam_type)))}</p>
               )}
             </form>
-            {mode === 'register' && <button type="button" className="min-h-11 text-sm text-[var(--mp-accent-text)] underline" onClick={() => setMode('login')}>{say('auth_existing')}</button>}
+            {mode === 'register' && <button type="button" data-early-tap="login" className="min-h-11 text-sm text-[var(--mp-accent-text)] underline" onClick={() => setMode('login')}>{say('auth_existing')}</button>}
 
             <div className="flex items-center gap-3" aria-hidden="true">
               <span className="flex-1 h-px bg-[var(--mp-border)]" />

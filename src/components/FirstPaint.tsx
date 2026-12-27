@@ -39,6 +39,21 @@ export const FIRST_WAIT_CLASS = "mp-first-wait";
 /** The reader's light or dark design before the first paint; ThemeProvider sets the same value once it runs. */
 export const FIRST_THEME_SCRIPT = `(function(){try{document.documentElement.setAttribute('data-theme',localStorage.getItem('medpruef_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}catch(_){}})();`;
 
+/**
+ * A choice tapped before the scripts were ready is remembered and applied when
+ * they are: the last tapped element that carries data-early-tap counts. Forms
+ * are never sent this way.
+ */
+export const EARLY_TAP_SCRIPT = `(function(){try{window.__mpEarlyTap=null;document.addEventListener('click',function(e){var t=window.__mpEarlyTap!==false&&e.target&&e.target.closest&&e.target.closest('[data-early-tap]');if(t)window.__mpEarlyTap=t.getAttribute('data-early-tap');},true);}catch(_){}})();`;
+
+/** The remembered choice, once; from here on the page listens itself. */
+export function takeEarlyTap(): string | null {
+  const w = window as unknown as { __mpEarlyTap?: string | null | false };
+  const tap = w.__mpEarlyTap || null;
+  w.__mpEarlyTap = false;
+  return tap;
+}
+
 export function releaseFirstWait(): void {
   document.documentElement.classList.remove(FIRST_WAIT_CLASS);
 }

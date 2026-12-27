@@ -1,5 +1,5 @@
 import FindYourPath from "@/components/FindYourPath";
-import { FIRST_THEME_SCRIPT, FIRST_WAIT_CLASS } from "@/components/FirstPaint";
+import { EARLY_TAP_SCRIPT, FIRST_THEME_SCRIPT, FIRST_WAIT_CLASS } from "@/components/FirstPaint";
 import { FYP_STATE_KEY } from "./fyp-state";
 
 /**
@@ -21,7 +21,7 @@ const RESUME_SCRIPT = `(function(){try{var q=new URLSearchParams(location.search
 export default function FindYourPathPage() {
   return (
     <>
-      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FIRST_THEME_SCRIPT + RESUME_SCRIPT }} />
+      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FIRST_THEME_SCRIPT + EARLY_TAP_SCRIPT + RESUME_SCRIPT }} />
       <FindYourPath />
     </>
   );

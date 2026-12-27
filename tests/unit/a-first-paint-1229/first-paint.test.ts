@@ -79,6 +79,26 @@ describe("/find-your-path without scripts", () => {
   });
 });
 
+describe("a choice tapped before the scripts are ready", () => {
+  it("is remembered by both pages and taken once", async () => {
+    const { EARLY_TAP_SCRIPT, takeEarlyTap } = await import("@/components/FirstPaint");
+    let onClick: (e: unknown) => void = () => {};
+    const w: Record<string, unknown> = {};
+    new Function("window", "document", EARLY_TAP_SCRIPT)(w, { addEventListener: (_: string, fn: typeof onClick) => { onClick = fn; } });
+    const tap = (value: string | null) => onClick({ target: { closest: () => (value ? { getAttribute: () => value } : null) } });
+    tap("pharma"); tap(null);
+    vi.stubGlobal("window", w);
+    expect(takeEarlyTap()).toBe("pharma");
+    tap("unsure");
+    expect(takeEarlyTap()).toBeNull();
+    vi.stubGlobal("window", undefined);
+    const taps = (html: string) => [...html.matchAll(/data-early-tap="([^"]+)"/g)].map((m) => m[1]);
+    expect(taps(await login("mode=register"))).toEqual(["login", "register", "login"]);
+    const { default: Path } = await import("@/app/find-your-path/page");
+    expect(taps(renderToString(React.createElement(Path)))).toEqual(["kenntnispruefung", "kmp_innsbruck", "pharma", "unsure"]);
+  });
+});
+
 describe("the app wide loading page without JavaScript", () => {
   it("steps aside and the streamed page shows; with JavaScript nothing changes", async () => {
     const { readFileSync } = await import("node:fs");

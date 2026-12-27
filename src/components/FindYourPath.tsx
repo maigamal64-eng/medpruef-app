@@ -68,7 +68,7 @@ import { getStoredTheme } from "./ThemeProvider";
 import LanguageToggle from "./LanguageToggle";
 import { LogoMark } from "./Logo";
 import { renderLang, t as tr, useLang } from "@/lib/i18n";
-import { BothLanguages, releaseFirstWait } from "@/components/FirstPaint";
+import { BothLanguages, releaseFirstWait, takeEarlyTap } from "@/components/FirstPaint";
 import { getStoredSession } from "@/lib/auth";
 import { authFetch } from "@/lib/authFetch";
 import {
@@ -269,9 +269,12 @@ export default function FindYourPath() {
     const restored = restoreState(safeSessionStorage.getItem(FYP_STATE_KEY));
     const urlStep = parseStepParam(new URLSearchParams(window.location.search).get("step"));
     const start = initialStep(urlStep, restored);
-    setRoute(restored.route);
-    setExamDate(restored.examDate);
-    setWeak(restored.weak);
+    // A card tapped before the scripts were ready counts as if it were tapped now.
+    const tapped = takeEarlyTap() as RouteChoice | null;
+    const switched = start === 0 && !!tapped && tapped !== restored.route;
+    setRoute(switched ? tapped : restored.route);
+    setExamDate(switched && tapped !== "unsure" ? "" : restored.examDate);
+    setWeak(switched && tapped !== "unsure" ? [] : restored.weak);
     setDailyGoal(restored.dailyGoal);
     setStep(start);
 
@@ -546,6 +549,7 @@ export default function FindYourPath() {
           {current === 0 && (
             <div className="space-y-3 pb-2">
               <RouteCard
+                route="kenntnispruefung"
                 selected={route === "kenntnispruefung"}
                 icon={<Stethoscope className="h-5 w-5" aria-hidden />}
                 title={say("fyp_route_kp_name")}
@@ -553,6 +557,7 @@ export default function FindYourPath() {
                 onClick={() => pickRoute("kenntnispruefung")}
               />
               <RouteCard
+                route="kmp_innsbruck"
                 selected={route === "kmp_innsbruck"}
                 icon={<GraduationCap className="h-5 w-5" aria-hidden />}
                 title={say("fyp_route_stp_name")}
@@ -560,6 +565,7 @@ export default function FindYourPath() {
                 onClick={() => pickRoute("kmp_innsbruck")}
               />
               <RouteCard
+                route="pharma"
                 selected={route === "pharma"}
                 icon={<Pill className="h-5 w-5" aria-hidden />}
                 title={say("fyp_route_pharma_name")}
@@ -567,6 +573,7 @@ export default function FindYourPath() {
                 onClick={() => pickRoute("pharma")}
               />
               <RouteCard
+                route="unsure"
                 selected={route === "unsure"}
                 icon={<HelpCircle className="h-5 w-5" aria-hidden />}
                 title={say("fyp_route_unsure_name")}
@@ -739,12 +746,14 @@ export default function FindYourPath() {
 
 /* ── Route option card ── */
 function RouteCard({
+  route,
   selected,
   icon,
   title,
   desc,
   onClick,
 }: {
+  route: RouteChoice;
   selected: boolean;
   icon: React.ReactNode;
   title: ReactNode;
@@ -754,6 +763,7 @@ function RouteCard({
   return (
     <button
       type="button"
+      data-early-tap={route}
       onClick={onClick}
       aria-pressed={selected}
       className={`flex min-h-12 w-full items-center gap-3.5 rounded-2xl border-[1.5px] p-4 text-left transition-all ${
