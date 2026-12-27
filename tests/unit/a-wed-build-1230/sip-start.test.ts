@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatDisplayDate } from "@/lib/exam-formats";
 import { OFFICIAL_SITTINGS } from "@/lib/exam-dates";
 import { nextSipWindow } from "@/lib/exam-calendar/sip-window";
@@ -13,6 +13,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 const at = (iso: string) => vi.useFakeTimers({ now: new Date(iso), toFake: ["Date"] });
+// Loaded once up front: the first import of a page compiles for seconds on a busy machine.
+beforeAll(async () => {
+  await Promise.all([import("@/app/pruefungskalender/page"), import("@/app/pruefungskalender/[slug]/page"), import("@/app/exam-formats/[exam]/page")]);
+}, 60_000);
 beforeEach(() => { vi.stubEnv("SITTING_PAGES_ENABLED", "true"); });
 afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers(); });
 
