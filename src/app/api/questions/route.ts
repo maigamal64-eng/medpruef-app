@@ -981,7 +981,7 @@ function attachOptions(questions: Record<string, unknown>[]) {
       // n_correct MUST be derived from the same filtered set the user actually
       // sees, otherwise a multi-select question can demand more correct answers
       // than there are options on screen and become unanswerable.
-      options = buildMCQFromChoices(storedChoices)
+      options = buildMCQFromChoices(storedChoices, q.explanation)
       nCorrect = filterDisplayableChoices(storedChoices).filter(c => c.correct).length
     } else if (storedDistractors.length >= 3) {
       // Legacy path: single correct + stored distractors

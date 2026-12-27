@@ -561,7 +561,7 @@ function QuizContent() {
       if (!Array.isArray(storedChoices) || storedChoices.length < 2) {
         return null;
       }
-      const options = buildMCQFromChoices(storedChoices);
+      const options = buildMCQFromChoices(storedChoices, q.explanation);
       return {
         id: q.id,
         topic: q.topic,

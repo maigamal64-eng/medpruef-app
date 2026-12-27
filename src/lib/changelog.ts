@@ -23,6 +23,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-27",
+    tag: "fix",
+    title: { de: "Innsbruck: Buchstaben in Erklärungen passen wieder", en: "Innsbruck: letters in explanations match again" },
+    description: {
+      de: "Einige Erklärungen nennen eine Antwort mit ihrem Buchstaben, zum Beispiel Option B. Bei diesen Fragen bleiben die Antworten jetzt in fester Reihenfolge, damit der Buchstabe zur richtigen Antwort gehört.",
+      en: "Some explanations name an answer by its letter, for example Option B. These questions now keep their answers in a fixed order, so the letter belongs to the right answer.",
+    },
+  },
+  {
     date: "2026-12-28",
     tag: "improvement",
     title: { de: "Mentor: Telefonseelsorge unter dem gesperrten Feld", en: "Mentor: crisis line under the locked field" },

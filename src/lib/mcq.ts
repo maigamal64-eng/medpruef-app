@@ -53,13 +53,29 @@ export function filterDisplayableChoices<T extends { text?: string | null; corre
   return kept;
 }
 
-export function buildMCQFromChoices(choices: StoredChoice[]): MCQOption[] {
-  return shuffle(filterDisplayableChoices(choices).map(c => ({
+/**
+ * Some older explanations name an option by its letter ("Option B ist falsch").
+ * The letter means the stored order, so a shuffled question would point the
+ * learner at another option. Such a question keeps the stored order until its
+ * explanation is rewritten; then this stops matching and shuffling is back.
+ */
+const LETTER_RE = /(?:Antwort|Option|Aussage|Antwortm\u00f6glichkeit)(?:en)? ?\(?[A-F]\)?(?=[ ,.:;)]|$)/;
+
+export function explanationNamesLetters(explanation: unknown): boolean {
+  return typeof explanation === 'string' && LETTER_RE.test(explanation);
+}
+
+export function buildMCQFromChoices(choices: StoredChoice[], explanation?: unknown): MCQOption[] {
+  const shown = filterDisplayableChoices(choices);
+  const options = shown.map(c => ({
     text: c.text,
     correct: !!c.correct,
     position: c.position,
     image_url: c.image_url ?? null,
-  })));
+  }));
+  // A hidden placeholder before a shown option would move the letters again.
+  const lettersHold = shown.every((c, i) => c === choices[i]);
+  return lettersHold && explanationNamesLetters(explanation) ? options : shuffle(options);
 }
 
 // Shuffle array in-place using Fisher-Yates
