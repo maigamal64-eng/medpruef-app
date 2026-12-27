@@ -25,7 +25,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-28",
     tag: "fix",
-    title: { de: "Tarife: Der Prüfungstermin wird vor der Zahlung abgefragt", en: "Plans: the exam date is asked before payment" },
+    title: { de: "Tarife: Die Frage nach dem Prüfungstermin kommt jetzt zuerst", en: "Plans: the question about your exam date now comes first" },
     description: {
       de: "Fehlt beim Prüfungspass oder beim 6-Monats-Tarif noch der Prüfungstermin, führt die Seite Sie jetzt auch auf dem Handy direkt zur Terminauswahl.",
       en: "If the Sitting Pass or the 6-month plan still needs your exam date, the page now takes you straight to the date question, on a phone too.",
@@ -51,7 +51,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     tag: "fix",
     title: { de: "Lernplan: Der gewählte Termin bleibt beim Sprachwechsel", en: "Study plan: the chosen sitting stays when you switch language" },
     description: {
-      de: "Wenn Sie im öffentlichen Lernplan zwischen Deutsch und Englisch wechseln, bleiben Fragenbank, Termin und Wochenstunden jetzt stehen.",
+      de: "Wenn Sie im öffentlichen Lernplan zwischen Deutsch und Englisch wechseln, bleiben Fragenbank, Termin und Wochenstunden jetzt erhalten.",
       en: "When you switch between German and English in the public study plan, the question bank, sitting and weekly hours now stay as chosen.",
     },
   },
@@ -60,7 +60,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     tag: "improvement",
     title: { de: "Anmeldung und Orientierung sind schneller lesbar", en: "Sign-in and orientation are readable sooner" },
     description: {
-      de: "Auf einer langsamen Verbindung stehen Überschrift und Formular der Anmeldung und die erste Frage der Orientierung jetzt früher auf dem Bildschirm. Was Sie schon eingetippt haben, bleibt erhalten.",
+      de: "Bei einer langsamen Verbindung stehen Überschrift und Formular der Anmeldung und die erste Frage der Orientierung jetzt früher auf dem Bildschirm. Was Sie schon eingetippt haben, bleibt erhalten.",
       en: "On a slow connection, the heading and form of the sign-in page and the first orientation question now appear earlier. What you have already typed stays in place.",
     },
   },

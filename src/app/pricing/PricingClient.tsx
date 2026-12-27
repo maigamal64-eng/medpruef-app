@@ -568,7 +568,7 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
               value={timing}
               onChange={(choice) => { setTiming(choice); setSittingNeeded(false); }}
             />
-            {sittingNeeded && (
+            {sittingNeeded && timing?.kind !== "sitting" && (
               <p role="alert" className="mp-card p-4 mt-3 text-sm m-0" data-sitting-needed>
                 {t("account_sitting_required", lang)}
               </p>

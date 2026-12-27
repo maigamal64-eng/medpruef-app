@@ -16,6 +16,9 @@ describe("the exam date is asked before the confirm sheet", () => {
     expect(b.indexOf("askForSitting(tier)")).toBeGreaterThan(0);
     expect(b.indexOf("askForSitting(tier)")).toBeLessThan(b.indexOf("/api/whop/checkout"));
   });
+  it("the request leaves the screen once a date is chosen, also when the saved date arrives late", () => {
+    expect(src).toContain('{sittingNeeded && timing?.kind !== "sitting" && (');
+  });
   it("only the pass and the 6 months need a date", () => {
     expect(body("askForSitting")).toContain('(tier !== "sitting_pass" && tier !== "half_year") || sittingFor(tier)) return false;');
   });
