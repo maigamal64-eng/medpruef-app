@@ -23,13 +23,22 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    date: "2026-12-29",
+    date: "2026-12-28",
+    tag: "fix",
+    title: { de: "Tarife: Der Prüfungstermin wird vor der Zahlung abgefragt", en: "Plans: the exam date is asked before payment" },
+    description: {
+      de: "Fehlt beim Prüfungspass oder beim 6-Monats-Tarif noch der Prüfungstermin, führt die Seite Sie jetzt auch auf dem Handy direkt zur Terminauswahl.",
+      en: "If the Sitting Pass or the 6-month plan still needs your exam date, the page now takes you straight to the date question, on a phone too.",
+    },
+  },
+  {
+    date: "2026-12-28",
     tag: "improvement",
     title: { de: "Bilder in Offline-Paketen aktualisiert", en: "Pictures in offline packs updated" },
     description: { de: "Bilder in Offline-Paketen aktualisiert.", en: "Pictures in offline packs updated." },
   },
   {
-    date: "2026-12-29",
+    date: "2026-12-28",
     tag: "improvement",
     title: { de: "Prüfungskalender: vom Datum zur Terminseite", en: "Exam calendar: from the date to the page of the sitting" },
     description: {
@@ -38,7 +47,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    date: "2026-12-29",
+    date: "2026-12-28",
     tag: "fix",
     title: { de: "Lernplan: Der gewählte Termin bleibt beim Sprachwechsel", en: "Study plan: the chosen sitting stays when you switch language" },
     description: {
@@ -47,7 +56,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    date: "2026-12-29",
+    date: "2026-12-28",
     tag: "improvement",
     title: { de: "Anmeldung und Orientierung sind schneller lesbar", en: "Sign-in and orientation are readable sooner" },
     description: {

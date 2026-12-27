@@ -305,14 +305,18 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
     return { kind: "extend" };
   }, [lang, signedIn, isPaid, isAdmin, tierExpiresAt, subInfo]);
 
+  /** True when this plan still needs the exam sitting: shows the request at the date question. */
+  const askForSitting = useCallback((tier: PaidTier) => {
+    if ((tier !== "sitting_pass" && tier !== "half_year") || sittingFor(tier)) return false;
+    setSittingNeeded(true);
+    document.getElementById("exam-timing")?.scrollIntoView({ block: "start" });
+    return true;
+  }, [sittingFor]);
+
   const createCheckout = useCallback(async (tier: PaidTier) => {
     const slot = SLOT_FOR[tier];
     // a-pricing-v2: the Sitting Pass and 6 months need a sitting before anything else.
-    if ((tier === "sitting_pass" || tier === "half_year") && !sittingFor(tier)) {
-      setSittingNeeded(true);
-      document.getElementById("exam-timing")?.scrollIntoView({ block: "start" });
-      return;
-    }
+    if (askForSitting(tier)) return;
     if (!signedIn) { window.location.href = buildAuthHref({ exam: storedExam, next: resumeNext(tier) }); return; }
     if (paymentPending || trialBusy || !checkoutGate.current.enter()) return;
     const controller = new AbortController(); request.current = controller;
@@ -348,17 +352,19 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
       if (!controller.signal.aborted) setCheckoutFailure({ tier, state: typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : "failed" });
     }
     if (request.current === controller) { request.current = null; checkoutGate.current.leave(); setCheckoutLoading(null); }
-  }, [signedIn, storedExam, paymentPending, trialBusy, refreshTier, loadSub, sittingFor, resumeNext]);
+  }, [signedIn, storedExam, paymentPending, trialBusy, refreshTier, loadSub, sittingFor, askForSitting, resumeNext]);
 
   /** Every paid click: the confirm sheet when the flag is on, else straight to checkout. */
   const chooseTier = useCallback((tier: PaidTier) => {
     if (!signedIn) { void createCheckout(tier); return; }
     if (paymentPending || checkoutLoading || trialBusy) return;
+    // Before the confirm sheet: a closing sheet gives the focus back to the plan button, and a phone jumped away from the request.
+    if (askForSitting(tier)) return;
     // a-renew-early: a switch always shows the sheet, so the learner reads
     // that the old renewal stops before paying.
     if (CHECKOUT_CONFIRM_ENABLED || isSwitch(tier)) setConfirmTier(tier);
     else void createCheckout(tier);
-  }, [signedIn, paymentPending, checkoutLoading, trialBusy, createCheckout, isSwitch]);
+  }, [signedIn, paymentPending, checkoutLoading, trialBusy, createCheckout, isSwitch, askForSitting]);
 
   // Login preserves the requested plan in `next`. The resume waits for the
   // account and plan answers and runs the same per-plan check as a click:
