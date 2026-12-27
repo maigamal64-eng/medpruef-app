@@ -57,6 +57,9 @@ Public pages with official sources, Vienna local time and a check date on every 
 ## Pricing (as live on the site, verify on /pricing)
 
 - **Free sample**: 150 questions per exam type (450 total), with explanations where available, no credit card.
+- Undecided readers can try ten practice questions without an account at
+  https://medpruf.com/selbsttest (SIP4a / SIP5a Wien or Stichprobentest; page in
+  German and English).
 - **Paid access is by card** (Whop checkout). Current tiers: a single month
   at ${agentEur("first_month_19")} (renews every 30 days until cancelled), a 3-month plan at ${agentEur("first_3mo_27")} (renews
   every 90 days until cancelled), and the 6-month Cohort at ${agentEur("premium_pass_guaranteed")} (one-time, no
