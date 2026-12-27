@@ -24,6 +24,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-29",
+    tag: "improvement",
+    title: { de: "Prüfungskalender: vom Datum zur Terminseite", en: "Exam calendar: from the date to the page of the sitting" },
+    description: {
+      de: "Im Prüfungskalender führt das Datum eines Termins jetzt auf dessen eigene Seite, sofern es eine gibt.",
+      en: "In the exam calendar, the date of a sitting now leads to its own page, where there is one.",
+    },
+  },
+  {
+    date: "2026-12-29",
     tag: "fix",
     title: { de: "Lernplan: Der gewählte Termin bleibt beim Sprachwechsel", en: "Study plan: the chosen sitting stays when you switch language" },
     description: {

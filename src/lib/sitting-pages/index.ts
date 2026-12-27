@@ -134,6 +134,14 @@ export function sittingSitemapPaths(
     .map((p) => `${SITTING_PAGES_PATH}/${p.slug}`);
 }
 
+/** The sitting's own page, or null: pages switched off, no page for it, or already over. */
+export function sittingPageHref(row: OfficialSitting, lang: "de" | "en", now: Date = new Date()): string | null {
+  if (!sittingPagesEnabled()) return null;
+  const slug = sittingSlug(row);
+  const page = sittingPages().find((p) => p.slug === slug);
+  return page && !isPastSitting(page, now) ? `${SITTING_PAGES_PATH}/${slug}${lang === "en" ? "?lang=en" : ""}` : null;
+}
+
 /** The other exam of the same week (Rezeptierkunde and Gerichtsmedizin share their weeks). */
 export function siblingPage(page: SittingPage, now: Date = new Date(), rows: readonly OfficialSitting[] = OFFICIAL_SITTINGS): SittingPage | null {
   if (page.examKey !== "rezeptierkunde" && page.examKey !== "gerichtsmedizin") return null;

@@ -3,6 +3,7 @@ import { CalendarDays, ArrowUpRight } from "lucide-react";
 import { formatDisplayDate, type FormatLanguage, type FormatSource, type FactStatus } from "@/lib/exam-formats";
 import { CALENDAR_COPY } from "@/lib/i18n-lb-calendar";
 import { CALENDAR_DATA, type CalendarEntry, type GuidanceFact } from "@/lib/exam-calendar";
+import { sittingPageHref } from "@/lib/sitting-pages";
 
 export function CalendarShell({ lang, path, title, children }: { lang: FormatLanguage; path: string; title: string; children: React.ReactNode }) {
   const t = CALENDAR_COPY[lang];
@@ -25,12 +26,15 @@ export function CalendarSourceStamp({ source, lang }: { source: FormatSource; la
   const t = CALENDAR_COPY[lang];
   return <p data-source-stamp className="mt-4 break-words border-t border-[var(--mp-border)] pt-3 text-xs leading-relaxed text-[var(--mp-fg-muted)]">{t.checked} <time dateTime={source.verifiedOn}>{formatDisplayDate(source.verifiedOn, lang)}</time> {t.against} <a href={source.url} className="underline underline-offset-4">{source.label}</a>. {t.edition}: {source.edition}.</p>;
 }
-export function CalendarCard({ entry, lang }: { entry: CalendarEntry; lang: FormatLanguage }) {
+export function CalendarCard({ entry, lang, now }: { entry: CalendarEntry; lang: FormatLanguage; now?: Date }) {
   const t = CALENDAR_COPY[lang];
+  const page = sittingPageHref(entry.sitting, lang, now);
+  const date = <><time dateTime={entry.sitting.date}>{formatDisplayDate(entry.sitting.date, lang)}</time>{entry.sitting.date_end && <> {t.closes} <time dateTime={entry.sitting.date_end}>{formatDisplayDate(entry.sitting.date_end, lang)}</time></>}</>;
   return <article data-sitting={entry.id} className="mp-card min-w-0 p-5 sm:p-6">
     <CalendarDays className="mb-4 size-5" aria-hidden="true" />
     <h2 className="text-lg font-bold">{entry.sitting.learner_label[lang]}</h2>
-    <p className="mt-2 font-semibold"><time dateTime={entry.sitting.date}>{formatDisplayDate(entry.sitting.date, lang)}</time>{entry.sitting.date_end && <> {t.closes} <time dateTime={entry.sitting.date_end}>{formatDisplayDate(entry.sitting.date_end, lang)}</time></>}</p>
+    {/* The padding makes a 44 px target; the margin takes it back, so the line stays where it was. */}
+    <p className="mt-2 font-semibold">{page ? <Link href={page} className="mp-focusable -my-2.5 inline-block py-2.5 underline underline-offset-4">{date}</Link> : date}</p>
     <FactStatusBadge status="official" lang={lang} />
     <div className="mt-5 text-sm"><p className="font-semibold">{t.format}: {t.formats[entry.format?.format ?? "not_announced"]}</p><FactStatusBadge status={entry.format?.status ?? "not_confirmed"} lang={lang} />{entry.format && <><p className="mt-2 leading-relaxed text-[var(--mp-fg-muted)]">{entry.format.note[lang]}</p><CalendarSourceStamp source={CALENDAR_DATA.sources[entry.format.sourceId] ?? { url: entry.format.sourceUrl, label: entry.format.sourceLabel, edition: entry.format.sourceLabel, verifiedOn: entry.format.verifiedOn, sha256: null }} lang={lang} /></>}</div>
     {entry.deadlines.map((row) => <div key={row.id} data-deadline className="mt-5 border-t border-[var(--mp-border)] pt-4 text-sm leading-relaxed">
