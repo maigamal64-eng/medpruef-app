@@ -23,78 +23,6 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    date: "2026-12-30",
-    tag: "improvement",
-    title: { de: "Selbsttest: Ergebnis leichter speichern", en: "Self-check: saving your result is easier" },
-    description: {
-      de: "Neben dem Ergebnis des Selbsttests führt eine Schaltfläche direkt zum Speichern. Die Antworten können Sie weiterhin ohne Konto ansehen.",
-      en: "A button beside the self-check result takes you straight to saving it. You can still look at your answers without an account.",
-    },
-  },
-  {
-    date: "2026-12-30",
-    tag: "improvement",
-    title: { de: "SIP4a und SIP5a: Anmeldefrist ganz oben", en: "SIP4a and SIP5a: registration window at the top" },
-    description: {
-      de: "Der Prüfungskalender und die Seiten zu SIP4a und SIP5a zeigen die nächste Anmeldefrist jetzt ganz oben, mit der offiziellen Seite und dem Einstieg in die kostenlose Probe. Im Ratgeber zur Nostrifizierung in Wien steht die Probe direkt nach der kurzen Antwort.",
-      en: "The exam calendar and the SIP4a and SIP5a pages now show the next registration window at the top, with the official page and the start of the free sample. In the guide on nostrification in Vienna, the sample stands right after the short answer.",
-    },
-  },
-  {
-    date: "2026-12-30",
-    tag: "improvement",
-    title: { de: "Ratgeber: Prüfungen und Antrag", en: "Guides: exams and application" },
-    description: {
-      de: "Der Ratgeber zur Ärzteliste beginnt jetzt damit, welche Prüfungen vorkommen können, mit dem Leitfaden der Österreichischen Ärztekammer. Der Ratgeber zur Nostrifizierung in Wien verlinkt das Antragsformular der MedUni Wien direkt bei den Unterlagen.",
-      en: "The guide on the Ärzteliste now starts with which exams can come up, with the Austrian Medical Chamber's guide. The guide on nostrification in Vienna links MedUni Vienna's application form right where the documents are listed.",
-    },
-  },
-  {
-    date: "2026-12-30",
-    tag: "fix",
-    title: { de: "Gerichtsmedizin in Wien: mündliche Prüfung", en: "Gerichtsmedizin in Vienna: an oral exam" },
-    description: {
-      de: "Die Seiten zur Gerichtsmedizin, die Hinweise zum Prüfungsformat und der Mentor nennen jetzt, was die MedUni Wien angibt: Die Prüfung ist mündlich, mit Lehrbuch und Schwerpunkt. Dauer und Fragenzahl nennt die Universität nicht.",
-      en: "The pages on Gerichtsmedizin (forensic medicine), the notes on the exam format and the mentor now say what MedUni Vienna states: the exam is oral, with a named textbook and emphasis. The university gives no duration and no number of questions.",
-    },
-  },
-  {
-    date: "2026-12-30",
-    tag: "fix",
-    title: { de: "Orientierung per Tastatur", en: "Keyboard navigation in the exam chooser" },
-    description: {
-      de: "Der Cookie-Hinweis und die Links in der Fußzeile bleiben zugänglich. Jeder Schritt beginnt oben.",
-      en: "The cookie notice and footer links stay accessible. Each step opens at the top.",
-    },
-  },
-  {
-    date: "2026-12-30",
-    tag: "fix",
-    title: { de: "Ohne Lerndatum weitergehen", en: "Continue without a study date" },
-    description: {
-      de: "In der Orientierung gelangen Sie auch ohne Datum direkt zum nächsten Schritt.",
-      en: "Choosing to continue without a date takes you to the next step.",
-    },
-  },
-  {
-    date: "2026-12-30",
-    tag: "fix",
-    title: { de: "Freie Sicht auf die nächste Frage", en: "Keep the next question in reach" },
-    description: {
-      de: "Der Cookie-Hinweis verdeckt beim Üben auf dem Handy oder Tablet die Schaltfläche für die nächste Frage nicht mehr. Im Dunkelmodus ist die Beschriftung besser lesbar.",
-      en: "On phones and tablets, the cookie notice no longer covers the button to continue practice. The label is easier to read in dark mode.",
-    },
-  },
-  {
-    date: "2026-12-30",
-    tag: "improvement",
-    title: { de: "Üben: Hinweis auf die Prüfungssimulation", en: "Practice: a note about the mock exam" },
-    description: {
-      de: "Nach zehn gespeicherten Antworten zeigt eine Zeile unter der Frage, dass es für Ihre Prüfung auch eine Prüfungssimulation gibt. Sie ist Teil von Pro. Sie können die Zeile schließen, dann kommt sie nicht wieder.",
-      en: "After ten saved answers, a line under the question tells you that there is also a mock exam for your exam. It is part of Pro. You can close the line and it will not come back.",
-    },
-  },
-  {
     date: "2026-12-28",
     tag: "improvement",
     title: { de: "Mentor: Telefonseelsorge unter dem gesperrten Feld", en: "Mentor: crisis line under the locked field" },
@@ -173,6 +101,78 @@ export const CHANGELOG: ChangelogEntry[] = [
     description: {
       de: "Bei 41 Übungsfragen waren alle Antwortoptionen richtig, es gab also nichts zu entscheiden. 35 davon haben jetzt eine eindeutig falsche Option, und die Erklärung sagt, warum sie falsch ist. Sechs doppelte Fragen wurden entfernt. Veraltete Angaben wurden dabei aktualisiert, zum Beispiel die kalten Ischämiezeiten bei Transplantaten. In der Kenntnisprüfung Wien nennt die Frage zum Status epilepticus nach Benzodiazepinen jetzt Levetiracetam i.v. statt Phenytoin.",
       en: "In 41 practice questions every answer option was right, so there was nothing to decide. 35 of them now have one clearly wrong option, and the explanation says why it is wrong. Six duplicate questions were removed. Outdated details were updated along the way, for example the cold ischemia times for transplants. In the Kenntnisprüfung Wien, the question on status epilepticus after benzodiazepines now names levetiracetam i.v. instead of phenytoin.",
+    },
+  },
+  {
+    date: "2026-12-27",
+    tag: "improvement",
+    title: { de: "Selbsttest: Ergebnis leichter speichern", en: "Self-check: saving your result is easier" },
+    description: {
+      de: "Neben dem Ergebnis des Selbsttests führt eine Schaltfläche direkt zum Speichern. Die Antworten können Sie weiterhin ohne Konto ansehen.",
+      en: "A button beside the self-check result takes you straight to saving it. You can still look at your answers without an account.",
+    },
+  },
+  {
+    date: "2026-12-27",
+    tag: "improvement",
+    title: { de: "SIP4a und SIP5a: Anmeldefrist ganz oben", en: "SIP4a and SIP5a: registration window at the top" },
+    description: {
+      de: "Der Prüfungskalender und die Seiten zu SIP4a und SIP5a zeigen die nächste Anmeldefrist jetzt ganz oben, mit der offiziellen Seite und dem Einstieg in die kostenlose Probe. Im Ratgeber zur Nostrifizierung in Wien steht die Probe direkt nach der kurzen Antwort.",
+      en: "The exam calendar and the SIP4a and SIP5a pages now show the next registration window at the top, with the official page and the start of the free sample. In the guide on nostrification in Vienna, the sample stands right after the short answer.",
+    },
+  },
+  {
+    date: "2026-12-27",
+    tag: "improvement",
+    title: { de: "Ratgeber: Prüfungen und Antrag", en: "Guides: exams and application" },
+    description: {
+      de: "Der Ratgeber zur Ärzteliste beginnt jetzt damit, welche Prüfungen vorkommen können, mit dem Leitfaden der Österreichischen Ärztekammer. Der Ratgeber zur Nostrifizierung in Wien verlinkt das Antragsformular der MedUni Wien direkt bei den Unterlagen.",
+      en: "The guide on the Ärzteliste now starts with which exams can come up, with the Austrian Medical Chamber's guide. The guide on nostrification in Vienna links MedUni Vienna's application form right where the documents are listed.",
+    },
+  },
+  {
+    date: "2026-12-27",
+    tag: "fix",
+    title: { de: "Gerichtsmedizin in Wien: mündliche Prüfung", en: "Gerichtsmedizin in Vienna: an oral exam" },
+    description: {
+      de: "Die Seiten zur Gerichtsmedizin, die Hinweise zum Prüfungsformat und der Mentor nennen jetzt, was die MedUni Wien angibt: Die Prüfung ist mündlich, mit Lehrbuch und Schwerpunkt. Dauer und Fragenzahl nennt die Universität nicht.",
+      en: "The pages on Gerichtsmedizin (forensic medicine), the notes on the exam format and the mentor now say what MedUni Vienna states: the exam is oral, with a named textbook and emphasis. The university gives no duration and no number of questions.",
+    },
+  },
+  {
+    date: "2026-12-27",
+    tag: "fix",
+    title: { de: "Orientierung per Tastatur", en: "Keyboard navigation in the exam chooser" },
+    description: {
+      de: "Der Cookie-Hinweis und die Links in der Fußzeile bleiben zugänglich. Jeder Schritt beginnt oben.",
+      en: "The cookie notice and footer links stay accessible. Each step opens at the top.",
+    },
+  },
+  {
+    date: "2026-12-27",
+    tag: "fix",
+    title: { de: "Ohne Lerndatum weitergehen", en: "Continue without a study date" },
+    description: {
+      de: "In der Orientierung gelangen Sie auch ohne Datum direkt zum nächsten Schritt.",
+      en: "Choosing to continue without a date takes you to the next step.",
+    },
+  },
+  {
+    date: "2026-12-27",
+    tag: "fix",
+    title: { de: "Freie Sicht auf die nächste Frage", en: "Keep the next question in reach" },
+    description: {
+      de: "Der Cookie-Hinweis verdeckt beim Üben auf dem Handy oder Tablet die Schaltfläche für die nächste Frage nicht mehr. Im Dunkelmodus ist die Beschriftung besser lesbar.",
+      en: "On phones and tablets, the cookie notice no longer covers the button to continue practice. The label is easier to read in dark mode.",
+    },
+  },
+  {
+    date: "2026-12-27",
+    tag: "improvement",
+    title: { de: "Üben: Hinweis auf die Prüfungssimulation", en: "Practice: a note about the mock exam" },
+    description: {
+      de: "Nach zehn gespeicherten Antworten zeigt eine Zeile unter der Frage, dass es für Ihre Prüfung auch eine Prüfungssimulation gibt. Sie ist Teil von Pro. Sie können die Zeile schließen, dann kommt sie nicht wieder.",
+      en: "After ten saved answers, a line under the question tells you that there is also a mock exam for your exam. It is part of Pro. You can close the line and it will not come back.",
     },
   },
   {
