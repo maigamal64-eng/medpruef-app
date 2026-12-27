@@ -211,6 +211,13 @@
       "read_on": "2026-12-15",
       "sha256": "99c724d945c7d8a173ff8160ad7df6877de97ce0fdef0e177df37b8d72c62e2c"
     },
+    "graz-page-1227": {
+      "url": "https://www.medunigraz.at/beratung-information/nostrifizierung",
+      "label": "Medizinische Universität Graz, Nostrifizierung (Webseite)",
+      "edition": "Webseite",
+      "read_on": "2026-12-27",
+      "sha256": null
+    },
     "b2-graz-merk": {
       "url": "https://www.medunigraz.at/frontend/user_upload/themen-studium/nostrifizierung/nostrifizierung-merkblatt.pdf",
       "label": "Medizinische Universität Graz, Merkblatt Nostrifizierung (mit Satzungsteil Nostrifizierung, Stand MTBl. 26.03.2025)",
@@ -3182,8 +3189,8 @@
               "en": "For Rezeptierkunde, Innsbruck describes it this way: 3 prescriptions are to be written, which are then assessed and explained orally. After registering you receive the examiner's contact details and can agree a date with the examiner freely."
             },
             {
-              "de": "Auch die Medizinische Universität Graz führt Stichprobentests durch; zu Rezeptierkunde und Gerichtsmedizin wurde für Graz keine Quelle gelesen.",
-              "en": "The Medical University of Graz also runs Stichprobentests; no source on Rezeptierkunde and Gerichtsmedizin was read for Graz."
+              "de": "Die Med Uni Graz nennt für die Humanmedizin nach beiden möglichen Ergebnissen des Stichprobentests zwei Prüfungen, Rezeptierkunde (Pharmakologie) und Gerichtliche Medizin. Welche weiteren Auflagen für Sie gelten, steht in Ihrem Bescheid.",
+              "en": "For human medicine, Med Uni Graz lists two exams after either result on the Stichprobentest, Rezeptierkunde (pharmacology) and Gerichtliche Medizin (forensic medicine). Your written decision sets out any other requirements that apply to you."
             }
           ],
           "links": [
@@ -3192,6 +3199,13 @@
               "label": {
                 "de": "Ablauf der Prüfungen nach positivem Stichprobentest (Medizinische Universität Innsbruck, PDF)",
                 "en": "Exams after a positive Stichprobentest (Medical University of Innsbruck, PDF)"
+              }
+            },
+            {
+              "href": "https://www.medunigraz.at/beratung-information/nostrifizierung",
+              "label": {
+                "de": "Nostrifizierung (Med Uni Graz, Webseite)",
+                "en": "Nostrifizierung (Med Uni Graz, web page)"
               }
             }
           ],
@@ -3378,9 +3392,9 @@
         },
         {
           "id": "b.graz",
-          "source_id": "source-08",
+          "source_id": "graz-page-1227",
           "status": "official",
-          "quote": "Der Stichprobentest zur Nostrifizierung des Studiums der Humanmedizin wird seit dem Jahr 2017 gemeinsam von allen Medizinischen Universitäten Österreichs gemeinsam durchgeführt."
+          "quote": "Prüfungen aus den Fachbereichen Rezeptierkunde (Pharmakologie) und Gerichtliche Medizin jedenfalls vorzuschreiben"
         },
         {
           "id": "b.imed-stp-dates",
