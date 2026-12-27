@@ -914,8 +914,8 @@ function Hero({ lang, freeHref, trialHref, examPicker = null }: { lang: Lang; fr
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-32 pb-20 md:pt-36 md:pb-24">
         <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-10 items-center">
-          {/* ── Left column ── */}
-          <div className="lp-reveal">
+          {/* ── Left column ── readable from the HTML, never behind the reveal */}
+          <div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3 mb-7">
               <p className="lp-eyebrow" style={{ color: "var(--lp-teal-br)" }}>
                 {COPY.hero.eyebrow[lang]}
