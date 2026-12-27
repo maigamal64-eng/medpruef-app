@@ -159,7 +159,7 @@
       "url": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/antragstellung/",
       "label": "MedUni Wien, Nostrifizierung: Antragstellung",
       "edition": "Webseite",
-      "read_on": "2026-12-08",
+      "read_on": "2026-12-27",
       "sha256": null
     },
     "art-oeak-web": {
@@ -175,6 +175,13 @@
       "edition": "Webseite",
       "read_on": "2026-12-27",
       "sha256": "6a8d251db01e0602a0e6d2bcabe79774959afaf382d47f243ba9af3cecf6d51a"
+    },
+    "art-oeak-guide": {
+      "url": "https://www.aerztekammer.at/documents/261766/417644/Infosheet%20-%20Information%20on%20taking%20up%20medical%20activities%20in%20Austria.pdf/33093069-3f68-fb11-eb09-3235222d3816",
+      "label": "Österreichische Ärztekammer, Information on taking up medical activities in Austria",
+      "edition": "Infosheet (PDF, englisch)",
+      "read_on": "2026-12-27",
+      "sha256": null
     }
   },
   "pages": [
@@ -224,8 +231,8 @@
               "en": "Start with the advice centres for people with qualifications from abroad (Anlaufstellen, AST) or with one of the medical universities in Vienna, Graz and Innsbruck. Then choose one university and stay with it: the Merkblatt does not allow the same application at a second university, neither in parallel nor after you withdraw the first one."
             },
             {
-              "de": "Das Merkblatt der MedUni Wien nennt unter anderem diese Unterlagen:",
-              "en": "The MedUni Vienna Merkblatt, its official information sheet, asks for these documents, among others:"
+              "de": "Diese Liste dient der Vorbereitung, sie ist nicht der Antrag. Das Antragsformular und die aktuellen Merkblätter finden Sie auf der [Antragsseite der MedUni Wien](https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/antragstellung/). Das Merkblatt nennt unter anderem diese Unterlagen:",
+              "en": "Use this list to prepare; it is not the application. The application form and the current information sheets are on [MedUni Vienna's application page](https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/antragstellung/). The Merkblatt, its official information sheet, asks for these documents, among others:"
             }
           ],
           "steps": [
@@ -302,7 +309,8 @@
             "a.docs-arbeit",
             "a.docs-oeak",
             "a.docs-c1",
-            "a.docs-taxe"
+            "a.docs-taxe",
+            "a.antrag-page"
           ]
         },
         {
@@ -876,9 +884,15 @@
           "source_id": "art-anlauf",
           "status": "official",
           "quote": "Humanmediziner*innen mit Berufsqualifikationen aus einem Drittstaat"
+        },
+        {
+          "id": "a.antrag-page",
+          "source_id": "art-antrag",
+          "status": "official",
+          "quote": "Für die Antragstellung verwenden Sie bitte das Antragsformular."
         }
       ],
-      "checked_on": "2026-12-03"
+      "checked_on": "2026-12-27"
     },
     {
       "id": "artikel-stichprobentest",
@@ -4958,16 +4972,65 @@
         "published_on": "2026-10-19"
       },
       "title": {
-        "de": "Nach der Nostrifizierung: Wie kommen Sie in die Ärzteliste und zur Berufsberechtigung?",
-        "en": "After nostrification: how do you get into the Ärzteliste and the right to practise in Austria?"
+        "de": "Welche Prüfungen können Sie brauchen, um in Österreich als Ärztin oder Arzt zu arbeiten?",
+        "en": "Which exams may you need to practise medicine in Austria?"
       },
       "seo_title": {
         "de": "Ärzteliste: Eintragung nach der Nostrifizierung",
-        "en": "Medical licence Austria: Ärzteliste entry"
+        "en": "Austria medical licence: which exams may apply?"
       },
       "description": {
         "de": "Was die Ärztekammer für die Eintragung in die Ärzteliste verlangt: Unterlagen, Deutschnachweis und der Weg als Ärztin oder Arzt in Ausbildung.",
-        "en": "What the Austrian Medical Chamber asks for the Ärzteliste entry after nostrification: documents, proof of German and starting as a doctor in training."
+        "en": "See which recognition route fits your medical degree, which exams can come up and what the Austrian Medical Chamber asks for entry in the Ärzteliste."
+      },
+      "intro": {
+        "lines": [
+          {
+            "de": "Welche Schritte und Prüfungen für Sie infrage kommen, hängt davon ab, wo Sie ausgebildet wurden und ob ein EWR-Staat oder die Schweiz Ihr Medizinstudium bereits anerkannt hat.",
+            "en": "The steps and exams you may need depend on where you trained and on whether an EEA state or Switzerland has already recognised your medical degree."
+          },
+          {
+            "de": "Lesen Sie den [Leitfaden der Österreichischen Ärztekammer](https://www.aerztekammer.at/documents/261766/417644/Infosheet%20-%20Information%20on%20taking%20up%20medical%20activities%20in%20Austria.pdf/33093069-3f68-fb11-eb09-3235222d3816) (englische Fassung, Abschnitte 3.1 bis 3.3). Haben Sie bereits einen positiven Bescheid einer Universität, nennt er die Prüfungen, die Sie noch ablegen müssen. Prüfen Sie Ihr Studium erst, beginnen Sie mit unseren [Schritten der Nostrifizierung in Wien](/blog/nostrifizierung-medizin-wien-ablauf-schritte).",
+            "en": "Read the [Austrian Medical Chamber's guide in English](https://www.aerztekammer.at/documents/261766/417644/Infosheet%20-%20Information%20on%20taking%20up%20medical%20activities%20in%20Austria.pdf/33093069-3f68-fb11-eb09-3235222d3816) (sections 3.1 to 3.3). If you already have a positive decision (Bescheid) from a university, it lists the exams you still have to pass. If you are still checking your degree, start with the [Vienna recognition steps](/blog/nostrifizierung-medizin-wien-ablauf-schritte)."
+          }
+        ],
+        "heading": {
+          "de": "Welche Prüfungen vorkommen können",
+          "en": "Which exams can come up"
+        },
+        "paragraphs": [
+          {
+            "de": "Welche Prüfungen auf Sie zukommen, hängt von Ihrem Weg ab. Haben Sie außerhalb des EWR und der Schweiz studiert und hat kein EWR-Staat und nicht die Schweiz Ihr Studium anerkannt, muss laut Ärztekammer zuerst eine österreichische Universität es nostrifizieren. An der MedUni Wien kann im Verfahren ein Stichprobentest vorgesehen werden, und ein positiver Bescheid nennt die Prüfungen, die Sie noch ablegen müssen. Rezeptierkunde (Pharmakologie) und Gerichtliche Medizin sind immer dabei. Unabhängig davon ist für die Eintragung in die Ärzteliste die Sprachprüfung der Ärztekammer nötig, sofern keine der von der Kammer genannten Ausnahmen vorliegt. Sind Sie im EWR oder in der Schweiz ausgebildet worden oder hat ein Staat dort Ihr Studium anerkannt, beschreiben die Abschnitte 3.1 und 3.2 des Leitfadens der Ärztekammer den Weg; fragen Sie die Kammer zu Ihrem Fall.",
+            "en": "Which exams you meet depends on your route. If you studied outside the EEA and Switzerland and no EEA state or Switzerland has recognised your degree, the Chamber says an Austrian university first has to recognise it (Nostrifizierung). At MedUni Vienna the university may set a Stichprobentest during the procedure, and a positive decision lists the exams you still have to pass. Rezeptierkunde (pharmacology) and Gerichtliche Medizin (forensic medicine) are always among them. Separately, the Chamber's German language exam is required for entry in the Ärzteliste unless you can show one of the exemptions the Chamber lists. If you trained in the EEA or Switzerland, or a state there has recognised your degree, sections 3.1 and 3.2 of the Chamber's guide describe the route; ask the Chamber about your case."
+          }
+        ],
+        "links": [
+          {
+            "href": "/blog/rezeptierkunde-gerichtsmedizin-pflichtpruefungen",
+            "label": {
+              "de": "Rezeptierkunde und Gerichtsmedizin: die zwei Pflichtprüfungen",
+              "en": "Rezeptierkunde and forensic medicine: the two mandatory exams"
+            }
+          },
+          {
+            "href": "/blog/nostrifizierung-medizin-wien-ablauf-schritte",
+            "label": {
+              "de": "Nostrifizierung in Wien: der Ablauf Schritt für Schritt",
+              "en": "Nostrification in Vienna: the procedure step by step"
+            }
+          }
+        ],
+        "claims": [
+          "l.guide-routes",
+          "l.guide-nostri",
+          "l.bescheid-exams",
+          "l.stp-optional",
+          "l.rezgm-wien",
+          "l.rezgm-every-case",
+          "l.guide-language",
+          "l.waive-work",
+          "l.waive-study"
+        ]
       },
       "answer": {
         "de": "Wer Medizin außerhalb des EWR studiert hat, muss laut Österreichischer Ärztekammer in der Regel zuerst den Abschluss an einer österreichischen Universität nostrifizieren. Erst danach ist die Eintragung in die Ärzteliste möglich, die vor jeder ärztlichen Tätigkeit in Österreich vorgeschrieben ist. Für die Eintragung prüft die Österreichische Ärztekammer unter anderem Vertrauenswürdigkeit, gesundheitliche Eignung, ausreichende Deutschkenntnisse und einen rechtmäßigen Aufenthalt mit Zugang zum Arbeitsmarkt. Liegen der Nostrifizierungsbescheid und die übrigen Voraussetzungen vor, kann nach der Eintragung die ärztliche Tätigkeit als Ärztin oder Arzt in Ausbildung aufgenommen werden.",
@@ -5529,9 +5592,45 @@
           "source_id": "art-oeak-info",
           "status": "official",
           "quote": "Dienstantrittszuweisung"
+        },
+        {
+          "id": "l.guide-routes",
+          "source_id": "art-oeak-guide",
+          "status": "official",
+          "quote": "3.2. Medical training undergone outside the EEA and recognised in an EEA State or Switzerland"
+        },
+        {
+          "id": "l.guide-nostri",
+          "source_id": "art-oeak-guide",
+          "status": "official",
+          "quote": "first, will need to have their university degree recognised as equivalent by an Austrian university (Nostrifizierung)"
+        },
+        {
+          "id": "l.guide-language",
+          "source_id": "art-oeak-guide",
+          "status": "official",
+          "quote": "In absence of any exemptions as indicated above, the language examination has to be passed mandatorily with the Austrian Academy of Physicians"
+        },
+        {
+          "id": "l.bescheid-exams",
+          "source_id": "art-merkblatt",
+          "status": "official",
+          "quote": "kann mit dem Nostrifizierungsbescheid die Vorschreibung der jedenfalls abzulegenden Prüfungen aus den Fachbereichen „Rezeptierkunde“ (Pharmakologie) und „Gerichtliche Medizin“"
+        },
+        {
+          "id": "l.stp-optional",
+          "source_id": "art-merkblatt",
+          "status": "official",
+          "quote": "allfälliger Stichprobentest"
+        },
+        {
+          "id": "l.rezgm-every-case",
+          "source_id": "art-merkblatt",
+          "status": "official",
+          "quote": "In jedem Falle sind aufgrund der länderspezifischen Unterschiede die Prüfungen aus den Fachbereichen „Rezeptierkunde“ (Pharmakologie) und „Gerichtliche Medizin“ abzulegen."
         }
       ],
-      "checked_on": "2026-12-03"
+      "checked_on": "2026-12-27"
     },
     {
       "id": "artikel-facharzt-anrechnung",

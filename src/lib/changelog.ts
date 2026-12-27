@@ -24,6 +24,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-30",
+    tag: "improvement",
+    title: { de: "Ratgeber: Prüfungen und Antrag", en: "Guides: exams and application" },
+    description: {
+      de: "Der Ratgeber zur Ärzteliste beginnt jetzt damit, welche Prüfungen vorkommen können, mit dem Leitfaden der Österreichischen Ärztekammer. Der Ratgeber zur Nostrifizierung in Wien verlinkt das Antragsformular der MedUni Wien direkt bei den Unterlagen.",
+      en: "The guide on the Ärzteliste now starts with which exams can come up, with the Austrian Medical Chamber's guide. The guide on nostrification in Vienna links MedUni Vienna's application form right where the documents are listed.",
+    },
+  },
+  {
+    date: "2026-12-30",
     tag: "fix",
     title: { de: "Gerichtsmedizin in Wien: mündliche Prüfung", en: "Gerichtsmedizin in Vienna: an oral exam" },
     description: {

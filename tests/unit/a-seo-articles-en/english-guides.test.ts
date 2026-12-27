@@ -169,6 +169,7 @@ describe("sitemap and llms.txt", () => {
 describe("English copy for English readers", () => {
   const english = (page: (typeof GUIDES)[number]) => [
     page.title.en, page.description.en, page.answer.en,
+    ...(page.intro ? [page.intro.heading, ...page.intro.lines, ...page.intro.paragraphs, ...page.intro.links.map((l) => l.label)].map((p) => p.en) : []),
     ...page.sections.flatMap((s) => [s.heading.en, ...s.paragraphs.map((p) => p.en), ...(s.steps ?? []).map((p) => p.en), ...(s.links ?? []).map((l) => l.label.en)]),
     ...page.faq.flatMap((f) => (f.kind === "text" ? [f.q.en, f.a.en] : [])),
   ].filter((t) => t.length > 0);

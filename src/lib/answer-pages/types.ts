@@ -85,6 +85,11 @@ export interface AnswerPage {
   seo_title?: Bilingual;
   /** Meta description, at most 160 characters. */
   description: Bilingual;
+  /**
+   * Opening above the date box (pages-1228): plain lines, then one short overview with
+   * its own heading. For a page whose question is not about the next sitting.
+   */
+  intro?: { lines: Bilingual[]; heading: Bilingual; paragraphs: Bilingual[]; links: AnswerLink[]; claims: string[] };
   /** The short answer right under the lead, two to four sentences. */
   answer: Bilingual;
   answer_claims: string[];

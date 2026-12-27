@@ -18,6 +18,7 @@ function strings(page: AnswerPage): { path: string; lang: "de" | "en"; text: str
     if (only !== "de") out.push({ path, lang: "en", text: b.en });
   };
   add("title", page.title); if (page.seo_title) add("seo_title", page.seo_title); add("description", page.description); add("answer", page.answer);
+  if (page.intro) { add("intro.heading", page.intro.heading); [...page.intro.lines, ...page.intro.paragraphs, ...page.intro.links.map((l) => l.label)].forEach((p, i) => add(`intro[${i}]`, p)); }
   page.sections.forEach((s, i) => {
     add(`sections[${i}].heading`, s.heading, s.only);
     s.paragraphs.forEach((p, j) => add(`sections[${i}].p[${j}]`, p, s.only));
@@ -92,7 +93,7 @@ describe("answer page content (Lektor guards in code)", () => {
       else expect(ANSWER_DATA.sources[c.source_id], `${c.id} -> ${c.source_id}`).toBeDefined();
       expect(c.quote.length).toBeGreaterThan(0);
     }
-    const used = [...page.answer_claims, ...page.sections.flatMap((s) => s.claims), ...page.faq.flatMap((f) => (f.kind === "text" ? f.claims : []))];
+    const used = [...page.answer_claims, ...(page.intro?.claims ?? []), ...page.sections.flatMap((s) => s.claims), ...page.faq.flatMap((f) => (f.kind === "text" ? f.claims : []))];
     for (const id of used) expect(ids.has(id), id).toBe(true);
     for (const s of page.sections) expect(s.claims.length, s.heading.de).toBeGreaterThan(0);
     expect(page.answer_claims.length).toBeGreaterThan(0);

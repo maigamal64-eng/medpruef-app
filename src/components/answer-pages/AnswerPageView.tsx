@@ -59,10 +59,14 @@ function linkLabel(href: string, lang: AnswerLang): string | null {
   return guidanceLink(href)?.label[lang] ?? null;
 }
 
-/** A paragraph with inline `[label](/blog/slug)` links (a-answer-crawl-links-1123), links in the reader's language. */
+/**
+ * A paragraph with inline `[label](/blog/slug)` links (a-answer-crawl-links-1123), links in the reader's language,
+ * and `[label](https://...)` links to an official page (pages-1228).
+ */
 function inlineLinks(text: string, lang: AnswerLang) {
-  return text.split(/(\[[^\]]+\]\(\/blog\/[a-z0-9-]+\))/).map((part, i) => {
-    const m = /^\[([^\]]+)\]\((\/blog\/[a-z0-9-]+)\)$/.exec(part);
+  return text.split(/(\[[^\]]+\]\((?:\/blog\/[a-z0-9-]+|https:\/\/[^\s)]+)\))/).map((part, i) => {
+    const m = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+    if (m?.[2].startsWith("https://")) return <a key={i} href={m[2]} target="_blank" rel="noreferrer">{m[1]}</a>;
     return m ? <Link key={i} href={withLang(localAnswerHref(m[2], lang), lang)}>{m[1]}</Link> : part;
   });
 }
@@ -95,6 +99,12 @@ export default function AnswerPageView({ page, lang, now }: { page: AnswerPage; 
     {article && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(article) }} />}
     <AnswerShell lang={lang} title={page.title[lang]} kicker={page.article ? ui.articleKicker : ui.kicker} backHref={lang === "en" ? "/blog?lang=en" : "/blog"} fixedUrl={!!page.en_slug}>
       <div lang={lang} className="break-words" data-answer-page={page.id}>
+        {page.intro && <div data-answer-intro>
+          {page.intro.lines.map((p, j) => <p key={j}>{inlineLinks(fill(p[lang]), lang)}</p>)}
+          <h2>{page.intro.heading[lang]}</h2>
+          {page.intro.paragraphs.map((p, j) => <p key={j}>{inlineLinks(fill(p[lang]), lang)}</p>)}
+          <ul>{page.intro.links.map((l) => <li key={l.href}><Link href={withLang(localAnswerHref(l.href, lang), lang)}>{l.label[lang]}</Link></li>)}</ul>
+        </div>}
         <Lead page={page} lang={lang} now={now} />
         {/* a-growth-lines-1102 (A3): reminder line below the official links, SIP and Rez/GM pages only. */}
         {answerReminderLineEnabled() && answerPageHasReminderLine(page.exams) && <AnswerReminderLine lang={lang} />}
