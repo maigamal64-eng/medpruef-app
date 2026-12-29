@@ -2645,8 +2645,8 @@
             "en": "Can I get mentor credits by inviting colleagues?"
           },
           "a": {
-            "de": "Ja, wenn Sie am Empfehlungsprogramm teilnehmen: Sie erhalten {referralCredits} Credits für den KI-Mentor, sobald eine Kollegin oder ein Kollege über Ihren Link zum ersten Mal für Pro bezahlt; der Start des Pro-Tests allein zählt noch nicht. Das gilt nur für neue Konten, die über Ihren Link angelegt wurden. Die Credits gelten {referralCreditDays} Tage, pro Kalendermonat gibt es höchstens {referralMonthlyCap} solche Belohnungen, und sie entfallen wieder, wenn diese Zahlung erstattet wird.",
-            "en": "Yes, if you take part in the referral programme: you receive {referralCredits} AI Mentor credits once a colleague pays for Pro for the first time through your link; starting the Pro trial alone does not count yet. This applies only to new accounts created through your link. The credits are valid for {referralCreditDays} days, there are at most {referralMonthlyCap} such rewards per calendar month, and they are removed if that payment is refunded."
+            "de": "Ja, wenn Sie am Empfehlungsprogramm teilnehmen: Sie erhalten {referralCredits} Credits für den KI-Mentor, sobald eine Kollegin oder ein Kollege über Ihren Link zum ersten Mal für Pro bezahlt. Das gilt nur für neue Konten, die über Ihren Link angelegt wurden. Die Credits gelten {referralCreditDays} Tage, pro Kalendermonat gibt es höchstens {referralMonthlyCap} solche Belohnungen, und sie entfallen wieder, wenn diese Zahlung erstattet wird.",
+            "en": "Yes, if you take part in the referral programme: you receive {referralCredits} AI Mentor credits once a colleague pays for Pro for the first time through your link. This applies only to new accounts created through your link. The credits are valid for {referralCreditDays} days, there are at most {referralMonthlyCap} such rewards per calendar month, and they are removed if that payment is refunded."
           },
           "claims": [
             "m.referral",
@@ -6577,8 +6577,8 @@
           },
           "paragraphs": [
             {
-              "de": "Der Kalender nennt für beide Prüfungen auch einen Termin am {sipMarDe}. Das dazu angegebene Anmeldefenster behandeln wir als vorläufig, bis die offizielle Ausschreibung vorliegt, und nennen es deshalb hier nicht. Warten Sie aber nicht auf die Ausschreibung: Sie erscheint spätestens drei Wochen vor der Prüfung und damit möglicherweise erst nach dem Ende der Anmeldefrist. Prüfen Sie das Fenster rechtzeitig direkt im offiziellen Kalender.",
-              "en": "The calendar also lists a sitting on {sipMarEn} for both exams. We treat the registration window given for it as provisional until the official announcement is out, so we do not state it here. Do not wait for that announcement, though: it is published at the latest three weeks before the exam, so possibly after registration has closed. Check the window in good time directly in the official calendar."
+              "de": "Der Kalender nennt für beide Prüfungen auch einen Termin am {sipMarDe}. Die Anmeldefrist dafür ist für beide gleich: {sipMarWindowDe}. Warten Sie nicht auf die offizielle Ausschreibung: Sie erscheint spätestens drei Wochen vor der Prüfung und damit möglicherweise erst nach dem Ende der Anmeldefrist. Prüfen Sie die Frist vor der Anmeldung noch einmal direkt im offiziellen Kalender.",
+              "en": "The calendar also lists a sitting on {sipMarEn} for both exams. Its registration window is the same for both: {sipMarWindowEn}. Do not wait for the official announcement: it is published at the latest three weeks before the exam, so possibly after registration has closed. Check the window once more directly in the official calendar before you register."
             },
             {
               "de": "Wichtig für Ihre Planung: Laut MedUni Wien können Sie nicht gleichzeitig zur selben Prüfung an zwei Terminen angemeldet sein. Eine Anmeldung für {sipMarNameDe} ist daher nur möglich, wenn Sie dieselbe Prüfung weder im {sipFebNameDe} noch im {sipAprNameDe} ablegen.",
@@ -6781,7 +6781,7 @@
         {
           "id": "f.march-window",
           "source_id": "sf-kalender",
-          "status": "not_confirmed",
+          "status": "official",
           "quote": "SIP5a 10.03.2027 25.01. - 08.02.2027"
         },
         {

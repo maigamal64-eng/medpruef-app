@@ -34,6 +34,7 @@ import { getStoredSession } from "@/lib/auth";
 import { detectCheckoutContext, openCheckout } from "@/lib/checkout-context-client";
 import { tgCheckoutCopy } from "@/lib/tg-checkout-copy";
 import { Sparkles, Loader2, CreditCard } from "lucide-react";
+import { cardTrialCopyEnabled } from "@/lib/card-trial";
 import { trackCardTrialClick, trackCardTrialView, type CardTrialSurface } from "@/lib/card-trial-events";
 
 type Lang = "de" | "en";
@@ -170,7 +171,7 @@ export default function TrialActivation({
     }
   };
 
-  if (loadError) return <Alert variant="warning">
+  if (loadError) return !cardTrialCopyEnabled() ? null : <Alert variant="warning">
     {t('account_trial_load_error', lang)}
     <button type="button" className="mp-btn mp-btn--secondary min-h-11" onClick={() => setRetry(value => value + 1)}>{lang === 'de' ? 'Erneut versuchen' : 'Try again'}</button>
     <Link href={links?.continue ?? freeStudyDestination(exam)} className="mp-btn mp-btn--secondary min-h-12 w-full justify-center">{lang === 'de' ? 'Ohne Karte weiter' : 'Continue without a card'}</Link>

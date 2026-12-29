@@ -1,5 +1,7 @@
 import type { MentorFact, ToolResult, ValidatedAnswer } from "./seam";
-import { allowedKeysFromText } from "./validator";
+import type { MentorAnswerBlock, MentorLang } from "./contract";
+import { alreadyFiledLine, longDate } from "./deadline-copy";
+import { allowedKeysFromText, askedMonths } from "./validator";
 
 /** One tool-issued deadline template (get_dates sittings[].deadline_template). */
 export interface DeadlineLines {
@@ -137,6 +139,81 @@ export function appendSecondDate(v: ValidatedAnswer, seconds: readonly SecondDat
       blocks: out.blocks.map((b, i) => (i === at ? { ...block, text: [...lines.slice(0, end), ...add, ...lines.slice(end)].join("\n"), fact_ids: [...new Set([...block.fact_ids, s.otherId])] } : b)),
       citations: [...out.citations, ...cite],
     };
+  }
+  return out;
+}
+
+/** An earlier sitting whose filing day has passed while the registration day another publisher prints is still ahead. */
+export interface OpenRegistration {
+  sittingId: string;
+  date: string;
+  otherId: string;
+  otherDay: string;
+  /** The tool's own lines: sitting, registration day, open question. */
+  lines: string[];
+  /** The later sittings in the same tool result. */
+  later: Array<{ date: string; filingDay: string }>;
+}
+
+export function openRegistrationsFromTools(results: ReadonlyArray<{ name: string; result: ToolResult }>): OpenRegistration[] {
+  const out: OpenRegistration[] = [];
+  for (const r of results) {
+    if (r.name !== "get_dates" || r.result.isError) continue;
+    try {
+      const body = JSON.parse(r.result.content) as {
+        sittings?: Array<{
+          fact_id?: string;
+          date?: string;
+          registration_closes?: string | null;
+          registration_status?: string;
+          deadline_type?: string;
+          deadline_template?: DeadlineLines | null;
+          other_published_date?: { fact_id: string; registration_closes: string; registration_status?: string; date_line: string; confirm_line?: string };
+        }>;
+      };
+      const rows = body.sittings ?? [];
+      for (const s of rows) {
+        const { fact_id: sittingId, date, other_published_date: o, deadline_template: t } = s;
+        if (!sittingId || !date || !o || !t || s.deadline_type !== "filing_cutoff" || s.registration_status !== "closed" || o.registration_status !== "open") continue;
+        if (out.some((x) => x.sittingId === sittingId)) continue;
+        const later = rows.flatMap((x) => (x.date && x.date > date && x.registration_closes ? [{ date: x.date, filingDay: x.registration_closes }] : []));
+        if (later.length === 0) continue;
+        out.push({ sittingId, date, otherId: o.fact_id, otherDay: o.registration_closes, lines: [t.sitting_line, o.date_line, ...(o.confirm_line ? [o.confirm_line] : [])], later });
+      }
+    } catch {
+      /* a malformed result adds nothing */
+    }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** The learner asked for a later sitting by its month, or for the one after this sitting: this one was not asked for. */
+function askedPast(question: string, o: OpenRegistration): boolean {
+  const names = (iso: string) => askedMonths(question).some((m) => m.month === iso.slice(5, 7) && (m.year === null || m.year === iso.slice(0, 4)));
+  return o.later.some((l) => names(l.date)) || (names(o.date) && /\b(?:after|nach|later|später\w*|spaeter\w*|danach)\b/iu.test(question));
+}
+
+/**
+ * Live read 28 Dec 2026: asked for the registration deadline after the filing day of 14 December, the mentor named only
+ * the May sitting. Whoever had already filed in Vienna could still register for February until 7 January and was not
+ * told. The answer stays first as the model wrote it; after it comes a block that says whom it is for.
+ */
+export function appendOpenRegistration(v: ValidatedAnswer, open: readonly OpenRegistration[], facts: readonly MentorFact[], lang: MentorLang, question: string): ValidatedAnswer {
+  if (v.refused || open.length === 0) return v;
+  const states = (text: string, iso: string) => allowedKeysFromText(text).has(`d:${iso}`);
+  let out = v;
+  for (const o of open) {
+    const blocks = out.blocks.filter((b) => !b.replaced);
+    if (askedPast(question, o) || blocks.some((b) => states(b.text, o.otherDay))) continue;
+    const at = out.blocks.findLastIndex((b) => !b.replaced && o.later.some((l) => states(b.text, l.filingDay)));
+    if (at < 0) continue;
+    const ids = [o.sittingId, o.otherId];
+    const cites = ids.flatMap((id) => {
+      const f = facts.find((x) => x.id === id);
+      return f && !out.citations.some((c) => c.fact_id === id) ? [{ fact_id: f.id, source_label: f.source_label, source_url: f.source_url, read_on: f.read_on, review_every_days: f.review_every_days }] : [];
+    });
+    const block: MentorAnswerBlock = { text: [alreadyFiledLine(lang), ...o.lines].join("\n"), fact_ids: ids, date_type: "deadline", confirmed_dates: [longDate(o.date, lang), longDate(o.otherDay, lang)] };
+    out = { ...out, blocks: [...out.blocks.slice(0, at + 1), block, ...out.blocks.slice(at + 1)], citations: [...out.citations, ...cites] };
   }
   return out;
 }

@@ -17,7 +17,9 @@
  *              charge again. Since a-renew-early an extension gets its own
  *              row and pin, so this access is extendable like one-time
  *              access (whop-extension.ts)
- *   one_time - only one-time or non-Whop rows, or no active rows
+ *   one_time - only one-time or non-Whop rows, or no active rows (a Sitting
+ *              Pass row without a logged plan id counts when Whop names the
+ *              old one-time plan)
  *
  * Read only: no grant, webhook or revoke behaviour depends on it.
  *
@@ -142,11 +144,18 @@ async function readRenewal(
         plan_id: row.provider_payment_id ? planByPayment.get(row.provider_payment_id) ?? null : null,
       });
       if (cadence === "one_time") continue;
-      if (cadence === "unknown") { unknown = true; continue; }
+      // a-pruefungspass-renew: a Sitting Pass row whose plan id was never logged
+      // may be the old one-time plan, so Whop's own plan id decides below.
+      const askWhop = cadence === "unknown" && row.payment_provider === "whop" && row.tier === "sitting_pass";
+      if (cadence === "unknown" && !askWhop) { unknown = true; continue; }
       // A legacy mber_ member id is not a membership: treat it as no pin.
       const pin = whopMembershipIdOrNull(row.whop_membership_id);
       if (!pin) { unknown = true; continue; }
       const { snapshot, status } = asRead(await loadSnapshot(pin, String(row.tier)));
+      if (askWhop && snapshot?.provider_state_verified) {
+        if (snapshot.billing_cadence === "one_time") continue;
+        if (snapshot.billing_cadence === "unknown") { unknown = true; continue; }
+      }
       if (snapshotRenews(snapshot)) {
         if (!full) return { state: "renews", renewing: [{ pin, tier: String(row.tier) }], unknownRows: unknown };
         if (!renewing.some((r) => r.pin === pin)) renewing.push({ pin, tier: String(row.tier) });

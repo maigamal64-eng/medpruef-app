@@ -88,14 +88,15 @@ describe("official SIP registration deadline badge", () => {
     for (const row of nextSip()!.rows) expect(registrationDeadlineBadge(row, "de")).toBeNull();
   });
 
-  it("never counts down the unconfirmed March 2027 window", () => {
+  // Confirmed on 2026-12-28, so the real rows count down; a flagged copy never does.
+  it("counts down the March 2027 window, never a flagged one", () => {
     for (const instant of ["2027-01-25T12:00:00Z", "2027-01-30T12:00:00Z"]) {
       freeze(instant);
       const group = nextSip()!;
       expect(group.registration_closes).toBe("2027-02-08");
       for (const row of group.rows) {
-        expect(row.window_unconfirmed).toBe(true);
-        expect(registrationDeadlineBadge(row, "en")).toBeNull();
+        expect(registrationDeadlineBadge(row, "en")?.text).toMatch(/^Register by 8 Feb, \d+ days left$/);
+        expect(registrationDeadlineBadge({ ...row, window_unconfirmed: true }, "en")).toBeNull();
       }
     }
   });

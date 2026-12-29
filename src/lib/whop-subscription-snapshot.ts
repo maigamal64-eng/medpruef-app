@@ -15,6 +15,8 @@ export interface ProviderBillingSnapshot {
   next_charge_at: string | null;
   next_charge_amount_cents: number | null;
   billing_interval_days: number | null;
+  /** a-pruefungspass-renew: Whop's end of the paid period, set only for a renewing Sitting Pass that is cancelled. */
+  paid_period_ends_at?: string;
   manage_url: string | null;
   provider_state_verified: boolean;
 }
@@ -51,6 +53,7 @@ export function parseWhopBillingSnapshot(value: unknown, args: { membershipId: s
     next_charge_at: canCharge && Number.isFinite(time) ? new Date(time).toISOString() : null,
     next_charge_amount_cents: canCharge && cents != null && Number.isSafeInteger(cents) ? cents : null,
     billing_interval_days: interval,
+    ...(args.tier === "sitting_pass" && cadence === "auto_renews" && cancelled && Number.isFinite(time) ? { paid_period_ends_at: new Date(time).toISOString() } : {}),
     manage_url: safeWhopManageUrl(d.manage_url), provider_state_verified: true,
   };
 }

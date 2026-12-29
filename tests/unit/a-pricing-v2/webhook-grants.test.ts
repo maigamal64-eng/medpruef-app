@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { createFakeSupabase, type FakeCall, type FakeResult } from "../helpers/fake-supabase";
 
 // a-pricing-v2: the Whop webhook grants the v2 plans by metadata tier or by
-// their plan ids; the Sitting Pass ends the day after the chosen sitting
+// their plan ids; a Sitting Pass on the old one-time plan (plan_pass) ends the day after the chosen sitting
 // (clamped, never open); 6 months grants 6 months per charge and the ticket
 // exactly 12 months. Harness as tests/unit/api/whop-webhook.test.ts.
 const h = vi.hoisted(() => ({ handler: (() => ({})) as (call: unknown) => unknown }));
@@ -79,13 +79,14 @@ describe("v2 plan ids map both ways", () => {
   it("whopPlanToTier and tierToWhopPlan know the four new plans", () => {
     expect(["plan_flex", "plan_pass", "plan_half", "plan_ticket"].map(whopPlanToTier)).toEqual(["flex_month", "sitting_pass", "half_year", "guarantee_ticket"]);
     expect(tierToWhopPlan("guarantee_ticket")).toBe("plan_ticket");
+    expect(tierToWhopPlan("sitting_pass")).toBeNull(); // a-pruefungspass-renew: the old plan is mapped, never sold
   });
 });
 
 describe("POST /api/webhooks/whop: v2 grants (fallback path)", () => {
   it("Sitting Pass: access ends the day after the chosen sitting, recorded with its exact end", async () => {
     const lastDay = new Date(Date.now() + 60 * DAY).toISOString().slice(0, 10);
-    const res = await deliver(payment("pay_PASS1", { medpruef_user_id: USER, tier: "sitting_pass", sitting_last_day: lastDay }));
+    const res = await deliver(payment("pay_PASS1", { medpruef_user_id: USER, tier: "sitting_pass", sitting_last_day: lastDay }, "plan_pass"));
     expect((await res.json()).activated).toBe(true);
     const sub = inserted();
     expect(sub.tier).toBe("sitting_pass");
@@ -97,7 +98,7 @@ describe("POST /api/webhooks/whop: v2 grants (fallback path)", () => {
   });
 
   it("Sitting Pass without a readable sitting: the 3-month maximum, never an open end", async () => {
-    await deliver(payment("pay_PASS2", { medpruef_user_id: USER, tier: "sitting_pass", sitting_last_day: "garbage" }));
+    await deliver(payment("pay_PASS2", { medpruef_user_id: USER, tier: "sitting_pass", sitting_last_day: "garbage" }, "plan_pass"));
     const end = Date.parse(inserted().expires_at);
     expect(end).toBeGreaterThan(Date.now() + 88 * DAY);
     expect(end).toBeLessThan(Date.now() + 93 * DAY);
@@ -132,7 +133,7 @@ describe("POST /api/webhooks/whop: v2 grants (atomic path)", () => {
   it("the Sitting Pass goes through the exact-end function; other plans keep the months function", async () => {
     process.env.WHOP_ATOMIC_GRANTS_ENABLED = "true";
     const lastDay = new Date(Date.now() + 45 * DAY).toISOString().slice(0, 10);
-    await deliver(payment("pay_PASS3", { medpruef_user_id: USER, tier: "sitting_pass", sitting_last_day: lastDay }));
+    await deliver(payment("pay_PASS3", { medpruef_user_id: USER, tier: "sitting_pass", sitting_last_day: lastDay }, "plan_pass"));
     const until = allCalls().find((c) => c.table === "rpc:grant_whop_paid_subscription_until");
     expect(until).toBeTruthy();
     const args = until!.payload as { p_expires_at: string; p_added_months: number; p_tier: string };

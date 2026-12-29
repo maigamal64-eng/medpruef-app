@@ -215,7 +215,7 @@ export default function PrivacyPage() {
           ? "Diese Erklärung beschreibt, welche personenbezogenen Daten MedPrüf erhebt und verarbeitet, welche Anbieter einzelne Funktionen unterstützen und welche Rechte Sie nach der DSGVO und dem österreichischen DSG haben."
           : "This policy describes which personal data MedPrüf collects and processes, which providers support individual features, and your rights under the GDPR and the Austrian Data Protection Act (DSG)."
       }
-      lastUpdated={t ? "7. November 2026" : "7 November 2026"}
+      lastUpdated={t ? "29. Dezember 2026" : "29 December 2026"} // date-ok: page revision stamp
       backHref="/"
     >
       {/* 1. Verantwortlicher */}
@@ -308,6 +308,11 @@ export default function PrivacyPage() {
             {t
               ? "Bei Fehlern: Stack-Traces und App-Kontext (nur bei tatsächlichem Laufzeitfehler) via Sentry."
               : "In case of errors: stack traces and app context (only on actual runtime error) via Sentry."}
+          </li>
+          <li data-first-page-path>
+            {t
+              ? "Die erste MedPrüf-Seite, die Sie in diesem Browser öffnen: nur ihr Pfad (zum Beispiel /landing), ohne angehängte Parameter. Ihr Browser speichert ihn lokal, auch wenn Sie im Cookie-Banner „Ablehnen“ wählen. Er wird bei der Registrierung und bei der Anmeldung über Telegram an uns übermittelt. In Ihrem Konto speichern wir ihn nur einmal, wenn es neu angelegt wird, um zu sehen, über welche Seiten neue Konten entstehen."
+              : "The first MedPrüf page you open in this browser: only its path (for example /landing), without any parameters attached. Your browser stores it locally, even if you choose “Decline” in the cookie banner. It is sent to us when you register and when you sign in via Telegram. We save it to your account only once, when the account is created, to see which pages lead to new accounts."}
           </li>
         </ul>
 
@@ -663,8 +668,8 @@ export default function PrivacyPage() {
         <p>
           <em>
             {t
-              ? "Diese Datenschutzerklärung wurde sorgfältig vorbereitet, ersetzt jedoch keine individuelle Rechtsberatung. Letzte Aktualisierung: 7. November 2026."
-            : "This privacy policy has been prepared with care but does not replace individual legal advice. Last updated: 7 November 2026."}
+              ? "Diese Datenschutzerklärung wurde sorgfältig vorbereitet, ersetzt jedoch keine individuelle Rechtsberatung. Letzte Aktualisierung: 29. Dezember 2026." // date-ok: page revision stamp
+            : "This privacy policy has been prepared with care but does not replace individual legal advice. Last updated: 29 December 2026." /* date-ok: page revision stamp */}
           </em>
         </p>
       </section>

@@ -16,6 +16,7 @@ import { accessIsReverseTrialOnly } from "@/lib/pricing-v2/reverse-trial-server"
 import { returningCheckoutAllowed } from "@/lib/pricing-v2/returning-payer";
 import { isReturningTier } from "@/lib/pricing-v2/price-facts";
 import { contextMetadata, withReturnHint } from "@/lib/checkout-context";
+import { parseViewMeta } from "@/lib/pricing-v2/pass-first";
 import { loadPrefillAccount, prefillCheckoutUrl } from "@/lib/whop-prefill";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +53,8 @@ export async function POST(req: NextRequest) {
     tier = String(body?.tier || "");
     // a-tg-checkout-context: counts-only opener context, enum-checked, unknown values dropped.
     const opener = contextMetadata(body?.context);
+    // a-pass-first-1119: proof data, counts only and client-asserted (sitting distance in days or null, plan shown first); malformed values are dropped.
+    const viewMeta = parseViewMeta(body?.view);
     // a-pricing-v2-fit (decision returning-payer-price, D-A): with the v2
     // offer on, the old 19 and 49 recurring plans sell only to a learner the
     // server finds with a succeeded Whop payment, behind
@@ -199,11 +202,12 @@ export async function POST(req: NextRequest) {
       checkoutSessionId: session.id,
       amountCents: TIERS[tier]?.priceCents ?? null,
       currency: "EUR",
-      metadata: extendsFrom || sitting || opener.context ? {
+      metadata: extendsFrom || sitting || opener.context || Object.keys(viewMeta).length > 0 ? {
         ...(extendsFrom ? { extension: true } : {}),
         ...(switchFrom ? { switch_from_membership: switchFrom } : {}),
         ...(sitting ? { sitting_bank: sitting.bank, sitting_date: sitting.date, sitting_last_day: sitting.lastDay } : {}),
         ...opener,
+        ...viewMeta,
       } : undefined,
     });
     if (ledgerWritten !== true) {

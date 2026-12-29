@@ -73,7 +73,7 @@ import { SAFETY_REFUSAL_I18N, isRefusalI18nLang, type RefusalI18nLang } from "./
 import { isFallbackOnlyText, officialLinkForExam, officialLinkForUniversity, refusalLine } from "./prompt/refusals";
 import { conceptRefusalLine } from "./rulings-1017";
 import { answerDeadlineGap, isInternalFactId, trimUnaskedValues } from "./validator";
-import { appendSecondDate, deadlineGap, deadlineLinesFromTools, hoistDeadlineLine, secondDatesFromTools } from "./deadline-first";
+import { appendOpenRegistration, appendSecondDate, deadlineGap, deadlineLinesFromTools, hoistDeadlineLine, openRegistrationsFromTools, secondDatesFromTools } from "./deadline-first";
 import { APP_TRIAL_FACT_ID, addTrialCondition, answerAppTrialRefusal, isAppTrialQuestion } from "./app-trial";
 import { labelUncitedUnconfirmed, unconfirmedFromDates } from "./unconfirmed-label";
 import { MENTOR_TOOL_NAMES } from "./seam";
@@ -906,6 +906,8 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
       validated = hoistDeadlineLine(validated, deadlineLinesFromTools(toolResultsForUi));
       // A Vienna filing day never stands alone: the registration day and the open question follow it.
       validated = appendSecondDate(validated, secondDatesFromTools(toolResultsForUi), cited);
+      // An earlier sitting that whoever has already filed can still register for is never passed over.
+      validated = appendOpenRegistration(validated, openRegistrationsFromTools(toolResultsForUi), cited, ctx.lang, learnerQuestion(input));
       // A filing university without its own deadline: the code-owned not-confirmed line with
       // that university's page, first and every time; no other publisher's day or name.
       const gap = deadlineGap(toolResultsForUi);

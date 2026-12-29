@@ -14,15 +14,17 @@ const TICKET = {
   MENTOR_ENABLED: "true", MENTOR_ACCESS_SCOPE: "signed_in", MENTOR_INCLUDED_RAISE_ENABLED: "true",
 };
 const DE = { DE_KP_ENABLED: "true" };
+/** a-pruefungspass-renew: the pass is sellable (as in production) unless a test says otherwise. */
+const PASS = { WHOP_PLAN_SITTING_PASS_90D: "plan_TESTpass90" };
 const FIT = /\n## Which plan fits[\s\S]*?(?=\n## )/;
 const dropFit = (t: string) => t.replace(FIT, "");
 
-const files = (env: Record<string, string>, v2 = true) => ({
+const files = (given: Record<string, string>, v2 = true) => { const env = { ...PASS, ...given }; return {
   llms: renderLlmsTxt(env, v2),
   full: renderLlmsFullTxt(v2, env),
   discovery: renderExamDiscoverySkill(env),
   referral: renderReferralGuidanceSkill(env, v2),
-});
+}; };
 
 describe("flag off: today's text byte for byte", () => {
   it("pricing v1: whole files equal origin/main", () => {
@@ -42,7 +44,7 @@ describe("flag off: today's text byte for byte", () => {
     expect(dropFit(files({}).llms)).toBe(fx("llms-v2true.txt"));
     expect(dropFit(files({}).full)).toBe(fx("llms-full-v2true.txt"));
     // the answer-pages section still lands before Pricing
-    expect(dropFit(renderLlmsTxt({ ANSWER_PAGES_ENABLED: "true" }, true))).toBe(fx("llms-answers-v2true.txt"));
+    expect(dropFit(renderLlmsTxt({ ...PASS, ANSWER_PAGES_ENABLED: "true" }, true))).toBe(fx("llms-answers-v2true.txt"));
   });
   it("only an explicit true turns Germany on", () => {
     for (const v of ["1", "TRUE", "yes", ""]) expect(files({ DE_KP_ENABLED: v }).llms).not.toMatch(/kenntnispruefung-deutschland/);
@@ -123,6 +125,12 @@ describe("plan-fit block", () => {
     expect(s).toMatch(/## Which plan fits/);
     expect(s).toMatch(/Sitting Pass/);
     expect(s).not.toMatch(/€|EUR/);
+  });
+  it("a pass without its renewing plan is not advised, and the skill's steps stay numbered", () => {
+    const off = { WHOP_PLAN_SITTING_PASS_90D: "" };
+    expect(files(off).llms.match(FIT)![0]).not.toMatch(/Sitting Pass/);
+    expect(files(off).referral.match(FIT)![0].match(/^\d+\./gm)).toEqual(["1.", "2.", "3."]);
+    expect(files({ ...HALF_YEAR, ...DE }).referral.match(FIT)![0].match(/^\d+\./gm)).toEqual(["1.", "2.", "3.", "4.", "5.", "6."]);
   });
   it("pricing v1: no plan-fit block anywhere", () => {
     for (const t of Object.values(files(DE, false))) expect(t).not.toMatch(/Which plan fits/);

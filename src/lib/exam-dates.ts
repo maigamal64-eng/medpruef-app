@@ -416,20 +416,32 @@ export interface OfficialSitting {
   read_on: string;
   /**
    * true = the sitting date is confirmed but the registration window is NOT
-   * (the official page prints a typo in it). The mentor keeps the sitting date
-   * and withholds the window (review M2); the site UI is unchanged, and the
-   * access maths skip the row (nextOpenAccessAnchor). Remove the flag once the
-   * page is re-read and the window is confirmed.
+   * (for example the official page prints two versions of it). The mentor keeps
+   * the sitting date and withholds the window (review M2), reminders, calendar
+   * feed and sitting pages leave it out, and the access maths skip the row
+   * (nextOpenAccessAnchor). Remove the flag once the page is re-read and the
+   * window is confirmed. No row carries it today; the 10 Mar 2027 SIP rows did
+   * until the source corrected its misprint.
    */
   window_unconfirmed?: boolean;
+  /**
+   * A condition the official page puts on registering for this sitting.
+   * "march": the SIP calendar says nobody can be registered for the same exam
+   * on two dates, so March is only possible for someone who sits neither in
+   * February nor in April. Every surface that shows the window prints
+   * registrationCondition() (i18n-dates.ts) next to it.
+   */
+  registration_condition?: "march";
 }
 
 // Official source documents (first read 2026-10-10 by the archive sweep; see
 // reports/archive-sweep-2026-10-09/out/finish/official-vienna.json and
 // official-spt-pharma.json). Re-read 2026-10-21 06:05 UTC by the date watch
 // (reports/plan-2026-10-10/research/date-watch/reads/20261021T060550Z): all four
-// documents HTTP 200, text identical to the 10 Oct baseline. Re-read the SIP calendar on the day of each
-// deploy: it prints a wrong year in one cell of the 10 Mar 2027 row.
+// documents HTTP 200, text identical to the 10 Oct baseline. The SIP calendar was
+// re-read on 2026-12-28: every SIP4a and SIP5a row below matches, and both
+// 10 Mar 2027 rows now print one window only, "25.01. - 08.02.2027" (the
+// second version with the year 2026 is gone).
 const SRC_SIP_CALENDAR =
   "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/";
 const SRC_RIG_WS26 =
@@ -441,6 +453,8 @@ const SRC_IMED_STP_2027 =
 const READ_ON = "2026-10-21";
 // Both Stichprobentest documents were read again on 25 Dec 2026 (a-mentor-cut-1228): every date unchanged.
 const READ_ON_STP = "2026-12-25";
+// The SIP calendar was read again on 28 Dec 2026: every SIP4a and SIP5a row unchanged, both 10 Mar rows print one window.
+const SIP_READ_ON = "2026-12-28";
 const MUW = "MedUni Wien";
 const IMED = "Medizinische Universität Innsbruck";
 
@@ -471,7 +485,7 @@ function sip(
     publisher: MUW,
     filing_university: "wien",
     source_url: SRC_SIP_CALENDAR,
-    read_on: READ_ON,
+    read_on: SIP_READ_ON,
   };
 }
 
@@ -570,11 +584,10 @@ export const OFFICIAL_SITTINGS: readonly OfficialSitting[] = [
   ...stp("Innsbruck", "2027-02-03", "2026-12-14", "2027-01-07"),
   sip("sip5a", "2027-02-15", "2027-01-04", "2027-01-18"), // date-ok: official SIP registration close (SIP calendar), not the OeAEK sitting
   sip("sip4a", "2027-02-19", "2027-01-04", "2027-01-18"), // date-ok: official SIP registration close (SIP calendar), not the OeAEK sitting
-  // The official page prints a typo year in one cell of this window;
-  // 25 Jan to 8 Feb 2027 per the research. Re-read on deploy day. Until then
-  // the mentor withholds this window (window_unconfirmed, review M2).
-  { ...sip("sip4a", "2027-03-10", "2027-01-25", "2027-02-08"), window_unconfirmed: true },
-  { ...sip("sip5a", "2027-03-10", "2027-01-25", "2027-02-08"), window_unconfirmed: true },
+  // Same page, "Allgemeine Infos": "... eine Anmeldung für März nur möglich
+  // ist, wenn man weder im Februar noch im April antritt" (per exam).
+  { ...sip("sip4a", "2027-03-10", "2027-01-25", "2027-02-08"), registration_condition: "march" },
+  { ...sip("sip5a", "2027-03-10", "2027-01-25", "2027-02-08"), registration_condition: "march" },
   sip("sip4a", "2027-04-27", "2027-03-15", "2027-03-29"),
   sip("sip5a", "2027-04-28", "2027-03-15", "2027-03-29"),
   ...stp("Wien", "2027-05-04", "2027-03-17", "2027-03-17"),
@@ -663,7 +676,9 @@ export function asPuypExamType(value: unknown): PuypExamType | null {
  * for each official exam of the bank, the first upcoming sitting date whose
  * registration is still open (any publisher's window for that date not yet
  * closed, Vienna time; a window that has not opened yet counts as open). A
- * row whose window is unconfirmed (window_unconfirmed) never qualifies, so
+ * row whose window is unconfirmed (window_unconfirmed) or tied to a condition
+ * (registration_condition, March) never qualifies: a learner registered for
+ * February or April cannot sit it, and it would shorten the default end. So
  * the search moves on to the next confirmed sitting. An exam week counts to
  * its last day. The bank's anchor is the LATEST of its exams' picks, so a
  * learner covers whichever of SIP4a or SIP5a they sit. When one of the
@@ -681,7 +696,7 @@ export function nextOpenAccessAnchor(
   let anchor: string | null = null;
   for (const key of keys) {
     const rows = getUpcomingOfficialFor({ exams: [key], now }, sittings).filter(
-      (r) => !r.window_unconfirmed
+      (r) => !r.window_unconfirmed && !r.registration_condition
     );
     const pick = groupOfficialByDate(rows).find((g) =>
       g.rows.some((r) => isOfficialWindowOpen(r, now))
@@ -906,6 +921,9 @@ export function officialSittingsForAgents(
               ? "Filing cutoff in the MedUni Wien Merkblatt (MedUni Wien's own document for its applicants)."
               : "Registration deadline in the i-med Termine PDF, which says to register at the university where you filed your application.",
         }
+      : {}),
+    ...(s.registration_condition === "march"
+      ? { note: "Per the MedUni Wien exam calendar, registering for March is only possible for someone who sits the same exam neither in February nor in April." }
       : {}),
     sourceUrl: s.source_url,
     readOn: s.read_on,

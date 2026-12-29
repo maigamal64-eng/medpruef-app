@@ -10,9 +10,11 @@ const V2 = pricingV2Enabled();
 const TITLE = V2 ? "Preise und Tarife: MedPrüf" : "Preise: MedPrüf";
 function v2PlanList(): string {
   const ready = v2Readiness();
-  const names = ["Monatsabo", "Prüfungspass"];
+  const names = ["Monatsabo"];
+  if (ready.sitting_pass) names.push("Prüfungspass");
   if (ready.half_year) names.push("6 Monate");
   if (ready.guarantee_ticket) names.push("Garantie-Ticket");
+  if (names.length === 1) return names[0];
   return `${names.slice(0, -1).join(", ")} oder ${names[names.length - 1]}`;
 }
 const DESCRIPTION = V2

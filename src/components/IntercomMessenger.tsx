@@ -17,6 +17,15 @@ type IntercomWindow = Window & { Intercom?: MessengerCommand };
 /** A tap must never end in nothing: no onShow from the chat within this time brings up our mail address. */
 export const CHAT_SHOW_WAIT_MS = 6000;
 
+/** The chat's own window, big enough to see. Its hidden 1 px helper frame does not count. */
+export function chatWindowVisible(): boolean {
+  return Array.from(document.querySelectorAll("iframe")).some((f) => {
+    if (!/intercom/i.test(`${f.name} ${f.title} ${f.id}`)) return false;
+    const box = f.getBoundingClientRect();
+    return box.width > 100 && box.height > 100 && getComputedStyle(f).visibility !== "hidden";
+  });
+}
+
 /**
  * Loads only on request, after the server verifies the current signed session.
  * Opened by its own Support-Chat button and by OPEN_SUPPORT_EVENT ("Feedback
@@ -87,8 +96,9 @@ export default function IntercomMessenger() {
       messenger?.("shutdown");
       messenger?.("boot", { ...identity, hide_default_launcher: true });
       // The chat reports its own opening. If it stays silent, the learner gets the mail address; a late opening takes it away again.
-      messenger?.("onShow", () => { window.clearTimeout(showTimer.current); if (current === generation.current) setSilentOn(null); });
-      showTimer.current = window.setTimeout(() => { if (current !== generation.current) return; setStatusClosed(false); setSilentOn(pathname); }, CHAT_SHOW_WAIT_MS);
+      // Its word alone is not enough: in Safari's engine it reported an opening with no window on the page (28 Dec 2026).
+      messenger?.("onShow", () => { window.setTimeout(() => { if (current === generation.current && chatWindowVisible()) setSilentOn(null); }, 1000); });
+      showTimer.current = window.setTimeout(() => { if (current !== generation.current || chatWindowVisible()) return; setStatusClosed(false); setSilentOn(pathname); }, CHAT_SHOW_WAIT_MS);
       messenger?.("show");
     } catch {
       (window as IntercomWindow).Intercom?.("shutdown");

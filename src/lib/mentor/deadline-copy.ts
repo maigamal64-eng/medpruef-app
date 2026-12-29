@@ -39,7 +39,19 @@ const FILING: Record<MentorLang, { file: string; passed: string; registration: s
   ar: { file: 'تقديم الطلب لحد', passed: 'الميعاد فات', registration: 'التسجيل حسب قائمة مواعيد جامعة Innsbruck الطبية', where: 'في الجامعة اللي قدمت فيها الطلب', confirm: 'لسه مش محدد رسمياً أنهي ميعاد بينطبق عليك. من فضلك اسأل MedUni Wien عشان يأكدوهولك.' },
 };
 
-const longDate = (iso: string, lang: MentorLang) => new Intl.DateTimeFormat(dateLocale(lang), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Vienna' }).format(new Date(`${iso}T12:00:00Z`));
+/** a-mentor-feb-reg-1228: opens the lines about an earlier sitting that only a learner who already filed can still register for. */
+const ALREADY_FILED: Record<MentorLang, string> = {
+  de: 'Wenn Sie den Antrag schon eingereicht haben, gibt es noch einen früheren Termin.',
+  en: 'If you have already handed in the application, there is still an earlier sitting.',
+  ru: 'Если вы уже подали заявление, есть ещё более ранняя дата экзамена.',
+  uk: 'Якщо ви вже подали заяву, є ще раніша дата іспиту.',
+  tr: 'Başvurunuzu zaten verdiyseniz daha erken bir sınav tarihi de var.',
+  fr: 'Si vous avez déjà déposé votre demande, il existe encore une date d’examen plus proche.',
+  ar: 'لو قدمت الطلب خلاص، لسه فيه ميعاد امتحان أقرب.',
+};
+export const alreadyFiledLine = (lang: MentorLang): string => ALREADY_FILED[lang] ?? ALREADY_FILED.en;
+
+export const longDate = (iso: string, lang: MentorLang) => new Intl.DateTimeFormat(dateLocale(lang), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Vienna' }).format(new Date(`${iso}T12:00:00Z`));
 
 type WindowStatus = { status: string; daysUntilClose: number | null };
 

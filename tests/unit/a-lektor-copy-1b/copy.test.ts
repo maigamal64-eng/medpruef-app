@@ -5,6 +5,7 @@
  * and compared with sha256_de / sha256_en from copy-audit.json.
  */
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getGateCopy } from "@/lib/paywall-copy";
 import { REVERSE_TRIAL_DAYS } from "@/lib/pricing-v2/constants";
@@ -25,6 +26,7 @@ describe("F13 paywall copy", () => {
     vi.stubEnv("NEXT_PUBLIC_PRICING_V2", "true");
     // a-v2-copy-surfaces-1021 (Lektor B1, 21 Oct): this renewal line names the
     // 6-month plan, so it holds while that plan is on sale; otherwise B1.
+    // a-pruefungspass-renew: both hashes moved with the renewal line (Lektor R1, 22 Dec 2026); fits and title are unchanged.
     vi.stubEnv("HALF_YEAR_AUTO_STOP_ENABLED", "true");
     vi.stubEnv("HALF_YEAR_AUTO_STOP_DRY_RUN", "false");
     vi.stubEnv("HALF_YEAR_REMINDER_EMAILS_ENABLED", "true");
@@ -33,8 +35,8 @@ describe("F13 paywall copy", () => {
     const en = getGateCopy({ lang: "en", ...args });
     const block = (c: typeof de, tags: [string, string, string]) =>
       `${tags[0]}${c.fits}\n${tags[1]}${c.renewal}\n${tags[2]}${c.title.replace("150", "{n}")}`;
-    expect(sha(block(de, ["[PRICING_V2 an] fits (neue Zeile vor renewal): ", "[PRICING_V2 an] renewal: ", "title (qbank_limit, immer): "]))).toBe("b02366eda9dcad8a25e461ab5ce18e6c39ca5fda408aaf5cca7b75d25fa70ed7");
-    expect(sha(block(en, ["[PRICING_V2 on] fits (new line before renewal): ", "[PRICING_V2 on] renewal: ", "title (qbank_limit, always): "]))).toBe("0eb9ddb6a6cc352be3f9d0fd12463e7496398c306dff12a8bfaea9429aea1561");
+    expect(sha(block(de, ["[PRICING_V2 an] fits (neue Zeile vor renewal): ", "[PRICING_V2 an] renewal: ", "title (qbank_limit, immer): "]))).toBe("7f6258f9c33fd75b54d55de9a41075fce70621c34e355760b7c27c6238e8209d");
+    expect(sha(block(en, ["[PRICING_V2 on] fits (new line before renewal): ", "[PRICING_V2 on] renewal: ", "title (qbank_limit, always): "]))).toBe("277f1b4ea35cca1d2db116b89c3fa888d43321ef8eaa4f704b765d9a61612f21");
   });
 
   it("flag off: no fits line, today's renewal sentence, new title", () => {
@@ -120,10 +122,24 @@ describe("F02 part C referral copy", () => {
     expect(["signed_up", "learning_no_trial", "counts"].map((k) => referralRowState(k as "counts", "de"))).toEqual(["Angemeldet", "Übt noch zu wenig", "Zählt"]);
   });
 
-  it("card trial copy off: the dormant 7-day trial terms stay", () => {
-    vi.stubEnv("NEXT_PUBLIC_CARD_TRIAL", "");
-    expect(referralRewardSentence("de")).toContain("den 7-tägigen Pro-Test starten (Karte nötig, heute 0 €, danach 19 € pro Monat");
-    expect(referralInviteMessage("en", LINK)).toContain("There is also a 7-day Pro trial: card required, 0 € today, then 19 € per month");
+  it.each([["true", /Pro-Tarif mit Karte/, /Pro plan by card/], ["", /sich über Ihren Link anmelden und jeweils/, /sign up through your link and each/]] as const)(
+    "no trial on offer (a-trial-stop-1228), server card rule %j: the text says that rule, no trial, no amount", (rule, de, en) => {
+      vi.stubEnv("NEXT_PUBLIC_CARD_TRIAL", "");
+      vi.stubEnv("NEXT_PUBLIC_REVERSE_TRIAL", "");
+      vi.stubEnv("NEXT_PUBLIC_REFERRAL_CARD_RULE", rule);
+      for (const lang of ["de", "en"] as const) {
+        const texts = [referralRewardSentence(lang), ...referralRewardBullets(lang), referralInviteMessage(lang, LINK, 50), referralDisclosure(lang), referralDisclosure(lang, 50),
+          referralMentorCreditsCopy(lang, 50)!.line, ...(["signed_up", "learning_no_trial", "counts"] as const).map((k) => referralRowState(k, lang))];
+        for (const text of texts) expect(text).not.toMatch(/Pro-Test|trial|7-tägig|7-day|19 ?€|€ ?19|[–—]/i);
+        expect(referralRewardSentence(lang)).toMatch(lang === "de" ? de : en);
+        if (rule !== "true") for (const text of [...referralRewardBullets(lang), referralInviteMessage(lang, LINK)]) expect(text).not.toMatch(/Pro-Tarif|Pro plan/);
+        expect(referralInviteMessage(lang, LINK, 50).endsWith(` ${LINK}`)).toBe(true);
+      }
+    });
+
+  it("the build mirror follows the server's card rule", () => {
+    const src = readFileSync("next.config.ts", "utf8");
+    expect(src).toContain('NEXT_PUBLIC_REFERRAL_CARD_RULE: (process.env.REFERRAL_REQUIRE_CARD_TRIAL ?? "true") !== "false" ? "true" : ""');
   });
 
   it("flag off: today's card-trial copy stays", () => {

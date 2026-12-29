@@ -1,7 +1,8 @@
 /**
  * Copy of the four Home lines (a-home-lines-1224). The ten strings are the
  * approved ones, byte-exact with their tokens (Lektor APPROVE 14 and 21 Dec
- * 2026: reports/growth-weekly/2026-12-14 and 2026-12-21, approved/copy.json);
+ * 2026: reports/growth-weekly/2026-12-14 and 2026-12-21, approved/copy.json; g1
+ * rewritten 28 Dec 2026 without dates, Lektor edits applied);
  * tests/unit/a-home-lines/copy.test.ts pins each by hash. No date, link or
  * exam name is typed here: every token is filled from the learner's official
  * rows, and a line with a missing value is never shown. Pure.
@@ -14,9 +15,10 @@ export type HomeLineCopyKey = "g1" | "g2" | "h1_pro" | "h1_free" | "h3";
 export type HomeLineLang = "de" | "en";
 
 export const HOME_LINE_COPY: Readonly<Record<HomeLineCopyKey, Readonly<Record<HomeLineLang, string>>>> = {
+  // Names no date: the deadline card right above it (HomeDeadlineLine) already shows both, with their sources.
   g1: {
-    de: "Stichprobentest Innsbruck: Laut Medizinischer Universität Innsbruck endet die Anmeldefrist am {{IMED_REG_CLOSE}}. Die MedUni Wien nennt in ihrem Merkblatt für diesen Termin eine Einreichungsfrist bis {{MUW_FILING_CUTOFF}}: {{MUW_LINK}}. Bitte bestätigen Sie die Fristen bei der Universität, an der Sie Ihren Antrag eingereicht haben: {{IMED_LINK}}. Sobald Sie angemeldet sind, planen wir jede Woche bis zu Ihrem Termin. Welcher Plan bis dahin passt, zeigt Ihnen die Preisseite: {{PRICING_LINK}}",
-    en: "Stichprobentest Innsbruck: according to the Medical University of Innsbruck, the registration deadline is {{IMED_REG_CLOSE}}. The MedUni Vienna Merkblatt gives a filing cutoff for this sitting of {{MUW_FILING_CUTOFF}}: {{MUW_LINK}}. Please confirm the deadlines with the university where you filed your application: {{IMED_LINK}}. Once you are registered, we plan every week up to your sitting. The pricing page shows which plan fits until then: {{PRICING_LINK}}",
+    de: "Stichprobentest Innsbruck: Bitte bestätigen Sie die Fristen für Ihren Termin bei der Universität, an der Sie Ihren Antrag eingereicht haben. Ihr Lernplan in MedPrüf verteilt die Übungsfragen schon jetzt bis zu Ihrem Termin und passt sich Ihren Antworten an. Welcher Plan bis dahin passt, zeigt Ihnen die Preisseite: {{PRICING_LINK}}",
+    en: "Stichprobentest Innsbruck: please confirm the deadlines for your sitting with the university where you filed your application. Your study plan in MedPrüf already spreads the practice questions up to your sitting and adapts to your answers. The pricing page shows which plan fits until then: {{PRICING_LINK}}",
   },
   g2: {
     de: "{{EXAM_NAME}}: Die Anmeldung ist offen. Laut Prüfungskalender der MedUni Wien endet sie am {{SIP_REG_CLOSE}}. Frist und offizielle Seite: {{SIP_LINK}}. Ihr Lernstand bleibt gespeichert. Welcher Plan bis zu Ihrem Termin passt, zeigt Ihnen die Preisseite: {{PRICING_LINK}}",
@@ -67,7 +69,7 @@ function officialLink(url: string | undefined): LinePart | null {
 /** The approved line for this plan with every token filled, or null when a value is missing. */
 export function fillHomeLine(plan: HomeLinePlan, lang: string): LinePart[] | null {
   const l = homeLineLang(lang);
-  const { line, variant, row, merkblatt } = plan;
+  const { line, variant, row } = plan;
   const key: HomeLineCopyKey = line === "h1" ? (variant === "pro" ? "h1_pro" : "h1_free") : line;
   const text = (value: string | null | undefined): LinePart | null => (value ? { kind: "text", text: value } : null);
   const date = (iso: string | null | undefined): LinePart | null => {
@@ -78,10 +80,7 @@ export function fillHomeLine(plan: HomeLinePlan, lang: string): LinePart[] | nul
   const examName = row.exam_key === "sip4a" ? "SIP4a" : row.exam_key === "sip5a" ? "SIP5a" : null;
   const rowLink = officialLink(row.source_url);
   const values: Record<string, LinePart | null> = {
-    IMED_REG_CLOSE: date(row.registration_closes),
     IMED_LINK: rowLink,
-    MUW_FILING_CUTOFF: date(merkblatt?.registration_closes),
-    MUW_LINK: officialLink(merkblatt?.source_url),
     EXAM_NAME: text(examName),
     SIP_REG_CLOSE: date(row.registration_closes),
     SIP_LINK: rowLink,

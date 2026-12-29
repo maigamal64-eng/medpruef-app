@@ -169,8 +169,12 @@ describe("mentor facts base: honesty rules", () => {
     expect(facts.find((f) => f.id === "stichprobentest.dates.which-deadline-applies")!.verdict).toBe("partly");
   });
 
-  it("the three sources that cannot be fully trusted are not confirmed: March 2027 SIP window, SIP attempt commission, Graz cutoffs", () => {
-    for (const id of ["sip4a.registration.window-2027-03", "sip5a.registration.window-2027-03", "sip4a.attempts.commission", "sip5a.attempts.commission"]) {
+  it("the sources that cannot be fully trusted are not confirmed: SIP attempt commission, Graz cutoffs", () => {
+    // The March 2027 SIP window left this list when the official page was re-read on 2026-12-28.
+    for (const id of ["sip4a.registration.window-2027-03", "sip5a.registration.window-2027-03"]) {
+      expect(facts.find((f) => f.id === id)!.verdict).toBe("confirmed");
+    }
+    for (const id of ["sip4a.attempts.commission", "sip5a.attempts.commission"]) {
       expect(facts.find((f) => f.id === id)!.verdict).toBe("partly");
     }
     expect(facts.find((f) => f.id === "stichprobentest.dates.graz-own-cutoffs")!.verdict).toBe("not_in_sources");

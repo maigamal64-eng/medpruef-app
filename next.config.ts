@@ -303,6 +303,9 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_REVERSE_TRIAL: process.env.REVERSE_TRIAL_ENABLED === "true" && Boolean(process.env.REVERSE_TRIAL_SINCE) ? "true" : "",
     // a-card-trial-build-1024: build mirror of CARD_TRIAL_ENABLED (src/lib/card-trial.ts); flip with a redeploy.
     NEXT_PUBLIC_CARD_TRIAL: cardTrialBuildMirror(process.env),
+    // a-trial-stop-1228: build mirror of REFERRAL_REQUIRE_CARD_TRIAL (isCardTrialRequired, src/lib/referral-exam-reward.ts), so the
+    // referral texts always say the rule the server applies; flip with a redeploy.
+    NEXT_PUBLIC_REFERRAL_CARD_RULE: (process.env.REFERRAL_REQUIRE_CARD_TRIAL ?? "true") !== "false" ? "true" : "",
     // a-intercom-contact-sync: the privacy page names the Intercom contact
     // sync only in a build where the server flag is on (flip = redeploy).
     NEXT_PUBLIC_MEDPRUF_INTERCOM_SYNC: process.env.MEDPRUF_INTERCOM_SYNC_ENABLED === "true" ? "true" : "",

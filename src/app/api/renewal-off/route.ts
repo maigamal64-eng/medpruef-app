@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
     const sb = getServiceClient();
     const { data: pins, error: pinErr } = await sb
       .from("subscriptions")
-      .select("whop_membership_id, expires_at")
+      .select("whop_membership_id, expires_at, tier")
       .eq("user_id", guard.userId)
       .eq("payment_provider", "whop")
       .eq("status", "active")
@@ -59,7 +59,16 @@ export async function GET(req: NextRequest) {
     if (ownerErr || !owner) return NextResponse.json(HIDDEN, { headers: NO_STORE });
     const end = effectiveAccessEnd(owner as { role: string | null; tier: string | null; tier_expires_at: string | null });
     if (end.kind !== "ends") return NextResponse.json(HIDDEN, { headers: NO_STORE });
-    const accessEnd = new Date(end.endMs).toISOString();
+    // a-pruefungspass-renew: our own end runs a spare day per pass payment past
+    // Whop's paid period, where access stops. Name the earlier date, unless
+    // other access outlasts the pass; without Whop's date, no card.
+    let endMs = end.endMs;
+    if (decision.pass && Math.abs(Date.parse(decision.pass.rowEnd) - endMs) <= 60_000) {
+      if (!decision.pass.paidEnd) return NextResponse.json(HIDDEN, { headers: NO_STORE });
+      endMs = Math.min(endMs, Date.parse(decision.pass.paidEnd));
+      if (endMs <= Date.now()) return NextResponse.json(HIDDEN, { headers: NO_STORE });
+    }
+    const accessEnd = new Date(endMs).toISOString();
     const pricing = (await extensionAvailability(sb, guard.userId, owner.tier_expires_at as string)) === "available";
     return NextResponse.json({ eligible: true, accessEnd, manageUrl: decision.manageUrl, pricing }, { headers: NO_STORE });
   } catch (err) {

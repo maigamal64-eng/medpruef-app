@@ -24,6 +24,7 @@ import { logPaymentEvent, type PaymentFailureReason } from "@/lib/paymentEvents"
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { whopMembershipIdOrNull } from "@/lib/whop-ids";
 import { sittingPassAddedMonths, sittingPassEnd } from "@/lib/pricing-v2/sitting-pass";
+import { PASS_RENEWING_WINDOW_DAYS, SITTING_PASS_ONE_TIME_PLAN_IDS } from "@/lib/pricing-v2/pass-plans";
 import { whopExtensionsEnabled } from "@/lib/whop-extension";
 import * as Sentry from "@sentry/nextjs";
 import { scheduleIntercomContactSync } from "@/lib/intercom/sync";
@@ -67,7 +68,12 @@ interface GrantArgs {
   currency: string;
   membershipId?: string | null;
   /**
-   * a-pricing-v2 Sitting Pass: last day of the chosen sitting from the
+   * a-pruefungspass-renew: the Whop plan this payment was made on, when the
+   * caller knows it. Read for the Sitting Pass only (grantWindow).
+   */
+  planId?: string | null;
+  /**
+   * a-pricing-v2 Sitting Pass, old one-time plan only: last day of the chosen sitting from the
    * checkout metadata. Absent = read the buyer's own checkout session event;
    * none = the 3-month maximum. Never an open end.
    */
@@ -111,6 +117,14 @@ export async function sittingHintFromCheckout(sb: Db, userId: string): Promise<s
 interface GrantWindow { months: number; end: Date | null }
 async function grantWindow(sb: Db, args: GrantArgs, now: Date): Promise<GrantWindow> {
   if (args.tier !== "sitting_pass") return { months: tierDurationMonths(args.tier), end: null };
+  // a-pruefungspass-renew: every payment on the renewing plan buys its 90
+  // billed days plus one. A missing plan id counts as renewing: checkout sells
+  // only that plan, and the window is never shorter than the old pass was.
+  const planId = args.planId?.trim();
+  if (!planId || !SITTING_PASS_ONE_TIME_PLAN_IDS().has(planId)) {
+    const end = new Date(now.getTime() + PASS_RENEWING_WINDOW_DAYS * 86_400_000);
+    return { months: sittingPassAddedMonths(end, now), end };
+  }
   const hint = args.sittingLastDay ?? await sittingHintFromCheckout(sb, args.userId);
   const end = sittingPassEnd(hint, now);
   return { months: sittingPassAddedMonths(end, now), end };

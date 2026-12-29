@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OFFICIAL_SITTINGS } from "@/lib/exam-dates";
+import { HELD_SITTINGS } from "../helpers/unconfirmed-window";
 import { allOfficialSources, candidateSittings, resolveChoice, timeLeft } from "@/lib/sitting-link/candidates";
 
 const now = new Date("2026-11-01T10:00:00Z");
@@ -12,10 +12,10 @@ describe("candidate sittings", () => {
   });
 
   it("leaves window_unconfirmed sittings out whole", () => {
-    const unconfirmed = OFFICIAL_SITTINGS.filter((s) => s.window_unconfirmed).map((s) => s.date);
-    expect(unconfirmed.length).toBeGreaterThan(0);
-    const all = candidateSittings("kenntnispruefung", new Date("2027-02-20T10:00:00Z")).flatMap((b) => b.options.map((o) => o.date));
-    for (const d of unconfirmed) expect(all).not.toContain(d);
+    const dates = (rows?: typeof HELD_SITTINGS) => candidateSittings("kenntnispruefung", new Date("2027-02-20T10:00:00Z"), rows).flatMap((b) => b.options.map((o) => o.date));
+    expect(dates(HELD_SITTINGS)).not.toContain("2027-03-10");
+    // Offered since the official page confirmed the window (read 2026-12-28).
+    expect(dates()).toContain("2027-03-10");
   });
 
   it("keeps both Stichprobentest publishers on one option", () => {

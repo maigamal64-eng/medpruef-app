@@ -13,6 +13,7 @@ const MERKBLATT = "https://www.meduniwien.ac.at/web/fileadmin/content/serviceein
 const IMED = "https://www.i-med.ac.at/studium-services/media/Termine-Stichprobentest-2027-1.pdf";
 const READ = "2026-10-21"; // OFFICIAL_SITTINGS re-read 2026-10-21 (a-n2-merge-pass-1022)
 const READ_STP = "2026-12-25"; // both Stichprobentest documents re-read 2026-12-25 (a-mentor-cut-1228)
+const SIP_READ = "2026-12-28"; // SIP calendar re-read, March window confirmed
 const MUW = "MedUni Wien";
 
 const sip = (exam_key: "sip4a" | "sip5a", date: string, opens: string, closes: string): OfficialSitting => ({
@@ -25,7 +26,7 @@ const sip = (exam_key: "sip4a" | "sip5a", date: string, opens: string, closes: s
   publisher: MUW,
   filing_university: "wien",
   source_url: SIP,
-  read_on: READ,
+  read_on: SIP_READ,
 });
 
 const rig = (exam_key: "rezeptierkunde" | "gerichtsmedizin", date: string, end: string, opens: string, closes: string): OfficialSitting => ({
@@ -83,8 +84,8 @@ export const SITTINGS_EXCERPT: readonly OfficialSitting[] = [
   ...stp("2027-02-03", "2026-12-14", "2027-01-07"),
   sip("sip5a", "2027-02-15", "2027-01-04", "2027-01-18"), // date-ok: official SIP registration close (SIP calendar), not the OeAEK sitting
   sip("sip4a", "2027-02-19", "2027-01-04", "2027-01-18"), // date-ok: official SIP registration close (SIP calendar), not the OeAEK sitting
-  { ...sip("sip4a", "2027-03-10", "2027-01-25", "2027-02-08"), window_unconfirmed: true },
-  { ...sip("sip5a", "2027-03-10", "2027-01-25", "2027-02-08"), window_unconfirmed: true },
+  { ...sip("sip4a", "2027-03-10", "2027-01-25", "2027-02-08"), registration_condition: "march" },
+  { ...sip("sip5a", "2027-03-10", "2027-01-25", "2027-02-08"), registration_condition: "march" },
   sip("sip4a", "2027-04-27", "2027-03-15", "2027-03-29"),
   sip("sip5a", "2027-04-28", "2027-03-15", "2027-03-29"),
 ];

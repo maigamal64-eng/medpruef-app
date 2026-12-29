@@ -6,9 +6,8 @@
  * typed. Formal Sie, no em dashes.
  */
 import { TIERS } from "@/lib/content-truth";
-import { billingAmount, type BillingLang } from "@/lib/billing-copy";
+import { billingAmount, WHOP_MANAGE_TEXT, type BillingLang } from "@/lib/billing-copy";
 import { V2_CADENCE_DAYS, type V2Tier } from "@/lib/pricing-v2/offer";
-import { sittingPassEnd } from "@/lib/pricing-v2/sitting-pass";
 import { planName, planPrice } from "@/lib/pricing-v2/price-facts";
 
 export type V1PaidTier = "first_month_19" | "first_3mo_27" | "premium_pass_guaranteed";
@@ -125,7 +124,6 @@ function planFactsV2(tier: V2Tier, lang: BillingLang): PlanFacts {
   const name = planName(tier, lang);
   const loggedOut = de ? "Konto erstellen und buchen" : "Create account and book";
   const noGuarantee = de ? "Ohne kostenlose Verlängerungsjahre" : "Without free renewal years";
-  const oneTimeCancel = de ? "Nichts zu kündigen: Der Zugang endet von selbst." : "Nothing to cancel: access ends by itself.";
   const renewCancel = de ? "Abgebucht wird zu jedem Verlängerungsdatum, bis Sie bei Whop kündigen." : "Charged on each renewal date until you cancel at Whop.";
   if (tier === "flex_month") {
     return {
@@ -145,15 +143,15 @@ function planFactsV2(tier: V2Tier, lang: BillingLang): PlanFacts {
     return {
       tier, perMonth: null, ctaLoggedOut: loggedOut, amount,
       name,
-      price: de ? `${amount} einmalig bis zu Ihrem Termin` : `${amount} once, until your exam`,
-      period: de ? "einmalig bis zu Ihrem Termin" : "once, until your exam",
+      price: de ? `${amount} alle 90 Tage` : `${amount} every 90 days`,
+      period: de ? "alle 90 Tage" : "every 90 days",
       today: de ? `Heute ${amount}` : `${amount} today`,
       renewal: de
-        ? "Einmalzahlung, keine Verlängerung. Ihr Zugang läuft bis zum Tag nach dem Termin, den Sie wählen: mindestens 30 Tage, höchstens 3 Monate."
-        : "One-time payment, no renewal. Your access runs until the day after the sitting you choose: at least 30 days, at most 3 months.",
-      cancel: oneTimeCancel,
-      cta: de ? `Prüfungspass für ${amount} kaufen` : `Buy the Sitting Pass for ${amount}`,
-      ctaExtend: de ? `Prüfungspass für ${amount} kaufen` : `Buy the Sitting Pass for ${amount}`,
+        ? `Verlängert sich automatisch alle 90 Tage mit ${amount}, bis Sie kündigen. Kündigen können Sie jederzeit bei Whop; Ihr Zugang läuft dann bis zum Ende des bezahlten Zeitraums.`
+        : `Renews automatically every 90 days at ${amount} until you cancel. You can cancel at Whop at any time; your access then runs to the end of the period you paid for.`,
+      cancel: renewCancel,
+      cta: de ? `Prüfungspass für ${amount} alle 90 Tage starten` : `Start the Sitting Pass for ${amount} every 90 days`,
+      ctaExtend: de ? `Prüfungspass für ${amount} alle 90 Tage starten` : `Start the Sitting Pass for ${amount} every 90 days`,
       guarantee: noGuarantee,
     };
   }
@@ -191,6 +189,15 @@ function planFactsV2(tier: V2Tier, lang: BillingLang): PlanFacts {
   };
 }
 
+/** a-pass-first-1119, reworded with a-pruefungspass-renew: the pass card's line for a near sitting (Lektor N1, 22 Dec 2026). */
+export function nearSittingLine(lang: BillingLang): string {
+  const de = lang === "de";
+  const amount = planPrice("sitting_pass", lang);
+  return de
+    ? `Für einen nahen Termin: 90 Tage für ${amount}. Danach verlängert sich der Pass alle 90 Tage, bis Sie kündigen; das geht jederzeit bei Whop.`
+    : `For a near sitting: 90 days for ${amount}. After that the pass renews every 90 days until you cancel, which you can do at Whop at any time.`;
+}
+
 /** Long date in Vienna time, e.g. "14. November 2026". */
 export function longDate(iso: string | null | undefined, lang: BillingLang): string | null {
   if (!iso) return null;
@@ -211,7 +218,7 @@ export const SWITCH_CONFIRM_LINE = {
  * next charge or one-time end, and the cancel rule. `extendsFrom` is the
  * current access end for an extension; the new period starts there.
  */
-export function confirmLines(tier: PaidTier, lang: BillingLang, now: Date = new Date(), extendsFrom: string | null = null, sittingLastDay: string | null = null, switching = false): string[] {
+export function confirmLines(tier: PaidTier, lang: BillingLang, now: Date = new Date(), extendsFrom: string | null = null, switching = false): string[] {
   const de = lang === "de";
   const facts = planFacts(tier, lang);
   const amount = billingAmount(priceCents(tier), lang);
@@ -223,11 +230,13 @@ export function confirmLines(tier: PaidTier, lang: BillingLang, now: Date = new 
     lines.push(de ? `Nächste Abbuchung am ${next} mit ${amount}, danach alle ${cadence} Tage, bis Sie kündigen.` : `Next charge on ${next} at ${amount}, then every ${cadence} days until you cancel.`);
     // a-pricing-v2: the 6-month plan stops renewing after the exam date.
     if (tier === "half_year") lines.push(de ? "Ist Ihr Prüfungstermin vorbei, verlängert sich der Tarif nicht mehr." : "Once your exam date has passed, the plan stops renewing.");
+    // a-pruefungspass-renew: how to cancel, before paying (Lektor C6).
+    if (tier === "sitting_pass") lines.push(de
+      ? `Kündigen können Sie jederzeit unter ${WHOP_MANAGE_TEXT}. Danach wird nichts mehr abgebucht, und Ihr Zugang läuft bis zum Ende des bezahlten Zeitraums.`
+      : `You can cancel at any time at ${WHOP_MANAGE_TEXT}. Nothing more is charged after that, and your access runs to the end of the period you paid for.`);
   } else {
-    // a-pricing-v2: the Sitting Pass ends the day after the chosen sitting
-    // (30 days to 3 months, the same rule the grant applies).
-    const end = tier === "sitting_pass" ? sittingPassEnd(sittingLastDay, now) : new Date(start);
-    if (tier !== "sitting_pass") end.setMonth(end.getMonth() + months(tier));
+    const end = new Date(start);
+    end.setMonth(end.getMonth() + months(tier));
     lines.push(de ? `Einmalzahlung, keine Verlängerung. Zugang bis ${longDate(end.toISOString(), lang)}.` : `One-time payment, no renewal. Access until ${longDate(end.toISOString(), lang)}.`);
   }
   if (extendsFrom && Date.parse(extendsFrom) > now.getTime()) {

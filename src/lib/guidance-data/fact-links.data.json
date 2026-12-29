@@ -80,12 +80,15 @@
       ],
       "relation": "same"
     },
-    "sip.registration.march-unconfirmed": {
+    "sip.registration.march-window": {
       "mentor_ids": [
         "sip4a.registration.window-2027-03",
-        "sip5a.registration.window-2027-03"
+        "sip5a.registration.window-2027-03",
+        "sip4a.registration.no-double-date",
+        "sip5a.registration.no-double-date"
       ],
-      "relation": "same"
+      "relation": "same",
+      "note": "Re-read 2026-12-28: the calendar prints one window only for both 10 March rows (the second version with the year 2026 is gone), so page and mentor rows are confirmed. The March condition (neither February nor April) is on the same page."
     },
     "sip.rules.parts-sip4a": {
       "mentor_ids": [

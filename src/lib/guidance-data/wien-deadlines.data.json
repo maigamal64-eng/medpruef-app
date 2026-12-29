@@ -325,16 +325,16 @@
       "verdict": "confirmed"
     },
     {
-      "id": "sip.registration.march-unconfirmed",
+      "id": "sip.registration.march-window",
       "statement": {
-        "de": "Für die SIP4a und SIP5a am 10. März 2027 nennt der Prüfungskalender derzeit die Anmeldefrist vom 25. Jänner bis 8. Februar 2027. Die offizielle Ausschreibung für diesen Termin ist noch nicht erschienen; behandeln Sie die Frist daher als vorläufig und prüfen Sie Kalender und Ausschreibung vor Beginn der Frist erneut.",
-        "en": "For SIP4a and SIP5a on 10 March 2027, the exam calendar currently lists the registration window 25 January to 8 February 2027. The official exam announcement for this sitting is not out yet; treat the window as provisional and check the calendar and the announcement again before the window opens."
+        "de": "Für die SIP4a und SIP5a am 10. März 2027 nennt der Prüfungskalender die Anmeldefrist vom 25. Jänner bis 8. Februar 2027. Sie können nicht gleichzeitig zur selben Prüfung an zwei unterschiedlichen Terminen angemeldet sein. Eine Anmeldung für März ist daher nur möglich, wenn Sie zur selben Prüfung weder im Februar noch im April antreten.",
+        "en": "For SIP4a and SIP5a on 10 March 2027, the exam calendar lists the registration window 25 January to 8 February 2027. You cannot be registered for the same exam on two different dates at once. You can therefore only register for March if you sit the same exam neither in February nor in April."
       },
-      "status": "not_confirmed",
+      "status": "official",
       "source_url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "source_label": "MedUni Wien",
-      "edition": "Prüfungskalender, Seitenstand 24.11.2026",
-      "read_on": "2026-12-20",
+      "edition": "Prüfungskalender, gelesen am 28.12.2026",
+      "read_on": "2026-12-28",
       "review_every_days": 30,
       "applies_to": [
         "sip-anmeldung"
@@ -342,27 +342,10 @@
       "exam_key": "general",
       "topic": "registration",
       "filing_university": "wien",
-      "verdict": "partly"
+      "verdict": "confirmed"
     }
   ],
-  "unconfirmed_windows": [
-    {
-      "exam_key": "sip4a",
-      "date": "2027-03-10",
-      "registration_opens": "2027-01-25",
-      "registration_closes": "2027-02-08",
-      "source_url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
-      "read_on": "2026-12-20"
-    },
-    {
-      "exam_key": "sip5a",
-      "date": "2027-03-10",
-      "registration_opens": "2027-01-25",
-      "registration_closes": "2027-02-08",
-      "source_url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
-      "read_on": "2026-12-20"
-    }
-  ],
+  "unconfirmed_windows": [],
   "contacts": {
     "sip": {
       "local": "nostrifikationspruefungsanmeldungen",
@@ -385,8 +368,8 @@
   },
   "date_sources": {
     "sip": {
-      "edition": "Prüfungskalender, Seitenstand 24.11.2026",
-      "read_on": "2026-12-20",
+      "edition": "Prüfungskalender, gelesen am 28.12.2026",
+      "read_on": "2026-12-28",
       "review_every_days": 30
     },
     "rez_gm": {

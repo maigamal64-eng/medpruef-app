@@ -12,12 +12,17 @@ describe("support chat that stays silent", () => {
     expect(src).toMatch(/CHAT_SHOW_WAIT_MS = 6000/);
     const at = (s: string) => { const i = src.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i; };
     expect(at('messenger?.("boot"')).toBeLessThan(at('messenger?.("onShow"'));
-    expect(at('messenger?.("onShow"')).toBeLessThan(at("window.setTimeout(() => { if (current !== generation.current) return;"));
+    expect(at('messenger?.("onShow"')).toBeLessThan(at("window.setTimeout(() => { if (current !== generation.current || chatWindowVisible()) return;"));
     expect(at("setSilentOn(pathname)")).toBeLessThan(at('messenger?.("show")'));
   });
 
   it("stops the timer on sign-out, on unmount and on a new tap", () => {
-    expect(src.match(/window\.clearTimeout\(showTimer\.current\)/g)).toHaveLength(4);
+    expect(src.match(/window\.clearTimeout\(showTimer\.current\)/g)).toHaveLength(3);
+  });
+
+  it("believes the window on the page, not the chat's word (Safari's engine, 28 Dec 2026)", () => {
+    expect(src).toMatch(/"onShow"[^\n]*chatWindowVisible\(\)\) setSilentOn\(null\)/);
+    expect(src).toContain("box.width > 100 && box.height > 100");
   });
 
   it("belongs to the page of the tap and never sits in a modal over a chat that opened unseen", () => {

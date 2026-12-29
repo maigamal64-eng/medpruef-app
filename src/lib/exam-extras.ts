@@ -9,6 +9,8 @@ export type Localized = Record<ExtraLanguage, string>;
 export type ExtraPage = keyof typeof raw.pages;
 export type ExtraFact = (typeof raw.facts)[number];
 export const EXAM_EXTRAS = raw;
+/** Registration windows the official page does not state clearly (empty today). */
+export const UNCONFIRMED_WINDOWS: ReadonlyArray<{ exam_key: string; date: string; source_url: string; read_on: string }> = raw.unconfirmedWindows;
 export const EXTRA_PAGES = Object.keys(raw.pages) as ExtraPage[];
 export const PRACTICE_BANKS = Object.keys(raw.bankLabels) as (keyof typeof raw.bankLabels)[];
 export function extraFacts(page: ExtraPage): ExtraFact[] {

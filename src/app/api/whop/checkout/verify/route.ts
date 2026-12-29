@@ -521,6 +521,7 @@ export async function POST(req: NextRequest) {
       amountCents: tierDef?.priceCents ?? null,
       currency: "EUR",
       membershipId: mine.id,
+      planId,
     });
     if (grant.mode === "failed") {
       Sentry.captureException(new Error(grant.error ?? "grant failed"), {
@@ -661,8 +662,6 @@ async function resolveMembershipByEmailMatch(
     membershipsTruncated: boolean;
   }
 ): Promise<EmailResolution> {
-  const tierDef = TIERS[args.tier];
-
   // 3a. Membership email match: case-insensitive exact equality between the
   // Whop member email and users.email. Ambiguity (multiple memberships or
   // multiple user rows sharing the email) refuses to grant.
@@ -1080,6 +1079,7 @@ async function grantFromPaymentEventRow(
     amountCents: tierDef?.priceCents ?? null,
     currency: "EUR",
     membershipId: args.membershipId ?? null,
+    planId: args.planId,
     holdWithoutMembership: true,
   });
   // a-renew-early: the account has running Whop access on another

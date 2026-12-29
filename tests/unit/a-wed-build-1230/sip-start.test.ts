@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatDisplayDate } from "@/lib/exam-formats";
 import { OFFICIAL_SITTINGS } from "@/lib/exam-dates";
+import { calendarRows } from "@/lib/exam-calendar";
+import { HELD_SITTINGS } from "../helpers/unconfirmed-window";
 import { nextSipWindow } from "@/lib/exam-calendar/sip-window";
 
 (globalThis as { React?: typeof React }).React = React;
@@ -65,8 +67,11 @@ describe("registration window and free start on top of the calendar and SIP page
   it("moves on by itself after the close and skips a window nobody confirmed", () => {
     expect(nextSipWindow({ now: new Date("2026-12-30T10:00:00Z") })?.sittings.map((s) => s.date)).toEqual(["2027-02-15", "2027-02-19"]);
     expect(nextSipWindow({ now: new Date("2027-01-18T20:00:00Z") })?.opens).toBe("2027-01-04");
-    const after = nextSipWindow({ now: new Date("2027-01-19T10:00:00Z") });
-    expect(after?.opens).toBe("2027-03-15");
+    const march = nextSipWindow({ now: new Date("2027-01-19T10:00:00Z") });
+    expect([march?.opens, march?.closes, march?.sittings.length, march?.unconfirmed.length]).toEqual(["2027-01-25", "2027-02-08", 2, 0]);
+    expect(nextSipWindow({ now: new Date("2027-02-09T10:00:00Z") })?.opens).toBe("2027-03-15");
+    const held = nextSipWindow({ now: new Date("2027-01-19T10:00:00Z") }, calendarRows(HELD_SITTINGS));
+    expect([held?.opens, held?.unconfirmed.length]).toEqual(["2027-03-15", 2]);
     expect(nextSipWindow({ now: new Date("2026-12-30T10:00:00Z"), date: "2027-04-27", exam: "sip4a" })?.opens).toBe("2027-03-15");
   });
 

@@ -8,6 +8,7 @@ import { sittingPlaceholders } from "@/lib/answer-pages/sitting-values";
 import { renderLlmsTxt } from "@/lib/agent-docs/render-llms";
 import { CHANGELOG } from "@/lib/changelog";
 import { OFFICIAL_SITTINGS } from "@/lib/exam-dates";
+import { HELD_SITTINGS } from "../helpers/unconfirmed-window";
 
 (globalThis as { React?: unknown }).React = React;
 
@@ -60,12 +61,14 @@ describe("a-sipfeb-answers-1221: three answer pages", () => {
     expect(html(FEB, "en")).toContain("The SIP 5a takes place on 15 February 2027, the SIP 4a on 19 February 2027. The registration window is the same for both: 4 to 18 January 2027.");
   });
 
-  it("the March window is called provisional and its days are never printed", () => {
-    for (const lang of LANGS) {
-      const out = html(FEB, lang);
-      expect(out).toMatch(lang === "de" ? /als vorläufig, bis die offizielle Ausschreibung vorliegt/ : /as provisional until the official announcement is out/);
-      expect(out).not.toMatch(/25\. Jänner|8\. Februar|25 January|8 February/);
-    }
+  it("the March window is named with its condition, from OFFICIAL_SITTINGS", () => {
+    expect(html(FEB, "de")).toContain("Die Anmeldefrist dafür ist für beide gleich: 25. Jänner 2027 bis 8. Februar 2027.");
+    expect(html(FEB, "de")).toContain("wenn Sie dieselbe Prüfung weder im Februar noch im April ablegen");
+    expect(html(FEB, "en")).toContain("Its registration window is the same for both: 25 January 2027 to 8 February 2027.");
+    expect(html(FEB, "en")).toContain("only if you take the same exam neither in February nor in April");
+    for (const lang of LANGS) expect(html(FEB, lang)).not.toMatch(/vorläufig|provisional/);
+    // A held window is never named: its placeholder stays open and the open placeholder test fails.
+    expect(sittingPlaceholders(HELD_SITTINGS)).not.toHaveProperty("sipMarWindowDe");
   });
 
   it("the placeholders are empty, so they stay visible, when the two exams stop sharing one window", () => {

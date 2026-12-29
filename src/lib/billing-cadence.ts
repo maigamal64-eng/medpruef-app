@@ -27,17 +27,23 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AUTO_RENEWING_WHOP_PLAN_IDS, envPlanIds } from "@/lib/billing-copy";
 import { CARD_TRIAL_TIERS } from "@/lib/card-trial";
+import { SITTING_PASS_ONE_TIME_PLAN_IDS } from "@/lib/pricing-v2/pass-plans";
 
 /** Tiers that only exist on an auto-renewing Whop plan. */
 export const AUTO_RENEWING_TIERS: ReadonlySet<string> = new Set([...CARD_TRIAL_TIERS, "flex_month", "half_year"]);
-/** v2 tier keys that only exist on a one-time Whop plan (a-pricing-v2). */
-export const ONE_TIME_TIERS: ReadonlySet<string> = new Set(["sitting_pass", "guarantee_ticket"]);
+/**
+ * v2 tier keys that only exist on a one-time Whop plan (a-pricing-v2). Not the
+ * Sitting Pass: it was sold once and now renews (a-pruefungspass-renew), so
+ * its plan id decides, and a row without one is unknown.
+ */
+export const ONE_TIME_TIERS: ReadonlySet<string> = new Set(["guarantee_ticket"]);
 
 /** Reviewed one-time cohort and grandfathered plans. Unlisted plans stay unknown. */
 const ONE_TIME_WHOP_PLAN_IDS: ReadonlySet<string> = new Set([
   "plan_redacted324decbc", "plan_redacted07253e20", "plan_redacted8dbd8718",
   // Offer v2 one-time plans (a-pricing-v2), env-driven like the renewing ones.
-  ...envPlanIds(["WHOP_PLAN_SITTING_PASS", "WHOP_PLAN_GUARANTEE_TICKET", "WHOP_PLAN_GUARANTEE_TICKET_199"]),
+  ...envPlanIds(["WHOP_PLAN_GUARANTEE_TICKET", "WHOP_PLAN_GUARANTEE_TICKET_199"]),
+  ...SITTING_PASS_ONE_TIME_PLAN_IDS(),
 ]);
 
 export type BillingCadence = "auto_renews" | "one_time" | "unknown";
@@ -58,8 +64,9 @@ export function classifySubscriptionCadence(row: CadenceRow): BillingCadence {
   if (ONE_TIME_TIERS.has(row.tier)) return "one_time";
   const plan = row.plan_id?.trim();
   if (!plan) return "unknown";
-  if (AUTO_RENEWING_WHOP_PLAN_IDS.has(plan)) return "auto_renews";
-  return ONE_TIME_WHOP_PLAN_IDS.has(plan) ? "one_time" : "unknown";
+  // One-time first: the old pass id can never read as renewing, even if an env is set wrong.
+  if (ONE_TIME_WHOP_PLAN_IDS.has(plan)) return "one_time";
+  return AUTO_RENEWING_WHOP_PLAN_IDS.has(plan) ? "auto_renews" : "unknown";
 }
 
 /** True when a renewal / second-plan offer must NOT be shown. */

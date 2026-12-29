@@ -275,6 +275,7 @@ export const POST = adminRouteShell(
         amountCents: payment.gross_cents,
         currency: payment.currency,
         membershipId: null,
+        planId: payment.plan_id,
         holdWithoutMembership: true,
       });
       if (grant.mode === "failed") {

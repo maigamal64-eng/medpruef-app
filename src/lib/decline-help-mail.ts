@@ -7,6 +7,7 @@
  */
 
 import { billingAmount } from "@/lib/billing-copy";
+import { cardTrialCopyEnabled } from "@/lib/card-trial";
 import { TIERS } from "@/lib/content-truth";
 
 export function declineHelpEnabled(env: Record<string, string | undefined> = process.env): boolean {
@@ -85,15 +86,18 @@ function esc(s: string): string {
 export function buildDeclineHelpMail(opts: { isDe: boolean; firstName: string | null }): { subject: string; html: string } {
   const name = opts.firstName ? ` ${esc(opts.firstName)}` : "";
   const month = billingAmount(TIERS.flex_month.price_cents, opts.isDe ? "de" : "en");
+  // a-trial-stop-1228: no trial to try again, so only the plan is named.
+  const retry = cardTrialCopyEnabled();
   if (opts.isDe) {
     return {
       subject: "Ihre MedPrüf-Testphase: Ihre Karte wurde abgelehnt",
       html:
         `<p>Hallo${name},</p>` +
         `<p>Ihre Bank hat die Karte beim Start Ihrer MedPrüf-Testphase abgelehnt. Es wurde nichts abgebucht. Debit- und Prepaid-Karten lehnen die Kartenprüfung zum Start häufig ab.</p>` +
-        `<p>Sie haben zwei einfache Möglichkeiten:</p>` +
+        (retry ? `<p>Sie haben zwei einfache Möglichkeiten:</p>` +
         `<p>1. Mit einer anderen Karte oder einer anderen Zahlungsart erneut versuchen: <a href="${DECLINE_HELP_URL}">${DECLINE_HELP_URL}</a></p>` +
-        `<p>2. Direkt den Monatstarif nehmen (${month} alle 30 Tage, bis Sie kündigen): <a href="${DECLINE_HELP_MONTHLY_URL}">${DECLINE_HELP_MONTHLY_URL}</a></p>` +
+        `<p>2. Direkt den Monatstarif nehmen (${month} alle 30 Tage, bis Sie kündigen): <a href="${DECLINE_HELP_MONTHLY_URL}">${DECLINE_HELP_MONTHLY_URL}</a></p>`
+          : `<p>Neue Pro-Tests gibt es derzeit nicht. Sie können weiter kostenlos üben oder den Monatstarif nehmen (${month} alle 30 Tage, bis Sie kündigen): <a href="${DECLINE_HELP_MONTHLY_URL}">${DECLINE_HELP_MONTHLY_URL}</a></p>`) +
         `<p>Wenn ich helfen soll, antworten Sie einfach auf diese E-Mail.</p>` +
         `<p>Viele Grüße<br>[name]</p>`,
     };
@@ -103,9 +107,10 @@ export function buildDeclineHelpMail(opts: { isDe: boolean; firstName: string | 
     html:
       `<p>Hi${name},</p>` +
       `<p>Your bank declined the card when you started your MedPrüf trial. Nothing was charged. Debit and prepaid cards often refuse the card check at the start.</p>` +
-      `<p>You have two simple choices:</p>` +
+      (retry ? `<p>You have two simple choices:</p>` +
       `<p>1. Try again with another card or another payment method: <a href="${DECLINE_HELP_URL}">${DECLINE_HELP_URL}</a></p>` +
-      `<p>2. Take the monthly plan right away (${month} every 30 days, until you cancel): <a href="${DECLINE_HELP_MONTHLY_URL}">${DECLINE_HELP_MONTHLY_URL}</a></p>` +
+      `<p>2. Take the monthly plan right away (${month} every 30 days, until you cancel): <a href="${DECLINE_HELP_MONTHLY_URL}">${DECLINE_HELP_MONTHLY_URL}</a></p>`
+        : `<p>There are currently no new Pro trials. You can keep practising for free or take the monthly plan (${month} every 30 days, until you cancel): <a href="${DECLINE_HELP_MONTHLY_URL}">${DECLINE_HELP_MONTHLY_URL}</a></p>`) +
       `<p>If you would like help, just reply to this email.</p>` +
       `<p>Best<br>[name]</p>`,
   };

@@ -47,6 +47,22 @@ describe("committed free set (a-free-set issue 1)", () => {
     expect(Math.max(...Object.values(kp).map((ids) => ids.length))).toBeLessThanOrEqual(15);
   });
 
+  it("the refilled pharma set covers prescription topics and keeps the oral forensic exam out", () => {
+    const topics = (data.topics as Record<string, Record<string, number[]>>).pharma;
+    const flat = Object.values(topics).flat().sort((x, y) => x - y);
+    expect(flat).toEqual([...freeSetIds("pharma")].sort((x, y) => x - y));
+    expect(Object.keys(topics)).toContain("Rezeptrecht und e-Rezept");
+    expect(Object.keys(topics)).not.toContain("Gerichtsmedizin");
+  });
+
+  it("no replaced question is still in its set", () => {
+    for (const [exam, change] of Object.entries(data.refilled.changes)) {
+      expect(change.added).toHaveLength(change.removed.length);
+      for (const id of change.removed) expect(freeSetIds(exam)).not.toContain(id);
+      for (const id of change.added) expect(freeSetIds(exam)).toContain(id);
+    }
+  });
+
   it("the opening is five ids inside the set, one topic each where the bank has several", () => {
     for (const exam of EXAMS) {
       const opening = freeOpeningIds(exam);

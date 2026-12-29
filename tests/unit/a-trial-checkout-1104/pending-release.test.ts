@@ -1,5 +1,5 @@
 /** a-trial-checkout-1104: decline release, strip states, mail copy, /pricing spam line. */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { pendingCheckout, declinedTrialAfterRedirect, noPaymentSettled, type CheckoutEvent } from "@/lib/checkout-pending";
 import { buildDeclineHelpMail, firstPurchaseHoldEnabled, isFirstPurchaseFailure } from "@/lib/decline-help-mail";
 import { buildDunningMail } from "@/lib/dunning-mail";
@@ -63,8 +63,17 @@ describe("first purchase rule", () => {
 });
 
 describe("decline-help mail: two choices, price last, no em dash", () => {
+  afterEach(() => vi.unstubAllEnvs());
   for (const isDe of [true, false]) {
+    it(`${isDe ? "DE" : "EN"}, no trial on offer (a-trial-stop-1228): only the plan and free practice, no trial link`, () => {
+      vi.stubEnv("NEXT_PUBLIC_CARD_TRIAL", "");
+      const { html } = buildDeclineHelpMail({ isDe, firstName: "Anna" });
+      expect(html).not.toMatch(/—|!|pro-test/);
+      expect(html).toContain("pricing#plans");
+      expect(html).toContain(isDe ? "24 € alle 30 Tage" : "24 € every 30 days");
+    });
     it(isDe ? "DE" : "EN", () => {
+      vi.stubEnv("NEXT_PUBLIC_CARD_TRIAL", "true");
       const { html } = buildDeclineHelpMail({ isDe, firstName: "Anna" });
       expect(html).not.toMatch(/—|!/);
       expect(html).toContain("pricing#pro-test");

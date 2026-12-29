@@ -175,10 +175,11 @@ describe("raised first-charge reward (REFERRAL_MENTOR_RAISE_ENABLED)", () => {
 });
 
 describe("referral copy with terms", () => {
-  it("without terms: today's text (cap 3, the trial start alone does not count)", () => {
+  it("without terms: today's text (cap 3; a-trial-stop-1228: no trial on offer, so none is named)", () => {
     const c = referralMentorCreditsCopy("de", 50)!;
     expect(c.line).toContain("50 Credits");
-    expect(c.line).toContain("allein zählt noch nicht");
+    expect(c.line).toContain("zum ersten Mal für Pro bezahlt");
+    expect(c.line).not.toContain("Pro-Test");
     expect(c.terms).toContain("höchstens 3 solche Belohnungen");
   });
   it("with the raise: the cap from the server", () => {

@@ -33,6 +33,7 @@ import {
   viennaToday,
   type OfficialSitting,
 } from "@/lib/exam-dates";
+import { registrationCondition } from "@/lib/i18n-dates";
 import { billingCancelSummary, billingPlansSummary, billingTrialSummary } from "@/lib/billing-copy";
 import { MENTOR_RETRIEVAL_MAX_TOKENS } from "./config";
 import { extractValues, normalizeDigits } from "./validator";
@@ -351,9 +352,11 @@ function sittingTexts(s: OfficialSitting): { de: string; en: string } {
   const uni = sittingUniversity(s);
   const whoDe = uni === "all" ? "" : ` Gilt für Antragsteller:innen an der Universität ${uni}.`;
   const whoEn = uni === "all" ? "" : ` Applies to applicants who filed at university ${uni}.`;
+  // The official condition on this window (March) belongs to the row, so an answer citing it may state it.
+  const condition = (lang: "de" | "en") => { const c = registrationCondition([s], lang); return c ? ` ${c}` : ""; };
   return {
-    de: `${s.learner_label.de}: Termin ${range(s.date, s.date_end)}. ${openDe}${closeDe}. Quelle: ${s.publisher}.${whoDe}`,
-    en: `${s.learner_label.en}: sitting ${rangeEn(s.date, s.date_end)}. ${openEn}${closeEn}. Source: ${s.publisher}.${whoEn}`,
+    de: `${s.learner_label.de}: Termin ${range(s.date, s.date_end)}. ${openDe}${closeDe}.${condition("de")} Quelle: ${s.publisher}.${whoDe}`,
+    en: `${s.learner_label.en}: sitting ${rangeEn(s.date, s.date_end)}. ${openEn}${closeEn}.${condition("en")} Source: ${s.publisher}.${whoEn}`,
   };
 }
 

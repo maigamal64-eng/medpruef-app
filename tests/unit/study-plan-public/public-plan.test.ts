@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { OFFICIAL_SITTINGS } from "@/lib/exam-dates";
+import { holdMarchWindow } from "../helpers/unconfirmed-window";
 import {
   PUBLIC_PLAN_HOURS,
   approvedNarratives,
@@ -117,9 +118,21 @@ describe("sitting options come only from OFFICIAL_SITTINGS", () => {
   });
 
   it("an unconfirmed window is flagged and has no deadline row", () => {
-    const march = publicSittingOptions("kenntnispruefung", NOW).find((o) => o.date === "2027-03-10");
-    expect(march?.windowUnconfirmed).toBe(true);
-    expect(publicRegistrationRows("kenntnispruefung", "2027-03-10", NOW)).toEqual([]);
+    const undo = holdMarchWindow();
+    try {
+      const march = publicSittingOptions("kenntnispruefung", NOW).find((o) => o.date === "2027-03-10");
+      expect(march?.windowUnconfirmed).toBe(true);
+      expect(publicRegistrationRows("kenntnispruefung", "2027-03-10", NOW)).toEqual([]);
+    } finally { undo(); }
+  });
+
+  // Withheld until the official page was re-read on 2026-12-28.
+  it("the March 2027 deadline rows carry the official condition", () => {
+    expect(publicSittingOptions("kenntnispruefung", NOW).find((o) => o.date === "2027-03-10")?.windowUnconfirmed).toBe(false);
+    const rows = publicRegistrationRows("kenntnispruefung", "2027-03-10", NOW);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.closes === "2027-02-08" && r.registration_condition === "march")).toBe(true);
+    expect(publicRegistrationRows("kenntnispruefung", "2027-02-15", NOW).some((r) => r.registration_condition)).toBe(false);
   });
 
   it("a sitting that has passed disappears by itself", () => {
@@ -139,8 +152,11 @@ describe("default sitting", () => {
     expect(parsePublicPlanQuery({}, after).form.sitting).toBe("2027-02-15");
   });
   it("an unconfirmed window never counts as closed", () => {
-    const march = publicSittingOptions("kenntnispruefung", NOW).find((o) => o.date === "2027-03-10");
-    expect(march?.registrationClosed).toBe(false);
+    const undo = holdMarchWindow();
+    try {
+      const march = publicSittingOptions("kenntnispruefung", new Date("2027-02-20T12:00:00Z")).find((o) => o.date === "2027-03-10");
+      expect(march?.registrationClosed).toBe(false);
+    } finally { undo(); }
   });
 });
 

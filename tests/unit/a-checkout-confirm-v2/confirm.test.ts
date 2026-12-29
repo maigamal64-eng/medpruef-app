@@ -12,20 +12,20 @@ describe("confirm lines per v2 plan", () => {
     expect(l.join(" ")).toMatch(/Heute: 24/);
     expect(l.join(" ")).toMatch(/Nächste Abbuchung am 19\. November 2026/);
   });
-  it("sitting pass: end is the chosen sitting's last day (day after, capped)", () => {
-    expect(confirmLines("sitting_pass", "de", now, null, "2026-12-10").join(" ")).toMatch(/Einmalzahlung, keine Verlängerung\. Zugang bis 12\. Dezember 2026/);
-    expect(confirmLines("sitting_pass", "en", now, null, "2026-12-10").join(" ")).toMatch(/Access until 12 December 2026/);
+  it("sitting pass: today, next charge in 90 days, how to cancel", () => {
+    expect(confirmLines("sitting_pass", "de", now).join(" ")).toMatch(/Heute: 59 €.*Nächste Abbuchung am 18\. Jänner 2027 mit 59 €, danach alle 90 Tage.*Kündigen können Sie jederzeit unter whop\.com/);
+    expect(confirmLines("sitting_pass", "en", now).join(" ")).toMatch(/Next charge on 18 January 2027 at 59 €, then every 90 days.*You can cancel at any time at whop\.com/);
   });
   it("6 months: stops after the exam date (approved wording)", () => {
     expect(confirmLines("half_year", "de", now).join(" ")).toMatch(/Prüfungstermin vorbei, verlängert sich der Tarif nicht mehr/);
-    expect(confirmLines("half_year", "en", now, null, "2026-12-10").join(" ")).toMatch(/stops renewing/);
+    expect(confirmLines("half_year", "en", now).join(" ")).toMatch(/stops renewing/);
   });
   it("guarantee ticket: one-time, 12 months", () => {
     expect(confirmLines("guarantee_ticket", "en", now).join(" ")).toMatch(/One-time payment, no renewal\. Access until 20 October 2027/);
   });
   it("no line uses an em dash", () => {
     for (const t of ["flex_month", "sitting_pass", "half_year", "guarantee_ticket"] as PaidTier[]) for (const lang of ["de", "en"] as const) {
-      expect(confirmLines(t, lang, now, null, "2026-12-10").join(" ")).not.toMatch(/—|–/);
+      expect(confirmLines(t, lang, now).join(" ")).not.toMatch(/—|–/);
     }
   });
 });

@@ -1,5 +1,6 @@
 import { buildIcs, type IcsEvent } from "./ics";
 import { FEED_COPY, parseFeedLang, type FeedLang } from "./feed-copy";
+import { registrationCondition } from "@/lib/i18n-dates";
 import {
   FEED_IDS,
   feedEvents,
@@ -46,8 +47,10 @@ function toIcs(e: FeedEvent, lang: FeedLang, back: { text: string; href: string 
     : e.moment === "closes" ? `${c.closesText}${e.closesAt ? c.closesTime(e.closesAt) : ""}.`
     : e.moment === "t28" ? c.t28Text
     : week ? c.examWeekText : c.examText;
+  const condition = registrationCondition([e], lang);
   const description = [
     body,
+    ...(condition ? [condition] : []),
     c.source(e.publishers.join(", ")),
     ...e.sourceUrls.map((u) => `${c.official} ${u}`),
     c.readOn(dayText(e.readOn, lang)),

@@ -541,6 +541,52 @@ describe.skipIf(!enabled)("Kassa replay: real Whop payloads through the int-8 fl
       expect(Math.abs(ms(sub.expires_at) - addMonths(prevEnd, 1))).toBeLessThan(HOUR);
       expect(sub.granted_payment_ids.map((g) => g.payment_id)).toEqual([first.id, renewal.id]);
     });
+
+    // a-pruefungspass-renew: the pass that renews every 90 days, through the real _until function.
+    it("sitting_pass on the renewing plan: 91 days, the cycle charge adds 91 to that end, then the refund of it and the period end behave", async () => {
+      freshDb("v2_pass_renewal");
+      const derived = derive(grantMonthly(), "sitting_pass", 59, "subscription_create", { sitting_bank: "kenntnispruefung", sitting_date: sittingLastDay, sitting_last_day: sittingLastDay });
+      const first: Json = { ...derived, plan: { ...(derived.plan as Json), id: PLANS.sitting_pass_90d } };
+      const user = meta(first).medpruef_user_id as string;
+      seedUser(user, emailOf(first));
+      whopObjects.set(idOf(first), first);
+      const send = async (event: string, body: Json) => { const e = envelope(event, body); return deliver(e.body, signedV1(e.msgId, e.body)); };
+      const t0 = Date.now();
+      await send("payment.succeeded", first);
+      const mid = state();
+      const firstEnd = ms(mid.subs[0]?.expires_at);
+      const cycle = renewalCycle();
+      const renewal: Json = { ...cycle, id: "pay_RPv2passRenew1", plan: { ...(cycle.plan as Json), id: PLANS.sitting_pass_90d, metadata: null }, membership: { ...(cycle.membership as Json), id: idOf(first.membership) }, total: 59, subtotal: 59, amount_after_fees: 55, metadata: null, user: first.user };
+      whopObjects.set(idOf(renewal), renewal);
+      const got = await send("payment.succeeded", renewal);
+      const after = state();
+      const again = await send("payment.succeeded", renewal);
+      const replayed = state();
+      const refund: Json = { ...refundObj(), id: "rf_RPv2pass", payment: { ...((refundObj().payment as Json) ?? {}), id: renewal.id } };
+      const refunded = await send("refund.created", refund);
+      const afterRefund = state();
+      const ended = await send("membership.deactivated", { ...real("membership-grant-monthly"), id: idOf(first.membership), user: first.user });
+      const afterEnd = state();
+      const pass = got.status === 200 && Math.abs(firstEnd - (t0 + 91 * DAY)) < 60_000 && Math.abs(ms(after.subs[0]?.expires_at) - (firstEnd + 91 * DAY)) < 60_000 && afterEnd.subs[0]?.status === "cancelled";
+      record("renewal v2: sitting_pass every 90 days", "payment-renewal-cycle (real) re-pointed at the renewing pass plan and membership", "200; 91 days, then the same row +91 days; replay changes nothing; the refund of the renewal leaves the first period; the period end cancels", got, after, pass, { plan_id: PLANS.sitting_pass_90d });
+      expect(mid.subs[0]).toMatchObject({ tier: "sitting_pass", status: "active", whop_membership_id: idOf(first.membership) });
+      expect(Math.abs(firstEnd - (t0 + 91 * DAY))).toBeLessThan(60_000);
+      expect(got.status).toBe(200);
+      expect(after.subs).toHaveLength(1);
+      expect(Math.abs(ms(after.subs[0].expires_at) - (firstEnd + 91 * DAY))).toBeLessThan(60_000);
+      expect(after.subs[0].granted_payment_ids.map((g) => g.payment_id)).toEqual([first.id, renewal.id]);
+      expect(ms(after.users.find((x) => x.id === user)!.tier_expires_at)).toBe(ms(after.subs[0].expires_at));
+      expect(again.status).toBe(200);
+      expect(replayed.subs).toEqual(after.subs);
+      expect(refunded.status).toBe(200);
+      expect(afterRefund.subs[0]).toMatchObject({ status: "active", provider_payment_id: first.id });
+      // The revoke rebuilds from whole months (3), never past the stored end.
+      expect(ms(afterRefund.subs[0].expires_at)).toBeLessThanOrEqual(firstEnd + 60_000);
+      expect(ms(afterRefund.subs[0].expires_at)).toBeGreaterThan(t0 + 88 * DAY);
+      expect(ended.status).toBe(200);
+      expect(afterEnd.subs[0].status).toBe("cancelled");
+      expect(afterEnd.users.find((x) => x.id === user)!.tier).toBe("free");
+    });
   });
 
   // ── renewal of a v1 monthly plan: metadata null, so the tier comes only from WHOP_PLAN_FIRST_MONTH_19 ──

@@ -8,11 +8,11 @@ import { getLang, getUiLang, renderLang } from "@/lib/i18n";
 import GuidanceDocLayout from "./GuidanceDocLayout";
 // The single calendar adapter for the track-B guidance family.
 import type { OfficialExamKey } from "@/lib/exam-dates";
-import { getGuidanceWindows } from "@/lib/guidance/windows";
+import { getGuidanceWindows, UNCONFIRMED_WINDOWS } from "@/lib/guidance/windows";
 import data from "@/lib/guidance-data/wien-deadlines.data.json";
 import { loadFacts, formatGuidanceDate, type GuidanceLang, type GuidanceFact } from "@/lib/guidance/facts";
 import { liveGuidanceRoutes } from "@/lib/guidance/routes";
-import { daysLeftText } from "@/lib/i18n-dates";
+import { daysLeftText, registrationCondition } from "@/lib/i18n-dates";
 import { guidanceCopy } from "@/lib/i18n-lb-guidance";
 import FactStamp from "./FactStamp";
 import StaleBanner from "./StaleBanner";
@@ -31,6 +31,8 @@ function RegistrationContact({ kind, lang }: { kind: keyof typeof data.contacts;
   </div>;
 }
 
+const dateSource = (exam: OfficialExamKey) => data.date_sources[exam.startsWith("sip") ? "sip" : "rez_gm"];
+
 export function DeadlinePanel({ exams, lang, now }: { exams: readonly OfficialExamKey[]; lang: GuidanceLang; now: Date }) {
   const c = guidanceCopy[lang];
   const result = getGuidanceWindows(exams, now);
@@ -40,6 +42,7 @@ export function DeadlinePanel({ exams, lang, now }: { exams: readonly OfficialEx
     {!result.next.length && <p>{c.unpublished}</p>}
     {result.next.map((window) => {
       const s = window.sitting;
+      const condition = registrationCondition([s], lang);
       return <div key={`${s.exam_key}-${s.date}`} className="not-prose my-4 rounded-2xl border border-[var(--mp-border)] bg-[var(--mp-surface-raised)] p-5" data-window-state={window.state}>
         <p className="text-xs font-semibold uppercase tracking-wider">{c[window.state === "open" ? "open" : "upcoming"]}</p>
         <h3 className="mt-2 font-semibold">{s.learner_label[lang]}</h3>
@@ -47,13 +50,14 @@ export function DeadlinePanel({ exams, lang, now }: { exams: readonly OfficialEx
         <p className="mt-2 text-sm">{c.vienna}</p>
         {window.daysRemaining !== null && <p className="mt-3 font-semibold" data-countdown>{c.remaining}{": "}{daysLeftText(s.registration_closes!, lang, now)}</p>}
         <p className="mt-3 text-sm">{c.sitting}{": "}{formatGuidanceDate(s.date, lang)}{s.date_end ? ` ${c.until} ${formatGuidanceDate(s.date_end, lang)}` : ""}</p>
-        <FactStamp lang={lang} fact={{ id: `${s.exam_key}.dates.${s.date}`, statement: { de: "", en: "" }, status: "official", source_url: s.source_url, source_label: s.publisher, ...data.date_sources[s.exam_key.startsWith("sip") ? "sip" : "rez_gm"], applies_to: [] }} />
+        {condition && <p className="mt-3 text-sm" data-registration-condition>{condition}</p>}
+        <FactStamp lang={lang} fact={{ id: `${s.exam_key}.dates.${s.date}`, statement: { de: "", en: "" }, status: "official", source_url: s.source_url, source_label: s.publisher, ...dateSource(s.exam_key), applies_to: [] }} />
       </div>;
     })}
     {result.unconfirmed.map(({ sitting }) => <div key={`${sitting.exam_key}-${sitting.date}`} className="my-4 rounded-xl border border-[var(--mp-border)] p-4" data-window-state="unconfirmed">
       <strong>{sitting.learner_label[lang]}{": "}{c.unconfirmed}</strong>
       <p>{c.sitting}{": "}{formatGuidanceDate(sitting.date, lang)}</p>
-      <FactStamp lang={lang} fact={{ id: `${sitting.exam_key}.unconfirmed.${sitting.date}`, statement: { de: "", en: "" }, status: "not_confirmed", source_url: sitting.source_url, source_label: sitting.publisher, edition: data.facts.find((f) => f.id === "sip.registration.march-unconfirmed")!.edition, read_on: data.unconfirmed_windows[0].read_on, review_every_days: data.facts[0].review_every_days, applies_to: [] }} />
+      <FactStamp lang={lang} fact={{ id: `${sitting.exam_key}.unconfirmed.${sitting.date}`, statement: { de: "", en: "" }, status: "not_confirmed", source_url: sitting.source_url, source_label: sitting.publisher, ...dateSource(sitting.exam_key), read_on: UNCONFIRMED_WINDOWS.find((w) => w.exam_key === sitting.exam_key && w.date === sitting.date)?.read_on ?? sitting.read_on, applies_to: [] }} />
     </div>)}
   </section>;
 }

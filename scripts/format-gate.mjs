@@ -68,10 +68,19 @@ export function validateData(data, officialSittings, today) {
     const r = data.sittings.find((r) => r.examKey === key && r.date === date);
     if (date >= today) add(`INF-05.${key}.same-day-card`, r?.verifiedOn === today && data.sources[r?.sourceId]?.verifiedOn === today, "November cards and their sources were reviewed on the release day");
   }
-  // March source typo remains unresolved: never treat an inferred window as confirmed.
+  // The publisher corrected its March misprint (read 2026-12-28). Each March row is either held in
+  // both records, or it carries exactly the printed window together with the printed condition.
   for (const key of ["sip4a", "sip5a"]) {
-    add(`INF-05.${key}.march-window`, data.unconfirmedWindows.some((w) => w.examKey === key && w.date === "2027-03-10"), "March window is explicitly unconfirmed pending publisher correction");
+    const rows = officialSittings.filter((s) => s.exam_key === key && s.date === "2027-03-10"), row = rows[0];
+    add(`INF-05.${key}.march-window`, rows.length === 1 && (row.window_unconfirmed === true
+      || (row.registration_opens === "2027-01-25" && row.registration_closes === "2027-02-08" && row.registration_condition === "march")),
+    "March window is held as unconfirmed, or matches the official excerpt 25.01. - 08.02.2027 with its condition");
   }
+  // A window the publisher does not state clearly is flagged on the calendar row and
+  // listed in this record: both or neither, so it is never shown as confirmed.
+  const held = (rows) => rows.map((w) => `${w.examKey ?? w.exam_key}:${w.date}`).sort().join(", ");
+  const listed = held(data.unconfirmedWindows), flagged = held(officialSittings.filter((s) => s.window_unconfirmed));
+  add("INF-05.window-holds", listed === flagged, `Unconfirmed windows: record lists ${listed || "none"}, calendar flags ${flagged || "none"}`);
   return checks;
 }
 

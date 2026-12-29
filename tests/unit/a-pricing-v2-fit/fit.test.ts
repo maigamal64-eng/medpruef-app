@@ -40,10 +40,12 @@ describe("truth table (acceptance cases)", () => {
     expect(fit.plans.flex_month).toMatchObject({ covers: true, charges: 2, totalCents: 4800 });
   });
 
-  it("4 May sitting bought 6 Nov: 6 months with no renewal (its renewal falls after the sitting, stopDue)", () => {
+  it("4 May sitting bought 6 Nov: 6 months with no renewal (its renewal falls after the sitting, stopDue); two pass charges are 1 EUR less, so the single charge gets the mark", () => {
     const now = bought("2026-11-06");
     const fit = sittingFit(STP_MAY, now, { guard: false });
     expect(fit.recommended).toBe("half_year");
+    expect(sittingFit(STP_MAY, now, { guard: false, ready: { half_year: false } }).recommended).toBe("sitting_pass");
+    expect(fit.plans.sitting_pass).toMatchObject({ covers: true, charges: 2, totalCents: 11800, firstRenewalAt: "2027-02-04T11:00:00.000Z" });
     expect(fit.plans.half_year).toMatchObject({ charges: 1, totalCents: 11900, guardedRenewalAt: null });
     // The rule the cron applies: the renewal 180 days later is on/after the first day after the sitting.
     const renewal = new Date(now.getTime() + 180 * DAY);
@@ -86,14 +88,14 @@ describe("truth table (acceptance cases)", () => {
 
 describe("fit rules", () => {
   it("a plan that cannot be sold now is never the highlight", () => {
-    const fit = sittingFit(STP_MAY, bought("2026-11-06"), { guard: false, ready: { half_year: false, guarantee_ticket: false } });
+    const fit = sittingFit(STP_MAY, bought("2026-11-06"), { guard: false, ready: { sitting_pass: false, half_year: false, guarantee_ticket: false } });
     expect(fit.recommended).toBe("flex_month");
   });
 
-  it("the pass capped before the sitting does not cover it and gets no total line", () => {
+  it("a sitting past the pass's 90 days is covered by its renewals, with the date and the total", () => {
     const fit = sittingFit(STP_MAY, bought("2026-11-06"), { guard: false });
-    expect(fit.plans.sitting_pass.covers).toBe(false);
-    expect(fitLines(fit.plans.sitting_pass, "de")).toEqual([]);
+    expect(fit.plans.sitting_pass.covers).toBe(true);
+    expect(fitLines(fit.plans.sitting_pass, "de")[0]).toMatch(/verlängert sich am 4\. Februar 2027 und danach alle 90 Tage, jeweils mit 59 €\. Bis zu Ihrem Termin: 2 Abbuchungen, zusammen 118 €/);
   });
 
   it("a sitting beyond the ticket's 12 months is covered by a renewal year, said plainly", () => {

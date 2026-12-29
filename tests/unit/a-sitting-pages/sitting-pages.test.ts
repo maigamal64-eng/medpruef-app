@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { OFFICIAL_SITTINGS } from "@/lib/exam-dates";
+import { HELD_SITTINGS } from "../helpers/unconfirmed-window";
 import { arrivalPathKey, ARRIVAL_CAMPAIGN_RE } from "@/lib/attribution";
 import {
   resolveSittingSlug, rowWindowState, siblingPage, sittingDatesFrozen, sittingJsonLd, sittingPages,
@@ -21,11 +22,15 @@ describe("sitting pages model", () => {
     expect(new Set(pages.map((p) => p.slug)).size).toBe(pages.length);
   });
   it("gives no page to a window_unconfirmed sitting", () => {
-    expect(pages.find((p) => p.slug === "sip4a-2027-03-10")).toBeUndefined();
-    expect(pages.find((p) => p.slug === "sip5a-2027-03-10")).toBeUndefined();
-    expect(resolveSittingSlug("sip4a-2027-03-10", at("2027-01-01")).kind).toBe("missing");
-    const unconfirmed = OFFICIAL_SITTINGS.filter((r) => r.window_unconfirmed).map(sittingSlug);
-    for (const s of unconfirmed) expect(pages.some((p) => p.slug === s)).toBe(false);
+    const held = sittingPages(HELD_SITTINGS);
+    const unconfirmed = HELD_SITTINGS.filter((r) => r.window_unconfirmed).map(sittingSlug);
+    expect(unconfirmed).toEqual(["sip4a-2027-03-10", "sip5a-2027-03-10"]);
+    for (const s of unconfirmed) expect(held.some((p) => p.slug === s)).toBe(false);
+    expect(resolveSittingSlug("sip4a-2027-03-10", at("2027-01-01"), HELD_SITTINGS).kind).toBe("missing");
+  });
+  // Had no page until the official window was confirmed on 2026-12-28.
+  it("gives both 10 March 2027 sittings a page", () => {
+    for (const slug of ["sip4a-2027-03-10", "sip5a-2027-03-10"]) expect(resolveSittingSlug(slug, at("2027-01-26"))).toMatchObject({ kind: "page" });
   });
   it("every page links only to live guidance routes", () => {
     for (const links of Object.values(SITTING_READ_LINKS)) for (const l of links) expect(guidanceLink(l), l).not.toBeNull();
@@ -34,8 +39,9 @@ describe("sitting pages model", () => {
     expect(resolveSittingSlug("sip4a-2027-02-19", at("2027-02-01")).kind).toBe("page");
     expect(resolveSittingSlug("SIP4A-2027-02-19", at("2027-02-01")).kind).toBe("page");
     expect(resolveSittingSlug("sip4a-2027-02-19", at("2027-02-19"))).toMatchObject({ kind: "page" });
-    // SIP4a 10 Mar has no page, so the next SIP4a page after 19 Feb is 27 Apr.
-    expect(resolveSittingSlug("sip4a-2027-02-19", at("2027-02-20"))).toEqual({ kind: "redirect", to: "/pruefungskalender/sip4a-2027-04-27" });
+    expect(resolveSittingSlug("sip4a-2027-02-19", at("2027-02-20"))).toEqual({ kind: "redirect", to: "/pruefungskalender/sip4a-2027-03-10" });
+    // A flagged sitting has no page, so the redirect skips it.
+    expect(resolveSittingSlug("sip4a-2027-02-19", at("2027-02-20"), HELD_SITTINGS)).toEqual({ kind: "redirect", to: "/pruefungskalender/sip4a-2027-04-27" });
     // an exam week stays live through its last day
     expect(resolveSittingSlug("rezeptierkunde-2027-01-18", at("2027-01-22")).kind).toBe("page");
     expect(resolveSittingSlug("rezeptierkunde-2027-01-18", at("2027-01-23"))).toEqual({ kind: "redirect", to: "/pruefungskalender" });
@@ -44,7 +50,7 @@ describe("sitting pages model", () => {
   it("forwards a date the official page no longer lists to the next sitting of its family, never an unconfirmed one", () => {
     expect(resolveSittingSlug("sip4a-2027-02-26", at("2027-01-01"))).toEqual({ kind: "redirect", to: "/pruefungskalender/sip4a-2027-02-19" });
     expect(resolveSittingSlug("stichprobentest-innsbruck-2027-02-10", at("2027-01-01"))).toEqual({ kind: "redirect", to: "/pruefungskalender/stichprobentest-innsbruck-2027-02-03" });
-    expect(resolveSittingSlug("sip4a-2027-03-10", at("2027-01-01")).kind).toBe("missing");
+    expect(resolveSittingSlug("sip4a-2027-03-10", at("2027-01-01"), HELD_SITTINGS).kind).toBe("missing");
     expect(resolveSittingSlug("unknownexam-2027-02-26", at("2027-01-01")).kind).toBe("missing");
   });
   it("redirects the last sitting of an exam to the calendar", () => {
@@ -71,7 +77,8 @@ describe("flags", () => {
     expect(sittingSitemapPaths(at("2027-01-01"), { SITTING_PAGES_ENABLED: "true", DATE_WATCH_FREEZE: "true" })).toEqual([]);
     const on = sittingSitemapPaths(at("2027-01-01"), { SITTING_PAGES_ENABLED: "true" });
     expect(on).toContain("/pruefungskalender/sip4a-2027-02-19");
-    expect(on).not.toContain("/pruefungskalender/sip4a-2027-03-10");
+    expect(on).toContain("/pruefungskalender/sip4a-2027-03-10");
+    expect(sittingSitemapPaths(at("2027-01-01"), { SITTING_PAGES_ENABLED: "true" }, HELD_SITTINGS)).not.toContain("/pruefungskalender/sip4a-2027-03-10");
     expect(on.every((p) => !p.endsWith("2026-11-17"))).toBe(true);
   });
 });
@@ -165,7 +172,7 @@ describe("sitemap.ts", () => {
     vi.stubEnv("SITTING_PAGES_ENABLED", "true");
     try {
       expect(urls().some((u) => u.includes("/pruefungskalender/sip"))).toBe(true);
-      expect(urls().some((u) => u.includes("2027-03-10"))).toBe(false);
+      expect(urls().some((u) => u.includes("2027-03-10"))).toBe(true);
     } finally {
       vi.unstubAllEnvs();
       vi.useRealTimers();

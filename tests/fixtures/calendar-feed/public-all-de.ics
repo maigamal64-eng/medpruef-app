@@ -12,14 +12,14 @@ REFRESH-INTERVAL;VALUE=DURATION:P1D
 X-PUBLISHED-TTL:P1D
 BEGIN:VEVENT
 UID:user-ead225cd@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20261019
 DTEND;VALUE=DATE:20261020
 SUMMARY:SIP4a (MedUni Wien): Anmeldung endet
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/stu
  dierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergeb
- nisse/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie 
+ nisse/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie 
  Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine b
  ei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm
  _medium=ics&utm_campaign=sip4a&utm_content=public
@@ -36,14 +36,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-728ca013@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20261019
 DTEND;VALUE=DATE:20261020
 SUMMARY:SIP5a (MedUni Wien): Anmeldung endet
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/stu
  dierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergeb
- nisse/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie 
+ nisse/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie 
  Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine b
  ei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm
  _medium=ics&utm_campaign=sip5a&utm_content=public
@@ -114,7 +114,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-160556a7@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20261020
 DTEND;VALUE=DATE:20261021
 SUMMARY:SIP5a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
@@ -122,7 +122,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
  n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
  udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
- alender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wich
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
  tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
  ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
  campaign=sip5a&utm_content=public
@@ -134,7 +134,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-c100c1d8@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20261021
 DTEND;VALUE=DATE:20261022
 SUMMARY:SIP4a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
@@ -142,7 +142,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
  n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
  udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
- alender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wich
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
  tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
  ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
  campaign=sip4a&utm_content=public
@@ -198,14 +198,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-009fbd63@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20261117
 DTEND;VALUE=DATE:20261118
 SUMMARY:SIP5a (MedUni Wien): Prüfung
 DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
  rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
- se/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fri
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
  sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
  MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
  dium=ics&utm_campaign=sip5a&utm_content=public
@@ -217,14 +217,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-32f0058d@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20261118
 DTEND;VALUE=DATE:20261119
 SUMMARY:SIP4a (MedUni Wien): Prüfung
 DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
  rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
- se/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fri
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
  sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
  MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
  dium=ics&utm_campaign=sip4a&utm_content=public
@@ -443,14 +443,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-57af3d47@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270104
 DTEND;VALUE=DATE:20270105
 SUMMARY:SIP4a (MedUni Wien): Anmeldung beginnt
 DESCRIPTION:Laut offizieller Quelle beginnt heute die Anmeldung.\nQuelle: M
  edUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierend
  e/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/p
- ruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen
+ ruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen
   vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedP
  rüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium
  =ics&utm_campaign=sip4a&utm_content=public
@@ -462,14 +462,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-8baa2d4b@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270104
 DTEND;VALUE=DATE:20270105
 SUMMARY:SIP5a (MedUni Wien): Anmeldung beginnt
 DESCRIPTION:Laut offizieller Quelle beginnt heute die Anmeldung.\nQuelle: M
  edUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierend
  e/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/p
- ruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen
+ ruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen
   vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedP
  rüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium
  =ics&utm_campaign=sip5a&utm_content=public
@@ -572,14 +572,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-26a9447e@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270118
 DTEND;VALUE=DATE:20270119
 SUMMARY:SIP4a (MedUni Wien): Anmeldung endet
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/stu
  dierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergeb
- nisse/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie 
+ nisse/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie 
  Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine b
  ei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm
  _medium=ics&utm_campaign=sip4a&utm_content=public
@@ -596,14 +596,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-605ff215@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270118
 DTEND;VALUE=DATE:20270119
 SUMMARY:SIP5a (MedUni Wien): Anmeldung endet
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/stu
  dierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergeb
- nisse/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie 
+ nisse/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie 
  Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine b
  ei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm
  _medium=ics&utm_campaign=sip5a&utm_content=public
@@ -620,7 +620,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-f5a418dc@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270118
 DTEND;VALUE=DATE:20270119
 SUMMARY:SIP5a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
@@ -628,7 +628,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
  n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
  udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
- alender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wich
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
  tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
  ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
  campaign=sip5a&utm_content=public
@@ -640,7 +640,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-b31227f1@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270122
 DTEND;VALUE=DATE:20270123
 SUMMARY:SIP4a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
@@ -648,13 +648,55 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
  n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
  udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
- alender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wich
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
  tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
  ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
  campaign=sip4a&utm_content=public
 URL:https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium
  -humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/
 STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+SEQUENCE:0
+END:VEVENT
+BEGIN:VEVENT
+UID:user-67a66b9a@example.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:SIP4a (MedUni Wien): Anmeldung beginnt
+DESCRIPTION:Laut offizieller Quelle beginnt heute die Anmeldung.\nLaut MedU
+ ni Wien ist eine Anmeldung für März nur möglich\, wenn Sie zur selben P
+ rüfung weder im Februar noch im April antreten.\nQuelle: MedUni Wien.\nOf
+ fizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-studium/
+ diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalende
+ r/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wichtigen 
+ Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: https://m
+ edpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_campai
+ gn=sip4a&utm_content=public
+URL:https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium
+ -humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+SEQUENCE:0
+END:VEVENT
+BEGIN:VEVENT
+UID:user-7fe61cde@example.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270125
+DTEND;VALUE=DATE:20270126
+SUMMARY:SIP5a (MedUni Wien): Anmeldung beginnt
+DESCRIPTION:Laut offizieller Quelle beginnt heute die Anmeldung.\nLaut MedU
+ ni Wien ist eine Anmeldung für März nur möglich\, wenn Sie zur selben P
+ rüfung weder im Februar noch im April antreten.\nQuelle: MedUni Wien.\nOf
+ fizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-studium/
+ diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalende
+ r/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wichtigen 
+ Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: https://m
+ edpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_campai
+ gn=sip5a&utm_content=public
+URL:https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium
+ -humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/
+STATUS:CONFIRMED
 TRANSP:TRANSPARENT
 SEQUENCE:0
 END:VEVENT
@@ -681,15 +723,107 @@ TRANSP:TRANSPARENT
 SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
+UID:user-ebdc58da@example.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:SIP4a (MedUni Wien): Anmeldung endet
+DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nLa
+ ut MedUni Wien ist eine Anmeldung für März nur möglich\, wenn Sie zur s
+ elben Prüfung weder im Februar noch im April antreten.\nQuelle: MedUni Wi
+ en.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-s
+ tudium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungs
+ kalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wic
+ htigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: ht
+ tps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm
+ _campaign=sip4a&utm_content=public
+URL:https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium
+ -humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Morgen endet eine Frist: SIP4a (MedUni Wien): Anmeldung endet
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:user-b0dcb485@example.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270208
+DTEND;VALUE=DATE:20270209
+SUMMARY:SIP5a (MedUni Wien): Anmeldung endet
+DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nLa
+ ut MedUni Wien ist eine Anmeldung für März nur möglich\, wenn Sie zur s
+ elben Prüfung weder im Februar noch im April antreten.\nQuelle: MedUni Wi
+ en.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-s
+ tudium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungs
+ kalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wic
+ htigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: ht
+ tps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm
+ _campaign=sip5a&utm_content=public
+URL:https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium
+ -humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Morgen endet eine Frist: SIP5a (MedUni Wien): Anmeldung endet
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:user-9ece1457@example.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:SIP4a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
+DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
+ hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
+ n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
+ udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
+ tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
+ ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
+ campaign=sip4a&utm_content=public
+URL:https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium
+ -humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+SEQUENCE:0
+END:VEVENT
+BEGIN:VEVENT
+UID:user-7bedd442@example.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:SIP5a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
+DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
+ hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
+ n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
+ udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
+ tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
+ ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
+ campaign=sip5a&utm_content=public
+URL:https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium
+ -humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+SEQUENCE:0
+END:VEVENT
+BEGIN:VEVENT
 UID:user-17fc76b6@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270215
 DTEND;VALUE=DATE:20270216
 SUMMARY:SIP5a (MedUni Wien): Prüfung
 DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
  rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
- se/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fri
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
  sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
  MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
  dium=ics&utm_campaign=sip5a&utm_content=public
@@ -701,14 +835,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-e327146e@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270219
 DTEND;VALUE=DATE:20270220
 SUMMARY:SIP4a (MedUni Wien): Prüfung
 DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
  rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
- se/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fri
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
  sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
  MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
  dium=ics&utm_campaign=sip4a&utm_content=public
@@ -719,15 +853,53 @@ TRANSP:TRANSPARENT
 SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
+UID:user-565b4aae@example.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:SIP4a (MedUni Wien): Prüfung
+DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
+ e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
+ rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
+ sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
+ MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
+ dium=ics&utm_campaign=sip4a&utm_content=public
+URL:https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium
+ -humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+SEQUENCE:0
+END:VEVENT
+BEGIN:VEVENT
+UID:user-98eac610@example.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:SIP5a (MedUni Wien): Prüfung
+DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
+ e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
+ rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
+ sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
+ MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
+ dium=ics&utm_campaign=sip5a&utm_content=public
+URL:https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium
+ -humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+SEQUENCE:0
+END:VEVENT
+BEGIN:VEVENT
 UID:user-ccfd2482@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270315
 DTEND;VALUE=DATE:20270316
 SUMMARY:SIP4a (MedUni Wien): Anmeldung beginnt
 DESCRIPTION:Laut offizieller Quelle beginnt heute die Anmeldung.\nQuelle: M
  edUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierend
  e/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/p
- ruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen
+ ruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen
   vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedP
  rüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium
  =ics&utm_campaign=sip4a&utm_content=public
@@ -739,14 +911,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-6ca8dea5@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270315
 DTEND;VALUE=DATE:20270316
 SUMMARY:SIP5a (MedUni Wien): Anmeldung beginnt
 DESCRIPTION:Laut offizieller Quelle beginnt heute die Anmeldung.\nQuelle: M
  edUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierend
  e/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/p
- ruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen
+ ruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen
   vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedP
  rüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium
  =ics&utm_campaign=sip5a&utm_content=public
@@ -787,14 +959,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-e3c3a945@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270329
 DTEND;VALUE=DATE:20270330
 SUMMARY:SIP4a (MedUni Wien): Anmeldung endet
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/stu
  dierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergeb
- nisse/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie 
+ nisse/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie 
  Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine b
  ei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm
  _medium=ics&utm_campaign=sip4a&utm_content=public
@@ -811,14 +983,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-e8c55933@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270329
 DTEND;VALUE=DATE:20270330
 SUMMARY:SIP5a (MedUni Wien): Anmeldung endet
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/stu
  dierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergeb
- nisse/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie 
+ nisse/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie 
  Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine b
  ei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm
  _medium=ics&utm_campaign=sip5a&utm_content=public
@@ -835,7 +1007,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-1586e711@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270330
 DTEND;VALUE=DATE:20270331
 SUMMARY:SIP4a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
@@ -843,7 +1015,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
  n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
  udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
- alender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wich
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
  tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
  ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
  campaign=sip4a&utm_content=public
@@ -855,7 +1027,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-f5054497@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270331
 DTEND;VALUE=DATE:20270401
 SUMMARY:SIP5a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
@@ -863,7 +1035,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
  n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
  udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
- alender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wich
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
  tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
  ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
  campaign=sip5a&utm_content=public
@@ -899,14 +1071,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-349ae2d6@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270427
 DTEND;VALUE=DATE:20270428
 SUMMARY:SIP4a (MedUni Wien): Prüfung
 DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
  rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
- se/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fri
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
  sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
  MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
  dium=ics&utm_campaign=sip4a&utm_content=public
@@ -918,14 +1090,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-722fbe7c@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270428
 DTEND;VALUE=DATE:20270429
 SUMMARY:SIP5a (MedUni Wien): Prüfung
 DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
  rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
- se/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fri
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
  sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
  MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
  dium=ics&utm_campaign=sip5a&utm_content=public
@@ -959,14 +1131,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-a657543f@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270517
 DTEND;VALUE=DATE:20270518
 SUMMARY:SIP4a (MedUni Wien): Anmeldung beginnt
 DESCRIPTION:Laut offizieller Quelle beginnt heute die Anmeldung.\nQuelle: M
  edUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierend
  e/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/p
- ruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen
+ ruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen
   vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedP
  rüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium
  =ics&utm_campaign=sip4a&utm_content=public
@@ -978,14 +1150,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-363ace75@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270517
 DTEND;VALUE=DATE:20270518
 SUMMARY:SIP5a (MedUni Wien): Anmeldung beginnt
 DESCRIPTION:Laut offizieller Quelle beginnt heute die Anmeldung.\nQuelle: M
  edUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierend
  e/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/p
- ruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen
+ ruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen
   vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedP
  rüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium
  =ics&utm_campaign=sip5a&utm_content=public
@@ -997,14 +1169,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-5b80edd8@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270531
 DTEND;VALUE=DATE:20270601
 SUMMARY:SIP4a (MedUni Wien): Anmeldung endet
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/stu
  dierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergeb
- nisse/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie 
+ nisse/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie 
  Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine b
  ei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm
  _medium=ics&utm_campaign=sip4a&utm_content=public
@@ -1021,14 +1193,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-ffddb3dd@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270531
 DTEND;VALUE=DATE:20270601
 SUMMARY:SIP5a (MedUni Wien): Anmeldung endet
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/stu
  dierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergeb
- nisse/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie 
+ nisse/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie 
  Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine b
  ei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm
  _medium=ics&utm_campaign=sip5a&utm_content=public
@@ -1045,7 +1217,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-3c4a57bc@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270602
 DTEND;VALUE=DATE:20270603
 SUMMARY:SIP4a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
@@ -1053,7 +1225,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
  n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
  udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
- alender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wich
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
  tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
  ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
  campaign=sip4a&utm_content=public
@@ -1065,7 +1237,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-0d634a5a@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270604
 DTEND;VALUE=DATE:20270605
 SUMMARY:SIP5a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
@@ -1073,7 +1245,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
  n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
  udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
- alender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wich
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
  tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
  ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
  campaign=sip5a&utm_content=public
@@ -1085,14 +1257,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-f24fe38c@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270630
 DTEND;VALUE=DATE:20270701
 SUMMARY:SIP4a (MedUni Wien): Prüfung
 DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
  rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
- se/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fri
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
  sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
  MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
  dium=ics&utm_campaign=sip4a&utm_content=public
@@ -1131,14 +1303,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-18443bf9@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270702
 DTEND;VALUE=DATE:20270703
 SUMMARY:SIP5a (MedUni Wien): Prüfung
 DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
  rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
- se/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fri
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
  sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
  MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
  dium=ics&utm_campaign=sip5a&utm_content=public
@@ -1150,14 +1322,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-eda9e1a4@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270719
 DTEND;VALUE=DATE:20270720
 SUMMARY:SIP4a (MedUni Wien): Anmeldung beginnt
 DESCRIPTION:Laut offizieller Quelle beginnt heute die Anmeldung.\nQuelle: M
  edUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierend
  e/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/p
- ruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen
+ ruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen
   vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedP
  rüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium
  =ics&utm_campaign=sip4a&utm_content=public
@@ -1169,14 +1341,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-d54bb8c8@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270802
 DTEND;VALUE=DATE:20270803
 SUMMARY:SIP4a (MedUni Wien): Anmeldung endet
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/stu
  dierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergeb
- nisse/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie 
+ nisse/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie 
  Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine b
  ei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm
  _medium=ics&utm_campaign=sip4a&utm_content=public
@@ -1193,7 +1365,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:user-6ea37b69@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270804
 DTEND;VALUE=DATE:20270805
 SUMMARY:SIP4a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
@@ -1201,7 +1373,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
  n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
  udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
- alender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wich
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
  tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
  ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
  campaign=sip4a&utm_content=public
@@ -1213,14 +1385,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-ae57f643@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270809
 DTEND;VALUE=DATE:20270810
 SUMMARY:SIP5a (MedUni Wien): Anmeldung beginnt
 DESCRIPTION:Laut offizieller Quelle beginnt heute die Anmeldung.\nQuelle: M
  edUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierend
  e/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/p
- ruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen
+ ruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen
   vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedP
  rüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium
  =ics&utm_campaign=sip5a&utm_content=public
@@ -1232,14 +1404,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-44fd8292@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270823
 DTEND;VALUE=DATE:20270824
 SUMMARY:SIP5a (MedUni Wien): Anmeldung endet
 DESCRIPTION:Laut offizieller Quelle ist heute der letzte Tag der Frist.\nQu
  elle: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/stu
  dierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergeb
- nisse/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie 
+ nisse/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie 
  Fristen vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine b
  ei MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm
  _medium=ics&utm_campaign=sip5a&utm_content=public
@@ -1305,7 +1477,7 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-21c28931@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270826
 DTEND;VALUE=DATE:20270827
 SUMMARY:SIP5a (MedUni Wien): Lernhinweis: noch vier Wochen bis zur Prüfung
@@ -1313,7 +1485,7 @@ DESCRIPTION:Lernhinweis von MedPrüf\, kein offizieller Termin: In vier Woc
  hen findet die Prüfung laut offizieller Quelle statt.\nQuelle: MedUni Wie
  n.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studierende/mein-st
  udium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungsk
- alender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fristen vor wich
+ alender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fristen vor wich
  tigen Schritten auf der offiziellen Seite.\nAlle Termine bei MedPrüf: htt
  ps://medpruf.com/pruefungskalender?utm_source=calendar&utm_medium=ics&utm_
  campaign=sip5a&utm_content=public
@@ -1325,14 +1497,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-c269ca99@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270901
 DTEND;VALUE=DATE:20270902
 SUMMARY:SIP4a (MedUni Wien): Prüfung
 DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
  rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
- se/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fri
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
  sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
  MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
  dium=ics&utm_campaign=sip4a&utm_content=public
@@ -1366,14 +1538,14 @@ SEQUENCE:0
 END:VEVENT
 BEGIN:VEVENT
 UID:user-972d094f@example.com
-DTSTAMP:20261021T000000Z
+DTSTAMP:20261228T000000Z
 DTSTART;VALUE=DATE:20270923
 DTEND;VALUE=DATE:20270924
 SUMMARY:SIP5a (MedUni Wien): Prüfung
 DESCRIPTION:Laut offizieller Quelle findet die Prüfung heute statt.\nQuell
  e: MedUni Wien.\nOffizielle Seite: https://www.meduniwien.ac.at/web/studie
  rende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnis
- se/pruefungskalender/\nQuelle gelesen am 21.10.2026. Bitte prüfen Sie Fri
+ se/pruefungskalender/\nQuelle gelesen am 28.12.2026. Bitte prüfen Sie Fri
  sten vor wichtigen Schritten auf der offiziellen Seite.\nAlle Termine bei 
  MedPrüf: https://medpruf.com/pruefungskalender?utm_source=calendar&utm_me
  dium=ics&utm_campaign=sip5a&utm_content=public

@@ -57,6 +57,7 @@ export type TrackEventType = MentorClientEvent
   | "paywall_click"
   | "plan_selected"
   | "checkout_started"
+  | "pricing_view"
   | "trial_terms_viewed"
   | "language_changed"
   | "offline_sync"

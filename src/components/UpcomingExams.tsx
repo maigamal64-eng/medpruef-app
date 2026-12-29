@@ -43,6 +43,7 @@ import {
   formatSittingWhen,
   formatWindow,
   joinList,
+  registrationCondition,
   registrationDeadlineBadge,
   shortExamName,
   td,
@@ -241,7 +242,7 @@ function OfficialCard({
       <MentorEntryLink surface="exam_dates_card" from="exam_dates" mode="facts" draft={entryT("sitting_draft", lang, { sitting: card.title })} label={entryT("sitting", lang)} className="-mt-2 mb-3" />
 
       <p className="text-xs leading-relaxed mb-4 mt-auto text-[var(--mp-fg-muted)]">
-        {isStp ? td("stp_where", lang) : first.exam_key === "rezeptierkunde" || first.exam_key === "gerichtsmedizin" ? td("calendar_rig_note", lang) : td("binding", lang)}
+        {isStp ? td("stp_where", lang) : first.exam_key === "rezeptierkunde" || first.exam_key === "gerichtsmedizin" ? td("calendar_rig_note", lang) : [registrationCondition(card.rows, lang), td("binding", lang)].filter(Boolean).join(" ")}
       </p>
 
       <div className="flex flex-col gap-1 mt-auto">

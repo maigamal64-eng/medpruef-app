@@ -4,6 +4,7 @@ import { ArrowUpRight, BookOpen, CalendarDays, ClipboardCheck } from "lucide-rea
 import { EXAM_FORMAT_DATA, formatDisplayDate, isFormatWindowConfirmed, type ExamRule, type FactStatus, type FormatCard, type FormatLanguage, type FormatSource } from "@/lib/exam-formats";
 import { viennaToday } from "@/lib/exam-dates";
 import { FORMAT_COPY } from "@/lib/i18n-lb-formats";
+import { registrationCondition } from "@/lib/i18n-dates";
 
 export function Status({ status, lang }: { status: FactStatus; lang: FormatLanguage }) {
   return <span className={`inline-block rounded-full border px-3 py-1 text-xs font-semibold ${status === "official" ? "border-emerald-700/30 text-[var(--mp-fg)]" : "border-[var(--mp-border)] text-[var(--mp-fg)]"}`} data-fact-status={status}>{FORMAT_COPY[lang].status[status]}</span>;
@@ -52,6 +53,7 @@ export function SittingCard({ card, lang, now = new Date() }: { card: FormatCard
       {deadlines.map((deadline) => <div key={`${deadline.publisher}:${deadline.deadline_type}`} className="text-xs leading-relaxed" data-deadline>
         <p className="font-semibold">{deadline.publisher}</p>
         <p>{isFormatWindowConfirmed(deadline) ? <>{deadline.deadline_type === "filing_cutoff" ? t.filing : t.registration}: {deadline.registration_opens && <>{t.opens} {formatDisplayDate(deadline.registration_opens, lang)} </>}{t.closes} {formatDisplayDate(deadline.registration_closes!, lang)}{deadline.closes_at_time && <> {deadline.closes_at_time} ({t.vienna})</>}</> : <strong>{t.windowUnknown}</strong>}</p>
+        {isFormatWindowConfirmed(deadline) && deadline.registration_condition && <p className="mt-1" data-registration-condition>{registrationCondition([deadline], lang)}</p>}
         <p className="mt-1"><a className="underline underline-offset-4" href={deadline.source_url}>{t.calendarSource}</a>: {t.checked} {formatDisplayDate(deadline.read_on, lang)}</p>
       </div>)}
     </div>

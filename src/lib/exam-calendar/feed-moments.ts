@@ -12,8 +12,9 @@ import {
  *
  * Pure. Derives the four feed moments from OFFICIAL_SITTINGS only: registration
  * opens, registration or filing window closes, four weeks before, exam day or
- * exam week. Rows flagged window_unconfirmed are left out completely (their
- * window is a known typo; the whole sitting stays out of the feed).
+ * exam week. Rows flagged window_unconfirmed are left out completely (the
+ * official page does not state their window clearly; the whole sitting stays
+ * out of the feed).
  *
  * Seam: the same moment set lives in a-journey-engine (`getLearnerMoments`).
  * When that branch is on main, this file should call it instead.
@@ -44,6 +45,8 @@ export interface FeedEvent {
   publishers: string[];
   deadlineType: OfficialSitting["deadline_type"] | "both" | null;
   closesAt: string | null;
+  /** Official condition on registering (opens and closes events only). */
+  registration_condition?: OfficialSitting["registration_condition"];
   sourceUrls: string[];
   /** Latest read_on of the rows behind the event. */
   readOn: string;
@@ -101,12 +104,15 @@ function build(rows: OfficialSitting[], today: string): FeedEvent[] {
   for (const r of rows) {
     const base = `${r.exam_key}-${r.date}`;
     if (r.registration_opens) {
-      add(`${base}-opens-${r.registration_opens}-${slug(r.publisher)}`, r, "opens", r.registration_opens, addDays(r.registration_opens, 1));
+      add(`${base}-opens-${r.registration_opens}-${slug(r.publisher)}`, r, "opens", r.registration_opens, addDays(r.registration_opens, 1), {
+        registration_condition: r.registration_condition,
+      });
     }
     if (r.registration_closes) {
       add(`${base}-closes-${r.registration_closes}`, r, "closes", r.registration_closes, addDays(r.registration_closes, 1), {
         deadlineType: r.deadline_type,
         closesAt: r.closes_at_time ?? null,
+        registration_condition: r.registration_condition,
       });
     }
     // One exam-day event per sitting; both Stichprobentest publisher rows share it.

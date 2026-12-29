@@ -23,6 +23,82 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-29",
+    tag: "fix",
+    title: { de: "Mentor: Anmeldefrist für den Stichprobentest im Februar", en: "Mentor: registration deadline for the February Stichprobentest" },
+    description: {
+      de: "Nach dem 14. Dezember 2026 nannte der Mentor bei der Frage nach der Anmeldefrist in Wien nur noch den Termin im Mai. Wer seinen Antrag schon eingereicht hat, liest jetzt auch die Anmeldefrist für den Stichprobentest am 3. Februar 2027: laut Terminliste der Medizinischen Universität Innsbruck der 7. Januar 2027. Welches Datum für Sie zählt, bestätigt Ihnen die MedUni Wien.",
+      en: "After 14 December 2026, the mentor named only the May sitting when asked about the registration deadline in Vienna. If you have already handed in your application, you now also read the registration deadline for the Stichprobentest on 3 February 2027: 7 January 2027 according to the dates list of the Medical University of Innsbruck. MedUni Vienna can confirm which date counts for you.",
+    },
+  },
+  {
+    date: "2026-12-29",
+    tag: "fix",
+    title: { de: "Kostenlose Fragen: wieder 150 pro Fragenbank", en: "Free questions: 150 per question bank again" },
+    description: {
+      de: "Einige Fragen der kostenlosen Auswahl waren inzwischen nicht mehr aktiv, vor allem in Pharmakologie und Rezeptierkunde. Wir haben sie ersetzt. Die Auswahl in dieser Fragenbank umfasst jetzt auch Rezeptrecht, Suchtgiftverschreibungen und weitere Themen. Bereits beantwortete Fragen zählen wie bisher.",
+      en: "Some questions in the free selection were no longer active, mostly in Pharmakologie and Rezeptierkunde. We have replaced them. The selection in this question bank now also covers prescription law, narcotic prescriptions and further topics. Questions you have already answered count as before.",
+    },
+  },
+  {
+    // a-small-release-1230: track-A resets the date of both entries if the release moves.
+    date: "2026-12-29",
+    tag: "improvement",
+    title: { de: "SIP am 10. März 2027: Anmeldefrist bestätigt", en: "SIP on 10 March 2027: registration window confirmed" },
+    description: {
+      de: "Der Prüfungskalender der MedUni Wien nennt für SIP4a und SIP5a am 10. März 2027 jetzt eindeutig die Anmeldefrist vom 25. Jänner bis 8. Februar 2027. Kalender, Lernplan, Erinnerungen und Mentor nennen diese Frist nun. Dabei steht auch die Bedingung der MedUni Wien: Eine Anmeldung für März ist nur möglich, wenn Sie zur selben Prüfung weder im Februar noch im April antreten.",
+      en: "The MedUni Vienna exam calendar now clearly lists the registration window for SIP4a and SIP5a on 10 March 2027: 25 January to 8 February 2027. The calendar, study plan, reminders and mentor now give this window. They also state the condition set by MedUni Vienna: you can only register for March if you sit the same exam neither in February nor in April.",
+    },
+  },
+  {
+    date: "2026-12-29",
+    tag: "improvement",
+    title: { de: "Datenschutzerklärung ergänzt", en: "Privacy policy extended" },
+    description: {
+      de: "Die Datenschutzerklärung beschreibt jetzt, dass Ihr Browser den Pfad der ersten geöffneten MedPrüf-Seite speichert und wann er an uns übermittelt wird.",
+      en: "The privacy policy now explains that your browser stores the path of the first MedPrüf page you open, and when it is sent to us.",
+    },
+  },
+  {
+    // a-trial-stop-1228 ([name], 28 Dec 2026)
+    date: "2026-12-28",
+    tag: "improvement",
+    title: { de: "Kostenlos üben, ohne Karte", en: "Practise for free, without a card" },
+    description: {
+      de: "Sie testen MedPrüf mit 150 kostenlosen Fragen pro Fragenbank, ohne Karte. Neue Pro-Tests mit hinterlegter Karte bieten wir nicht mehr an. Bereits gestartete Pro-Tests, alle Tarife und alle Preise bleiben unverändert.",
+      en: "You try MedPrüf with 150 free questions per question bank, no card needed. We no longer offer new Pro trials with a card on file. Pro trials that have already started, all plans and all prices stay unchanged.",
+    },
+  },
+  {
+    date: "2026-12-28",
+    tag: "fix",
+    title: { de: "Kenntnisprüfung Wien: 12 Übungsfragen überarbeitet", en: "Kenntnisprüfung Wien: 12 practice questions revised" },
+    description: {
+      de: "40 Übungsfragen aus den chirurgischen Fächern wurden in zwei unabhängigen Prüfdurchgängen kontrolliert; 28 blieben unverändert. Bei 12 Fragen wurden Erklärungen, Fragetexte oder Antwortoptionen korrigiert, mit Bezug auf aktuelle Leitlinien und Fachliteratur. In der Nachsorge des kolorektalen Karzinoms gilt jetzt nur CEA als richtiger Tumormarker, und beim Hydrozephalus Wochen nach einer Subarachnoidalblutung die malresorptive Form. Bei den Urease bildenden Erregern ist Staphylococcus aureus jetzt eine dritte richtige Antwort. Die Fragen zum ausgedehnten DCIS, zu mechanischen Herzunterstützungssystemen, zur Maastricht-Klassifikation der Organspender und zu Acetabulumfrakturen wurden präzisiert, damit nur die vorgesehenen Antworten zutreffen.",
+      en: "40 practice questions from the surgical subjects were checked in two independent review passes; 28 stayed unchanged. For 12 questions, explanations, question texts or answer options were corrected with reference to current guidelines and literature. In colorectal cancer follow-up, CEA is now the only correct tumour marker, and for hydrocephalus weeks after a subarachnoid haemorrhage, the malresorptive form. Among urease-producing pathogens, Staphylococcus aureus is now a third correct answer. The questions on extensive DCIS, mechanical circulatory support systems, the Maastricht classification of organ donors and acetabular fractures were made precise so that only the intended answers are true.",
+    },
+  },
+  {
+    // a-pruefungspass-renew: ships Mon 28 Dec in the afternoon; track-A resets the date if it moves.
+    date: "2026-12-28",
+    tag: "improvement",
+    title: { de: "Prüfungspass verlängert sich jetzt alle 90 Tage", en: "The Sitting Pass now renews every 90 days" },
+    description: {
+      de: "Der Prüfungspass kostet weiter 59 € und gibt Ihnen 90 Tage Pro. Er verlängert sich automatisch alle 90 Tage, bis Sie kündigen; kündigen können Sie jederzeit bei Whop. Vor dem Kauf zeigt die Preisseite, ob 90 Tage bis zu Ihrem Termin reichen. Bereits gekaufte Prüfungspässe laufen unverändert weiter.",
+      en: "The Sitting Pass still costs 59 € and gives you 90 days of Pro. It renews automatically every 90 days until you cancel; you can cancel at Whop at any time. Before you buy, the pricing page shows whether 90 days reach your sitting. Sitting Passes already bought run on unchanged.",
+    },
+  },
+  {
+    // a-pass-first-1119: order only; ships with the renewing pass.
+    date: "2026-12-28",
+    tag: "improvement",
+    title: { de: "Prüfungspass zuerst bei nahem Termin", en: "Sitting Pass listed first for a near sitting" },
+    description: {
+      de: "Beginnt Ihr Prüfungstermin in weniger als 35 Tagen, steht der Prüfungspass auf der Preisseite an erster Stelle. Alle Tarife bleiben mit ihrer Gesamtsumme bis zu Ihrem Termin sichtbar, die Preise ändern sich nicht.",
+      en: "If your exam sitting starts in under 35 days, the Sitting Pass is listed first on the pricing page. Every plan keeps its total up to your sitting, and prices do not change.",
+    },
+  },
+  {
     date: "2026-12-28",
     tag: "fix",
     title: { de: "Tarife: Die Frage nach dem Prüfungstermin kommt jetzt zuerst", en: "Plans: the question about your exam date now comes first" },
@@ -1348,8 +1424,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     tag: "feature",
     title: { de: "Pro 3 Tage testen, mit hinterlegter Karte", en: "Try Pro for 3 days with a card on file" },
     description: {
-      de: "Sie können Pro jetzt 3 Tage mit vollem Zugang testen. Dafür hinterlegen Sie bei Whop eine Karte, heute werden 0 € abgebucht. Kündigen Sie innerhalb der 3 Tage, wird nichts abgebucht. Sonst werden danach 24 € alle 30 Tage abgebucht, bis Sie kündigen. Einmal pro Konto. Der Test ohne Karte (Telegram) ist seit 26. Oktober beendet.",
-      en: "You can now try Pro for 3 days with full access. You add a card at Whop, and 0 € is charged today. Cancel within the 3 days and nothing is charged. Otherwise 24 € is charged every 30 days after that, until you cancel. Once per account. The no-card trial (Telegram) ended on 26 October.",
+      de: "Sie können Pro jetzt 3 Tage mit vollem Zugang testen. Dafür hinterlegen Sie bei Whop eine Karte, heute werden 0 € abgebucht. Kündigen Sie innerhalb der 3 Tage, wird nichts abgebucht. Sonst werden danach 24 € alle 30 Tage abgebucht, bis Sie kündigen. Einmal pro Konto. Der Test ohne Karte (Telegram) ist seit 26. Oktober beendet. Nachtrag: Dieses Angebot endete am 28. Dezember 2026.",
+      en: "You can now try Pro for 3 days with full access. You add a card at Whop, and 0 € is charged today. Cancel within the 3 days and nothing is charged. Otherwise 24 € is charged every 30 days after that, until you cancel. Once per account. The no-card trial (Telegram) ended on 26 October. Update: this offer ended on 28 December 2026.",
     },
   },
   {

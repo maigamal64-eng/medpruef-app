@@ -486,20 +486,5 @@
     "meaning": "Tag-match audit only; no provenance or rights certification",
     "query": "select source_file, count(*) from questions where is_active and (tags::text ilike '%recall%' or tags::text ilike '%erinner%') group by 1"
   },
-  "unconfirmed_windows": [
-    {
-      "exam_key": "sip4a",
-      "date": "2027-03-10",
-      "source_url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
-      "read_on": "2026-10-11",
-      "status": "not_confirmed"
-    },
-    {
-      "exam_key": "sip5a",
-      "date": "2027-03-10",
-      "source_url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
-      "read_on": "2026-10-11",
-      "status": "not_confirmed"
-    }
-  ]
+  "unconfirmed_windows": []
 }

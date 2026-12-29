@@ -49,6 +49,7 @@ import {
   formatOfficialDate,
   formatSittingWhen,
   formatWindow,
+  registrationCondition,
   joinList,
   shortExamName,
   td,
@@ -275,6 +276,9 @@ export default function ExamSittingPicker({
                     );
                   })}
                 </div>
+                {g.rows.some((r) => r.registration_condition && isOfficialWindowOpen(r)) && (
+                  <p className="text-[13px] leading-snug text-[var(--mp-fg-muted)] mt-1.5" data-registration-condition>{registrationCondition(g.rows, lang)}</p>
+                )}
               </div>
               {selected && (
                 <CheckCircle2 className="w-5 h-5 text-[var(--mp-viridian)] shrink-0" aria-hidden />

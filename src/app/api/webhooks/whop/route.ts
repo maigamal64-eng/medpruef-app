@@ -1052,6 +1052,7 @@ export async function POST(req: NextRequest) {
         amountCents: f.amountCents ?? TIERS[tier]?.priceCents ?? null,
         currency: (f.currency || "eur").toUpperCase(),
         membershipId: f.membershipId,
+        planId: f.planId,
         sittingLastDay: ledgerGrant ? ledgerGrant.sittingLastDay : f.metaSittingLastDay,
       });
       if (grant.mode === "failed") {
@@ -2576,7 +2577,6 @@ async function reverseRefereeReferral(
     }
     if (!rows || rows.length === 0) return false;
 
-    const nowIso = new Date().toISOString();
     let reversedAny = false;
     for (const row of rows as Array<{ id: string; status: string }>) {
       const { error: updErr } = await sb

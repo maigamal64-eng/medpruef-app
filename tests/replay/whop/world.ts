@@ -19,6 +19,7 @@ export const PLANS = {
   premium_pass_guaranteed: "plan_redacted324decbc",
   flex_month: process.env.KASSA_REPLAY_PLAN_FLEX_MONTH || "plan_redacted2613d0e6",
   sitting_pass: process.env.KASSA_REPLAY_PLAN_SITTING_PASS || "plan_redacted8608555b",
+  sitting_pass_90d: process.env.KASSA_REPLAY_PLAN_SITTING_PASS_90D || "plan_REPLAYninetyDayPass",
   half_year: process.env.KASSA_REPLAY_PLAN_HALF_YEAR || "plan_redacted08b8d4b7",
   guarantee_ticket: process.env.KASSA_REPLAY_PLAN_GUARANTEE_TICKET || "plan_redacted0987c28f",
 };
@@ -79,6 +80,7 @@ export const FLIP_ENV: Record<string, string> = {
   WHOP_PLAN_PREMIUM_PASS: PLANS.premium_pass_guaranteed,
   WHOP_PLAN_FLEX_MONTH: PLANS.flex_month,
   WHOP_PLAN_SITTING_PASS: PLANS.sitting_pass,
+  WHOP_PLAN_SITTING_PASS_90D: PLANS.sitting_pass_90d,
   WHOP_PLAN_HALF_YEAR: PLANS.half_year,
   WHOP_PLAN_GUARANTEE_TICKET: PLANS.guarantee_ticket,
 };

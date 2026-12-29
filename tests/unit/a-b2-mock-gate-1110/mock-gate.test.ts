@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OFFICIAL_SITTINGS } from "@/lib/exam-dates";
+import { holdMarchWindow } from "../helpers/unconfirmed-window";
 import { mockGateClick, mockGateLine, inAskPause, MOCK_GATE_ASK_HREF } from "@/lib/mock-gate-sitting";
 import { B2_ASK_LINE, B2_SITTING_LINE } from "@/lib/mock-gate-sitting/copy";
 import { MOCK_GATE_WINDOW_END, cairoToday, mockGateSittingEnabled } from "@/lib/mock-gate-sitting/flag";
@@ -84,7 +85,12 @@ describe("render conditions", () => {
   it("the learner's own sitting pauses from the Monday of its week; unconfirmed, unlisted and other banks give none", () => {
     expect(mockGateLine({ ...base, bank: "kenntnispruefung", now: at("2026-11-15"), examDate: "2026-11-17" }).state).toBe("sitting");
     expect(mockGateLine({ ...base, bank: "kenntnispruefung", now: at("2026-11-16"), examDate: "2026-11-17" }).state).toBe("none");
-    expect(mockGateLine({ ...base, bank: "kenntnispruefung", now: at("2026-11-13"), examDate: "2027-03-10" }).state).toBe("none"); // window_unconfirmed
+    const undo = holdMarchWindow();
+    try {
+      expect(mockGateLine({ ...base, bank: "kenntnispruefung", now: at("2026-11-13"), examDate: "2027-03-10" }).state).toBe("none"); // window_unconfirmed
+    } finally { undo(); }
+    // Confirmed on 2026-12-28: the same date names a sitting again.
+    expect(mockGateLine({ ...base, bank: "kenntnispruefung", now: at("2026-11-13"), examDate: "2027-03-10" }).state).toBe("sitting");
     expect(mockGateLine({ ...base, bank: "kenntnispruefung", now: at("2026-11-13"), examDate: "2027-02-04" }).state).toBe("none"); // not a row
     expect(mockGateLine({ ...base, bank: "kenntnispruefung", now: at("2026-11-13"), examDate: "2027-02-03" }).state).toBe("none"); // other bank's row
     expect(mockGateLine({ ...base, bank: "pharma", now: at("2026-11-13"), examDate: null }).state).toBe("none");

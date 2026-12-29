@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { holdMarchWindow } from "../helpers/unconfirmed-window";
 
 // The Next compiler injects the automatic JSX runtime; vitest here uses the classic one.
 (globalThis as { React?: typeof React }).React = React;
@@ -52,7 +53,20 @@ describe("sitting page render", () => {
   it("redirects a past sitting and 404s an unconfirmed one", async () => {
     vi.stubEnv("SITTING_PAGES_ENABLED", "true");
     vi.useFakeTimers({ now: new Date("2027-02-20T10:00:00Z"), toFake: ["Date"] });
-    await expect(render("sip4a-2027-02-19")).rejects.toThrow("NEXT_REDIRECT:/pruefungskalender/sip4a-2027-04-27");
-    await expect(render("sip4a-2027-03-10")).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(render("sip4a-2027-02-19")).rejects.toThrow("NEXT_REDIRECT:/pruefungskalender/sip4a-2027-03-10");
+    const undo = holdMarchWindow();
+    try {
+      await expect(render("sip4a-2027-02-19")).rejects.toThrow("NEXT_REDIRECT:/pruefungskalender/sip4a-2027-04-27");
+      await expect(render("sip4a-2027-03-10")).rejects.toThrow("NEXT_NOT_FOUND");
+    } finally { undo(); }
+  });
+  it("renders the March 2027 page with its window and the official condition; February has none", async () => {
+    vi.stubEnv("SITTING_PAGES_ENABLED", "true");
+    vi.useFakeTimers({ now: new Date("2027-01-26T10:00:00Z"), toFake: ["Date"] });
+    const de = await render("sip4a-2027-03-10");
+    expect(de).toContain("8. Februar 2027");
+    expect(de).toContain("weder im Februar noch im April");
+    expect(await render("sip5a-2027-03-10", "en")).toContain("neither in February nor in April");
+    expect(await render("sip4a-2027-02-19")).not.toContain("data-registration-condition");
   });
 });

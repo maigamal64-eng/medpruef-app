@@ -126,9 +126,9 @@ describe("the trial fact under the flip flags", () => {
     }
   });
 
-  it("the old card-trial wording would fail every flip trial case", () => {
+  it("the wording without a trial on offer would fail every flip trial case", () => {
     const old = withCaseFlags({ pricing_v2: false, reverse_trial: false }, () => appBillingFacts().find((f) => f.id === "app.billing.trial"))!;
-    expect(old.text_en).toContain("card on file");
+    expect(old.text_en).toContain("There is currently no Pro trial");
     for (const c of golden.cases.filter(citesTrial)) {
       const text = c.lang === "de" ? old.text_de : old.text_en;
       const e = c.expect;

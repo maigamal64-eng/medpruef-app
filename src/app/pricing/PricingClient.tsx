@@ -22,7 +22,7 @@
  *   - a pending payment guards every pay button (UX-ACC-07)
  *   - responses are read by `code`, never by status alone (UX-ACC-09, LX-26)
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Crown, Gift, Share2 } from "lucide-react";
@@ -66,13 +66,15 @@ import { detectCheckoutContext, openCheckout } from "@/lib/checkout-context-clie
 import { tgCheckoutCopy } from "@/lib/tg-checkout-copy";
 import CheckoutConfirmSheet, { CHECKOUT_CONFIRM_ENABLED } from "./_parts/CheckoutConfirmSheet";
 import CheckoutProblem, { type CheckoutProblemState } from "./_parts/CheckoutProblem";
-import { ACTION_FOR, PLAN_ORDER, RECOMMENDED, SLOT_FOR, TIER_FOR_ACTION, longDate, type PaidTier, type Slot } from "./_parts/plans";
+import { ACTION_FOR, PLAN_ORDER, RECOMMENDED, SLOT_FOR, TIER_FOR_ACTION, longDate, nearSittingLine, type PaidTier, type Slot } from "./_parts/plans";
 import ExamTimingPicker, { timingOf, type TimingChoice } from "./_parts/ExamTimingPicker";
 import ReverseTrialTile from "./_parts/ReverseTrialTile";
 import { V2_PLAN_ORDER, isV2Tier, recommendTier, type V2Tier } from "@/lib/pricing-v2/offer";
 import type { V2Readiness } from "@/lib/pricing-v2/readiness";
-import { sittingOptions, sittingPassEnd } from "@/lib/pricing-v2/sitting-pass";
+import { sittingOptions } from "@/lib/pricing-v2/sitting-pass";
 import { sittingFit } from "@/lib/pricing-v2/fit";
+import { trackEvent } from "@/lib/tracker";
+import { isNearSitting, planOrderFor, sittingDistanceDays, viewMetadata } from "@/lib/pricing-v2/pass-first";
 import { RETURNING_TIERS } from "@/lib/pricing-v2/price-facts";
 import { fitLines } from "./_parts/fit-copy";
 import { ticketScopeLine } from "@/lib/pricing-v2/ticket";
@@ -114,6 +116,8 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
   const [session, setSession] = useState<ReturnType<typeof getStoredSession>>(null);
   const [storedExam, setStoredExam] = useState<ExamSourceId>("kenntnispruefung");
   const [examDate, setExamDate] = useState<string | null>(null);
+  // a-pass-first-1119: the saved-exam-date read has answered (the pricing_view event waits for it).
+  const [examPrefLoaded, setExamPrefLoaded] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState<Slot | null>(null);
   const [checkoutSlow, setCheckoutSlow] = useState(false);
   const [openedExternal, setOpenedExternal] = useState<{ tier: PaidTier; url: string } | null>(null);
@@ -221,7 +225,8 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
     fetch("/api/user/exam-preference", { timeoutMs: 8_000, skipAuthRedirect: true })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (active && typeof d?.examDate === "string") setExamDate(d.examDate); })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => { if (active) setExamPrefLoaded(true); });
     return () => { active = false; };
   }, [signedIn]);
   const loadSub = useCallback(async () => {
@@ -259,6 +264,26 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
     const match = sittingOptions(timingBank).find((o) => o.date === examDate.slice(0, 10) || o.lastDay === examDate.slice(0, 10));
     if (match) setTiming((current) => current ?? { kind: "sitting", bank: match.bank, date: match.date, lastDay: match.lastDay });
   }, [offer.v2, examDate, timing, timingBank]);
+
+  // a-pass-first-1119: Vienna days to the learner's sitting (the one chosen on the page, else the saved exam date), null when none is known.
+  const sittingDays = useMemo(() => {
+    if (!mounted || !offer.v2) return null;
+    if (timing) return timing.kind === "sitting" ? sittingDistanceDays(timing.date, new Date()) : null;
+    // A saved date that is an official sitting resolves to that sitting's first day, as the preselect above does, so the order never flips when the preselect lands.
+    const saved = examDate?.slice(0, 10);
+    const match = saved ? sittingOptions(timingBank).find((o) => o.date === saved || o.lastDay === saved) : undefined;
+    return sittingDistanceDays(match?.date ?? examDate, new Date());
+  }, [mounted, offer.v2, timing, examDate, timingBank]);
+  const passReady = offer.ready.sitting_pass;
+  const planOrder = planOrderFor(sittingDays, passReady);
+  // Proof data for the pricing view and every checkout start (counts only).
+  const viewMeta = useMemo(() => viewMetadata(sittingDays, passReady), [sittingDays, passReady]);
+  const viewSent = useRef(false);
+  useEffect(() => {
+    if (viewSent.current || !mounted || !offer.v2 || (signedIn && !examPrefLoaded)) return;
+    viewSent.current = true;
+    trackEvent("pricing_view", { ...viewMeta });
+  }, [mounted, offer.v2, signedIn, examPrefLoaded, viewMeta]);
 
   /** The sitting this checkout carries (v2 Sitting Pass and 6 months). */
   const sittingFor = useCallback((tier: PaidTier) => {
@@ -331,7 +356,7 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
     try {
       const r = await fetch("/api/whop/checkout", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify(sittingFor(tier) ? { tier, sitting: sittingFor(tier), context: detectCheckoutContext() } : { tier, context: detectCheckoutContext() }), timeoutMs: 15_000, signal: controller.signal, skipAuthRedirect: true,
+        body: JSON.stringify(sittingFor(tier) ? { tier, sitting: sittingFor(tier), context: detectCheckoutContext(), view: viewMeta } : { tier, context: detectCheckoutContext(), view: viewMeta }), timeoutMs: 15_000, signal: controller.signal, skipAuthRedirect: true,
       });
       const data = (await r.json().catch(() => ({}))) as { purchaseUrl?: string; code?: string };
       if (controller.signal.aborted) return;
@@ -359,7 +384,7 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
       if (!controller.signal.aborted) setCheckoutFailure({ tier, state: typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : "failed" });
     }
     if (request.current === controller) { request.current = null; checkoutGate.current.leave(); setCheckoutLoading(null); }
-  }, [signedIn, storedExam, paymentPending, trialBusy, refreshTier, loadSub, sittingFor, askForSitting, resumeNext]);
+  }, [signedIn, storedExam, paymentPending, trialBusy, refreshTier, loadSub, sittingFor, askForSitting, resumeNext, viewMeta]);
 
   /** Every paid click: the confirm sheet when the flag is on, else straight to checkout. */
   const chooseTier = useCallback((tier: PaidTier) => {
@@ -437,9 +462,6 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
   const recommendedTiming = timingOf(timing);
   const recommended: V2Tier | null = recommendedTiming ? recommendTier(recommendedTiming, new Date(), fitOptions) : null;
   const fit = timing?.kind === "sitting" ? sittingFit({ date: timing.date, lastDay: timing.lastDay }, new Date(), fitOptions) : null;
-  const passEnd = timing?.kind === "sitting" ? sittingPassEnd(timing.lastDay).toISOString() : null;
-  // The 3-month cap cuts the pass before the sitting itself: say so (Lektor).
-  const passEndsBeforeSitting = Boolean(passEnd && timing?.kind === "sitting" && Date.parse(passEnd) < Date.parse(`${timing.lastDay}T23:59:59Z`));
   // A plan whose promise is not running yet shows no button (readiness.ts).
   const v2Action = (tier: V2Tier): PlanAction => {
     const a = cardAction(tier);
@@ -585,7 +607,7 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
 
         {/* Paid plans in one anatomy, recommended first (pick-offer-order A). */}
         <section id="plans" aria-label={de ? "Tarife" : "Plans"} className="max-w-5xl mx-auto px-4 lg:px-8 pb-4 space-y-3 scroll-mt-20">
-          {offer.v2 && V2_PLAN_ORDER.map((tier) => (
+          {offer.v2 && planOrder.map((tier) => (
             <div key={tier} id={`plan-${tier.replace("_", "-")}`} className="scroll-mt-20">
               <PlanCard
                 tier={tier}
@@ -597,12 +619,8 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
                 onCheckout={() => chooseTier(tier)}
                 ticketMentorCredits={offer.ticketMentorCredits}
               >
-                {tier === "sitting_pass" && passEnd && (
-                  <p className="text-sm text-[var(--mp-fg)] mt-2 mb-0" data-pass-end>
-                    {passEndsBeforeSitting
-                      ? de ? `Ihr Termin liegt mehr als 3 Monate entfernt: Der Prüfungspass endet am ${longDate(passEnd, lang)}, also vor Ihrem Termin.` : `Your sitting is more than 3 months away: the Sitting Pass ends on ${longDate(passEnd, lang)}, before your sitting.`
-                      : de ? `Mit Ihrem gewählten Termin: Zugang bis ${longDate(passEnd, lang)}.` : `With your chosen sitting: access until ${longDate(passEnd, lang)}.`}
-                  </p>
+                {tier === "sitting_pass" && isNearSitting(sittingDays) && passReady && (
+                  <p className="text-sm text-[var(--mp-fg)] mt-2 mb-0" data-pass-near-sitting>{nearSittingLine(lang)}</p>
                 )}
                 {fit && fitLines(fit.plans[tier], lang).map((line) => (
                   <p key={line} className="text-sm text-[var(--mp-fg)] mt-2 mb-0" data-fit-total={tier}>{line}</p>
@@ -737,8 +755,8 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
               q={de ? "Wie kündige ich ein Abo?" : "How do I cancel a subscription?"}
               a={offer.v2
                 ? de
-                  ? "Bei Whop mit derselben E-Mail anmelden, die Mitgliedschaft wählen und „Cancel membership“ tippen (die Seite ist auf Englisch). Whop beendet die Mitgliedschaft in der Regel zum Ende des bezahlten Zeitraums, dann endet auch Pro. Prüfungspass und Garantie-Ticket sind Einmalzahlungen und müssen nicht gekündigt werden."
-                  : "Sign in to Whop with the same email, choose your membership and tap “Cancel membership”. Whop usually ends the membership at the end of the paid period, then Pro ends too. The Sitting Pass and the Guarantee Ticket are one-time payments and need no cancellation."
+                  ? "Bei Whop mit derselben E-Mail anmelden, die Mitgliedschaft wählen und „Cancel membership“ tippen (die Seite ist auf Englisch). Whop beendet die Mitgliedschaft in der Regel zum Ende des bezahlten Zeitraums, dann endet auch Pro. Das gilt auch für den Prüfungspass, der sich alle 90 Tage verlängert. Ein früher gekaufter Einmal-Prüfungspass und das Garantie-Ticket sind Einmalzahlungen und müssen nicht gekündigt werden."
+                  : "Sign in to Whop with the same email, choose your membership and tap “Cancel membership”. Whop usually ends the membership at the end of the paid period, then Pro ends too. This also applies to the Sitting Pass, which renews every 90 days. A Sitting Pass bought earlier as a one-time payment and the Guarantee Ticket are one-time payments and need no cancellation."
                 : de
                 ? "Bei Whop mit derselben E-Mail anmelden, die Mitgliedschaft wählen und „Cancel membership“ tippen (die Seite ist auf Englisch). Whop beendet die Mitgliedschaft in der Regel zum Ende des bezahlten Zeitraums, dann endet auch Pro. Die Prüfungs-Kohorte ist eine Einmalzahlung und muss nicht gekündigt werden."
                 : "Sign in to Whop with the same email, choose your membership and tap “Cancel membership”. Whop usually ends the membership at the end of the paid period, then Pro ends too. The Exam Cohort is a one-time payment and needs no cancellation."}
@@ -769,7 +787,7 @@ export default function PricingPage({ offer = V1_OFFER, renderedAt }: { offer?: 
           lang={lang}
           extendsFrom={extendsFrom}
           switching={confirmTier ? isSwitch(confirmTier) : false}
-          sittingLastDay={timing?.kind === "sitting" ? timing.lastDay : null}
+          totalLines={confirmTier === "sitting_pass" && fit ? fitLines(fit.plans.sitting_pass, lang) : []}
           email={user?.email ?? null}
           onClose={() => setConfirmTier(null)}
           onConfirm={(tier) => { setConfirmTier(null); void createCheckout(tier); }}

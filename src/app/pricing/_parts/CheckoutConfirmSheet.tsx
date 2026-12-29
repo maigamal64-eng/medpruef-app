@@ -18,14 +18,14 @@ import { confirmLines, planFacts, type PaidTier } from "./plans";
 
 export const CHECKOUT_CONFIRM_ENABLED = process.env.NEXT_PUBLIC_CHECKOUT_CONFIRM_ENABLED === "true";
 
-export default function CheckoutConfirmSheet({ tier, lang, extendsFrom, email, onConfirm, onClose, sittingLastDay = null, switching = false }: {
+export default function CheckoutConfirmSheet({ tier, lang, extendsFrom, email, onConfirm, onClose, switching = false, totalLines = [] }: {
   tier: PaidTier | null;
   lang: BillingLang;
   extendsFrom: string | null;
   /** a-renew-early: this plan replaces a plan that still renews. */
   switching?: boolean;
-  /** a-pricing-v2: the Sitting Pass end follows the chosen sitting. */
-  sittingLastDay?: string | null;
+  /** a-pruefungspass-renew: the card's total up to the chosen date, shown again before paying. */
+  totalLines?: string[];
   email: string | null;
   onConfirm: (tier: PaidTier) => void;
   onClose: () => void;
@@ -34,10 +34,11 @@ export default function CheckoutConfirmSheet({ tier, lang, extendsFrom, email, o
   const go = useRef<HTMLButtonElement>(null);
   const continued = useRef(false);
   // Counts only (tier key + surface): shown once per opening, then continue or back.
-  useEffect(() => { continued.current = false; if (tier) CHECKOUT_CONFIRM_ENABLED && trackEvent("checkout_confirm_shown", { tier, source: "pricing" }); }, [tier]);
+  useEffect(() => { continued.current = false; if (CHECKOUT_CONFIRM_ENABLED && tier) trackEvent("checkout_confirm_shown", { tier, source: "pricing" }); }, [tier]);
   if (!tier) return null;
   const back = () => { if (continued.current) return; if (CHECKOUT_CONFIRM_ENABLED) trackEvent("checkout_confirm_back", { tier, source: "pricing" }); onClose(); };
-  const lines = confirmLines(tier, lang, new Date(), extendsFrom, sittingLastDay, switching);
+  const facts = confirmLines(tier, lang, new Date(), extendsFrom, switching);
+  const lines = [...facts.slice(0, 2), ...totalLines, ...facts.slice(2)];
   return (
     <Dialog
       open

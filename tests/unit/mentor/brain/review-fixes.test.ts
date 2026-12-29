@@ -9,6 +9,7 @@ import { createMentorBrain } from "@/lib/mentor/prompt/brain";
 import { MENTOR_CORE_PROMPT } from "@/lib/mentor/prompt/system";
 import { registrationStatus } from "@/lib/mentor/tools/run";
 import { ctx, fact, fakeDb, makeLoader } from "./helpers";
+import { HELD_SITTINGS } from "../../helpers/unconfirmed-window";
 
 const parse = (s: string) => JSON.parse(s) as Record<string, unknown>;
 
@@ -92,12 +93,23 @@ describe("M1: registration_status is computed in code", () => {
   });
 });
 
-describe("M2: the unconfirmed 2027-03-10 SIP window is withheld", () => {
-  const rows = OFFICIAL_SITTINGS.filter((s) => s.date === "2027-03-10" && (s.exam_key === "sip4a" || s.exam_key === "sip5a"));
-  it("the real data flags exactly the two rows of that window", () => {
-    expect(rows).toHaveLength(2);
-    expect(rows.every((s) => s.window_unconfirmed === true)).toBe(true);
-    expect(OFFICIAL_SITTINGS.filter((s) => s.window_unconfirmed)).toHaveLength(2);
+// The 10 March 2027 window was confirmed on 2026-12-28; the hold is tested on flagged copies.
+describe("M2: a window flagged window_unconfirmed is withheld", () => {
+  const rows = HELD_SITTINGS.filter((s) => s.window_unconfirmed);
+  it("the confirmed March rows give their window together with the official condition", async () => {
+    const march = OFFICIAL_SITTINGS.filter((s) => s.date === "2027-03-10");
+    expect(march.map((s) => s.window_unconfirmed)).toEqual([undefined, undefined]);
+    const brain = createMentorBrain({ facts: makeLoader([], march), db: () => fakeDb({}).db });
+    const c = ctx({ now: new Date("2027-01-26T08:00:00Z"), lang: "de" });
+    const r = await brain.runTool("get_dates", { exam_key: "sip4a", filing_university: "wien" }, c);
+    const item = (parse(r.content).sittings as Array<Record<string, unknown>>)[0];
+    expect(item).toMatchObject({ date: "2027-03-10", registration_opens: "2027-01-25", registration_closes: "2027-02-08", registration_status: "open" });
+    expect(String(item.window_note)).toMatch(/weder im Februar noch im April/);
+    // An answer that cites only the row may state the condition.
+    const id = sittingFactId(march[0]);
+    const v = brain.validate(`@@LANG de\n@@BLOCK facts=${id}\nDie Anmeldung zur SIP4a am 10. März 2027 läuft bis 8. Februar 2027. Das geht nur, wenn Sie weder im Februar noch im April zur SIP4a antreten.`, [sittingToFact(march[0])]);
+    expect(v.replaced).toBe(false);
+    expect(JSON.stringify(v.blocks)).toContain("weder im Februar noch im April");
   });
 
   it("get_dates keeps the sitting date and returns no window dates for it", async () => {

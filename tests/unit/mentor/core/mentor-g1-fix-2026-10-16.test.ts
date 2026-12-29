@@ -101,12 +101,12 @@ describe("answerAppTrialRefusal follows the flags", () => {
     expect(answerAppTrialRefusal(refusal(), "en", f).blocks[0].text).toMatch(/3 days.*no card/);
   });
 
-  it("flags off: the v1 card trial (7 days, card on file)", () => {
+  it("flags off: no trial on offer, the free sample without a card", () => {
     const f = trialFact(false);
     const de = answerAppTrialRefusal(refusal(), "de", f);
-    expect(de.blocks[0].text).toMatch(/hinterlegter Karte/);
-    expect(de.blocks[0].text).toMatch(/7 Tage/);
-    expect(answerAppTrialRefusal(refusal(), "en", f).blocks[0].text).toMatch(/card on file/);
+    expect(de.blocks[0].text).toMatch(/keinen Pro-Test/);
+    expect(de.blocks[0].text).not.toMatch(/7 Tage/);
+    expect(answerAppTrialRefusal(refusal(), "en", f).blocks[0].text).toMatch(/no Pro trial/);
   });
 
   it("other refusals, other languages and a missing fact are unchanged", () => {
@@ -159,9 +159,9 @@ describe("turn: a refused trial question is answered from the trial fact", () =>
     expect(f.charged).toBe(false);
   });
 
-  it("flags off, English: the card trial", async () => {
+  it("flags off, English: no trial on offer", async () => {
     const f = finalOf(await run("Do I need a card for the trial phase?", false, "en"));
-    expect(f.answer_blocks[0].text).toMatch(/card on file/);
+    expect(f.answer_blocks[0].text).toMatch(/no Pro trial/);
   });
 
   it("a question naming the Stichprobentest keeps the refusal", async () => {

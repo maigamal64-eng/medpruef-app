@@ -1,5 +1,6 @@
 "use client";
 
+import { cardTrialCopyEnabled } from "@/lib/card-trial";
 import { armFirstQuiz } from "@/lib/first-quiz-gate";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -119,6 +120,8 @@ export default function LoginPage() {
   // A sign-in on its way into the second exam track names that track, never the Austrian exams or their free limit.
   const deKpOn = useDeKpLoginOn();
   const toSecondTrack = isDeKpSignIn(deKpOn, entry.next);
+  // An old trial link without a trial on offer reads as an ordinary sign-in (a-trial-stop-1228).
+  const trialEntry = entry.intent === "trial" && cardTrialCopyEnabled();
   const [trialTerms, setTrialTerms] = useState<{ trialDays: number; priceAfterCents: number }>();
   useEffect(() => {
     if (entry.intent !== 'trial') return;
@@ -451,17 +454,17 @@ export default function LoginPage() {
               ))}
             </div>
 
-            {toSecondTrack && entry.intent !== 'trial' && <p className="text-[14px] text-[var(--mp-fg-muted)]">{both((l) => deKpLoginContext(deKpReturnLang(entry.next, l)))}</p>}
+            {toSecondTrack && !trialEntry && <p className="text-[14px] text-[var(--mp-fg-muted)]">{both((l) => deKpLoginContext(deKpReturnLang(entry.next, l)))}</p>}
             {!toSecondTrack && !entry.intent && !checkoutPlan && (
               <p className="text-[14px] text-[var(--mp-fg-muted)]">{say(mode === "login" ? "a22_login_context_login" : "a22_login_context_register")}</p>
             )}
             {checkoutPlan && !entry.intent && <Alert variant="info" className="bg-[var(--mp-surface-sunken)] text-sm">
               <span role="status">{both((l) => t("a22_login_checkout_context", l).replace("{plan}", planFacts(checkoutPlan, l).name).replace("{price}", planFacts(checkoutPlan, l).price))}</span>
             </Alert>}
-            {entry.intent && !(toSecondTrack && entry.intent !== 'trial') && <Alert variant="info" className="bg-[var(--mp-surface-sunken)] text-sm">
+            {entry.intent && !(toSecondTrack && !trialEntry) && <Alert variant="info" className="bg-[var(--mp-surface-sunken)] text-sm">
               {both((l) => billingAuthContext(l, entry.intent === 'trial' ? 'trial' : 'free', trialTerms))}
               {entry.intent === 'selftest' && <span className="block mt-1" data-testid="login-selftest-line">{both((l) => selftestCopy('login_line', selftestLang(l)))}</span>}
-              {entry.intent === 'trial' && <Link href="/faq#cancellation" className="inline-flex min-h-11 items-center underline">{say('auth_cancel')}</Link>}
+              {entry.intent === 'trial' && trialTerms && <Link href="/faq#cancellation" className="inline-flex min-h-11 items-center underline">{say('auth_cancel')}</Link>}
             </Alert>}
 
             <form

@@ -1,4 +1,5 @@
 import type { OfficialSitting } from "@/lib/exam-dates";
+import { registrationCondition } from "@/lib/i18n-dates";
 import { formatDate } from "@/lib/master-locale/format";
 import { escapeHtml as e, SITE } from "@/lib/reminders/common";
 
@@ -40,9 +41,12 @@ export function renderExamReminder(s: OfficialSitting, offset: number, locale: s
   const day = (iso: string) => formatDate(iso, lang, "long", { withYear: true }) ?? iso;
   const label = s.learner_label[lang];
   const deadline = `${day(s.registration_closes!)}${s.closes_at_time ? ` ${t.at} ${s.closes_at_time}` : ""}`;
+  // The opt-in is per exam bank, so the March mail also reaches people already
+  // registered for February: the official rule says whom the window is for.
+  const condition = registrationCondition([s], lang);
   const sitting = `${day(s.date)}${s.date_end ? ` ${t.to} ${day(s.date_end)}` : ""}`;
   return {
     subject: t.subject(label, offset),
-    htmlBody: `<!DOCTYPE html><html lang="${lang}"><body style="font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:#1a2b3c;line-height:1.55;max-width:560px;margin:0 auto;padding:24px;"><h1 style="font-size:20px;">${e(label)}</h1><p>${e(t.closes(deadline))} ${e(t.sitting(sitting))}</p><p>${e(t.check)}</p><p>${e(t.registered)} <a href="${e(`${SITE}/study-plan`)}">${e(t.plan)}</a></p><p style="font-size:13px;color:#4a5568;">${e(t.source)}: <a href="${e(s.source_url)}">${e(s.publisher)}</a>, ${e(t.checked)} ${e(day(s.read_on))}.</p><p style="font-size:13px;"><a href="${e(unsub)}">${e(t.unsub)}</a></p></body></html>`,
+    htmlBody: `<!DOCTYPE html><html lang="${lang}"><body style="font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:#1a2b3c;line-height:1.55;max-width:560px;margin:0 auto;padding:24px;"><h1 style="font-size:20px;">${e(label)}</h1><p>${e(t.closes(deadline))} ${e(t.sitting(sitting))}</p>${condition ? `<p>${e(condition)}</p>` : ""}<p>${e(t.check)}</p><p>${e(t.registered)} <a href="${e(`${SITE}/study-plan`)}">${e(t.plan)}</a></p><p style="font-size:13px;color:#4a5568;">${e(t.source)}: <a href="${e(s.source_url)}">${e(s.publisher)}</a>, ${e(t.checked)} ${e(day(s.read_on))}.</p><p style="font-size:13px;"><a href="${e(unsub)}">${e(t.unsub)}</a></p></body></html>`,
   };
 }

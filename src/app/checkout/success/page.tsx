@@ -206,8 +206,8 @@ export default function CheckoutSuccessPage() {
             {snapshot.is_trial && trialEnd && snapshot.next_charge_amount_cents != null
               ? <p className="m-0">{t("checkout_trial_line", lang).replaceAll("{date}", trialEnd).replace("{amount}", billingAmount(snapshot.next_charge_amount_cents, lang))}</p>
               : <>
-                {/* The one-time sentence already names the end date; renewing plans name the next charge instead. */}
-                {accessEnd && snapshot.billing_cadence !== "one_time" && <p className="m-0">{t("checkout_access_until", lang).replace("{date}", accessEnd)}</p>}
+                {/* The one-time sentence already names the end date; renewing plans name the next charge instead. The renewing Sitting Pass shows that alone: our end is a spare day later. */}
+                {accessEnd && snapshot.billing_cadence !== "one_time" && !(snapshot.tier === "sitting_pass" && snapshot.billing_cadence === "auto_renews") && <p className="m-0">{t("checkout_access_until", lang).replace("{date}", accessEnd)}</p>}
                 <p className="m-0">{billingAccountSentence(snapshot, lang)}</p>
               </>}
           </> : <p className="m-0">{t("checkout_receipt_fallback", lang)}</p>}

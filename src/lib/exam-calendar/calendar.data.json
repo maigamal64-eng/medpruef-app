@@ -4,9 +4,9 @@
     "source-03": {
       "url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
       "label": "MedUni Wien, Prüfungskalender (SIP)",
-      "edition": "page read 2026-10-11",
-      "verifiedOn": "2026-10-11",
-      "sha256": "e45ff54b4024b1d44a9701c18ac54d6a85d6bcc2959ed7b7512717afa55042f3"
+      "edition": "page read 2026-12-28",
+      "verifiedOn": "2026-12-28",
+      "sha256": "25fe71166f3b8df30e288d94d5879f9f03ef736cfe74333b2906b1930b9d874f"
     },
     "source-04": {
       "url": "https://www.meduniwien.ac.at/web/fileadmin/content/serviceeinrichtungen/studienabteilung/studium/nostrifikation/pdf/Merkblatt_Nostri_Human_VS_1._9._2026-1.pdf",
@@ -72,18 +72,5 @@
       "sha256": "6a8d251db01e0602a0e6d2bcabe79774959afaf382d47f243ba9af3cecf6d51a"
     }
   },
-  "unconfirmedWindows": [
-    {
-      "examKey": "sip4a",
-      "date": "2027-03-10",
-      "sourceId": "source-03",
-      "read_on": "2026-10-11"
-    },
-    {
-      "examKey": "sip5a",
-      "date": "2027-03-10",
-      "sourceId": "source-03",
-      "read_on": "2026-10-11"
-    }
-  ]
+  "unconfirmedWindows": []
 }

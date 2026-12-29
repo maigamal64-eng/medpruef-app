@@ -4,13 +4,15 @@
  */
 import { describe, expect, it } from "vitest";
 import { OFFICIAL_SITTINGS } from "@/lib/exam-dates";
-import { deadlineTemplate } from "@/lib/mentor/deadline-copy";
-import { appendSecondDate, secondDatesFromTools } from "@/lib/mentor/deadline-first";
+import { alreadyFiledLine, deadlineTemplate } from "@/lib/mentor/deadline-copy";
+import { appendOpenRegistration, appendSecondDate, openRegistrationsFromTools, secondDatesFromTools } from "@/lib/mentor/deadline-first";
 import { MentorFactsLoader } from "@/lib/mentor/facts-loader";
 import { createMentorBrain } from "@/lib/mentor/prompt/brain";
 import { MENTOR_CORE_PROMPT } from "@/lib/mentor/prompt/system";
 import type { ToolResult } from "@/lib/mentor/seam";
 import { registrationStatus } from "@/lib/mentor/tools/run";
+import { createRunMentorTurn } from "@/lib/mentor/turn";
+import { collect, makeDeps, turnInput } from "../core/helpers";
 import { ctx, fakeDb } from "./helpers";
 
 const LANGS = ["de", "en", "ru", "uk", "tr", "fr", "ar"] as const;
@@ -175,6 +177,73 @@ describe("a learner who filed in Vienna", () => {
     const { r } = await dates(DAYS.dec28, "wien");
     const v = brain.validate("@@LANG de\n@@BLOCK facts=stichprobentest.pass_rule.field-sixty\nEin Fachbereich ist ab 60 Prozent positiv.", await loader.byIds(["stichprobentest.pass_rule.field-sixty"], DAYS.dec28), ["stichprobentest.pass_rule.field-sixty"]);
     expect(appendSecondDate(v, secondDatesFromTools([{ name: "get_dates", result: r as ToolResult }]), await loader.byIds(r.factIds, DAYS.dec28))).toEqual(v);
+  });
+});
+
+describe("the filing day for February has passed, its registration day has not (live read 28 Dec 2026)", () => {
+  const answer = async (now: Date, uni: string, lang: (typeof LANGS)[number], pick: number, question = "", over: Record<string, unknown> = {}) => {
+    const { r, body } = await dates(now, uni, over, lang);
+    const facts = await loader.byIds(r.factIds, now);
+    const row = body.sittings[pick];
+    const status = r.factIds.find((id) => id.startsWith("status."))!;
+    const v = brain.validate(`@@LANG ${lang}\n@@BLOCK facts=${row.fact_id},${status}\n${row.deadline_template.closing_line}\n${row.deadline_template.sitting_line}`, facts, r.factIds);
+    const open = openRegistrationsFromTools([{ name: "get_dates", result: r as ToolResult }]);
+    return { v, open, facts, body, out: appendOpenRegistration(v, open, facts, lang, question) };
+  };
+
+  it.each(LANGS)("%s: an answer that names only May keeps its first line; February follows for whoever already filed", async (lang) => {
+    const { v, open, facts, body, out } = await answer(DAYS.dec28, "wien", lang, 1);
+    const feb = body.sittings[0];
+    expect(out.blocks).toHaveLength(v.blocks.length + 1);
+    expect(out.blocks[0]).toEqual(v.blocks[0]);
+    const extra = out.blocks[1];
+    expect(extra.text.split("\n")).toEqual([alreadyFiledLine(lang), feb.deadline_template.sitting_line, feb.other_published_date!.date_line, feb.other_published_date!.confirm_line]);
+    expect(extra.confirmed_dates).toHaveLength(2);
+    for (const d of extra.confirmed_dates!) expect(extra.text).toContain(d);
+    expect(extra.text).not.toMatch(/[–—]/);
+    expect(out.citations.map((c) => c.fact_id)).toEqual(expect.arrayContaining([feb.fact_id, feb.other_published_date!.fact_id]));
+    expect(appendOpenRegistration(out, open, facts, lang, "")).toEqual(out);
+  });
+
+  it("7 January still counts, 8 January no longer", async () => {
+    expect((await answer(new Date("2027-01-07T09:00:00Z"), "wien", "de", 1)).out.blocks[1].text).toContain("7. Januar 2027");
+    const after = await answer(DAYS.jan8, "wien", "de", 1);
+    expect(after.open).toEqual([]);
+    expect(after.out).toBe(after.v);
+  });
+
+  it.each(["Bis wann muss ich mich in Wien anmelden?", "Bis wann muss ich mich für Februar anmelden?", "Ich habe am 10. Dezember eingereicht, bis wann anmelden?"])("added: %s", async (q) => {
+    expect((await answer(DAYS.dec28, "wien", "de", 1, q)).out.blocks).toHaveLength(2);
+  });
+
+  it.each(["Bis wann muss ich mich für den Stichprobentest im Mai anmelden?", "Wann ist die Frist für den Termin nach Februar?", "What is the deadline for the sitting in September 2027?"])("a later sitting was asked for, nothing is added: %s", async (q) => {
+    const a = await answer(DAYS.dec28, "wien", "de", 1, q);
+    expect(a.out).toEqual(a.v);
+  });
+
+  it("the whole turn delivers it: scripted May answer, real tool, real facts", async () => {
+    const { body } = await dates(DAYS.dec28, "wien");
+    const [feb, may] = body.sittings;
+    const env = makeDeps([
+      { text: "", toolUses: [{ id: "a", name: "get_dates", input: { exam_key: "stichprobentest", filing_university: "wien" } }] },
+      { text: `@@LANG de\n@@BLOCK facts=${may.fact_id}\n${may.deadline_template.closing_line}\n${may.deadline_template.sitting_line}` },
+    ], { grantMicro: 200_000 });
+    const deps = { ...env.deps, brain, facts: loader, clock: { now: () => DAYS.dec28 } } as typeof env.deps;
+    const input = turnInput();
+    const events = await collect(createRunMentorTurn({ alert: () => {} })(deps, { ...input, request: { ...input.request, message: "Bis wann muss ich mich in Wien anmelden?", lang: "de", mode: "facts", filing_university: "wien" } }));
+    const final = events.find((e) => e.type === "final") as unknown as { answer_blocks: Array<{ text: string }> };
+    expect(final.answer_blocks[0].text).toContain("17. März 2027");
+    expect(final.answer_blocks.map((b) => b.text).join("\n")).toContain(feb.other_published_date!.date_line);
+  });
+
+  it("before 14 December, for February itself, for a named month and for Innsbruck nothing is added", async () => {
+    for (const a of [await answer(new Date("2026-12-10T09:00:00Z"), "wien", "de", 1), await answer(DAYS.dec28, "wien", "de", 0), await answer(DAYS.dec28, "wien", "de", 0, "", { month: "2027-05" }), await answer(DAYS.dec28, "innsbruck", "de", 1)])
+      expect(a.out).toEqual(a.v);
+  });
+
+  it("the prompt keeps the test place apart from the filing university and names the status that counts", () => {
+    expect(MENTOR_CORE_PROMPT).toContain("never write that it is taken where the application was filed");
+    expect(MENTOR_CORE_PROMPT).toContain("whose other_published_date.registration_status is open");
   });
 });
 

@@ -6,12 +6,16 @@ import { v2JsonLdOffers } from "@/lib/pricing-v2/structured";
 
 // a-v2-readiness-surfaces-1020: llms.txt, the landing preview and the /pricing
 // snippet sell a plan only while checkout can (v2PlanReady), like the JSON-LD.
+// a-pruefungspass-renew: the pass is sellable in every state below; its own off state has a test.
+const PASS: Record<string, string> = { WHOP_PLAN_SITTING_PASS_90D: "plan_TESTpass90" };
 const HALF_YEAR: Record<string, string> = {
+  ...PASS,
   HALF_YEAR_AUTO_STOP_ENABLED: "true",
   HALF_YEAR_AUTO_STOP_DRY_RUN: "false",
   HALF_YEAR_REMINDER_EMAILS_ENABLED: "true",
 };
 const TICKET: Record<string, string> = {
+  ...PASS,
   TICKET_RENEWAL_ENABLED: "true",
   TICKET_REMINDER_EMAILS_ENABLED: "true",
   AI_FEATURES_ENABLED: "true",
@@ -19,7 +23,7 @@ const TICKET: Record<string, string> = {
   MENTOR_ACCESS_SCOPE: "signed_in",
   MENTOR_INCLUDED_RAISE_ENABLED: "true",
 };
-const OFF: Record<string, string> = {};
+const OFF: Record<string, string> = { ...PASS };
 const ON = { ...HALF_YEAR, ...TICKET };
 
 describe("agent files", () => {
@@ -32,6 +36,7 @@ describe("agent files", () => {
     }
     expect(v2PaidSentence(OFF)).not.toMatch(/Guarantee Ticket/);
     expect(v2PaidSentence(OFF)).toMatch(/\) and a Sitting Pass at .*\.$/);
+    expect(v2PaidSentence({})).toMatch(/^a monthly plan at [^,]*\.$/); // no renewing plan: the pass is not named
   });
   it("half_year on: the 6-month plan is named; ticket stays out until ready", () => {
     const s = v2PaidSentence(HALF_YEAR);
@@ -82,8 +87,9 @@ describe("landing preview", () => {
     expect(p.tiers.map((t) => t.name.en)).toEqual(["Sitting Pass", "6 months", "Guarantee Ticket"]);
     expect(p.subtitle.de).toMatch(/; kostenlose Verlängerungsjahre auf Nachweis gibt es mit dem Garantie-Ticket\.$/);
   });
-  it("no prop: closed (Sitting Pass only), the same on server and client", () => {
-    expect(v2LandingPreview().tiers.map((t) => t.name.en)).toEqual(["Sitting Pass"]);
+  it("no prop: closed (no paid card), the same on server and client", () => {
+    expect(v2LandingPreview().tiers).toEqual([]);
+    expect(v2LandingPreview(v2Readiness({})).tiers).toEqual([]); // no renewing plan: no pass card
   });
   it("matches the JSON-LD offers plan for plan", () => {
     for (const env of [OFF, HALF_YEAR, TICKET, ON]) {

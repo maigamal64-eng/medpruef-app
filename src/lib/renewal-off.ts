@@ -12,12 +12,19 @@ export function renewalOffCardEnabled(env: Record<string, string | undefined> = 
   return env.RENEWAL_OFF_CARD_ENABLED === "true";
 }
 
-export interface LiveWhopPin { whop_membership_id: string | null; expires_at: string | null }
+export interface LiveWhopPin { whop_membership_id: string | null; expires_at: string | null; tier?: string | null }
 export interface SignalRow { created_at: string; event_data: Record<string, unknown> | null }
 
 export type RenewalOffDecision =
   | { show: false }
-  | { show: true; membershipId: string; manageUrl: string };
+  | {
+    show: true; membershipId: string; manageUrl: string;
+    /**
+     * a-pruefungspass-renew, Sitting Pass only: our row's end and Whop's end of
+     * the paid period, where access really stops (null: Whop named none).
+     */
+    pass?: { rowEnd: string; paidEnd: string | null };
+  };
 
 /**
  * Show only when the newest renewal signal for one of the learner's live,
@@ -47,7 +54,12 @@ export function decideRenewalOff(pins: readonly LiveWhopPin[], rows: readonly Si
     if (row.event_data!.cancel_at_period_end === true) {
       const offEnd = endOf(mem);
       if ([...live].some((other) => other !== mem && endOf(other) > offEnd)) continue;
-      return { show: true, membershipId: mem, manageUrl: safeWhopManageUrl(row.event_data!.manage_url) ?? WHOP_MANAGE_URL };
+      const pin = pins.find((p) => p.whop_membership_id === mem && p.tier === "sitting_pass" && p.expires_at);
+      const paidEnd = row.event_data!.period_end;
+      return {
+        show: true, membershipId: mem, manageUrl: safeWhopManageUrl(row.event_data!.manage_url) ?? WHOP_MANAGE_URL,
+        ...(pin ? { pass: { rowEnd: pin.expires_at as string, paidEnd: typeof paidEnd === "string" && Number.isFinite(Date.parse(paidEnd)) ? paidEnd : null } } : {}),
+      };
     }
   }
   return { show: false };

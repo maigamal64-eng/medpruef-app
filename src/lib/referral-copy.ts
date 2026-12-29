@@ -35,18 +35,10 @@ import { TIERS } from "./content-truth";
 import { CARD_TRIAL_DAYS, cardTrialCopyEnabled } from "./card-trial";
 import { reverseTrialCopyEnabled } from "./pricing-v2/flag";
 
-// A referred learner starts the same card trial as everyone else (/api/whop/trial):
-// the v2 flex_month_trial (3 days, plan price every 30 days) while the card-trial
-// copy is on, the dormant v1 notes_pro_trial (7 days, 19 EUR per month) otherwise.
-// Days and amount come from the trial and plan data, never typed here.
-const days = () => (cardTrialCopyEnabled() ? CARD_TRIAL_DAYS.flex_month_trial : CARD_TRIAL_DAYS.notes_pro_trial);
-const CADENCE: Record<BillingLang, { v2: string; v1: string }> = {
-  de: { v2: "alle 30 Tage", v1: "pro Monat" },
-  en: { v2: "every 30 days", v1: "per month" },
-};
-const monthly = (lang: BillingLang) => cardTrialCopyEnabled()
-  ? `${billingAmount(TIERS.flex_month.price_cents, lang)} ${CADENCE[lang].v2}`
-  : `${billingAmount(TIERS.first_month_19.price_cents, lang)} ${CADENCE[lang].v1}`;
+// The card trial of /api/whop/trial (flex_month_trial). Days and amount come from the trial and plan data, never typed here.
+const days = () => CARD_TRIAL_DAYS.flex_month_trial;
+const CADENCE: Record<BillingLang, string> = { de: "alle 30 Tage", en: "every 30 days" };
+const monthly = (lang: BillingLang) => `${billingAmount(TIERS.flex_month.price_cents, lang)} ${CADENCE[lang]}`;
 const zero = (lang: BillingLang) => billingAmount(0, lang);
 
 /**
@@ -147,7 +139,45 @@ const ACTIVITY: Record<BillingLang, {
   },
 };
 
-const activityOnly = () => reverseTrialCopyEnabled();
+/**
+ * No trial on offer and the server still asks for an active Whop card subscription (NEXT_PUBLIC_REFERRAL_CARD_RULE, the
+ * build mirror of REFERRAL_REQUIRE_CARD_TRIAL): the texts name what a colleague can start, a plan (a-trial-stop-1228).
+ */
+const PLAN: typeof ACTIVITY = {
+  de: {
+    reward: "Sie erhalten Pro bis zum Ende Ihres Prüfungsfensters, sobald zwei Kolleginnen und Kollegen über Ihren Link einen Pro-Tarif mit Karte buchen, ihn aktiv halten und jeweils mindestens 20 verschiedene Fragen an mindestens 2 verschiedenen Tagen beantworten. Wir bestätigen das persönlich. Die Belohnung ist Pro-Zugang, keine Geldzahlung.",
+    bullets: [
+      "Zwei Kolleginnen und Kollegen melden sich über Ihren Link an und buchen einen Pro-Tarif mit Karte.",
+      "Beide beantworten jeweils mindestens 20 verschiedene Fragen an mindestens 2 Tagen.",
+      "Wir bestätigen das persönlich, dann erhalten Sie Pro bis zum Ende Ihres Prüfungsfensters.",
+    ],
+    invite: (f, link) => `Ich bereite mich mit MedPrüf auf meine Prüfung in Österreich vor. Sie können ${f} Fragen pro Fragenbank kostenlos und ohne Karte üben. Offen gesagt: Ich erhalte Pro ohne Zahlung bis zum Ende meines Prüfungsfensters, wenn Sie und eine weitere Person über meinen Link einen Pro-Tarif buchen und üben. ${link}`,
+    disclosure: "Ihre Einladung sagt offen, dass Sie eine Belohnung erhalten, wenn Ihre Kolleginnen und Kollegen einen Pro-Tarif buchen.",
+    rows: { signed_up: "Angemeldet", learning_no_trial: "Lernt, Pro-Tarif fehlt", counts: "Zählt" },
+    mentorLine: ACTIVITY.de.mentorLine,
+    mentorDisclosure: "Ihre Einladung sagt offen, dass Sie eine Belohnung erhalten, wenn Ihre Kolleginnen und Kollegen einen Pro-Tarif buchen.",
+  },
+  en: {
+    reward: "You receive Pro until the end of your exam window once two colleagues buy a Pro plan by card through your link, keep it active and each answer at least 20 different questions on at least 2 different days. We confirm this personally. The reward is Pro access, not a cash payment.",
+    bullets: [
+      "Two colleagues sign up through your link and buy a Pro plan by card.",
+      "Each answers at least 20 different questions on at least 2 days.",
+      "We confirm this personally, then you receive Pro until the end of your exam window.",
+    ],
+    invite: (f, link) => `I am preparing for my exam in Austria with MedPrüf. You can practise ${f} questions per question bank for free, no card needed. To be open: I receive Pro without paying until the end of my exam window if you and one other person buy a Pro plan through my link and practise. ${link}`,
+    disclosure: "Your invite says openly that you receive a reward when your colleagues buy a Pro plan.",
+    rows: { signed_up: "Signed up", learning_no_trial: "Learning, no Pro plan yet", counts: "Counts" },
+    mentorLine: ACTIVITY.en.mentorLine,
+    mentorDisclosure: "Your invite says openly that you receive a reward when your colleagues buy a Pro plan.",
+  },
+};
+
+/** The texts that name no trial, by the server's own rule: activity only, or a plan and activity; null = the card trial is on offer. */
+const noTrialCopy = () => {
+  if (reverseTrialCopyEnabled()) return ACTIVITY;
+  if (cardTrialCopyEnabled()) return null;
+  return process.env.NEXT_PUBLIC_REFERRAL_CARD_RULE === "true" ? PLAN : ACTIVITY;
+};
 
 /** "Prüfungsfenster", defined once. */
 export function referralWindowDefinition(lang: BillingLang): string {
@@ -156,13 +186,14 @@ export function referralWindowDefinition(lang: BillingLang): string {
 
 /** The one reward sentence, conditions included. */
 export function referralRewardSentence(lang: BillingLang): string {
-  if (activityOnly()) return ACTIVITY[lang].reward;
+  const other = noTrialCopy();
+  if (other) return other[lang].reward;
   return COPY[lang].reward(zero(lang), monthly(lang), days());
 }
 
 /** Three short bullets for the /pricing block (UX-PUB-39). */
 export function referralRewardBullets(lang: BillingLang): string[] {
-  return [...(activityOnly() ? ACTIVITY[lang].bullets : COPY[lang].bullets)];
+  return [...(noTrialCopy() ?? COPY)[lang].bullets];
 }
 
 /**
@@ -183,8 +214,9 @@ export interface ReferralMentorCopyTerms {
 
 export function referralInviteMessage(lang: BillingLang, link: string, mentorCredits?: number | null, terms?: ReferralMentorCopyTerms | null): string {
   void terms;
-  const base = activityOnly()
-    ? ACTIVITY[lang].invite(FREE_TIER.questions_per_exam_type, link)
+  const other = noTrialCopy();
+  const base = other
+    ? other[lang].invite(FREE_TIER.questions_per_exam_type, link)
     : COPY[lang].invite(FREE_TIER.questions_per_exam_type, zero(lang), monthly(lang), days(), link);
   if (!mentorCredits || mentorCredits <= 0) return base;
   const extra = COPY[lang].mentorInvite(mentorCredits);
@@ -195,22 +227,21 @@ export function referralInviteMessage(lang: BillingLang, link: string, mentorCre
 
 /** Disclosure line for any surface that shows a share button without the full invite. */
 export function referralDisclosure(lang: BillingLang, mentorCredits?: number | null): string {
-  const on = activityOnly();
-  if (mentorCredits && mentorCredits > 0) return on ? ACTIVITY[lang].mentorDisclosure : COPY[lang].mentorDisclosure;
-  return on ? ACTIVITY[lang].disclosure : COPY[lang].disclosure;
+  const copy = (noTrialCopy() ?? COPY)[lang];
+  return mentorCredits && mentorCredits > 0 ? copy.mentorDisclosure : copy.disclosure;
 }
 
 /** The referral mentor-credit line and its conditions, or null while the program is off. */
 export function referralMentorCreditsCopy(lang: BillingLang, mentorCredits?: number | null, terms?: ReferralMentorCopyTerms | null): { line: string; terms: string } | null {
   if (!mentorCredits || mentorCredits <= 0) return null;
   const cap = typeof terms?.monthlyCap === "number" && terms.monthlyCap > 0 ? terms.monthlyCap : 3;
-  const line = activityOnly() ? ACTIVITY[lang].mentorLine(mentorCredits) : COPY[lang].mentorLine(mentorCredits);
+  const line = (noTrialCopy() ?? COPY)[lang].mentorLine(mentorCredits);
   return { line, terms: COPY[lang].mentorTerms(cap) };
 }
 
 /** Row states for invited colleagues (UX-ACC-50). */
 export function referralRowState(state: "signed_up" | "learning_no_trial" | "counts", lang: BillingLang): string {
-  return (activityOnly() ? ACTIVITY[lang] : COPY[lang]).rows[state];
+  return (noTrialCopy() ?? COPY)[lang].rows[state];
 }
 
 export function referralEmptyLine(lang: BillingLang): string {

@@ -16,7 +16,7 @@ import { planName, planPrice } from "./price-facts";
 import type { V2Readiness } from "./readiness";
 
 // Fail closed and the same on server and client when the prop is absent.
-const CLOSED: V2Readiness = { flex_month: true, sitting_pass: true, half_year: false, guarantee_ticket: false };
+const CLOSED: V2Readiness = { flex_month: true, sitting_pass: false, half_year: false, guarantee_ticket: false };
 
 export function v2LandingPreview(ready: V2Readiness = CLOSED) {
   const ticket = ready.guarantee_ticket;
@@ -31,14 +31,14 @@ export function v2LandingPreview(ready: V2Readiness = CLOSED) {
       en: `Every paid plan unlocks all three question banks. The monthly plan costs ${planPrice("flex_month", "en")}${ticket ? `; free renewal years on proof come with the ${planName("guarantee_ticket", "en")}.` : "."}`,
     },
     tiers: [
-      {
+      ...(!ready.sitting_pass ? [] : [{
         name: { de: planName("sitting_pass", "de"), en: planName("sitting_pass", "en") },
         price: planPrice("sitting_pass", "de"),
-        period: { de: "bis zu Ihrem Termin", en: "until your exam" },
-        pitch: { de: "Einmalzahlung · Zugang bis zum Tag nach Ihrem Termin · höchstens 3 Monate", en: "One payment · access until the day after your sitting · at most 3 months" },
+        period: { de: "90 Tage", en: "90 days" },
+        pitch: { de: "Verlängert sich alle 90 Tage · jederzeit bei Whop kündbar", en: "Renews every 90 days · cancel at Whop at any time" },
         cta: { de: "Prüfungspass ansehen", en: "See the Sitting Pass" },
         href: "/pricing#exam-timing",
-      },
+      }]),
       ...(!ready.half_year ? [] : [{
         name: { de: planName("half_year", "de"), en: planName("half_year", "en") },
         price: planPrice("half_year", "de"),

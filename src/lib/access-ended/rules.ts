@@ -23,7 +23,7 @@ import { isStaffOrTestAccount } from "@/lib/admin/money-rules";
 import { effectiveAccessEnd } from "@/lib/reminders/access-ending";
 import { viennaDay, viennaDaysBetween } from "@/lib/renewal-notice/rules";
 
-/** One-time pass tiers whose end this mail follows (v1 one-time 19/49, the Exam Cohort, the v2 Sitting Pass). */
+/** One-time pass tiers whose end this mail follows (v1 one-time 19/49, the Exam Cohort, a Sitting Pass on the old one-time plan; one that renews is left to isPaidPass, which skips it). */
 export const ACCESS_ENDED_TIERS: readonly string[] = ["first_month_19", "first_3mo_27", "premium_pass_guaranteed", "sitting_pass"];
 /** Payment rails that sold a pass; manual, staff and trial grants are not purchases. */
 export const PAID_PROVIDERS: readonly string[] = ["whop", "nowpayments"];

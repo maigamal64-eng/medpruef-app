@@ -23,6 +23,8 @@ export interface RegistrationRow {
   opensLater: string | null;
   /** "muw" / "imed" for the two Stichprobentest publishers, null for a single official row. */
   publisher: "muw" | "imed" | null;
+  /** Official condition on registering for the sitting, when the source publishes one. */
+  registration_condition?: OfficialSitting["registration_condition"];
   sourceUrl: string;
 }
 
@@ -53,7 +55,7 @@ export function registrationRows(activeExam: string, sittingISO: string, todayIS
     if (seen.has(key)) continue;
     seen.add(key);
     const opensLater = row.registration_opens && todayISO < row.registration_opens ? row.registration_opens : null;
-    out.push({ closes: row.registration_closes as string, publisher, sourceUrl: row.source_url, opensLater, ...level(row, todayISO, now) });
+    out.push({ closes: row.registration_closes as string, publisher, ...(row.registration_condition ? { registration_condition: row.registration_condition } : {}), sourceUrl: row.source_url, opensLater, ...level(row, todayISO, now) });
   }
   return out.sort((a, b) => a.closes.localeCompare(b.closes));
 }

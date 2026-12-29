@@ -9,7 +9,7 @@ import { planIncludedGrants, TIER_TO_INCLUDED, type EntitlementSnapshot, type In
 import { ticketEndingMail, halfYearRenewalMail, halfYearStoppedMail } from "@/lib/pricing-v2/emails";
 import { V2_TIERS } from "@/lib/pricing-v2/offer";
 import type { MentorPackageId } from "@/lib/mentor/contract";
-const READY_ALL: Record<string, string> = { HALF_YEAR_AUTO_STOP_ENABLED: "true", HALF_YEAR_AUTO_STOP_DRY_RUN: "false", HALF_YEAR_REMINDER_EMAILS_ENABLED: "true", TICKET_RENEWAL_ENABLED: "true", TICKET_REMINDER_EMAILS_ENABLED: "true", AI_FEATURES_ENABLED: "true", MENTOR_ENABLED: "true", MENTOR_ACCESS_SCOPE: "signed_in", MENTOR_INCLUDED_RAISE_ENABLED: "true" }; // a-v2-readiness-surfaces-1020: every v2 plan sellable
+const READY_ALL: Record<string, string> = { HALF_YEAR_AUTO_STOP_ENABLED: "true", HALF_YEAR_AUTO_STOP_DRY_RUN: "false", HALF_YEAR_REMINDER_EMAILS_ENABLED: "true", TICKET_RENEWAL_ENABLED: "true", TICKET_REMINDER_EMAILS_ENABLED: "true", AI_FEATURES_ENABLED: "true", MENTOR_ENABLED: "true", MENTOR_ACCESS_SCOPE: "signed_in", MENTOR_INCLUDED_RAISE_ENABLED: "true", WHOP_PLAN_SITTING_PASS_90D: "plan_TESTpass90" }; // a-v2-readiness-surfaces-1020: every v2 plan sellable
 
 const EM = /[–—]/;
 const DU = /\b(du|dein|deine|dich|dir)\b/i;
@@ -20,7 +20,7 @@ describe("flag off: today's sentences, byte for byte", () => {
     expect(billingPlansSummary("de")).toMatch(/Einzelmonat \(19 € pro Monat\)/);
     expect(billingSurfaceText("surface_27", "de")).toMatch(/49 € pro Quartal/);
     expect(billingSurfaceText("surface_0", "de")).toMatch(/ab 19 € pro Monat/);
-    expect(billingTrialSummary("de")).toMatch(/hinterlegter Karte/);
+    expect(billingTrialSummary("de")).toMatch(/keinen Pro-Test/);
     expect(billingFreeOffer("de")).toMatch(/Pro ab 19 € pro Monat/);
     expect(renderLlmsTxt({})).toBe(LLMS_TXT_BASE);
     expect(renderLlmsFullTxt(false)).toBe(LLMS_FULL_TXT_BASE);
@@ -75,7 +75,7 @@ describe("flag on: the v2 offer everywhere", () => {
 
   it("JSON-LD lists the four v2 plans at their prices, without the Mentor", () => {
     // a-flip-jsonld-privacy-1018: only plans checkout can sell are listed; make all four ready.
-    const offers = v2JsonLdOffers({ HALF_YEAR_AUTO_STOP_ENABLED: "true", HALF_YEAR_AUTO_STOP_DRY_RUN: "false", HALF_YEAR_REMINDER_EMAILS_ENABLED: "true", TICKET_RENEWAL_ENABLED: "true", TICKET_REMINDER_EMAILS_ENABLED: "true", AI_FEATURES_ENABLED: "true", MENTOR_ENABLED: "true", MENTOR_ACCESS_SCOPE: "signed_in", MENTOR_INCLUDED_RAISE_ENABLED: "true" });
+    const offers = v2JsonLdOffers({ HALF_YEAR_AUTO_STOP_ENABLED: "true", HALF_YEAR_AUTO_STOP_DRY_RUN: "false", HALF_YEAR_REMINDER_EMAILS_ENABLED: "true", TICKET_RENEWAL_ENABLED: "true", TICKET_REMINDER_EMAILS_ENABLED: "true", AI_FEATURES_ENABLED: "true", MENTOR_ENABLED: "true", MENTOR_ACCESS_SCOPE: "signed_in", MENTOR_INCLUDED_RAISE_ENABLED: "true", WHOP_PLAN_SITTING_PASS_90D: "plan_TESTpass90" });
     expect(offers.map((o) => [o.name, o.price])).toEqual([["Monthly plan", "24"], ["Sitting Pass", "59"], ["6 months", "119"], ["Guarantee Ticket", "199"]]);
     expect(JSON.stringify(offers)).not.toMatch(/mentor/i);
   });
@@ -92,13 +92,13 @@ describe("plan cards and confirm lines", () => {
       }
     }
     expect(planFacts("half_year", "de").renewal).toMatch(/alle 180 Tage mit 119 €.*Prüfungstermin vorbei.*verlängert er sich nicht mehr.*7 Tage vor jeder Verlängerung/);
-    expect(planFacts("sitting_pass", "de").renewal).toMatch(/mindestens 30 Tage, höchstens 3 Monate/);
+    expect(planFacts("sitting_pass", "de").renewal).toMatch(/alle 90 Tage mit 59 €, bis Sie kündigen\. Kündigen können Sie jederzeit bei Whop/);
     expect(planFacts("guarantee_ticket", "de").perMonth).toBe("entspricht rund 16,58 € pro Monat");
     expect(CADENCE_DAYS.half_year).toBe(180);
   });
-  it("the Sitting Pass confirm sheet names its end from the chosen sitting", () => {
+  it("the Sitting Pass confirm sheet names its next charge, whatever the sitting", () => {
     const now = new Date("2026-10-20T10:00:00Z");
-    expect(confirmLines("sitting_pass", "de", now, null, "2026-12-10").join(" ")).toMatch(/Zugang bis 12\. Dezember 2026/);
+    expect(confirmLines("sitting_pass", "de", now).join(" ")).toMatch(/Nächste Abbuchung am 18\. Jänner 2027 mit 59 €, danach alle 90 Tage, bis Sie kündigen\./);
     expect(confirmLines("half_year", "de", now).join(" ")).toMatch(/danach alle 180 Tage/);
     expect(confirmLines("guarantee_ticket", "en", now).join(" ")).toMatch(/Access until 20 October 2027/);
   });

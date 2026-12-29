@@ -8,6 +8,8 @@ import { ANSWER_PLACEHOLDERS } from "@/lib/answer-pages/schema";
 import { OFFICIAL_SITTINGS } from "@/lib/exam-dates";
 import { formatDisplayDate } from "@/lib/exam-formats";
 import { FORMAT_COPY } from "@/lib/i18n-lb-formats";
+import { registrationCondition } from "@/lib/i18n-dates";
+import { holdMarchWindow } from "../helpers/unconfirmed-window";
 
 // a-wed-build2-1230: the findings M1 and M2 of the review of the Wednesday release.
 (globalThis as { React?: typeof React }).React = React;
@@ -42,7 +44,11 @@ describe("M1: the week plan names the book and links the guide it speaks of", ()
 });
 
 describe("M2: an earlier sitting whose window nobody confirmed is named on top", () => {
-  const march = OFFICIAL_SITTINGS.filter((s) => s.window_unconfirmed && s.date === "2027-03-10");
+  // No real row is held since the March window was confirmed (28 December 2026), so the hold is set here.
+  let undo = () => {};
+  beforeEach(() => { undo = holdMarchWindow(); });
+  afterEach(() => undo());
+  const march = OFFICIAL_SITTINGS.filter((s) => s.date === "2027-03-10");
   const block = (html: string) => /<section[^>]*data-sip-start[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
   const lines = (html: string) => [...html.matchAll(/<p[^>]*data-window-unknown[\s\S]*?<\/p>/g)].map((m) => m[0]);
   const render = (iso: string, lang: Lang, exam?: "sip4a" | "sip5a", date?: string) =>
@@ -96,5 +102,23 @@ describe("M2: an earlier sitting whose window nobody confirmed is named on top",
       const html = renderToStaticMarkup(await (await import("@/app/exam-formats/[exam]/page")).default({ params: Promise.resolve({ exam }), searchParams: Promise.resolve({ lang: "de" }) }));
       expect(lines(block(html)), exam).toHaveLength(1);
     }
+  });
+});
+
+describe("the confirmed March window stands on top with its condition", () => {
+  const render = (iso: string, lang: Lang, exam?: "sip4a" | "sip5a") => renderToStaticMarkup(React.createElement(SipStart, { lang, now: new Date(iso), exam }));
+  const march = OFFICIAL_SITTINGS.filter((s) => s.date === "2027-03-10");
+
+  it.each(LANGS)("%s: from 19 January to 8 February, then the April window", (lang) => {
+    const condition = registrationCondition(march, lang);
+    expect(condition).not.toBe("");
+    for (const iso of ["2027-01-18T23:01:00Z", "2027-01-26T10:00:00Z", "2027-02-08T22:59:00Z"]) {
+      const html = render(iso, lang);
+      for (const d of ["2027-01-25", "2027-02-08", "2027-03-10"]) expect(html).toContain(`dateTime="${d}"`);
+      expect(html).toContain(condition);
+      expect(html).not.toContain("data-window-unknown");
+    }
+    for (const iso of ["2027-01-18T10:00:00Z", "2027-02-08T23:01:00Z"]) expect(render(iso, lang)).not.toContain(condition);
+    expect(render("2027-02-08T23:01:00Z", lang)).toContain('dateTime="2027-03-15"');
   });
 });

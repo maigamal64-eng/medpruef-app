@@ -39,8 +39,8 @@ describe("offer: prices, tiers and the flag", () => {
     expect([...checkoutTiers({ PRICING_V2_ENABLED: "true" })]).toEqual([...V2_TIERS]);
     for (const t of [...V1_TIERS, ...V2_TIERS]) expect(GRANTABLE_TIERS.has(t)).toBe(true);
     expect(GRANTABLE_TIERS.has("notes_pro_trial")).toBe(false);
-    expect(isOneTimeV2("sitting_pass") && isOneTimeV2("guarantee_ticket")).toBe(true);
-    expect(isOneTimeV2("flex_month") || isOneTimeV2("half_year")).toBe(false);
+    expect(isOneTimeV2("guarantee_ticket")).toBe(true);
+    expect(isOneTimeV2("flex_month") || isOneTimeV2("half_year") || isOneTimeV2("sitting_pass")).toBe(false);
   });
 
   it("without arguments the flag reads the build copy only", () => {
@@ -67,19 +67,30 @@ describe("offer: prices, tiers and the flag", () => {
     // Two 30-day cycles (48) still beat the pass (59).
     expect(recommendTier(at(59), NOW)).toBe("flex_month");
     expect(recommendTier(at(60), NOW)).toBe("sitting_pass");
-    expect(recommendTier(at(91), NOW)).toBe("sitting_pass");
-    // Past the pass's 3 months: four monthly charges (96) beat 6 months (119).
+    expect(recommendTier(at(89), NOW)).toBe("sitting_pass");
+    // The pass renews on day 90, before the sitting is over: four monthly charges (96) beat two pass charges (118).
+    expect(recommendTier(at(90), NOW)).toBe("flex_month");
     expect(recommendTier(at(92), NOW)).toBe("flex_month");
+    // Two pass charges (118) are 1 EUR under 6 months (119): the single charge gets the mark
+    // (decision medpruef-pass-highlight-1222). At 119 days four monthly charges (96) are far cheaper.
+    expect(recommendTier(at(119), NOW)).toBe("flex_month");
     expect(recommendTier(at(120), NOW)).toBe("half_year");
     expect(recommendTier(at(179), NOW)).toBe("half_year");
+    // 6 months not on sale: the pass keeps the mark.
+    expect(recommendTier(at(120), NOW, { guard: false, ready: { half_year: false } })).toBe("sitting_pass");
+    expect(recommendTier(at(179), NOW, { guard: false, ready: { half_year: false } })).toBe("sitting_pass");
     // The 180-day renewal lands before the sitting: without the guard it is a
     // second charge (238), so seven monthly charges (168) are cheaper ...
     expect(recommendTier(at(180), NOW)).toBe("flex_month");
     // ... with the guard running it does not charge.
     expect(recommendTier(at(180), NOW, { guard: true })).toBe("half_year");
-    // a-new-prices-1207: eight monthly charges (192) still beat the ticket (199).
-    expect(recommendTier(at(211), NOW)).toBe("flex_month");
-    expect(recommendTier(at(240), NOW)).toBe("guarantee_ticket");
+    // a-pruefungspass-renew: three pass charges (177) beat eight monthly ones (192) and the ticket (199, 22 EUR more, outside the margin); a fourth (236) does not.
+    expect(recommendTier(at(211), NOW)).toBe("sitting_pass");
+    expect(recommendTier(at(240), NOW)).toBe("sitting_pass");
+    expect(recommendTier(at(270), NOW)).toBe("guarantee_ticket");
+    // While the pass is not sold, today's rule: monthly at 211 days, the ticket at 240.
+    expect(recommendTier(at(211), NOW, { guard: false, ready: { sitting_pass: false } })).toBe("flex_month");
+    expect(recommendTier(at(240), NOW, { guard: false, ready: { sitting_pass: false } })).toBe("guarantee_ticket");
   });
 });
 
@@ -225,6 +236,7 @@ describe("readiness: never sell a promise that is not running", () => {
     expect(ticketReady({ ...mentor, TICKET_RENEWAL_ENABLED: "true" })).toBe(false);
     expect(ticketReady({ ...mentor, TICKET_RENEWAL_ENABLED: "true", TICKET_REMINDER_EMAILS_ENABLED: "true" })).toBe(true);
     expect(v2PlanReady("flex_month", {})).toBe(true);
-    expect(v2PlanReady("sitting_pass", {})).toBe(true);
+    expect(v2PlanReady("sitting_pass", {})).toBe(false);
+    expect(v2PlanReady("sitting_pass", { WHOP_PLAN_SITTING_PASS_90D: "plan_TESTpass90" })).toBe(true);
   });
 });

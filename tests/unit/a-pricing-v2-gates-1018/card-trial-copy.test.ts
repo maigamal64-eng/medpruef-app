@@ -89,10 +89,11 @@ describe("gate 3: the card trial is not offered with NOTES_TRIAL_ENABLED=false",
     }
   });
 
-  it("known rollback caveat: reverse trial off while NOTES_TRIAL_ENABLED stays false brings back the 19 EUR trial summary (the kit rolls both back together)", async () => {
+  it("a-trial-stop-1228: with every trial off the summary offers none and names no amount", async () => {
     withEnv(REVERSE_OFF);
     const billing = await import("@/lib/billing-copy");
-    expect(billing.billingTrialSummary("de")).toMatch(NINETEEN);
+    expect(billing.billingTrialSummary("de")).toMatch(/keinen Pro-Test/);
+    expect(billing.billingTrialSummary("de")).not.toMatch(NINETEEN);
   });
 
   it("find-your-path: under v2 the signed-out price note is the free-offer line at the v2 price", async () => {

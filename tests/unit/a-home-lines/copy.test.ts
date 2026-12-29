@@ -6,7 +6,7 @@ import { HOME_LINE_COPY, fillHomeLine, type HomeLineCopyKey } from "@/lib/home-l
 import { planHomeLine, type HomeLineId, type HomeLinePlan } from "@/lib/home-lines/rules";
 
 const HASHES: Record<HomeLineCopyKey, { de: string; en: string }> = {
-  g1: { de: "dac936c8c7bb70c85450140e306c21b0c31373214400a669fa6437c6b3549455", en: "8a73cef14d23a335260b044729170cce6a3e72f04189d8525d74a9ba5e2a894d" },
+  g1: { de: "3fe8ed5ca39854c1907044a76e7290bb34cbefb39ca65f7bf310cf0d28e93ef4", en: "4e6e8e45e5221b36217d9b7f19e566c5b76342787d7f564ad99d4c3b635e684b" },
   g2: { de: "6c41f6892b77ea98f02714503e662ed4f7b3943027ce1eae095c50433c033eee", en: "dbc25ee88e72e6591324bbf1a78f344432923e847e7433fe12eee5d869ecfc0a" },
   h1_pro: { de: "27cdc6148d1b98682c02d1ed162e13bb7daff7975d2f2744f0c333f91482e7d4", en: "3ca12e95a276c4bdbf2c8b8079ef84e1fab1f54cf5115b22ab06b2392613a60e" },
   h1_free: { de: "cad6dff99fde7d92c51a4292f6a3bad3de208d8fa4c9a317631918868752ebe5", en: "beafff8ceff9cb05f41c5e1dacb0973fc58bbaa5993983a65588e3fd877ddc56" },
@@ -20,7 +20,7 @@ const plan = (line: HomeLineId, day: string, examDate: string, hasAccess: boolea
 };
 const STP = "2027-02-03";
 const PLANS: Array<[string, HomeLinePlan, { official: number; pricing: string | null }]> = [
-  ["g1", plan("g1", "2026-12-29", STP, false), { official: 2, pricing: "g1-inapp-spt-anmeldung-innsbruck" }],
+  ["g1", plan("g1", "2026-12-29", STP, false), { official: 0, pricing: "g1-inapp-spt-anmeldung-innsbruck" }],
   ["g2 SIP5a", plan("g2", "2027-01-04", "2027-02-15", false), { official: 1, pricing: "g2-inapp-sip-anmeldung-offen" }],
   ["g2 SIP4a", plan("g2", "2027-01-04", "2027-02-19", false), { official: 1, pricing: "g2-inapp-sip-anmeldung-offen" }],
   ["h1 pro", plan("h1", "2027-01-08", STP, true), { official: 1, pricing: null }],
@@ -49,8 +49,7 @@ describe.each(PLANS)("%s", (_name, p, want) => {
     expect(text(p, lang)).not.toMatch(/[–—]/);
     const official = parts.flatMap((x) => (x.kind === "official" ? [x] : []));
     expect(official).toHaveLength(want.official);
-    const sources = [p.merkblatt?.source_url, p.row.source_url].filter(Boolean);
-    expect(official.map((x) => x.href)).toEqual(sources);
+    expect(official.map((x) => x.href)).toEqual(want.official ? [p.row.source_url] : []);
     for (const x of official) expect(x.host).toBe(new URL(x.href).hostname.replace(/^www\./, ""));
     const pricing = parts.flatMap((x) => (x.kind === "pricing" ? [x.href] : []));
     expect(pricing).toEqual(want.pricing ? [`/pricing?utm_source=app&utm_medium=home-line&utm_campaign=${want.pricing}`] : []);
@@ -58,20 +57,21 @@ describe.each(PLANS)("%s", (_name, p, want) => {
     if (want.pricing) expect(parts.at(-1)?.kind).toBe("pricing");
   });
   it.each(["de", "en"])("every date is a date of its rows (%s)", (lang) => {
-    const allowed = [p.row.date, p.row.registration_closes, p.merkblatt?.registration_closes]
+    const allowed = [p.row.date, p.row.registration_closes]
       .flatMap((d) => (d ? [formatOfficialDate(d, lang)] : []));
     const shown = text(p, lang).match(/\d{1,2}\.? [A-Za-zÀ-ž]+ \d{4}/g) ?? [];
-    expect(shown.length).toBeGreaterThan(0);
+    if (p.line === "g1") expect(shown).toEqual([]);
+    else expect(shown.length).toBeGreaterThan(0);
     for (const d of shown) expect(allowed).toContain(d);
   });
 });
 
 describe("the filled words", () => {
-  it("g1 names both deadlines with their publishers", () => {
+  it("g1 repeats no date of the deadline card above it, asks to confirm, and points to the plan", () => {
     const g1 = PLANS[0][1];
-    expect(text(g1, "de")).toContain("endet die Anmeldefrist am 7. Jänner 2027.");
-    expect(text(g1, "de")).toContain("Einreichungsfrist bis 14. Dezember 2026: meduniwien.ac.at.");
-    expect(text(g1, "en")).toContain("the registration deadline is 7 January 2027.");
+    for (const lang of ["de", "en"]) expect(text(g1, lang)).not.toMatch(/\d|i-med|meduniwien/);
+    expect(text(g1, "de")).toContain("Bitte bestätigen Sie die Fristen für Ihren Termin bei der Universität, an der Sie Ihren Antrag eingereicht haben.");
+    expect(text(g1, "en")).toContain("please confirm the deadlines for your sitting with the university where you filed your application.");
   });
   it("names the exam and the publisher of the learner's own row", () => {
     expect(text(PLANS[1][1], "de")).toMatch(/^SIP5a: Die Anmeldung ist offen/);
@@ -85,10 +85,8 @@ describe("the filled words", () => {
 });
 
 describe("a missing value gives no line", () => {
-  const [g1, g2, h1] = [PLANS[0][1], PLANS[1][1], PLANS[4][1]];
+  const [g2, h1] = [PLANS[1][1], PLANS[4][1]];
   it.each([
-    ["g1 without the MedUni Wien row", { ...g1, merkblatt: null }],
-    ["g1 without the i-med close", { ...g1, row: { ...g1.row, registration_closes: null } }],
     ["g2 without a close", { ...g2, row: { ...g2.row, registration_closes: null } }],
     ["g2 with a malformed close", { ...g2, row: { ...g2.row, registration_closes: "soon" } }],
     ["h1 without a source", { ...h1, row: { ...h1.row, source_url: "" } }],

@@ -509,20 +509,5 @@
       "source_fact_id": "contacts.registration"
     }
   ],
-  "unconfirmed_windows": [
-    {
-      "exam_key": "sip4a",
-      "date": "2027-03-10",
-      "source_url": "https://www.meduniwien.ac.at/web/studierende/service-center/pruefungstermine/pruefungskalender-sip/",
-      "read_on": "2026-10-11",
-      "status": "not_confirmed"
-    },
-    {
-      "exam_key": "sip5a",
-      "date": "2027-03-10",
-      "source_url": "https://www.meduniwien.ac.at/web/studierende/service-center/pruefungstermine/pruefungskalender-sip/",
-      "read_on": "2026-10-11",
-      "status": "not_confirmed"
-    }
-  ]
+  "unconfirmed_windows": []
 }

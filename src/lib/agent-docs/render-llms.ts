@@ -73,10 +73,11 @@ ${agentEur("first_3mo_27")} (renews every 90 days until cancelled), and the 6-mo
 export function v2PaidSentence(env: Record<string, string | undefined> = process.env): string {
   const parts = [
     `a monthly plan at ${planPriceAgent("flex_month")} (renews every 30 days until cancelled)`,
-    `a Sitting Pass at ${planPriceAgent("sitting_pass")} (one-time, access until the day after the official sitting you choose, at least 30 days and at most 3 months)`,
   ];
+  if (v2PlanReady("sitting_pass", env)) parts.push(`a Sitting Pass at ${planPriceAgent("sitting_pass")} (renews every 90 days until cancelled at Whop)`);
   if (v2PlanReady("half_year", env)) parts.push(`a 6-month plan at ${planPriceAgent("half_year")} (renews every 180 days until cancelled, and stops renewing once your exam date has passed)`);
   if (v2PlanReady("guarantee_ticket", env)) parts.push(`the Guarantee Ticket at ${planPriceAgent("guarantee_ticket")} (one-time, 12 months, with up to two free renewal years on proof of a failed official result or a sitting booked after the ticket ends; a renewal year extends access and is not a cash refund)`);
+  if (parts.length === 1) return `${parts[0]}.`;
   const last = parts[parts.length - 1];
   const head = parts.slice(0, -1);
   return `${head.join(", ")}${head.length > 1 ? "," : ""} and ${last}.`;

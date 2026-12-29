@@ -160,7 +160,9 @@ describe("a-trial-decline-mail-1103", () => {
 
   it("flag on, no recovery_url: one decline-help mail in DE, links /pricing, signed [name]", async () => {
     on();
+    vi.stubEnv("NEXT_PUBLIC_CARD_TRIAL", "true");
     const res = await deliverV1("payment.failed", failedCharge);
+    vi.unstubAllEnvs();
     expect(res.status).toBe(200);
     expect(h.sendZohoEmail).toHaveBeenCalledTimes(1);
     const mail = h.sendZohoEmail.mock.calls[0][0] as { to: string; subject: string; htmlBody: string };

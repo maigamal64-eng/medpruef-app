@@ -13,7 +13,7 @@ import { calendarLanguage } from "@/lib/exam-calendar";
 import { calendarFeedEnabled } from "@/lib/exam-calendar/feed";
 import { formatDisplayDate } from "@/lib/exam-formats";
 import { guidanceLink } from "@/lib/guidance/public-links";
-import { daysLeftText } from "@/lib/i18n-dates";
+import { daysLeftText, registrationCondition } from "@/lib/i18n-dates";
 import {
   SITTING_PAGES_PATH,
   resolveSittingSlug,
@@ -124,6 +124,7 @@ export default async function Page({ params, searchParams }: { params: Promise<P
                       <p>{c.noClose}</p>
                     )}
                     {state && <p className="mt-1 font-semibold">{c.state[state]}{(state === "open" || state === "running") && r.registration_closes ? ` ${daysLeftText(r.registration_closes, lang, now)}` : ""}</p>}
+                    {r.registration_condition && <p className="mt-2" data-registration-condition>{registrationCondition([r], lang)}</p>}
                     <p className="mt-2 break-words text-xs text-[var(--mp-fg-muted)]">{c.sourceStamp(r.publisher, formatDisplayDate(r.read_on, lang))}</p>
                     <a className={`${link} mt-1 inline-flex min-h-11 items-center break-all`} href={r.source_url} target="_blank" rel="noopener noreferrer">{c.official}</a>
                   </div>

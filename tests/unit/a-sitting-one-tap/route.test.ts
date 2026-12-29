@@ -248,6 +248,7 @@ describe("POST /api/sitting-link", () => {
   describe("with pricing v2 and the claim on", () => {
     beforeEach(() => {
       vi.stubEnv("NEXT_PUBLIC_PRICING_V2", "true");
+      vi.stubEnv("WHOP_PLAN_SITTING_PASS_90D", "plan_TESTpass90");
       vi.stubEnv("TRIAL_CLAIM_ENABLED", "true");
       vi.stubEnv("NEXT_PUBLIC_REVERSE_TRIAL", "true");
       vi.stubEnv("REVERSE_TRIAL_ENABLED", "true");
@@ -255,7 +256,7 @@ describe("POST /api/sitting-link", () => {
     });
 
     it("never-paid: the fitting plan (price last) and the claim link", async () => {
-      // 94 days out the Sitting Pass (at most 3 months) does not reach the sitting: Monthly, 4 charges.
+      // 94 days out the Sitting Pass renews once before the sitting (118): Monthly, 4 charges, is cheaper.
       install(world());
       const stp = candidateSittings("kenntnispruefung", now).find((b) => b.bank === "kmp_innsbruck")!.options[0];
       expect(await (await handleSittingLinkPost(post({ t: token(), choice: stp.id, lang: "de" }), now)).text())

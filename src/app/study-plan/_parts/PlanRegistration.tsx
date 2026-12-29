@@ -8,11 +8,13 @@
  */
 import { CalendarClock, ExternalLink } from "lucide-react";
 import { ts, studyDate } from "@/lib/i18n-study";
+import { registrationCondition } from "@/lib/i18n-dates";
 import { registrationLineVisible, type RegistrationRow } from "@/lib/study-plan-view";
 
 export default function PlanRegistration({ rows, lang }: { rows: RegistrationRow[]; lang: "de" | "en" }) {
   if (!registrationLineVisible(rows)) return null;
   const two = rows.some((r) => r.publisher !== null);
+  const condition = registrationCondition(rows.filter((r) => r.level !== "passed"), lang);
   return (
     <div className="mp-card px-4 py-3 text-[13px] text-[var(--mp-fg)]" role="note" data-testid="plan-registration">
       <ul className="space-y-1.5">
@@ -39,6 +41,7 @@ export default function PlanRegistration({ rows, lang }: { rows: RegistrationRow
           );
         })}
       </ul>
+      {condition && <p className="mt-1 text-[var(--mp-fg-muted)]" data-registration-condition>{condition}</p>}
       {two && <p className="mt-1 text-[var(--mp-fg-muted)]">{ts("reg_two_publishers", lang)}</p>}
     </div>
   );

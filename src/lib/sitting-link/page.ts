@@ -5,7 +5,7 @@
  */
 import { NextResponse } from "next/server";
 import { escapeHtml as e, noStore } from "@/lib/reminders/common";
-import { deadlineLabel, formatClose, formatSittingWhen, joinList, shortExamName } from "@/lib/i18n-dates";
+import { deadlineLabel, formatClose, formatSittingWhen, joinList, registrationCondition, shortExamName } from "@/lib/i18n-dates";
 import type { PuypExamType } from "@/lib/exam-dates";
 import { fill, sittingLinkCopy, type SittingLinkCopy } from "./copy";
 import { officialSources, type BankOptions, type SittingOption, type TimeLeft } from "./candidates";
@@ -61,6 +61,8 @@ function deadlineLines(o: SittingOption, lang: SittingLinkLang): string[] {
     seen.add(line);
     lines.push(line);
   }
+  const condition = registrationCondition(o.rows, lang);
+  if (condition) lines.push(condition);
   return lines;
 }
 

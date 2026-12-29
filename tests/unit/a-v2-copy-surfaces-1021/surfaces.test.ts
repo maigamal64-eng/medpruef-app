@@ -70,9 +70,9 @@ describe("flag off: today's v1 text", () => {
 describe("flag on: the audit strings, byte for byte", () => {
   it("items 1, 2, 8: neutral line follows the 6-month readiness (Lektor B1)", () => {
     v2();
-    expect(V2_RENEWAL_LINE.de).toBe("Monatsabo und 6-Monats-Tarif verlängern sich automatisch, bis Sie kündigen; der 6-Monats-Tarif endet nach Ihrem Prüfungstermin von selbst. Prüfungspass und Garantie-Ticket sind Einmalzahlungen.");
-    expect(V2_RENEWAL_LINE_NO_HALF.de).toBe("Das Monatsabo verlängert sich automatisch, bis Sie kündigen. Prüfungspass und Garantie-Ticket sind Einmalzahlungen.");
-    expect(V2_RENEWAL_LINE_NO_HALF.en).toBe("The monthly plan renews automatically until you cancel. The Sitting Pass and the Guarantee Ticket are one-time payments.");
+    expect(V2_RENEWAL_LINE.de).toBe("Monatsabo, Prüfungspass (alle 90 Tage) und 6-Monats-Tarif verlängern sich automatisch, bis Sie kündigen; kündigen können Sie jederzeit bei Whop. Der 6-Monats-Tarif endet nach Ihrem Prüfungstermin von selbst. Das Garantie-Ticket ist eine Einmalzahlung.");
+    expect(V2_RENEWAL_LINE_NO_HALF.de).toBe("Monatsabo und Prüfungspass (alle 90 Tage) verlängern sich automatisch, bis Sie kündigen; kündigen können Sie jederzeit bei Whop. Das Garantie-Ticket ist eine Einmalzahlung.");
+    expect(V2_RENEWAL_LINE_NO_HALF.en).toBe("The monthly plan and the Sitting Pass (every 90 days) renew automatically until you cancel; you can cancel at Whop at any time. The Guarantee Ticket is a one-time payment.");
     // Server env with the 6-month plan not ready (today) and ready.
     expect(billingNeutralLine("en")).toBe(V2_RENEWAL_LINE_NO_HALF.en);
     expect(billingNeutralLine("de", { halfYear: true })).toBe(V2_RENEWAL_LINE.de);
@@ -103,7 +103,7 @@ describe("flag on: the audit strings, byte for byte", () => {
       expect(off).toMatch(/24 €/); expect(off).toMatch(/59 €/); expect(off).toMatch(/199 €/);
       expect(faqPaymentPlans(lang, true)).toMatch(/119 €/);
       const terms = billingSurfaceText(lang === "de" ? "surface_31" : "surface_32", lang, { halfYear: false });
-      expect(terms).not.toMatch(/6-Monats|6-month|119 €|Beide Abos|Both subscriptions/);
+      expect(terms).not.toMatch(/6-Monats|6-month|119 €|Alle drei Abos|All three subscriptions/);
       expect(terms).not.toMatch(/\{\w+\}/);
       expect(terms).not.toMatch(EM);
       expect(billingSurfaceText(lang === "de" ? "surface_31" : "surface_32", lang, { halfYear: true })).toMatch(/119 €/);

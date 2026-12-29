@@ -23,6 +23,8 @@ export const CANONICAL_EVENTS = {
   cta_click: ['surface', 'slot', 'intent', 'source', 'cta', 'exam', 'tier', 'value'],
   plan_selected: ['tier', 'source'],
   checkout_started: ['source', 'tier'],
+  // a-pass-first-1119: one /pricing view (v2 offer): sitting_days = Vienna days to the learner's sitting or null, first_tier = the plan card shown first.
+  pricing_view: ['sitting_days', 'first_tier'],
   trial_intent_carried: ['exam'],
   trial_terms_viewed: ['source'],
   trial_started: ['source'],

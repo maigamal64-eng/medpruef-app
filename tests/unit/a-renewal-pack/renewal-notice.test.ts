@@ -171,7 +171,7 @@ describe("runRenewalNotices", () => {
         ...baseTables().subscriptions,
         { id: "s2", user_id: UID, tier: "notes_pro_trial", payment_provider: "whop", status: "active", whop_membership_id: MEM, expires_at: "2026-11-02T00:00:00Z" },
         { id: "s3", user_id: "b", tier: "first_month_19", payment_provider: "whop", status: "active", whop_membership_id: "mber_old", expires_at: "2026-10-30T00:00:00Z" },
-        { id: "s4", user_id: "c", tier: "sitting_pass", payment_provider: "whop", status: "active", whop_membership_id: "mem_onetime", expires_at: "2026-10-30T00:00:00Z" },
+        { id: "s4", user_id: "c", tier: "guarantee_ticket", payment_provider: "whop", status: "active", whop_membership_id: "mem_onetime", expires_at: "2026-10-30T00:00:00Z" },
         { id: "s5", user_id: "d", tier: "flex_month", payment_provider: "whop", status: "active", whop_membership_id: "mem_flex", expires_at: "2026-11-20T00:00:00Z" },
         { id: "s6", user_id: "e", tier: "first_month_19", payment_provider: "nowpayments", status: "active", whop_membership_id: null, expires_at: "2026-10-30T00:00:00Z" },
       ],

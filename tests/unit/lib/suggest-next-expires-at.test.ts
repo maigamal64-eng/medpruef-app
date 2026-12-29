@@ -26,8 +26,9 @@ const TABLE: Array<{ name: string; now: string; bank: PuypExamType; anchor: stri
   { name: "Vienna, Nov window closed", now: "2026-10-19T22:30:00Z", bank: "kenntnispruefung", anchor: "2027-02-19", expires: "2027-03-05T23:59:59.000Z" },
   // 18 Jan 2027 is the last day of the Feb window.
   { name: "Vienna, last day of Feb window", now: "2027-01-18T12:00:00Z", bank: "kenntnispruefung", anchor: "2027-02-19", expires: "2027-03-05T23:59:59.000Z" },
-  // 19 Jan: the 10 Mar 2027 window is unconfirmed (typo on the official page), so it is skipped.
-  { name: "Vienna, unconfirmed Mar window skipped", now: "2027-01-19T12:00:00Z", bank: "kenntnispruefung", anchor: "2027-04-28", expires: "2027-05-12T23:59:59.000Z" },
+  // 19 Jan to 8 Feb: March is only open to people who sit neither in February nor in April, so it never sets the default end.
+  { name: "Vienna, conditional Mar window skipped", now: "2027-01-19T12:00:00Z", bank: "kenntnispruefung", anchor: "2027-04-28", expires: "2027-05-12T23:59:59.000Z" },
+  { name: "Vienna, last day of the Mar window", now: "2027-02-08T12:00:00Z", bank: "kenntnispruefung", anchor: "2027-04-28", expires: "2027-05-12T23:59:59.000Z" },
   // 25 Jul 2027: SIP4a 1 Sep and SIP5a 23 Sep both still registrable; the later one wins.
   { name: "Vienna, Sep blocks three weeks apart", now: "2027-07-25T10:00:00Z", bank: "kenntnispruefung", anchor: "2027-09-23", expires: "2027-10-07T23:59:59.000Z" },
   // 10 Aug 2027: no further SIP4a is published, so no anchor; fallback now + 3 months.

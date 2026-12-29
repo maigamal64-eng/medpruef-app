@@ -21,6 +21,7 @@ import * as Sentry from "@sentry/nextjs";
 import { TIERS, computeExpiry } from "@/lib/nowpayments";
 import { WHOP_FETCH_TIMEOUT_MS, WHOP_CHECKOUT_CREATE_TIMEOUT_MS } from "@/lib/whop-timeouts";
 import { whopHeaders, whopMoneyCents, whopMoneyMajor } from "@/lib/whop-api";
+import { sittingPassRenewingPlanId } from "@/lib/pricing-v2/pass-plans";
 
 export { computeExpiry, TIERS };
 
@@ -49,6 +50,8 @@ export function whopPlanToTier(planId: string | null | undefined): string | null
   // tiers; the old plan ids above stay mapped (open offers, renewals).
   add(process.env.WHOP_PLAN_HALF_YEAR_119, "half_year");
   add(process.env.WHOP_PLAN_GUARANTEE_TICKET_199, "guarantee_ticket");
+  // a-pruefungspass-renew: the pass that renews every 90 days; the old one-time id above stays mapped.
+  add(process.env.WHOP_PLAN_SITTING_PASS_90D, "sitting_pass");
   // a-card-trial-build-1024: the hidden 3-day trial plan (24 EUR every 30 days
   // after it). Renewals carry no metadata, so this plan id is their tier signal.
   add(process.env.WHOP_PLAN_FLEX_TRIAL, "flex_month_trial");
@@ -597,7 +600,8 @@ export function tierToWhopPlan(tier: string): string | null {
     premium_pass_guaranteed: process.env.WHOP_PLAN_PREMIUM_PASS,
     notes_pro_trial: process.env.WHOP_PLAN_NOTES_TRIAL,
     flex_month: process.env.WHOP_PLAN_FLEX_MONTH,
-    sitting_pass: process.env.WHOP_PLAN_SITTING_PASS,
+    // a-pruefungspass-renew: only the renewing plan, never a fallback to the old one-time plan.
+    sitting_pass: sittingPassRenewingPlanId() ?? undefined,
     // a-new-prices-1207: new buyers use the 119 / 199 plans once their env is
     // set; unset falls back to the old plan ids, so the code deploys first.
     half_year: process.env.WHOP_PLAN_HALF_YEAR_119?.trim() || process.env.WHOP_PLAN_HALF_YEAR,

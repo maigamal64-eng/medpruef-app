@@ -25,6 +25,7 @@ import {
   type OfficialSitting,
   type PuypExamType,
 } from "@/lib/exam-dates";
+import { registrationCondition } from "@/lib/i18n-dates";
 import { getExamSource } from "@/lib/topics";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +54,8 @@ function rowLine(s: OfficialSitting): string {
   const close = s.registration_closes
     ? ` ${kind} ${s.registration_closes}${s.closes_at_time ? ` ${s.closes_at_time} Vienna time` : ""}.`
     : "";
-  return `${s.learner_label.en}: ${when}.${close} Source: ${s.source_url}`;
+  const condition = registrationCondition([s], "en");
+  return `${s.learner_label.en}: ${when}.${close}${condition ? ` ${condition}` : ""} Source: ${s.source_url}`;
 }
 
 function examLine(examType: PuypExamType, now: Date): string {

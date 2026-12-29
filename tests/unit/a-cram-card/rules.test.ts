@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { planCramCard, cramNeeds, isCramDismissed, pickCramCreditsLot, planLineLastDay, type CramInput } from "@/lib/home-cram-card/rules";
+import { HELD_SITTINGS } from "../helpers/unconfirmed-window";
+import { planCramCard, cramNeeds, isCramDismissed, pickCramCreditsLot, planLineLastDay, rowLabel, type CramInput } from "@/lib/home-cram-card/rules";
 
 /** Vienna noon on an ISO day, so the Vienna day is unambiguous. */
 const at = (iso: string) => new Date(`${iso}T11:00:00Z`);
@@ -57,7 +58,14 @@ describe("SIP named (saved sitting)", () => {
     expect(planCramCard(base({ day: "2027-01-18", examDate: "2027-02-15" }))?.row?.exam_key).toBe("sip5a");
   });
   it("an unconfirmed window row never shows a card", () => {
-    expect(planCramCard(base({ day: "2027-02-20", examDate: "2027-03-10" }))).toBeNull();
+    expect(planCramCard(base({ day: "2027-02-20", examDate: "2027-03-10" }), HELD_SITTINGS)).toBeNull();
+    // Confirmed on 2026-12-28. The date is shared by SIP4a and SIP5a, so the card names no single sitting.
+    expect(planCramCard(base({ day: "2027-02-20", examDate: "2027-03-10" }))).toMatchObject({ variant: "sip_bank", row: null, daysLeft: null });
+  });
+  it("a sitting date shared by SIP4a and SIP5a is offered with both names", () => {
+    const labels = (lang: string) => planCramCard(base({ day: "2027-02-10", examDate: null }))!.partChoices.map((r) => [r.date, rowLabel(r, lang)]);
+    expect(labels("de")).toEqual([["2027-02-15", "SIP5a (MedUni Wien)"], ["2027-02-19", "SIP4a (MedUni Wien)"], ["2027-03-10", "SIP4a (MedUni Wien) und SIP5a (MedUni Wien)"]]);
+    expect(labels("en")[2]).toEqual(["2027-03-10", "SIP4a (MedUni Vienna) and SIP5a (MedUni Vienna)"]);
   });
   it("a Stichprobentest date gets no SIP card", () => {
     expect(planCramCard(base({ day: "2027-01-10", examDate: "2027-02-03", examSource: "kmp_innsbruck" }))).toBeNull();

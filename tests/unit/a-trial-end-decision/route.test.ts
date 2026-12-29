@@ -110,6 +110,7 @@ describe("GET /api/trial-end", () => {
 
   it("ended trial: counts, sitting, switches, Home not yet seen", async () => {
     on();
+    vi.stubEnv("WHOP_PLAN_SITTING_PASS_90D", "plan_TESTpass90");
     vi.stubEnv("REVERSE_TRIAL_SINCE", "2026-10-20T10:00:00Z");
     h.trial = { kind: "reverse", expires_at: "2026-11-05T10:00:00Z" };
     h.subs = [{ tier: "reverse_trial", status: "expired", payment_provider: "trial", amount_cents: 0, granted_payment_ids: [] }];

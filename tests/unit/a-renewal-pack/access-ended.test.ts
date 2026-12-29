@@ -32,7 +32,8 @@ describe("isPaidPass", () => {
     expect(isPaidPass(pass())).toBe(true);
     expect(isPaidPass(pass({ plan_id: "plan_redacted8f2b848b" }))).toBe(false); // monthly that renews: the dunning path's
     expect(isPaidPass(pass({ plan_id: null }))).toBe(false); // unknown cadence, fail closed
-    expect(isPaidPass(pass({ tier: "sitting_pass", plan_id: null }))).toBe(true);
+    expect(isPaidPass(pass({ tier: "sitting_pass", plan_id: "plan_bSCZfSHBD93ss" }))).toBe(true); // the old one-time pass
+    expect(isPaidPass(pass({ tier: "sitting_pass", plan_id: null }))).toBe(false); // a-pruefungspass-renew: may renew, fail closed
     expect(isPaidPass(pass({ payment_provider: "nowpayments", plan_id: null }))).toBe(true);
     expect(isPaidPass(pass({ payment_provider: "manual" }))).toBe(false);
     expect(isPaidPass(pass({ payment_provider: "staff_smoke" }))).toBe(false);

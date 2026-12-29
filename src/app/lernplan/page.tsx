@@ -20,6 +20,7 @@ import { calendarLanguage } from "@/lib/exam-calendar";
 import { viennaToday, type PuypExamType } from "@/lib/exam-dates";
 import { getTopicCountsCached } from "@/lib/free-tier";
 import { getServiceClient } from "@/lib/supabase";
+import { registrationCondition } from "@/lib/i18n-dates";
 import { studyDate, studyNumber } from "@/lib/i18n-study";
 import { publisherName } from "@/lib/publisher-names";
 import { getExamLabel } from "@/lib/master-locale/exam-label";
@@ -65,6 +66,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 function Registration({ plan, option, lang }: { plan: PublicPlan; option: PublicSittingOption | undefined; lang: PublicPlanLang }) {
   const rows = plan.registration;
   const two = new Set(rows.map((r) => r.publisher)).size > 1;
+  const condition = registrationCondition(rows.filter((r) => !r.passed), lang);
   return (
     <section className="mp-card min-w-0 p-5 sm:p-6" aria-labelledby="plan-reg-title" data-testid="public-plan-registration">
       <h2 id="plan-reg-title" className="text-lg font-bold">{pc("registration_title", lang)}</h2>
@@ -93,6 +95,7 @@ function Registration({ plan, option, lang }: { plan: PublicPlan; option: Public
           })}
         </ul>
       )}
+      {condition && <p className="mt-2 text-[13px] leading-relaxed text-[var(--mp-fg-muted)]" data-registration-condition>{condition}</p>}
       {two && <p className="mt-2 text-[13px] leading-relaxed text-[var(--mp-fg-muted)]">{pc("registration_two", lang)}</p>}
       {rows.length > 0 && option && option.publishers.length > new Set(rows.map((r) => r.publisher)).size && (
         <p className="mt-2 text-[13px] leading-relaxed text-[var(--mp-fg-muted)]">{pc("registration_other_unconfirmed", lang)}</p>

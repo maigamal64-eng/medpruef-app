@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarDays, ArrowUpRight } from "lucide-react";
 import { formatDisplayDate, type FormatLanguage, type FormatSource, type FactStatus } from "@/lib/exam-formats";
 import { CALENDAR_COPY } from "@/lib/i18n-lb-calendar";
+import { registrationCondition } from "@/lib/i18n-dates";
 import { CALENDAR_DATA, type CalendarEntry, type GuidanceFact } from "@/lib/exam-calendar";
 import { sittingPageHref } from "@/lib/sitting-pages";
 
@@ -39,7 +40,7 @@ export function CalendarCard({ entry, lang, now }: { entry: CalendarEntry; lang:
     <div className="mt-5 text-sm"><p className="font-semibold">{t.format}: {t.formats[entry.format?.format ?? "not_announced"]}</p><FactStatusBadge status={entry.format?.status ?? "not_confirmed"} lang={lang} />{entry.format && <><p className="mt-2 leading-relaxed text-[var(--mp-fg-muted)]">{entry.format.note[lang]}</p><CalendarSourceStamp source={CALENDAR_DATA.sources[entry.format.sourceId] ?? { url: entry.format.sourceUrl, label: entry.format.sourceLabel, edition: entry.format.sourceLabel, verifiedOn: entry.format.verifiedOn, sha256: null }} lang={lang} /></>}</div>
     {entry.deadlines.map((row) => <div key={row.id} data-deadline className="mt-5 border-t border-[var(--mp-border)] pt-4 text-sm leading-relaxed">
       <p className="font-semibold">{row.sitting.publisher}</p>
-      {row.windowConfirmed ? <><p>{row.sitting.deadline_type === "filing_cutoff" ? t.filing : t.registration}</p>{row.registrationOpens && <p>{t.opens}: {formatDisplayDate(row.registrationOpens, lang)}</p>}<p>{t.closes}: {formatDisplayDate(row.registrationCloses!, lang)}{row.closesAtTime && <> {row.closesAtTime} ({t.vienna})</>}</p></> : <p className="font-semibold">{t.windowUnknown}</p>}
+      {row.windowConfirmed ? <><p>{row.sitting.deadline_type === "filing_cutoff" ? t.filing : t.registration}</p>{row.registrationOpens && <p>{t.opens}: {formatDisplayDate(row.registrationOpens, lang)}</p>}<p>{t.closes}: {formatDisplayDate(row.registrationCloses!, lang)}{row.closesAtTime && <> {row.closesAtTime} ({t.vienna})</>}</p>{row.sitting.registration_condition && <p className="mt-2" data-registration-condition>{registrationCondition([row.sitting], lang)}</p>}</> : <p className="font-semibold">{t.windowUnknown}</p>}
       <FactStatusBadge status={row.windowConfirmed ? "official" : "not_confirmed"} lang={lang} /><CalendarSourceStamp source={row.source} lang={lang} />
     </div>)}
     <Link href={`/exam-formats/${entry.sitting.exam_key}?lang=${lang}`} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t.rules}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>

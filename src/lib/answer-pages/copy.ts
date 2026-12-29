@@ -2,7 +2,7 @@
 // generated from OFFICIAL_SITTINGS). Formal Sie, no dashes; copy-lint scope.
 import type { OfficialDeadlineType, OfficialExamKey } from "@/lib/exam-dates";
 import { formatGuidanceDate } from "@/lib/guidance/facts";
-import { daysLeftText } from "@/lib/i18n-dates";
+import { daysLeftText, registrationCondition } from "@/lib/i18n-dates";
 import type { LeadEntry, LeadRow, LeadSitting } from "./lead";
 import type { AnswerLang } from "./types";
 
@@ -135,8 +135,11 @@ export function rowText(row: LeadRow, lang: AnswerLang, now: Date): string {
   const kind = s.deadline_type === "filing_cutoff" ? t.filing : t.registration;
   if (row.state === "unconfirmed") return t.unconfirmed(who);
   if (row.state === "closed") return t.closed(who, kind, closeText(row, lang));
-  if (row.state === "upcoming" && s.registration_opens) return t.upcoming(who, d(s.registration_opens, lang), closeText(row, lang));
-  return t.open(who, kind, closeText(row, lang), daysLeftText(s.registration_closes!, lang, now));
+  const line = row.state === "upcoming" && s.registration_opens
+    ? t.upcoming(who, d(s.registration_opens, lang), closeText(row, lang))
+    : t.open(who, kind, closeText(row, lang), daysLeftText(s.registration_closes!, lang, now));
+  // The official March condition belongs to the window (i18n-dates.ts).
+  return [line, registrationCondition([s], lang)].filter(Boolean).join(" ");
 }
 
 /** Plain-text question for the code-generated "next sitting" FAQ entry. */

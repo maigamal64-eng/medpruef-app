@@ -30,6 +30,8 @@ export interface SubscriptionCardSnapshot {
   status: string;
   revocation_reason?: "refund" | "chargeback" | "unknown" | null;
   expires_at: string | null;
+  /** The row's own end; differs from expires_at when other access outlasts this plan. */
+  subscription_expires_at?: string | null;
   days_remaining: number | null;
   access_active: boolean;
   billing_cadence: "auto_renews" | "one_time" | "unknown";
@@ -40,6 +42,8 @@ export interface SubscriptionCardSnapshot {
   next_charge_at: string | null;
   next_charge_amount_cents: number | null;
   billing_interval_days: number | null;
+  /** a-pruefungspass-renew: where a cancelled renewing Sitting Pass really ends (whop-subscription-snapshot.ts). */
+  paid_period_ends_at?: string;
   manage_url: string | null;
   payment_provider: string | null;
 }

@@ -78,7 +78,7 @@ function parseView(d: unknown): TrialEndView | null {
     homeSeen: typeof v.home_seen === "boolean" ? v.home_seen : null,
     v2: v.v2 === true,
     guard: v.guard === true,
-    ready: ready ?? { flex_month: true, sitting_pass: true, half_year: false, guarantee_ticket: false },
+    ready: ready ?? { flex_month: true, sitting_pass: false, half_year: false, guarantee_ticket: false },
     partRun: parsePartRun(v.part_run),
   };
 }

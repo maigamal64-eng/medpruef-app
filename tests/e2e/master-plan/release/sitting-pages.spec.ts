@@ -56,7 +56,8 @@ for (const v of VARIANTS) {
   }
 }
 
-test("unknown and unconfirmed sittings answer 404", async ({ request }) => {
+test("unknown sittings answer 404", async ({ request }) => {
   expect((await request.get("/pruefungskalender/nope")).status()).toBe(404);
-  expect((await request.get("/pruefungskalender/sip4a-2027-03-10")).status()).toBe(404);
+  // Has a page since its window was confirmed on the official calendar (read 2026-12-28).
+  expect((await request.get("/pruefungskalender/sip4a-2027-03-10")).status()).toBe(200);
 });

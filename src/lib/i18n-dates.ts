@@ -32,6 +32,8 @@ const DE = {
   closes_today: "Anmeldeschluss heute",
   window: "Anmeldung {opens} bis {closes}",
   window_closed: "Anmeldung geschlossen",
+  condition_march:
+    "Laut MedUni Wien ist eine Anmeldung für März nur möglich, wenn Sie zur selben Prüfung weder im Februar noch im April antreten.",
   registration_deadline_badge: "Anmeldung bis {date}, {left}",
   week: "Woche {start} bis {end}",
   and: "und",
@@ -86,6 +88,8 @@ const EN: Record<DateKey, string> = {
   closes_today: "Registration closes today",
   window: "Registration {opens} to {closes}",
   window_closed: "Registration closed",
+  condition_march:
+    "According to MedUni Vienna, you can only register for March if you sit the same exam neither in February nor in April.",
   registration_deadline_badge: "Register by {date}, {left}",
   week: "Week of {start} to {end}",
   and: "and",
@@ -260,6 +264,24 @@ export function formatWindow(s: OfficialSitting, lang: string): string {
 }
 
 /**
+ * The official condition on registering for these sittings, or "" when the
+ * source publishes none. It comes from the same official page as the window,
+ * so the source stamp beside the window covers it.
+ */
+export function registrationCondition(
+  rows: ReadonlyArray<Pick<OfficialSitting, "registration_condition">>,
+  lang: string
+): string {
+  return rows.some((r) => r.registration_condition === "march") ? td("condition_march", lang) : "";
+}
+
+/** `line`, followed by the group's registration condition when there is one. */
+function withCondition(line: string, g: OfficialDeadlineGroup, lang: string): string {
+  const condition = registrationCondition(g.rows, lang);
+  return condition ? `${line} ${condition}` : line;
+}
+
+/**
  * One-line banner text for a deadline group, e.g.
  * "SIP5a und SIP4a (17. November 2026 und 18. November 2026): Anmeldeschluss
  * Montag, 19. Oktober 2026, noch 9 Tage."
@@ -270,13 +292,14 @@ export function describeDeadlineGroup(
   now: Date = new Date()
 ): string {
   const first = g.rows[0];
-  return td("banner_line", lang, {
+  const line = td("banner_line", lang, {
     exams: joinList(g.rows.map((r) => shortExamName(r, lang)), lang),
     dates: joinList(g.rows.map((r) => formatSittingWhen(r, lang)), lang),
     label: deadlineLabel(first, lang),
     close: formatClose(first, lang),
     left: daysLeftText(g.registration_closes, lang, now),
   });
+  return withCondition(line, g, lang);
 }
 
 /**
@@ -303,11 +326,12 @@ export function describeStpSitting(rows: OfficialSitting[], lang: string): strin
 
 /** Banner text for a deadline group whose window has not opened yet. */
 export function describeUpcomingGroup(g: OfficialDeadlineGroup, lang: string): string {
-  return td("banner_line_upcoming", lang, {
+  const line = td("banner_line_upcoming", lang, {
     exams: joinList(g.rows.map((r) => shortExamName(r, lang)), lang),
     dates: joinList(g.rows.map((r) => formatSittingWhen(r, lang)), lang),
     window: formatWindow(g.rows[0], lang) || `${deadlineLabel(g.rows[0], lang)} ${formatClose(g.rows[0], lang)}`,
   });
+  return withCondition(line, g, lang);
 }
 
 /** One source link per official document (a27, TR-06-R-a). */

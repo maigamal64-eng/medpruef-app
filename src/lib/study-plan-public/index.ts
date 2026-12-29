@@ -271,6 +271,8 @@ export interface PublicRegistrationRow {
   /** Publisher as written in exam-dates.ts (both Stichprobentest publishers appear). */
   publisher: string;
   passed: boolean;
+  /** Official condition on registering for the sitting, when the source publishes one. */
+  registration_condition?: OfficialSitting["registration_condition"];
   sourceUrl: string;
 }
 
@@ -295,6 +297,7 @@ export function publicRegistrationRows(
       deadlineType: r.deadline_type,
       publisher: r.publisher,
       passed: !isOfficialWindowOpen(r, now),
+      ...(r.registration_condition ? { registration_condition: r.registration_condition } : {}),
       sourceUrl: r.source_url,
     }))
     .sort((a, b) => a.closes.localeCompare(b.closes) || a.publisher.localeCompare(b.publisher));

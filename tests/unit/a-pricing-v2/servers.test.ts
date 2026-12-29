@@ -48,6 +48,7 @@ describe("POST /api/whop/checkout with PRICING_V2_ENABLED", () => {
 
   it("flag on: old tiers refused for new buyers; the pass needs an official sitting and carries it to Whop", async () => {
     vi.stubEnv("NEXT_PUBLIC_PRICING_V2", "true");
+    vi.stubEnv("WHOP_PLAN_SITTING_PASS_90D", "plan_TESTpass90");
     m.client.mockReturnValue(db());
     expect((await checkout(req({ tier: "first_3mo_27" }))).status).toBe(400);
     const noSitting = await checkout(req({ tier: "sitting_pass" }));
@@ -81,6 +82,7 @@ describe("POST /api/whop/checkout with PRICING_V2_ENABLED", () => {
 
   it("a learner whose only access is the reverse trial can buy; a one-time v2 plan never extends running paid access", async () => {
     vi.stubEnv("NEXT_PUBLIC_PRICING_V2", "true");
+    vi.stubEnv("WHOP_PLAN_SITTING_PASS_90D", "plan_TESTpass90");
     const trialEnd = new Date(Date.now() + 2 * DAY).toISOString();
     m.client.mockReturnValue(db({ tier: "pro", role: "user", tier_expires_at: trialEnd, email: null } as never, [{ tier: "reverse_trial", expires_at: trialEnd }]));
     expect((await checkout(req({ tier: "flex_month" }))).status).toBe(200);
@@ -89,6 +91,7 @@ describe("POST /api/whop/checkout with PRICING_V2_ENABLED", () => {
     m.client.mockReturnValue(createFakeSupabase((c: FakeCall): FakeResult => {
       if (c.table === "users") return { data: { tier: "pro", role: "user", tier_expires_at: paidEnd } };
       if (c.table === "subscriptions") return { data: [{ tier: "sitting_pass", payment_provider: "whop", provider_payment_id: "pay_1", whop_membership_id: null, expires_at: paidEnd }] };
+      if (c.table === "payment_events" && c.columns?.includes("plan_id")) return { data: [{ payment_id: "pay_1", plan_id: "plan_bSCZfSHBD93ss" }] }; // the old one-time pass
       return { data: [] };
     }).sb);
     const s = nextSitting();

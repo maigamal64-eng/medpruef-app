@@ -315,8 +315,8 @@ describe("copy", () => {
   it("the confirm sheet names the stop of the old renewal only for a switch", () => {
     const from = "2026-11-29T12:00:00.000Z";
     const now = new Date("2026-11-20T12:00:00.000Z");
-    expect(confirmLines("premium_pass_guaranteed", "de", now, from, null, true)).toContain(SWITCH_CONFIRM_LINE.de);
-    expect(confirmLines("premium_pass_guaranteed", "en", now, from, null, false)).not.toContain(SWITCH_CONFIRM_LINE.en);
+    expect(confirmLines("premium_pass_guaranteed", "de", now, from, true)).toContain(SWITCH_CONFIRM_LINE.de);
+    expect(confirmLines("premium_pass_guaranteed", "en", now, from, false)).not.toContain(SWITCH_CONFIRM_LINE.en);
   });
   it("no em or en dashes in the new learner lines", () => {
     for (const text of [RENEW_EARLY_LINE.de("x"), RENEW_EARLY_LINE.en("x"), SWITCH_CONFIRM_LINE.de, SWITCH_CONFIRM_LINE.en]) expect(text).not.toMatch(/[–—]/);

@@ -14,6 +14,7 @@ import { deadlineTemplate, otherDateTemplate, sittingDayLine } from "../deadline
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { registrationCondition } from "@/lib/i18n-dates";
 import { daysUntilViennaDate, hasOfficialWindowStarted, isOfficialWindowOpen, viennaToday, type OfficialSitting } from "@/lib/exam-dates";
 import { canFreeUserReadQuestion } from "@/lib/free-access";
 import { isDbUnavailable } from "@/lib/db-unavailable";
@@ -306,9 +307,10 @@ function getDates(input: unknown, ctx: TurnContext, env: ToolEnv): ToolResult {
       deadline_template: deadlineTemplate(s, ctx.lang, st),
       ...(st.daysUntilClose !== null ? { days_until_close: st.daysUntilClose } : {}),
       ...(s.window_unconfirmed ? { window_note: "The registration window for this sitting is not officially confirmed. Say so and send the learner to the official page." } : {}),
+      ...(s.registration_condition && !s.window_unconfirmed ? { window_note: `Always state this official condition together with the window: ${registrationCondition([s], ctx.lang)}` } : {}),
       deadline_type: s.deadline_type,
       ...(other && otherLines
-        ? { other_published_date: { fact_id: sittingFactId(other), registration_closes: other.registration_closes, ...otherLines } }
+        ? { other_published_date: { fact_id: sittingFactId(other), registration_closes: other.registration_closes, registration_status: otherSt?.status, ...otherLines } }
         : {}),
       publisher: s.publisher,
       filing_university: s.filing_university ?? "all",

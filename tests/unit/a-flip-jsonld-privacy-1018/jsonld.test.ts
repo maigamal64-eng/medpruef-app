@@ -16,6 +16,7 @@ const READY_ALL: Record<string, string> = {
   MENTOR_ENABLED: "true",
   MENTOR_ACCESS_SCOPE: "signed_in",
   MENTOR_INCLUDED_RAISE_ENABLED: "true",
+  WHOP_PLAN_SITTING_PASS_90D: "plan_TESTpass90",
 };
 const names = (env: Record<string, string>) => v2JsonLdOffers(env).map((o) => o.name);
 
@@ -42,7 +43,8 @@ describe("v2 JSON-LD offers follow checkout readiness", () => {
 
   it("every listed offer is InStock and no unready plan is listed at all", () => {
     for (const o of v2JsonLdOffers({})) expect(o.availability).toBe("https://schema.org/InStock");
-    expect(v2JsonLdOffers({})).toHaveLength(2);
+    expect(v2JsonLdOffers({ WHOP_PLAN_SITTING_PASS_90D: "plan_TESTpass90" })).toHaveLength(2);
+    expect(names({})).toEqual([planName("flex_month", "en")]); // a-pruefungspass-renew: no renewing plan, no pass
   });
 });
 

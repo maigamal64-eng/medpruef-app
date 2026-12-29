@@ -3,6 +3,7 @@ import { buildIcs, escapeText, foldLine } from "@/lib/exam-calendar/ics";
 import { feedEvents, learnerFeedEvents, learnerSittings } from "@/lib/exam-calendar/feed-moments";
 import { calendarFeedEnabled, parseFeedId, renderPersonalFeed, renderPublicFeed } from "@/lib/exam-calendar/feed";
 import { OFFICIAL_SITTINGS, type OfficialSitting } from "@/lib/exam-dates";
+import { HELD_SITTINGS } from "../helpers/unconfirmed-window";
 import { validateIcs } from "./ics-validate";
 
 const NOW = new Date("2026-10-15T10:00:00Z");
@@ -29,8 +30,16 @@ describe("ICS writer", () => {
 describe("moments", () => {
   const all = feedEvents("all", NOW);
   it("never includes window_unconfirmed rows", () => {
-    expect(OFFICIAL_SITTINGS.some((r) => r.window_unconfirmed)).toBe(true);
-    expect(all.some((e) => e.sittingDate === "2027-03-10")).toBe(false);
+    expect(feedEvents("all", NOW, HELD_SITTINGS).some((e) => e.sittingDate === "2027-03-10")).toBe(false);
+  });
+  // Left out until the official page was re-read on 2026-12-28.
+  it("lists the March 2027 window with the official condition, on the registration events only", () => {
+    const march = all.filter((e) => e.examKey === "sip4a" && e.sittingDate === "2027-03-10");
+    expect(march.map((e) => [e.moment, e.start, e.registration_condition])).toEqual([
+      ["opens", "2027-01-25", "march"], ["closes", "2027-02-08", "march"], ["t28", "2027-02-10", undefined], ["exam", "2027-03-10", undefined],
+    ]);
+    const ics = validateIcs(renderPublicFeed("sip4a", "en", true, NOW)).events;
+    expect(ics.filter((e) => /neither in February nor in April/.test(e.props.DESCRIPTION[0])).map((e) => e.props.UID[0].slice(0, 22))).toEqual(["sip4a-2027-03-10-opens", "sip4a-2027-03-10-close"]);
   });
   it("only upcoming, sorted", () => {
     expect(all.every((e) => e.endExclusive > "2026-10-15")).toBe(true);
@@ -83,7 +92,7 @@ describe("learner sitting", () => {
     expect(rows.every((r) => r.date > "2026-12-01")).toBe(true);
   });
   it("unconfirmed sitting date is not offered", () => {
-    const rows = learnerSittings({ examDate: "2027-03-10", activeExam: "kmp_innsbruck" }, NOW);
+    const rows = learnerSittings({ examDate: "2027-03-10", activeExam: "kmp_innsbruck" }, NOW, HELD_SITTINGS);
     expect(rows.every((r) => !r.window_unconfirmed)).toBe(true);
   });
   it("personal feed is valid and carries a plain study-plan link, no token", () => {

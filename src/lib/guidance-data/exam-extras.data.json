@@ -536,8 +536,8 @@
         "en": "Unresolved points stay visible"
       },
       "text": {
-        "de": "Kein bestätigter fixer Tag für SIP-Ergebnisse; keine bestätigte Stichprobentest-Wartezeit; kein bestätigter aktueller SIP-Kommissionsablauf für Nostrifizierungswerber:innen. Für die SIP4a- und SIP5a-Termine im März ist das Anmeldefenster noch nicht bestätigt.",
-        "en": "No confirmed fixed SIP result day; no confirmed Stichprobentest waiting period; no confirmed current SIP commission procedure for nostrification applicants. The registration window for the March SIP4a and SIP5a sittings is not yet confirmed."
+        "de": "Kein bestätigter fixer Tag für SIP-Ergebnisse; keine bestätigte Stichprobentest-Wartezeit; kein bestätigter aktueller SIP-Kommissionsablauf für Nostrifizierungswerber:innen.",
+        "en": "No confirmed fixed SIP result day; no confirmed Stichprobentest waiting period; no confirmed current SIP commission procedure for nostrification applicants."
       },
       "sourceId": "source-03",
       "status": "not_confirmed",
@@ -786,18 +786,5 @@
       "en": "Rezeptierkunde (Pharmacology)"
     }
   },
-  "unconfirmedWindows": [
-    {
-      "exam_key": "sip4a",
-      "date": "2027-03-10",
-      "source_url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
-      "read_on": "2026-10-11"
-    },
-    {
-      "exam_key": "sip5a",
-      "date": "2027-03-10",
-      "source_url": "https://www.meduniwien.ac.at/web/studierende/mein-studium/diplomstudium-humanmedizin/pruefungen-pruefungsergebnisse/pruefungskalender/",
-      "read_on": "2026-10-11"
-    }
-  ]
+  "unconfirmedWindows": []
 }

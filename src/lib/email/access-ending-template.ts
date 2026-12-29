@@ -165,13 +165,13 @@ export function renderAccessEndingReminder(args: AccessEndingMailArgs): { subjec
   const n = (tier: Parameters<typeof planName>[0]) => planName(tier, lang);
   const V2_PLAN_LIST = {
     de: `<ul>
-  <li><strong>${n("sitting_pass")}</strong>: ${p("sitting_pass")} einmalig, Zugang bis zum Tag nach Ihrem gewählten Prüfungstermin (mindestens 30 Tage, höchstens 3 Monate). Kein Abo.</li>
+  <li><strong>${n("sitting_pass")}</strong>: ${p("sitting_pass")} alle 90 Tage, verlängert sich automatisch, bis Sie kündigen (jederzeit bei Whop).</li>
   <li><strong>${n("flex_month")}</strong>: ${p("flex_month")} pro Monat, abgebucht alle 30 Tage.</li>
   <li><strong>${n("half_year")}</strong>: ${p("half_year")} alle 180 Tage; sobald Ihr Prüfungstermin vorbei ist, verlängert er sich nicht mehr.</li>
   <li><strong>${n("guarantee_ticket")}</strong>: ${p("guarantee_ticket")} einmalig für 12 Monate, mit bis zu zwei Verlängerungsjahren ohne Abbuchung auf Nachweis. Kein Abo.</li>
 </ul>`,
     en: `<ul>
-  <li><strong>${n("sitting_pass")}</strong>: ${p("sitting_pass")} once, access until the day after the sitting you choose (at least 30 days, at most 3 months). No subscription.</li>
+  <li><strong>${n("sitting_pass")}</strong>: ${p("sitting_pass")} every 90 days, renews automatically until you cancel (at Whop, any time).</li>
   <li><strong>${n("flex_month")}</strong>: ${p("flex_month")} per month, charged every 30 days.</li>
   <li><strong>${n("half_year")}</strong>: ${p("half_year")} every 180 days; it stops renewing once your exam date has passed.</li>
   <li><strong>${n("guarantee_ticket")}</strong>: ${p("guarantee_ticket")} once for 12 months, with up to two renewal years without a charge, on proof. No subscription.</li>
@@ -220,7 +220,7 @@ ${v2 ? V2_PLAN_LIST.de : `<ul>
   <li><strong>Prüfungs-Kohorte</strong>: ${cohort} einmalig für 6 Monate, mit Pass-Until-You-Pass-Garantie. Einmalzahlung, kein Abo.</li>
 </ul>`}
 ${returning ? RETURNING_LIST.de : ""}
-<p>${returning ? "„Monatsabo“ und „3 Monate“ laufen weiter, bis Sie kündigen; „6 Monate“ läuft weiter, bis Sie kündigen oder Ihr Prüfungstermin vorbei ist." : v2 ? "„Monatsabo“ läuft weiter, bis Sie kündigen; „6 Monate“ läuft weiter, bis Sie kündigen oder Ihr Prüfungstermin vorbei ist." : "„3 Monate“ und „Monatsabo“ sind Abos, die bis zur Kündigung weiterlaufen."} Kündigen können Sie bei Whop: <a href="${WHOP_MANAGE_URL}">${WHOP_MANAGE_TEXT}</a> (Mitgliedschaft auswählen, dann „Cancel membership“; die Seite ist auf Englisch). Gebucht wird per Karten-Checkout über Whop.</p>
+<p>${returning ? "„Monatsabo“, „3 Monate“ und „Prüfungspass“ laufen weiter, bis Sie kündigen; „6 Monate“ läuft weiter, bis Sie kündigen oder Ihr Prüfungstermin vorbei ist." : v2 ? "„Monatsabo“ und „Prüfungspass“ laufen weiter, bis Sie kündigen; „6 Monate“ läuft weiter, bis Sie kündigen oder Ihr Prüfungstermin vorbei ist." : "„3 Monate“ und „Monatsabo“ sind Abos, die bis zur Kündigung weiterlaufen."} Kündigen können Sie bei Whop: <a href="${WHOP_MANAGE_URL}">${WHOP_MANAGE_TEXT}</a> (Mitgliedschaft auswählen, dann „Cancel membership“; die Seite ist auf Englisch). Gebucht wird per Karten-Checkout über Whop.</p>
 <p><a href="https://medpruf.com/pricing" style="${btnStyle}">Tarife ansehen →</a></p>
 ${winbackLine}
 <p>Falls Sie nicht weitermachen möchten, ist das in Ordnung. Ihr Konto bleibt bestehen, Sie können die kostenlose Probe (${FREE_TIER.questions_per_exam_type} Fragen pro Fragenbank) weiter nutzen, und wenn Sie später zurückkommen, ist alles noch da.</p>
@@ -254,7 +254,7 @@ ${v2 ? V2_PLAN_LIST.en : `<ul>
   <li><strong>Exam Cohort</strong>: ${cohort} once for 6 months, with the Pass-Until-You-Pass guarantee. One-time payment, no subscription.</li>
 </ul>`}
 ${returning ? RETURNING_LIST.en : ""}
-<p>${returning ? "The monthly plans and \"3 months\" keep running until you cancel; \"6 months\" runs until you cancel or your exam date has passed." : v2 ? "\"Monthly plan\" keeps running until you cancel; \"6 months\" runs until you cancel or your exam date has passed." : "\"3 months\" and \"Monthly plan\" are subscriptions that keep running until you cancel."} You can cancel at Whop: <a href="${WHOP_MANAGE_URL}">${WHOP_MANAGE_TEXT}</a> (select your membership, then "Cancel membership"). Booking is by card checkout through Whop.</p>
+<p>${returning ? "The monthly plan, \"3 months\" and \"Sitting Pass\" keep running until you cancel; \"6 months\" runs until you cancel or your exam date has passed." : v2 ? "\"Monthly plan\" and \"Sitting Pass\" keep running until you cancel; \"6 months\" runs until you cancel or your exam date has passed." : "\"3 months\" and \"Monthly plan\" are subscriptions that keep running until you cancel."} You can cancel at Whop: <a href="${WHOP_MANAGE_URL}">${WHOP_MANAGE_TEXT}</a> (select your membership, then "Cancel membership"). Booking is by card checkout through Whop.</p>
 <p><a href="https://medpruf.com/pricing" style="${btnStyle}">See plans →</a></p>
 ${winbackLine}
 <p>If you want to stop, that's fine. Your account stays, you can keep using the free sample (${FREE_TIER.questions_per_exam_type} questions per question bank), and if you come back later everything is still there.</p>

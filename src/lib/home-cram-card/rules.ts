@@ -102,9 +102,14 @@ function creditsLive(c: CramCredits | null, now: Date): CramCredits | null {
   return c && Number.isFinite(c.credits) && c.credits > 0 && Date.parse(c.expires_at) > now.getTime() ? c : null;
 }
 
+/** One row per date. SIP4a and SIP5a can share one (10 March 2027): that choice then names both exams. */
 function distinctByDate(rows: readonly OfficialSitting[]): OfficialSitting[] {
-  const seen = new Set<string>();
-  return rows.filter((r) => (seen.has(r.date) ? false : (seen.add(r.date), true))).sort((a, b) => a.date.localeCompare(b.date));
+  const byDate = new Map<string, OfficialSitting>();
+  for (const r of rows) {
+    const same = byDate.get(r.date);
+    byDate.set(r.date, same ? { ...same, learner_label: { de: `${same.learner_label.de} und ${r.learner_label.de}`, en: `${same.learner_label.en} and ${r.learner_label.en}` } } : r);
+  }
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function planCramCard(input: CramInput, sittings: readonly OfficialSitting[] = OFFICIAL_SITTINGS): CramPlan | null {

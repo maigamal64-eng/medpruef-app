@@ -170,9 +170,9 @@ export const TIERS = {
   // ── Offer v2 (a-pricing-v2, track-A CEO decision 15 Oct 2026 under [name]'s
   // delegation). Sold only while PRICING_V2_ENABLED is 'true'
   // (src/lib/pricing-v2/flag.ts); every existing payer keeps their plan.
-  // Durations are the MAXIMUM grant: the Sitting Pass ends the day after the
-  // learner's chosen official sitting (at least 30 days, at most 3 months,
-  // src/lib/pricing-v2/sitting-pass.ts). The cash referral program is paused,
+  // Durations are whole months for display and switch rules: a Sitting Pass
+  // payment grants 91 days (src/lib/pricing-v2/pass-plans.ts), a payment on
+  // the old one-time pass plan runs to the sitting (sitting-pass.ts). The cash referral program is paused,
   // so no payout is defined for these keys.
   // a-card-trial-build-1024: the 3-day card trial (tier flex_month_trial,
   // src/lib/card-trial.ts) renews at this price; its copy reads it from here

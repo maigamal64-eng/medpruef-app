@@ -6,8 +6,9 @@
  *
  *   Monthly    one charge every 30 days from the purchase until the access
  *              reaches the end of the sitting's last day
- *   Sitting    one charge; the grant's own end (sittingPassEnd: the day after
- *   Pass       the sitting, at least 30 days, at most 3 months) must reach it
+ *   Sitting    one charge every 90 days until cancelled at Whop, counted like
+ *   Pass       Monthly (a-pruefungspass-renew). Access runs 91 days per
+ *              payment, but Whop charges on day 90, so the charges count
  *   6 months   one charge every 180 days. A renewal on or after the first
  *              Vienna day after the sitting never charges (stopDue,
  *              half-year-server.ts). With the renewal guard on, a renewal
@@ -20,20 +21,26 @@
  *
  * "Covers" means access until the end of the sitting's last day (Vienna).
  * The highlight is the cheapest covering plan the page can sell right now
- * (readiness); a tie goes to the shorter commitment.
+ * (readiness); a tie goes to the shorter commitment. One exception (decision
+ * medpruef-pass-highlight-1222): a plan with fewer charges up to the sitting
+ * wins when it costs at most FEWER_CHARGES_MARGIN_CENTS more in total, so 1 EUR
+ * never moves the mark to a plan that keeps charging.
  *
  * Pure, client-safe.
  */
 import { TIERS } from "@/lib/content-truth";
 import type { V2Tier } from "./offer";
-import { sittingPassEnd, viennaMidnight } from "./sitting-pass";
+import { viennaMidnight } from "./sitting-pass";
 import { RENEWAL_GUARD_DAYS, guardAccessUntil, renewalGuardApplies, type GuardSitting } from "./renewal-guard";
 
 const DAY_MS = 86_400_000;
 /** Shorter commitment first; the same order as V2_PLAN_ORDER (offer.ts imports this module). */
 const FIT_ORDER: readonly V2Tier[] = ["flex_month", "sitting_pass", "half_year", "guarantee_ticket"];
 export const FLEX_CYCLE_DAYS = 30;
+export const PASS_CYCLE_DAYS = 90;
 export const HALF_YEAR_CYCLE_DAYS = 180;
+/** What fewer charges may cost more in total and still get the highlight. */
+export const FEWER_CHARGES_MARGIN_CENTS = 500;
 /** Upper bound for the loops; no published sitting is anywhere near it. */
 const MAX_CYCLES = 60;
 
@@ -59,8 +66,10 @@ export interface PlanFit {
   /** Charges up to and including the sitting. */
   charges: number;
   totalCents: number;
-  /** Access end the plan gives for this purchase, when it is a fixed date (pass, ticket, guarded 6 months). */
+  /** Access end the plan gives for this purchase, when it is a fixed date (ticket, guarded 6 months). */
   accessUntil: string | null;
+  /** Sitting Pass: the first renewal, when it falls before the sitting is over (ISO), null otherwise. */
+  firstRenewalAt: string | null;
   /** 6 months: the renewal that the guard stops (ISO), null otherwise. */
   guardedRenewalAt: string | null;
   /** Ticket: the sitting lies after the 12 months; a free renewal year on proof covers it. */
@@ -69,7 +78,7 @@ export interface PlanFit {
 
 export interface SittingFit {
   plans: Record<V2Tier, PlanFit>;
-  /** Cheapest covering plan among the sellable ones (all plans when none is sellable). */
+  /** Cheapest covering plan among the sellable ones (all plans when none is sellable), or one with fewer charges within the margin. */
   recommended: V2Tier;
 }
 
@@ -88,17 +97,18 @@ function cyclesUntil(now: Date, cycleDays: number, until: Date): number {
 
 export function flexFit(sitting: GuardSitting, now: Date): PlanFit {
   const charges = cyclesUntil(now, FLEX_CYCLE_DAYS, sittingCoveredFrom(sitting.lastDay));
-  return { tier: "flex_month", covers: true, charges, totalCents: charges * TIERS.flex_month.price_cents, accessUntil: null, guardedRenewalAt: null, needsRenewalYear: false };
+  return { tier: "flex_month", covers: true, charges, totalCents: charges * TIERS.flex_month.price_cents, accessUntil: null, firstRenewalAt: null, guardedRenewalAt: null, needsRenewalYear: false };
 }
 
 export function passFit(sitting: GuardSitting, now: Date): PlanFit {
-  const end = sittingPassEnd(sitting.lastDay, now);
+  const charges = cyclesUntil(now, PASS_CYCLE_DAYS, sittingCoveredFrom(sitting.lastDay));
   return {
     tier: "sitting_pass",
-    covers: end.getTime() >= sittingCoveredFrom(sitting.lastDay).getTime(),
-    charges: 1,
-    totalCents: TIERS.sitting_pass.price_cents,
-    accessUntil: end.toISOString(),
+    covers: true,
+    charges,
+    totalCents: charges * TIERS.sitting_pass.price_cents,
+    accessUntil: null,
+    firstRenewalAt: charges > 1 ? new Date(now.getTime() + PASS_CYCLE_DAYS * DAY_MS).toISOString() : null,
     guardedRenewalAt: null,
     needsRenewalYear: false,
   };
@@ -121,7 +131,7 @@ export function halfYearFit(sitting: GuardSitting, now: Date, guard: boolean): P
     }
     charges++;
   }
-  return { tier: "half_year", covers: true, charges, totalCents: charges * TIERS.half_year.price_cents, accessUntil, guardedRenewalAt, needsRenewalYear: false };
+  return { tier: "half_year", covers: true, charges, totalCents: charges * TIERS.half_year.price_cents, accessUntil, firstRenewalAt: null, guardedRenewalAt, needsRenewalYear: false };
 }
 
 export function ticketFit(sitting: GuardSitting, now: Date): PlanFit {
@@ -132,6 +142,7 @@ export function ticketFit(sitting: GuardSitting, now: Date): PlanFit {
     charges: 1,
     totalCents: TIERS.guarantee_ticket.price_cents,
     accessUntil: end.toISOString(),
+    firstRenewalAt: null,
     guardedRenewalAt: null,
     needsRenewalYear: end.getTime() < sittingCoveredFrom(sitting.lastDay).getTime(),
   };
@@ -148,7 +159,15 @@ export function sittingFit(sitting: GuardSitting, now: Date, options: FitOptions
   const sellable = covering.filter((t) => options.ready?.[t] ?? true);
   const pool = sellable.length > 0 ? sellable : covering;
   // Strictly cheaper wins; FIT_ORDER breaks ties (shorter commitment first).
-  const recommended = pool.reduce((best, t) => (plans[t].totalCents < plans[best].totalCents ? t : best), pool[0]);
+  const cheapest = pool.reduce((best, t) => (plans[t].totalCents < plans[best].totalCents ? t : best), pool[0]);
+  const limit = plans[cheapest].totalCents + FEWER_CHARGES_MARGIN_CENTS;
+  // Fewer charges win inside the margin; the cheaper one of two with equally few.
+  const recommended = pool
+    .filter((t) => plans[t].totalCents <= limit)
+    .reduce((best, t) => {
+      const fewer = plans[t].charges - plans[best].charges;
+      return fewer < 0 || (fewer === 0 && plans[t].totalCents < plans[best].totalCents) ? t : best;
+    }, cheapest);
   return { plans, recommended };
 }
 

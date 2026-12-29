@@ -40,7 +40,7 @@ export const AUTO_RENEWING_WHOP_PLAN_IDS: ReadonlySet<string> = new Set([
   // Offer v2 (a-pricing-v2): the plan ids are created by
   // scripts/whop/create-v2-plans.ts and set as env, so they are read here
   // (server only; on the client these envs are undefined and add nothing).
-  ...envPlanIds(["WHOP_PLAN_FLEX_MONTH", "WHOP_PLAN_HALF_YEAR", "WHOP_PLAN_FLEX_TRIAL"]),
+  ...envPlanIds(["WHOP_PLAN_FLEX_MONTH", "WHOP_PLAN_HALF_YEAR", "WHOP_PLAN_FLEX_TRIAL", "WHOP_PLAN_SITTING_PASS_90D"]),
 ]);
 
 /** Plan ids from env names, trimmed; unset names add nothing. */
@@ -88,8 +88,8 @@ export function billingPlansSummaryV2(lang: BillingLang): string {
   const ticket = billingAmount(TIERS.guarantee_ticket.price_cents, lang);
   const de = lang === "de";
   return de
-    ? `Das Monatsabo (${flex} alle 30 Tage) und der 6-Monats-Tarif (${half} alle 180 Tage) sind Abos: Sie verlängern sich automatisch und werden jeweils zum Verlängerungsdatum abgebucht, bis Sie kündigen. Der 6-Monats-Tarif verlängert sich nicht mehr, sobald Ihr Prüfungstermin vorbei ist, und wir erinnern Sie 7 Tage vor jeder Verlängerung per E-Mail. Der Prüfungspass (${pass}) und das Garantie-Ticket (${ticket} für 12 Monate) sind Einmalzahlungen und verlängern sich nicht automatisch. Der Prüfungspass läuft bis zum Tag nach Ihrem gewählten Termin, mindestens 30 Tage und höchstens 3 Monate.`
-    : `The monthly plan (${flex} every 30 days) and the 6-month plan (${half} every 180 days) are subscriptions: they renew automatically and are charged on each renewal date until you cancel. The 6-month plan stops renewing once your exam date has passed, and we remind you by email 7 days before every renewal. The Sitting Pass (${pass}) and the Guarantee Ticket (${ticket} for 12 months) are one-time payments and do not renew automatically. The Sitting Pass runs until the day after the sitting you choose, at least 30 days and at most 3 months.`;
+    ? `Das Monatsabo (${flex} alle 30 Tage), der Prüfungspass (${pass} alle 90 Tage) und der 6-Monats-Tarif (${half} alle 180 Tage) sind Abos: Sie verlängern sich automatisch und werden jeweils zum Verlängerungsdatum abgebucht, bis Sie kündigen; kündigen können Sie jederzeit bei Whop. Der 6-Monats-Tarif verlängert sich nicht mehr, sobald Ihr Prüfungstermin vorbei ist, und für ihn erinnern wir Sie 7 Tage vor jeder Verlängerung per E-Mail. Das Garantie-Ticket (${ticket} für 12 Monate) ist eine Einmalzahlung und verlängert sich nicht automatisch. Ein früher als Einmalzahlung gekaufter Prüfungspass läuft unverändert weiter und verlängert sich nicht.`
+    : `The monthly plan (${flex} every 30 days), the Sitting Pass (${pass} every 90 days) and the 6-month plan (${half} every 180 days) are subscriptions: they renew automatically and are charged on each renewal date until you cancel; you can cancel at Whop at any time. The 6-month plan stops renewing once your exam date has passed, and for it we remind you by email 7 days before every renewal. The Guarantee Ticket (${ticket} for 12 months) is a one-time payment and does not renew automatically. A Sitting Pass bought earlier as a one-time payment runs on unchanged and does not renew.`;
 }
 
 /**
@@ -129,10 +129,11 @@ export function billingTrialSummary(lang: BillingLang): string {
       ? `Neue Konten mit verknüpftem Telegram erhalten ${REVERSE_TRIAL_DAYS} Tage vollen Zugang, ohne Karte und ohne Abo, einmal pro Person und Telegram-Konto. Danach üben Sie mit der kostenlosen Probe weiter; Fragen, die Sie im Testzugang beantworten, werden darauf angerechnet. Es wird nichts abgebucht.`
       : `New accounts with a linked Telegram account get ${REVERSE_TRIAL_DAYS} days of full access, with no card and no subscription, once per person and Telegram account. Afterwards you keep practising with the free sample; questions answered during the trial count toward it. Nothing is charged.`;
   }
-  const amount = billingAmount(TIERS.first_month_19.price_cents, lang);
+  // a-trial-stop-1228 ([name], 28 Dec 2026): no card trial on offer. The free sample is the way to try; a trial that
+  // already runs keeps the terms its learner accepted.
   return lang === "de"
-    ? `Der Pro-Test startet mit hinterlegter Karte: 0 € heute, 7 Tage Pro. Wenn Sie nicht während des Pro-Tests kündigen, werden danach ${amount} pro Monat abgebucht.`
-    : `The Pro trial starts with a card on file: 0 € today, 7 days of Pro. If you do not cancel during the Pro trial, ${amount} per month is charged afterwards.`;
+    ? `Es gibt derzeit keinen Pro-Test. Sie üben ${FREE_TIER.questions_per_exam_type} Fragen pro Fragenbank kostenlos und ohne Karte. Bereits gestartete Pro-Tests laufen unverändert zu den Bedingungen weiter, die beim Start galten.`
+    : `There is currently no Pro trial. You practise ${FREE_TIER.questions_per_exam_type} questions per question bank for free, without a card. Pro trials that have already started continue unchanged on the terms that applied at the start.`;
 }
 
 /** How to cancel (plain text, safe for JSON-LD and emails). */
@@ -148,8 +149,8 @@ export function billingCancelSummary(lang: BillingLang): string {
  * the paywall copy (a-lektor-copy-1b); MEDPRUF-COPY-AUDIT.md 21 Oct row.
  */
 export const V2_RENEWAL_LINE: Record<BillingLang, string> = {
-  de: "Monatsabo und 6-Monats-Tarif verlängern sich automatisch, bis Sie kündigen; der 6-Monats-Tarif endet nach Ihrem Prüfungstermin von selbst. Prüfungspass und Garantie-Ticket sind Einmalzahlungen.",
-  en: "The monthly and 6-month plans renew automatically until you cancel; the 6-month plan stops by itself after your exam date. The Sitting Pass and the Guarantee Ticket are one-time payments.",
+  de: "Monatsabo, Prüfungspass (alle 90 Tage) und 6-Monats-Tarif verlängern sich automatisch, bis Sie kündigen; kündigen können Sie jederzeit bei Whop. Der 6-Monats-Tarif endet nach Ihrem Prüfungstermin von selbst. Das Garantie-Ticket ist eine Einmalzahlung.",
+  en: "The monthly plan, the Sitting Pass (every 90 days) and the 6-month plan renew automatically until you cancel; you can cancel at Whop at any time. The 6-month plan stops by itself after your exam date. The Guarantee Ticket is a one-time payment.",
 };
 
 /**
@@ -158,8 +159,8 @@ export const V2_RENEWAL_LINE: Record<BillingLang, string> = {
  * as buyable).
  */
 export const V2_RENEWAL_LINE_NO_HALF: Record<BillingLang, string> = {
-  de: "Das Monatsabo verlängert sich automatisch, bis Sie kündigen. Prüfungspass und Garantie-Ticket sind Einmalzahlungen.",
-  en: "The monthly plan renews automatically until you cancel. The Sitting Pass and the Guarantee Ticket are one-time payments.",
+  de: "Monatsabo und Prüfungspass (alle 90 Tage) verlängern sich automatisch, bis Sie kündigen; kündigen können Sie jederzeit bei Whop. Das Garantie-Ticket ist eine Einmalzahlung.",
+  en: "The monthly plan and the Sitting Pass (every 90 days) renew automatically until you cancel; you can cancel at Whop at any time. The Guarantee Ticket is a one-time payment.",
 };
 
 /** The v2 renewal sentence for the plans on sale. halfYear defaults to the server env (false in a browser bundle). */
@@ -261,10 +262,10 @@ const SURFACE_COPY_V2: Partial<Record<keyof typeof SURFACE_COPY, string>> = {
   "surface_9": "{ticket}",
   "surface_11": "Karte hinterlegen, {zero} heute, dann {trialMonthly} pro Monat, wenn Sie nicht vorher kündigen. Die Mitgliedschaft verwalten Sie bei Whop.",
   "surface_12": "Add a card, {zero} today, then {trialMonthly} per month unless you cancel before. You manage the membership at Whop.",
-  "surface_27": "Verfügbar sind das Monatsabo ({flex} alle 30 Tage), der Prüfungspass ({pass} einmalig bis zu Ihrem Termin), der 6-Monats-Tarif ({half} alle 180 Tage), das Garantie-Ticket ({ticket} einmalig für 12 Monate) und der kostenlose Tarif. ",
-  "surface_28": "Available are the monthly plan ({flex} every 30 days), the Sitting Pass ({pass} once, until your exam), the 6-month plan ({half} every 180 days), the Guarantee Ticket ({ticket} once for 12 months), and the free tier. ",
-  "surface_31": "Die kostenlose Version umfasst bis zu 150 Fragen pro Fragenbank. Das Monatsabo kostet {flex} und verlängert sich automatisch alle 30 Tage. Der 6-Monats-Tarif kostet {half} und verlängert sich automatisch alle 180 Tage; sobald Ihr Prüfungstermin vorbei ist, verlängert er sich nicht mehr, und 7 Tage vor jeder Verlängerung erinnern wir Sie per E-Mail. Beide Abos werden zum jeweiligen Verlängerungsdatum über Whop abgebucht, bis Sie kündigen. Der Prüfungspass kostet einmalig {pass} und läuft bis zum Tag nach dem Prüfungstermin, den Sie beim Kauf wählen, mindestens 30 Tage und höchstens 3 Monate. Das Garantie-Ticket kostet einmalig {ticket} für zwölf Monate. Prüfungspass und Garantie-Ticket verlängern sich nicht automatisch.",
-  "surface_32": "The free version includes up to 150 questions per question bank. The monthly plan costs {flex} and renews automatically every 30 days. The 6-month plan costs {half} and renews automatically every 180 days; once your exam date has passed we stop the renewal, and we remind you by email 7 days before every renewal. Both subscriptions are charged through Whop on each renewal date until you cancel. The Sitting Pass costs {pass} once and runs until the day after the sitting you choose at purchase, at least 30 days and at most 3 months. The Guarantee Ticket costs {ticket} once for twelve months. The Sitting Pass and the Guarantee Ticket do not renew automatically.",
+  "surface_27": "Verfügbar sind das Monatsabo ({flex} alle 30 Tage), der Prüfungspass ({pass} alle 90 Tage), der 6-Monats-Tarif ({half} alle 180 Tage), das Garantie-Ticket ({ticket} einmalig für 12 Monate) und der kostenlose Tarif. ",
+  "surface_28": "Available are the monthly plan ({flex} every 30 days), the Sitting Pass ({pass} every 90 days), the 6-month plan ({half} every 180 days), the Guarantee Ticket ({ticket} once for 12 months), and the free tier. ",
+  "surface_31": "Die kostenlose Version umfasst bis zu 150 Fragen pro Fragenbank. Das Monatsabo kostet {flex} und verlängert sich automatisch alle 30 Tage. Der Prüfungspass kostet {pass} und verlängert sich automatisch alle 90 Tage. Der 6-Monats-Tarif kostet {half} und verlängert sich automatisch alle 180 Tage; sobald Ihr Prüfungstermin vorbei ist, verlängert er sich nicht mehr, und 7 Tage vor jeder Verlängerung des 6-Monats-Tarifs erinnern wir Sie per E-Mail. Alle drei Abos werden zum jeweiligen Verlängerungsdatum über Whop abgebucht, bis Sie kündigen; kündigen können Sie jederzeit bei Whop. Das Garantie-Ticket kostet einmalig {ticket} für zwölf Monate und verlängert sich nicht automatisch. Ein früher als Einmalzahlung gekaufter Prüfungspass läuft unverändert weiter und verlängert sich nicht.",
+  "surface_32": "The free version includes up to 150 questions per question bank. The monthly plan costs {flex} and renews automatically every 30 days. The Sitting Pass costs {pass} and renews automatically every 90 days. The 6-month plan costs {half} and renews automatically every 180 days; once your exam date has passed we stop the renewal, and for the 6-month plan we remind you by email 7 days before every renewal. All three subscriptions are charged through Whop on each renewal date until you cancel; you can cancel at Whop at any time. The Guarantee Ticket costs {ticket} once for twelve months and does not renew automatically. A Sitting Pass bought earlier as a one-time payment runs on unchanged and does not renew.",
 };
 
 /**
@@ -274,10 +275,10 @@ const SURFACE_COPY_V2: Partial<Record<keyof typeof SURFACE_COPY, string>> = {
  * clause; the renewal-stop promise goes with it.
  */
 const SURFACE_COPY_V2_NO_HALF: Partial<Record<keyof typeof SURFACE_COPY, string>> = {
-  "surface_27": "Verfügbar sind das Monatsabo ({flex} alle 30 Tage), der Prüfungspass ({pass} einmalig bis zu Ihrem Termin), das Garantie-Ticket ({ticket} einmalig für 12 Monate) und der kostenlose Tarif. ",
-  "surface_28": "Available are the monthly plan ({flex} every 30 days), the Sitting Pass ({pass} once, until your exam), the Guarantee Ticket ({ticket} once for 12 months), and the free tier. ",
-  "surface_31": "Die kostenlose Version umfasst bis zu 150 Fragen pro Fragenbank. Das Monatsabo kostet {flex} und verlängert sich automatisch alle 30 Tage; es wird zum jeweiligen Verlängerungsdatum über Whop abgebucht, bis Sie kündigen. Der Prüfungspass kostet einmalig {pass} und läuft bis zum Tag nach dem Prüfungstermin, den Sie beim Kauf wählen, mindestens 30 Tage und höchstens 3 Monate. Das Garantie-Ticket kostet einmalig {ticket} für zwölf Monate. Prüfungspass und Garantie-Ticket verlängern sich nicht automatisch.",
-  "surface_32": "The free version includes up to 150 questions per question bank. The monthly plan costs {flex} and renews automatically every 30 days; it is charged through Whop on each renewal date until you cancel. The Sitting Pass costs {pass} once and runs until the day after the sitting you choose at purchase, at least 30 days and at most 3 months. The Guarantee Ticket costs {ticket} once for twelve months. The Sitting Pass and the Guarantee Ticket do not renew automatically.",
+  "surface_27": "Verfügbar sind das Monatsabo ({flex} alle 30 Tage), der Prüfungspass ({pass} alle 90 Tage), das Garantie-Ticket ({ticket} einmalig für 12 Monate) und der kostenlose Tarif. ",
+  "surface_28": "Available are the monthly plan ({flex} every 30 days), the Sitting Pass ({pass} every 90 days), the Guarantee Ticket ({ticket} once for 12 months), and the free tier. ",
+  "surface_31": "Die kostenlose Version umfasst bis zu 150 Fragen pro Fragenbank. Das Monatsabo kostet {flex} und verlängert sich automatisch alle 30 Tage. Der Prüfungspass kostet {pass} und verlängert sich automatisch alle 90 Tage. Beide Abos werden zum jeweiligen Verlängerungsdatum über Whop abgebucht, bis Sie kündigen; kündigen können Sie jederzeit bei Whop. Das Garantie-Ticket kostet einmalig {ticket} für zwölf Monate und verlängert sich nicht automatisch. Ein früher als Einmalzahlung gekaufter Prüfungspass läuft unverändert weiter und verlängert sich nicht.",
+  "surface_32": "The free version includes up to 150 questions per question bank. The monthly plan costs {flex} and renews automatically every 30 days. The Sitting Pass costs {pass} and renews automatically every 90 days. Both subscriptions are charged through Whop on each renewal date until you cancel; you can cancel at Whop at any time. The Guarantee Ticket costs {ticket} once for twelve months and does not renew automatically. A Sitting Pass bought earlier as a one-time payment runs on unchanged and does not renew.",
 };
 
 export type SurfaceTextOpts = {
@@ -305,9 +306,9 @@ export function billingSurfaceText(key: keyof typeof SURFACE_COPY, lang: Billing
 }
 
 export function billingAuthContext(lang: BillingLang, intent: 'free' | 'trial', terms?: { trialDays: number; priceAfterCents: number }): string {
-  return intent === 'free'
-    ? lang === 'de' ? `Kostenlos, ohne Karte: ${FREE_TIER.questions_per_exam_type} Fragen pro Fragenbank. Ihr Konto speichert Ihren Fortschritt.` : `Free, no card: ${FREE_TIER.questions_per_exam_type} questions per bank. Your account saves your progress.`
-    : terms ? billingTrialLine(lang, terms) : lang === 'de' ? 'Pro-Test: Karte nötig. Die aktuellen Kosten und Termine sehen Sie vor dem Start auf der Preisseite.' : 'Pro trial: card required. Review current charges and dates on the pricing page before starting.';
+  // An old trial link without a trial on offer reads as the free start it leads to.
+  if (intent === 'trial' && terms) return billingTrialLine(lang, terms);
+  return lang === 'de' ? `Kostenlos, ohne Karte: ${FREE_TIER.questions_per_exam_type} Fragen pro Fragenbank. Ihr Konto speichert Ihren Fortschritt.` : `Free, no card: ${FREE_TIER.questions_per_exam_type} questions per bank. Your account saves your progress.`;
 }
 
 export function billingFreeOffer(lang: BillingLang, amountCents: number = pricingV2Enabled() ? TIERS.flex_month.price_cents : TIERS.first_month_19.price_cents): string {
@@ -329,8 +330,14 @@ export function billingAccountSentence(sub: import('./subscription-display').Sub
   if (['chargeback', 'disputed'].includes(sub.status)) return de ? 'Zahlung zurückgebucht. Pro-Zugang aus dieser Zahlung ist beendet.' : 'Payment charged back. Pro access from this payment has ended.';
   if (sub.status === 'past_due' || sub.provider_status === 'past_due') return de ? 'Zahlung überfällig. Bitte prüfen Sie Ihre Abrechnung bei Whop.' : 'Payment overdue. Please check your billing at Whop.';
   if (sub.cancel_at_period_end || ['cancelled', 'canceled', 'canceling'].includes(sub.provider_status ?? sub.status)) {
-    return sub.access_active && accessEnd
-      ? de ? `Gekündigt. Pro bleibt bis ${accessEnd} aktiv.` : `Canceled. Pro remains active through ${accessEnd}.`
+    // a-pruefungspass-renew: each pass payment adds one spare day to our own
+    // end date, but access stops at Whop's period end: state the earlier one,
+    // unless other access outlasts this plan's row.
+    const ownEnd = !sub.subscription_expires_at || !sub.expires_at || Math.abs(Date.parse(sub.subscription_expires_at) - Date.parse(sub.expires_at)) <= 60_000;
+    const paidEnd = ownEnd && sub.paid_period_ends_at && sub.expires_at && Date.parse(sub.paid_period_ends_at) < Date.parse(sub.expires_at) ? date(sub.paid_period_ends_at) : null;
+    const end = paidEnd ?? accessEnd;
+    return sub.access_active && end
+      ? de ? `Gekündigt. Pro bleibt bis ${end} aktiv.` : `Canceled. Pro remains active through ${end}.`
       : de ? 'Gekündigt. Pro-Zugang aus diesem Tarif ist beendet.' : 'Canceled. Pro access from this plan has ended.';
   }
   if (!sub.access_active || sub.status === 'expired') return de ? 'Pro-Zugang aus diesem Tarif ist abgelaufen.' : 'Pro access from this plan has expired.';

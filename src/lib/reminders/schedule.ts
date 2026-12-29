@@ -1,4 +1,4 @@
-import { OFFICIAL_SITTINGS, viennaStamp } from "@/lib/exam-dates";
+import { OFFICIAL_SITTINGS, viennaStamp, type OfficialExamKey } from "@/lib/exam-dates";
 import { optInDeadlineSchedule } from "@/lib/journey/moments";
 
 /**
@@ -9,12 +9,12 @@ import { optInDeadlineSchedule } from "@/lib/journey/moments";
  */
 export const REMINDER_OFFSETS = [14, 7, 3, 1] as const;
 
-// The base calendar lacks R3's window_unconfirmed field. Keep this explicit
-// hold until the source corrects its typo; never infer a registration window.
-export const UNCONFIRMED_WINDOWS = [
-  { exam_key: "sip4a", date: "2027-03-10", source_url: OFFICIAL_SITTINGS.find(s => s.exam_key === "sip4a")!.source_url, read_on: "2026-10-11" },
-  { exam_key: "sip5a", date: "2027-03-10", source_url: OFFICIAL_SITTINGS.find(s => s.exam_key === "sip5a")!.source_url, read_on: "2026-10-11" },
-] as const;
+/**
+ * Sittings whose window must not be mailed although the calendar row is not
+ * (yet) flagged window_unconfirmed. Empty today: the 10 Mar 2027 SIP window was
+ * confirmed on the official page on 2026-12-28. Never infer a window.
+ */
+export const UNCONFIRMED_WINDOWS: ReadonlyArray<{ exam_key: OfficialExamKey; date: string }> = [];
 
 /**
  * The deadline mails due today for a subscription's exam (bank key or "all").
@@ -25,8 +25,8 @@ export const UNCONFIRMED_WINDOWS = [
  * wording or deadline correction never resets a sent mail (sittingKey has no
  * close date or publisher).
  */
-export function reminderSchedule(exam: string, now: Date, sittings = OFFICIAL_SITTINGS) {
-  return optInDeadlineSchedule(exam, now, sittings, UNCONFIRMED_WINDOWS);
+export function reminderSchedule(exam: string, now: Date, sittings = OFFICIAL_SITTINGS, unconfirmed = UNCONFIRMED_WINDOWS) {
+  return optInDeadlineSchedule(exam, now, sittings, unconfirmed);
 }
 
 /** a30: the learner chooses the Vienna hour (06..22, default 09, as b19). */

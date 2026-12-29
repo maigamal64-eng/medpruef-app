@@ -11,6 +11,8 @@ import {
 } from "@/lib/journey/moments";
 import { SITTINGS_EXCERPT as S } from "./sittings-excerpt";
 
+const HELD = S.map((s) => (s.date === "2027-03-10" ? { ...s, window_unconfirmed: true } : s));
+
 /** 15 Oct 2026, 12:00 Vienna (CEST). */
 const OCT15 = new Date("2026-10-15T10:00:00Z");
 
@@ -79,7 +81,9 @@ describe("getLearnerMoments on the stored excerpt", () => {
     expect(vienna.openDeadlines).toHaveLength(2);
   });
 
-  it("the March 2027 SIP rows (window_unconfirmed) never lead", () => {
+  // The March 2027 window was confirmed on 2026-12-28; the hold is tested on flagged copies.
+  it("window_unconfirmed rows never lead", () => {
+    const S = HELD;
     const learner = { examDate: "2027-03-10", activeExam: "kenntnispruefung" };
     // Inside the printed (unconfirmed) window: no registration phase, no lead, nothing to confirm.
     const jan30 = getLearnerMoments(learner, new Date("2027-01-30T10:00:00Z"), S);
@@ -97,6 +101,18 @@ describe("getLearnerMoments on the stored excerpt", () => {
     // The a30 sender schedule never sends for them.
     for (const day of ["2027-01-25", "2027-02-06"]) {
       expect(optInDeadlineSchedule("kenntnispruefung", new Date(`${day}T10:00:00Z`), S)).toEqual([]);
+    }
+  });
+
+  it("the confirmed March 2027 SIP window leads and is mailed at T-14 and T-3", () => {
+    const learner = { examDate: "2027-03-10", activeExam: "kenntnispruefung" };
+    const jan30 = getLearnerMoments(learner, new Date("2027-01-30T10:00:00Z"), S);
+    expect(jan30.phase).toBe("registration");
+    // SIP4a and SIP5a share the deadline, so it is one entry.
+    expect(jan30.openDeadlines.map((d) => d.on)).toEqual(["2027-02-08"]);
+    expect(jan30.canConfirmRegistration).toBe(true);
+    for (const [day, offset] of [["2027-01-25", 14], ["2027-02-05", 3]] as const) {
+      expect(optInDeadlineSchedule("kenntnispruefung", new Date(`${day}T10:00:00Z`), S).map((r) => [r.offset, r.sitting.date])).toEqual([[offset, "2027-03-10"]]);
     }
   });
 

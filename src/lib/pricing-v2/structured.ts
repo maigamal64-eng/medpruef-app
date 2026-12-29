@@ -20,7 +20,7 @@ export function v2JsonLdOffers(env: Record<string, string | undefined> = process
   });
   const rows: Array<[V2Tier, ReturnType<typeof offer>]> = [
     ["flex_month", offer(planName("flex_month", "en"), planPriceCents("flex_month"), `Full access at ${planPrice("flex_month", "en")}, renews every 30 days until cancelled at Whop.`)],
-    ["sitting_pass", offer(planName("sitting_pass", "en"), planPriceCents("sitting_pass"), "One payment: full access until the day after the official sitting you choose, at least 30 days and at most 3 months. Does not renew.")],
+    ["sitting_pass", offer(planName("sitting_pass", "en"), planPriceCents("sitting_pass"), `Full access at ${planPrice("sitting_pass", "en")}, renews every 90 days until cancelled at Whop.`)],
     ["half_year", offer(planName("half_year", "en"), planPriceCents("half_year"), `Full access at ${planPrice("half_year", "en")}, renews every 180 days until cancelled at Whop; it stops renewing once your exam date has passed.`)],
     ["guarantee_ticket", offer(planName("guarantee_ticket", "en"), planPriceCents("guarantee_ticket"), "One payment: 12 months of full access, and up to two free renewal years on proof of a failed official result or a sitting booked after the ticket ends. A renewal year extends access and is not a cash refund; the 7-day refund still applies.")],
   ];

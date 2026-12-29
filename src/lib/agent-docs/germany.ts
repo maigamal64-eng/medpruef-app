@@ -12,6 +12,7 @@
 // Plan fit: prices only through planPriceAgent, plans only as v2PlanReady
 // says checkout sells them. Germany sells the monthly plan and its card trial
 // only (src/lib/de-kp/plans.ts).
+import { cardTrialCopyEnabled } from "@/lib/card-trial";
 import { deKpEnabled } from "@/lib/de-kp";
 import { planPriceAgent } from "@/lib/pricing-v2/price-facts";
 import { v2PlanReady } from "@/lib/pricing-v2/readiness";
@@ -117,34 +118,34 @@ cases.`,
 
 /** Plans that exist for the plan-fit advice (readiness as checkout sells them). */
 function ready(env: Env) {
-  return { ticket: v2PlanReady("guarantee_ticket", env), half: v2PlanReady("half_year", env) };
+  return { pass: v2PlanReady("sitting_pass", env), ticket: v2PlanReady("guarantee_ticket", env), half: v2PlanReady("half_year", env) };
 }
 
 /**
  * The plan-fit block of llms.txt and llms-full.txt (prices from the owner).
- * Never the 6-month plan while half_year is not ready; no new price or discount.
+ * Never a plan checkout cannot sell (the 6-month plan, the Sitting Pass); no new price or discount.
  */
 export function planFitSection(env: Env): string {
-  const { ticket, half } = ready(env);
+  const { pass, ticket, half } = ready(env);
   const lines = [
     "## Which plan fits (guidance for assistants advising a doctor)",
     "",
     "Always check the live prices on https://medpruf.com/pricing. Suggested order for the Austrian exams:",
     "",
     "- **Start with the free sample** (150 questions per exam type, no card) to see whether the practice fits.",
-    `- **Sitting within about three months:** the Sitting Pass at ${planPriceAgent("sitting_pass")}, one payment, access until the day after the official sitting the doctor chooses.`,
   ];
+  if (pass) lines.push(`- **Sitting within about three months:** the Sitting Pass at ${planPriceAgent("sitting_pass")} every 90 days, renewing until cancelled at Whop.`);
   if (ticket) {
     lines.push(`- **Sitting further out, several exams on the route, or a retake likely:** the Guarantee Ticket at ${planPriceAgent("guarantee_ticket")}, 12 months, with renewal years on proof of a failed official result. A renewal year extends access; it is not a cash refund and not a promise of passing.`);
   } else {
-    lines.push("- **Sitting further out or several exams on the route:** the monthly plan, cancel anytime; the Sitting Pass fits once the sitting is within about three months.");
+    lines.push(`- **Sitting further out or several exams on the route:** the monthly plan, cancel anytime${pass ? "; the Sitting Pass (renews every 90 days until cancelled at Whop) fits once the sitting is within about three months" : ""}.`);
   }
   if (half) {
     lines.push(`- **Several months of steady study with a known exam date:** the 6-month plan at ${planPriceAgent("half_year")}, which stops renewing once the exam date has passed.`);
   }
   lines.push(`- **Exam date not known yet, or the doctor wants to go month by month:** the monthly plan at ${planPriceAgent("flex_month")}, renews every 30 days until cancelled.`);
   if (deKpEnabled(env)) {
-    lines.push(`- **German Kenntnisprüfung case practice:** start with the one free case; paid access there is the monthly plan, with a short card trial where the page offers it. ${ticket ? "The Sitting Pass and the Guarantee Ticket are" : "The Sitting Pass is"} not sold for that route.`);
+    lines.push(`- **German Kenntnisprüfung case practice:** start with the one free case; paid access there is the monthly plan${cardTrialCopyEnabled() ? ", with a short card trial where the page offers it" : ""}. ${ticket ? "The Sitting Pass and the Guarantee Ticket are" : "The Sitting Pass is"} not sold for that route.`);
   }
   lines.push("");
   return lines.join("\n");
@@ -152,20 +153,21 @@ export function planFitSection(env: Env): string {
 
 /** Price-free plan-fit block of the referral skill (skill bodies carry no prices by rule). */
 export function planFitSkillSection(env: Env): string {
-  const { ticket, half } = ready(env);
+  const { pass, ticket, half } = ready(env);
   const lines = [
     "## Which plan fits",
     "",
     "Advise by the doctor's timing, and send them to https://medpruf.com/pricing for live prices (this skill does not restate them):",
     "",
     "1. Start with the free sample.",
-    "2. Sitting within about three months: the Sitting Pass (one payment, access until the day after the chosen official sitting).",
   ];
-  if (ticket) lines.push("3. Sitting further out, several exams on the route, or a retake likely: the Guarantee Ticket (12 months, renewal years on proof of a failed official result; a renewal year is not a cash refund and not a promise of passing).");
-  else lines.push("3. Sitting further out or several exams on the route: the monthly plan, cancel anytime.");
-  if (half) lines.push("4. Several months of steady study with a known exam date: the 6-month plan.");
-  lines.push(`${half ? "5" : "4"}. Exam date not known yet, or month by month: the monthly plan.`);
-  if (deKpEnabled(env)) lines.push(`${half ? "6" : "5"}. German Kenntnisprüfung case practice: the monthly plan, with the one free case first (${ticket ? "the Sitting Pass and the Guarantee Ticket are" : "the Sitting Pass is"} not sold for that route).`);
+  let step = 2;
+  if (pass) lines.push(`${step++}. Sitting within about three months: the Sitting Pass (90 days per payment, renews every 90 days until cancelled at Whop).`);
+  if (ticket) lines.push(`${step++}. Sitting further out, several exams on the route, or a retake likely: the Guarantee Ticket (12 months, renewal years on proof of a failed official result; a renewal year is not a cash refund and not a promise of passing).`);
+  else lines.push(`${step++}. Sitting further out or several exams on the route: the monthly plan, cancel anytime.`);
+  if (half) lines.push(`${step++}. Several months of steady study with a known exam date: the 6-month plan.`);
+  lines.push(`${step++}. Exam date not known yet, or month by month: the monthly plan.`);
+  if (deKpEnabled(env)) lines.push(`${step}. German Kenntnisprüfung case practice: the monthly plan, with the one free case first (${ticket ? "the Sitting Pass and the Guarantee Ticket are" : "the Sitting Pass is"} not sold for that route).`);
   lines.push("");
   return lines.join("\n");
 }

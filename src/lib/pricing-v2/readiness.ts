@@ -15,14 +15,17 @@
  *             MENTOR_HOUSE_GRANTS_SCOPE stays allowlist-only
  *             (ticketOnlyHouseGrants, src/lib/mentor/access.ts), so selling
  *             the ticket never turns on included credits for other plans.
- * Monthly and the Sitting Pass need nothing beyond PRICING_V2_ENABLED and
- * their Whop plan ids.
+ *   Sitting   is sold only while WHOP_PLAN_SITTING_PASS_90D names a plan that
+ *   Pass      is not the old one-time one: its copy says it renews. To stop
+ *             the sale set SITTING_PASS_SALE_STOPPED=true, never unset the plan.
+ * Monthly needs nothing beyond PRICING_V2_ENABLED and its Whop plan id.
  *
  * Checkout refuses an unready plan (PLAN_NOT_READY); the page shows the card
  * with a "not available yet" note instead of a button. Pure.
  */
 import { halfYearAutoStopDryRun, halfYearAutoStopEnabled, halfYearReminderEmailsEnabled, ticketReminderEmailsEnabled, ticketRenewalEnabled } from "./flag";
 import type { V2Tier } from "./offer";
+import { sittingPassRenewingPlanId } from "./pass-plans";
 
 type Env = Record<string, string | undefined>;
 
@@ -50,7 +53,18 @@ export function ticketReady(env: Env = process.env): boolean {
   return ticketRenewalEnabled(env) && ticketReminderEmailsEnabled(env) && ticketMentorReady(env);
 }
 
+/**
+ * a-pruefungspass-renew: fails closed when the env is unset, blank or the old one-time plan.
+ * SITTING_PASS_SALE_STOPPED=true ends the sale alone. The plan id stays set: it is the
+ * only thing that recognises a renewal payment, so it is never removed to stop selling.
+ */
+export function sittingPassReady(env: Env = process.env): boolean {
+  if ((env.SITTING_PASS_SALE_STOPPED ?? "").trim().toLowerCase() === "true") return false;
+  return sittingPassRenewingPlanId(env) !== null;
+}
+
 export function v2PlanReady(tier: V2Tier, env: Env = process.env): boolean {
+  if (tier === "sitting_pass") return sittingPassReady(env);
   if (tier === "half_year") return halfYearReady(env);
   if (tier === "guarantee_ticket") return ticketReady(env);
   return true;
@@ -61,7 +75,7 @@ export type V2Readiness = Record<V2Tier, boolean>;
 export function v2Readiness(env: Env = process.env): V2Readiness {
   return {
     flex_month: true,
-    sitting_pass: true,
+    sitting_pass: sittingPassReady(env),
     half_year: halfYearReady(env),
     guarantee_ticket: ticketReady(env),
   };

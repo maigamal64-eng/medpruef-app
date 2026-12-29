@@ -11,8 +11,11 @@ export interface GuidanceWindow {
   daysRemaining: number | null;
 }
 
+/** Windows the official page does not state clearly; an entry withholds the window until the page is re-read. Empty today. */
+export const UNCONFIRMED_WINDOWS: ReadonlyArray<{ exam_key: OfficialExamKey; date: string; read_on: string }> = data.unconfirmed_windows;
+
 export function guidanceWindow(sitting: Sitting, now: Date): GuidanceWindow {
-  const unconfirmed = sitting.window_unconfirmed || data.unconfirmed_windows.some((entry) => entry.exam_key === sitting.exam_key && entry.date === sitting.date);
+  const unconfirmed = sitting.window_unconfirmed || UNCONFIRMED_WINDOWS.some((entry) => entry.exam_key === sitting.exam_key && entry.date === sitting.date);
   if (unconfirmed || !sitting.registration_closes) return { sitting, state: "unconfirmed", daysRemaining: null };
   const stamp = viennaStamp(now);
   if (stamp >= `${sitting.registration_closes} ${sitting.closes_at_time ?? "24:00"}`) return { sitting, state: "closed", daysRemaining: null };

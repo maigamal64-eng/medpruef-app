@@ -3,8 +3,9 @@
  * under [name]'s delegation; decisions.json pricing-v2):
  *
  *   flex_month        24 EUR per 30 days, renews until cancelled
- *   sitting_pass      59 EUR once, until the day after the learner's chosen
- *                     official sitting, at least 30 days, at most 3 months
+ *   sitting_pass      59 EUR per 90 days, renews until cancelled at Whop
+ *                     (a-pruefungspass-renew; passes bought before that were
+ *                     one payment and stay so, pass-plans.ts)
  *   half_year         119 EUR per 6 months (100 for payers before 8 Dec 2026), renews, but the renewal stops by
  *                     itself once the learner's exam date has passed; a
  *                     reminder goes 7 days before every renewal
@@ -38,7 +39,7 @@ export function isV2Tier(tier: unknown): tier is V2Tier {
 /** Renewal interval in days; null = one payment. */
 export const V2_CADENCE_DAYS: Record<V2Tier, number | null> = {
   flex_month: 30,
-  sitting_pass: null,
+  sitting_pass: 90,
   half_year: 180,
   guarantee_ticket: null,
 };
@@ -65,7 +66,7 @@ export const GRANTABLE_TIERS: ReadonlySet<string> = new Set<string>([...V1_TIERS
 
 /** One-time v2 plans are never extendable from a running access end. */
 export function isOneTimeV2(tier: string): boolean {
-  return tier === "sitting_pass" || tier === "guarantee_ticket";
+  return tier === "guarantee_ticket";
 }
 
 // ── "When is your exam?" ────────────────────────────────────────────
@@ -89,9 +90,11 @@ export function daysUntil(isoDay: string, now: Date = new Date()): number {
  * The one plan the page highlights. All plans stay visible.
  *   - a chosen sitting: the cheapest plan that covers it, with every renewal
  *     rule applied (fit.ts; decision sitting-fit, D-B). Monthly wins within
- *     two 30-day cycles, the Sitting Pass from there up to 3 months, 6 months
- *     when its paid periods (and, with the guard on, the renewal guard)
- *     reach the sitting, the Guarantee Ticket when it is the cheapest cover.
+ *     two 30-day cycles, the Sitting Pass from there up to 90 days and again
+ *     where its three charges (177) undercut the others, 6 months when its
+ *     paid periods (and, with the guard on, the renewal guard) reach the
+ *     sitting, the Guarantee Ticket when it is the cheapest cover. A plan with
+ *     fewer charges wins when it costs at most 5 EUR more in total.
  *   - the long Vienna route, or after a failed attempt: Guarantee Ticket
  *   - not sure yet: Monthly
  * `options` defaults to the guard off and every plan sellable.

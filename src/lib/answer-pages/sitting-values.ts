@@ -11,6 +11,8 @@ const RANGE: Record<AnswerLang, (day: number, closes: string) => string> = {
   en: (day, closes) => `${day} to ${closes}`,
 };
 
+const TO: Record<AnswerLang, string> = { de: "bis", en: "to" };
+
 const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
 const format = (iso: string, lang: AnswerLang, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(LOCALE[lang], { ...options, timeZone: "Europe/Vienna" }).format(at(iso));
@@ -39,6 +41,10 @@ export function sittingPlaceholders(sittings: readonly OfficialSitting[] = OFFIC
   if (!opens || !closes || opens.slice(0, 7) !== closes.slice(0, 7)) return {};
   if (sip5a.registration_opens !== opens || sip5a.registration_closes !== closes) return {};
   if (sipIn("sip5a", "2027-03", sittings)?.date !== march.date) return {};
+  const march5a = sipIn("sip5a", "2027-03", sittings);
+  // Only a confirmed window both exams share is named; otherwise the placeholder stays visible and a test fails.
+  const shared = [march, march5a].every((s) => s && !s.window_unconfirmed && s.registration_opens && s.registration_opens === march.registration_opens && s.registration_closes === march.registration_closes);
+  const marchWindow = shared ? { opens: march.registration_opens!, closes: march.registration_closes! } : null;
   return Object.fromEntries(LANGS.flatMap(({ lang, suffix }) => [
     [`sipFebMonth${suffix}`, format(sip4a.date, lang, { month: "long", year: "numeric" })],
     [`sipFebName${suffix}`, format(sip4a.date, lang, { month: "long" })],
@@ -47,6 +53,7 @@ export function sittingPlaceholders(sittings: readonly OfficialSitting[] = OFFIC
     [`sipFebWindow${suffix}`, windowText(opens, closes, lang)],
     [`sipFebCloses${suffix}`, formatGuidanceDate(closes, lang)],
     [`sipMar${suffix}`, formatGuidanceDate(march.date, lang)],
+    ...(marchWindow ? [[`sipMarWindow${suffix}`, `${formatGuidanceDate(marchWindow.opens, lang)} ${TO[lang]} ${formatGuidanceDate(marchWindow.closes, lang)}`]] : []),
     [`sipMarName${suffix}`, format(march.date, lang, { month: "long" })],
     [`sipAprName${suffix}`, format(april.date, lang, { month: "long" })],
   ]));
