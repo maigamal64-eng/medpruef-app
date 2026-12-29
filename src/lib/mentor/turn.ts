@@ -102,7 +102,10 @@ export const MENTOR_MAX_RETRIES = 1;
  */
 export const MENTOR_CUT_RETRY_EXTRA_TOKENS = 1000;
 export const CUT_RETRY_INSTRUCTION =
-  "Your previous attempt ran into the length limit and was not delivered. Answer the same question again now: think only briefly, give the direct answer first and use at most 90 words. Keep every rule on language, sources and fact ids.";
+  "Your previous attempt ran into the length limit and was not delivered. Answer the same question again now: think only briefly, give the direct answer first and use at most 90 words. Keep every rule: language, sources, fact ids, what to leave out and when to refuse.";
+/** Explain turns and "in more depth" answers: no word limit and no "answer first", which could give an open question away. */
+export const CUT_RETRY_INSTRUCTION_LONG =
+  "Your previous attempt ran into the length limit and was not delivered. Do the same task again now: think only briefly and write more concisely. Keep every rule: language, sources, fact ids, what to leave out and when to refuse. Never hint at the answer of a question the learner has not answered yet.";
 
 /** Language regenerations per turn (track-A, 12 Oct): one, only on a language mismatch. */
 export const MENTOR_MAX_LANGUAGE_RETRIES = 1;
@@ -637,7 +640,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
           };
           const shortRetry = (): void => {
             maxTokens = config.maxTokens + MENTOR_CUT_RETRY_EXTRA_TOKENS;
-            messages = withLanguageInstruction(messages, CUT_RETRY_INSTRUCTION);
+            messages = withLanguageInstruction(messages, ctx.mode === "explain" || ctx.v2?.depth === "deep" ? CUT_RETRY_INSTRUCTION_LONG : CUT_RETRY_INSTRUCTION);
           };
 
           yield { type: "status", phase: "writing" };

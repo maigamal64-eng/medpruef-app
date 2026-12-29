@@ -31,9 +31,9 @@ const CHUNK_MESSAGE =
  * An old page that runs a chunk of a newer release: webpack looks up a module the page does not know
  * ("undefined is not an object (evaluating 'e[n].call')" in Safari's engine, "Cannot read properties of
  * undefined (reading 'call')" in Chrome). The wording alone could be any bug, so the webpack runtime file
- * must be in the stack as well.
+ * must be the place that threw (the first frame), as it is when a module is missing.
  */
-const MISSING_MODULE = /undefined is not an object \(evaluating '[\w$]+\[[\w$]+\]\.call'\)|Cannot read propert(?:y 'call' of undefined|ies of undefined \(reading 'call'\))/;
+const MISSING_MODULE = /can't access property "call", [\w$]+\[[\w$]+\] is undefined|undefined is not an object \(evaluating '[\w$]+\[[\w$]+\]\.call'\)|Cannot read propert(?:y 'call' of undefined|ies of undefined \(reading 'call'\))/;
 const WEBPACK_RUNTIME = /\/_next\/static\/chunks\/webpack-/;
 
 /** True for webpack/Next chunk failures and failed dynamic imports (Chrome, Firefox, Safari wording). */
@@ -45,7 +45,9 @@ export function isChunkLoadError(error: unknown): boolean {
   if (e.name === "ChunkLoadError") return true;
   if (typeof e.message !== "string") return false;
   if (CHUNK_MESSAGE.test(e.message)) return true;
-  return MISSING_MODULE.test(e.message) && typeof e.stack === "string" && WEBPACK_RUNTIME.test(e.stack);
+  if (!MISSING_MODULE.test(e.message) || typeof e.stack !== "string") return false;
+  const topFrame = e.stack.split("\n").find((line) => /https?:\/\//.test(line));
+  return topFrame !== undefined && WEBPACK_RUNTIME.test(topFrame);
 }
 
 export interface StorageLike {

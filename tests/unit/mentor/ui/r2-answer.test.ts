@@ -58,6 +58,9 @@ describe("MUX-12,14,18",()=>{
  it("notice is an avatar-free system result, says not charged only because the server confirmed charged false (MUX-38, proved a38)",()=>{
   const html=renderAnswer({result:"notice",reason:"no_source",charged:false});expect(html).toContain("data-mentor-system-notice");expect(html).toContain("Rephrase question");expect(html).not.toContain("Mentor:");expect(html).toContain("No credits were deducted");
   expect(renderAnswer({result:"notice",reason:"empty",charged:false})).toContain("Try again");
+  // a-safari-chat-1229: a cut or empty answer is our side, never "no confirmed information", and no official page.
+  for (const reason of ["truncated","empty"] as const) { const cut=renderAnswer({result:"notice",reason,charged:false}); expect(cut).toContain("This answer did not finish"); expect(cut).not.toContain("no confirmed information"); expect(cut).not.toContain("href="); }
+  expect(html).toContain("no confirmed information");
  });
  it("renders refusal once with neutral link row and a golden-tested neighbouring question",()=>{
   const text="Only the responsible office can decide whether this applies to you.";const html=renderAnswer({answer_blocks:[{text,fact_ids:[]}],refused:"individual_ruling",refusal_link:"https://example.org/official"});expect(html.match(/>Only the responsible office/g)).toHaveLength(1);expect(html).not.toContain("warning-bg");

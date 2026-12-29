@@ -34,6 +34,13 @@ describe("isChunkLoadError", () => {
     "Loading chunk 9 failed.",
   ])("recognises %s", (err) => expect(isChunkLoadError(err)).toBe(true));
 
+  it("recognises Firefox's wording, and only when webpack itself threw", () => {
+    const wp = "https://medpruf.com/_next/static/chunks/webpack-9c7c6e166beba89a.js:1:142";
+    expect(isChunkLoadError(Object.assign(new TypeError('can\'t access property "call", e[n] is undefined'), { stack: `r@${wp}` }))).toBe(true);
+    // Our own bug while a module loads: webpack is further down the stack, so it must be reported.
+    expect(isChunkLoadError(Object.assign(new TypeError("Cannot read properties of undefined (reading 'call')"), { stack: `TypeError: x\n    at y (https://medpruf.com/_next/static/chunks/4821.js:1:9)\n    at r (${wp})` }))).toBe(false);
+  });
+
   it("leaves the same wording alone when webpack is not in the stack (a bug of ours must be reported)", () => {
     const own = Object.assign(new TypeError("Cannot read properties of undefined (reading 'call')"), { stack: "at x (https://medpruf.com/_next/static/chunks/app/quiz/page-1.js:1:1)" });
     expect(isChunkLoadError(own)).toBe(false);

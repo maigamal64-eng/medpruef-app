@@ -9,7 +9,7 @@
  *     --snapshot <rows.jsonl> --cases scripts/mentor/v2-selftest-cases.json --out <file.json> [--max-usd 0.5] [--only c01,c02]
  *
  * --variants v2 runs only today's production prompt; --first-cap N forces the first attempt to be cut
- * at N output tokens, so every case proves the second attempt (a-safari-chat-1229).
+ * at N output tokens (the second keeps its real cap), so every case proves the second attempt (a-safari-chat-1229).
  *
  * Prints no key or token. Refuses on Vercel.
  */
@@ -37,6 +37,9 @@ interface Case {
   question_id?: number;
   selected_option_text?: string;
   filing_university?: MentorChatRequest["filing_university"];
+  /** false: the learner has not answered the question yet. */
+  answered?: boolean;
+  explain_action?: MentorChatRequest["explain_action"];
   depth?: "deep";
   paid?: boolean;
   /** v2 only: a second turn in the same conversation, the deeper chip on the first answer. */
@@ -111,7 +114,8 @@ async function main(): Promise<number> {
       const calls: Array<{ model: string; usage: unknown; costMicro: number; tools: string[] }> = [];
       const toolInputs: Array<{ name: string; input: unknown }> = [];
       const live: CallClaudeFn = async (params) => {
-        const r = await callClaude(params).catch((e: unknown) => {
+        const first = params.max_tokens === config.maxTokens;
+        const r = await callClaude(firstCap && first ? { ...params, max_tokens: firstCap } : params).catch((e: unknown) => {
           // An empty or failed attempt costs money too: count it against the budget.
           const usage = (e as { usage?: Parameters<typeof costMicroUsd>[1] }).usage;
           const cost = usage ? costMicroUsd(params.model, usage, { onUnknown: "top_row", alert: () => undefined }) : 0;
@@ -125,12 +129,13 @@ async function main(): Promise<number> {
         for (const t of r.toolUses) toolInputs.push({ name: t.name, input: t.input });
         return r;
       };
-      const config: MentorConfig = { ...MENTOR_CONFIG_DEFAULTS, aiFeaturesEnabled: true, enabled: true, betaUserIds: [UID], ...(variant === "v2" ? { v2Enabled: true } : {}), ...(firstCap ? { maxTokens: firstCap } : {}) };
+      const config: MentorConfig = { ...MENTOR_CONFIG_DEFAULTS, aiFeaturesEnabled: true, enabled: true, betaUserIds: [UID], ...(variant === "v2" ? { v2Enabled: true } : {}) };
       const deps: MentorDeps = { meter: createTestMeter(ledger, UID), brain, facts, callClaude: live, clock: { now: () => now }, wallet: createTestWallet(ledger), house: createTestHousePolicy(3), config };
       const request: MentorChatRequest = {
         client_request_id: crypto.randomUUID(), message: c.message, lang: c.lang, mode: c.mode, entry: c.entry ?? "nav",
-        ...(c.question_id ? { question_id: c.question_id, answered: true } : {}),
+        ...(c.question_id ? { question_id: c.question_id, answered: c.answered !== false } : {}),
         ...(c.selected_option_text ? { selected_option_text: c.selected_option_text } : {}),
+        ...(c.explain_action ? { explain_action: c.explain_action } : {}),
         ...(c.filing_university ? { filing_university: c.filing_university } : {}),
         ...(variant === "v2" && c.depth ? { depth: c.depth } : {}),
       };

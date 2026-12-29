@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AiCacheTtlViolation, AiEmptyText, AiInputRejected, AiRefusal, AiTimeout, AiUpstream } from "@/lib/ai/anthropic";
 import { costMicroUsd } from "@/lib/ai/pricing";
 import type { MentorFinalEvent, MentorSseEvent } from "@/lib/mentor/contract";
-import { admitTurn, assistantBlocks, createRunMentorTurn, CUT_RETRY_INSTRUCTION, firstCallCeiling, MENTOR_CUT_RETRY_EXTRA_TOKENS, MENTOR_REFUSAL_COPY, type MentorAlert } from "@/lib/mentor/turn";
+import { admitTurn, assistantBlocks, createRunMentorTurn, CUT_RETRY_INSTRUCTION, CUT_RETRY_INSTRUCTION_LONG, firstCallCeiling, MENTOR_CUT_RETRY_EXTRA_TOKENS, MENTOR_REFUSAL_COPY, type MentorAlert } from "@/lib/mentor/turn";
 import { USER, collect as collectAll, makeDeps, turnInput, usage, type Step } from "./helpers";
 
 async function collect<T extends MentorSseEvent>(events: AsyncIterable<T>): Promise<T[]> {
@@ -330,6 +330,18 @@ describe("runMentorTurn: retry once, and the learner never pays for an error or 
     expect(JSON.stringify(t.claude.calls[1].messages)).toContain(CUT_RETRY_INSTRUCTION);
     expect(settled(t.ledger).map((e) => e.kind)).toEqual(["house_cost", "settle"]);
     invariant(t.ledger);
+  });
+
+  it("a cut explain turn is never told to give the answer first (an open question must stay open)", async () => {
+    const base = turnInput();
+    const t = run([{ text: "@@LANG de\n@@BLOC", usage: usage(1200, 1500), stopReason: "max_tokens" }, { text: "Der Stamm fragt nach der Ursache.", usage: usage(1250, 500) }], { grantMicro: GRANT },
+      { ...base, request: { ...base.request, mode: "explain", question_id: 5, answered: false } });
+    await t.events;
+    const second = JSON.stringify(t.claude.calls[1].messages);
+    expect(second).toContain(CUT_RETRY_INSTRUCTION_LONG);
+    expect(second).not.toContain("give the direct answer first");
+    expect(CUT_RETRY_INSTRUCTION_LONG).toContain("when to refuse");
+    expect(CUT_RETRY_INSTRUCTION).toContain("when to refuse");
   });
 
   it("per-call timeout, then an answer: retried once, the timed-out attempt is the house's at the ceiling", async () => {

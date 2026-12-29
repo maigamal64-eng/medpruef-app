@@ -17,6 +17,7 @@ import { AnswerBlocks, FilingUniversityChoice, NextActions, SourceChips, StudyPl
 import { answerCopy } from "./answer-copy";
 import MentorAvatar from "./MentorAvatar";
 import { r2AnswerCopy } from "./r2-answer-copy";
+import { unfinishedNotice } from "@/lib/mentor/trust-copy";
 import { trackMentor } from "./telemetry";
 import { AnswerText } from "./answer-display";
 import { ExplainBlocks, HintActions, ProvenanceChip } from "./ExplainDetails";
@@ -203,9 +204,11 @@ export function AssistantBubble({
     </article>;
   }
   if (msg.status === "done" && f?.result === "notice") {
-    const href = safeExternalUrl(f.answer_blocks.find(b => b.official_url)?.official_url);
+    // A cut or empty answer is our side: never "there is no confirmed information", and no official page to look it up.
+    const unfinished = f.reason === "truncated" || f.reason === "empty";
+    const href = unfinished ? null : safeExternalUrl(f.answer_blocks.find(b => b.official_url)?.official_url);
     return <article className="rounded-xl border border-[var(--mp-border)] bg-[var(--mp-surface-sunken)] p-4 text-[var(--mp-fg)]" data-mentor-system-notice>
-      <p dir="auto" className="text-[14px] leading-relaxed">{r2AnswerCopy("notice", lang)}</p>
+      <p dir="auto" className="text-[14px] leading-relaxed">{unfinished ? unfinishedNotice(lang) : r2AnswerCopy("notice", lang)}</p>
       {href && <a href={href} target="_blank" rel="noopener noreferrer" className="mp-btn mp-btn--secondary mt-2 min-h-11">{answerCopy("official_open", lang)}</a>}
       <button type="button" onClick={f.reason === "no_source" ? onRephrase : (onRetryNotice ?? onRetry)} className="mp-btn mp-btn--secondary mt-2 min-h-11">{r2AnswerCopy(f.reason === "no_source" ? "rephrase" : "retry", lang)}</button>
       {/* MUX-38: the server booked this notice to the house (proved on scratch PostgreSQL, a38). */}
