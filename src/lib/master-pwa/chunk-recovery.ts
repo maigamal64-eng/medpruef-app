@@ -27,14 +27,25 @@ export const CHUNK_RELOAD_BLOCKED_TAG = "chunk_reload_blocked";
 const CHUNK_MESSAGE =
   /Loading chunk [^\s]+ failed|Loading CSS chunk|ChunkLoadError|Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i;
 
+/**
+ * An old page that runs a chunk of a newer release: webpack looks up a module the page does not know
+ * ("undefined is not an object (evaluating 'e[n].call')" in Safari's engine, "Cannot read properties of
+ * undefined (reading 'call')" in Chrome). The wording alone could be any bug, so the webpack runtime file
+ * must be in the stack as well.
+ */
+const MISSING_MODULE = /undefined is not an object \(evaluating '[\w$]+\[[\w$]+\]\.call'\)|Cannot read propert(?:y 'call' of undefined|ies of undefined \(reading 'call'\))/;
+const WEBPACK_RUNTIME = /\/_next\/static\/chunks\/webpack-/;
+
 /** True for webpack/Next chunk failures and failed dynamic imports (Chrome, Firefox, Safari wording). */
 export function isChunkLoadError(error: unknown): boolean {
   if (!error) return false;
   if (typeof error === "string") return CHUNK_MESSAGE.test(error);
   if (typeof error !== "object") return false;
-  const e = error as { name?: unknown; message?: unknown };
+  const e = error as { name?: unknown; message?: unknown; stack?: unknown };
   if (e.name === "ChunkLoadError") return true;
-  return typeof e.message === "string" && CHUNK_MESSAGE.test(e.message);
+  if (typeof e.message !== "string") return false;
+  if (CHUNK_MESSAGE.test(e.message)) return true;
+  return MISSING_MODULE.test(e.message) && typeof e.stack === "string" && WEBPACK_RUNTIME.test(e.stack);
 }
 
 export interface StorageLike {

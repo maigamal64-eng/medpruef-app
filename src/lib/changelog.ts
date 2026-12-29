@@ -25,6 +25,15 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-29",
     tag: "fix",
+    title: { de: "Support-Chat in Safari und abgebrochene Mentor-Antworten", en: "Support chat in Safari and mentor answers that stop early" },
+    description: {
+      de: "Der Support-Chat konnte sich in Safari beim Öffnen sofort wieder schließen. Das ist behoben. Bricht eine Antwort des Mentors wegen ihrer Länge ab, folgt jetzt ein kürzerer zweiter Versuch. Gelingt auch der nicht, steht das klar da, und die Frage kostet keine Credits.",
+      en: "In Safari, the support chat could close again as soon as it opened. This is fixed. If a mentor answer stops because of its length, a shorter second attempt now follows. If that fails too, the mentor says so clearly, and the question costs no credits.",
+    },
+  },
+  {
+    date: "2026-12-29",
+    tag: "fix",
     title: { de: "Mentor: Anmeldefrist für den Stichprobentest im Februar", en: "Mentor: registration deadline for the February Stichprobentest" },
     description: {
       de: "Nach dem 14. Dezember 2026 nannte der Mentor bei der Frage nach der Anmeldefrist in Wien nur noch den Termin im Mai. Wer seinen Antrag schon eingereicht hat, liest jetzt auch die Anmeldefrist für den Stichprobentest am 3. Februar 2027: laut Terminliste der Medizinischen Universität Innsbruck der 7. Januar 2027. Welches Datum für Sie zählt, bestätigt Ihnen die MedUni Wien.",

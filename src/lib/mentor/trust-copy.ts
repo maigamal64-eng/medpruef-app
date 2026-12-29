@@ -10,14 +10,14 @@ export const TRUST_REVIEW = {
   ar: { reviewer: null, status: 'auto-approved ([name], 29 Oct ruling), Review Desk may veto', register: 'Egyptian Arabic' },
 } as const;
 const COPY = {
-  de: { generic: 'Diese Angabe ist nicht offiziell bestätigt.', topic: '{topic} kann ich gerade nicht offiziell bestätigen.', registration: 'Den Anmeldeschluss für {exam}', dates: 'Den Termin für {exam}', fee: 'Die Gebühr für {exam}', rule: 'Die Regel für {exam}', pass_rule: 'Die Bestehensregel für {exam}' },
-  en: { generic: 'This detail is not officially confirmed.', topic: "I can't officially confirm {topic} right now.", registration: 'the {exam} registration deadline', dates: 'the {exam} sitting date', fee: 'the {exam} fee', rule: 'the {exam} rule', pass_rule: 'the {exam} pass rule' },
-  ru: { generic: 'Эта информация официально не подтверждена.', topic: 'Сейчас я не могу официально подтвердить {topic}.', registration: 'срок регистрации на {exam}', dates: 'дату {exam}', fee: 'стоимость {exam}', rule: 'правило для {exam}', pass_rule: 'проходной балл для {exam}' },
-  uk: { generic: 'Цю інформацію офіційно не підтверджено.', topic: 'Зараз я не можу офіційно підтвердити {topic}.', registration: 'термін реєстрації на {exam}', dates: 'дату {exam}', fee: 'вартість {exam}', rule: 'правило для {exam}', pass_rule: 'прохідний бал для {exam}' },
-  tr: { generic: 'Bu bilgi resmî olarak doğrulanmamış.', topic: 'Şu anda {topic} resmî olarak doğrulayamıyorum.', registration: '{exam} kayıt son tarihini', dates: '{exam} sınav tarihini', fee: '{exam} ücretini', rule: '{exam} kuralını', pass_rule: '{exam} geçme kuralını' },
-  fr: { generic: 'Cette information n’est pas officiellement confirmée.', topic: 'Je ne peux pas confirmer officiellement {topic} pour le moment.', registration: 'la date limite d’inscription à {exam}', dates: 'la date de {exam}', fee: 'les frais de {exam}', rule: 'la règle de {exam}', pass_rule: 'la règle de réussite de {exam}' },
+  de: { generic: 'Diese Angabe ist nicht offiziell bestätigt.', unfinished: 'Diese Antwort ist nicht fertig geworden. Bitte stellen Sie die Frage noch einmal, am besten etwas kürzer.', topic: '{topic} kann ich gerade nicht offiziell bestätigen.', registration: 'Den Anmeldeschluss für {exam}', dates: 'Den Termin für {exam}', fee: 'Die Gebühr für {exam}', rule: 'Die Regel für {exam}', pass_rule: 'Die Bestehensregel für {exam}' },
+  en: { generic: 'This detail is not officially confirmed.', unfinished: 'This answer did not finish. Please ask again, ideally a little shorter.', topic: "I can't officially confirm {topic} right now.", registration: 'the {exam} registration deadline', dates: 'the {exam} sitting date', fee: 'the {exam} fee', rule: 'the {exam} rule', pass_rule: 'the {exam} pass rule' },
+  ru: { generic: 'Эта информация официально не подтверждена.', unfinished: 'Этот ответ не был завершён. Пожалуйста, задайте вопрос ещё раз, лучше немного короче.', topic: 'Сейчас я не могу официально подтвердить {topic}.', registration: 'срок регистрации на {exam}', dates: 'дату {exam}', fee: 'стоимость {exam}', rule: 'правило для {exam}', pass_rule: 'проходной балл для {exam}' },
+  uk: { generic: 'Цю інформацію офіційно не підтверджено.', unfinished: 'Цю відповідь не вдалося завершити. Будь ласка, поставте запитання ще раз, краще трохи коротше.', topic: 'Зараз я не можу офіційно підтвердити {topic}.', registration: 'термін реєстрації на {exam}', dates: 'дату {exam}', fee: 'вартість {exam}', rule: 'правило для {exam}', pass_rule: 'прохідний бал для {exam}' },
+  tr: { generic: 'Bu bilgi resmî olarak doğrulanmamış.', unfinished: 'Bu yanıt tamamlanamadı. Lütfen sorunuzu tekrar sorun, mümkünse biraz daha kısa.', topic: 'Şu anda {topic} resmî olarak doğrulayamıyorum.', registration: '{exam} kayıt son tarihini', dates: '{exam} sınav tarihini', fee: '{exam} ücretini', rule: '{exam} kuralını', pass_rule: '{exam} geçme kuralını' },
+  fr: { generic: 'Cette information n’est pas officiellement confirmée.', unfinished: 'Cette réponse n’a pas pu être terminée. Veuillez reposer la question, si possible un peu plus courte.', topic: 'Je ne peux pas confirmer officiellement {topic} pour le moment.', registration: 'la date limite d’inscription à {exam}', dates: 'la date de {exam}', fee: 'les frais de {exam}', rule: 'la règle de {exam}', pass_rule: 'la règle de réussite de {exam}' },
   // a-ai-fix-1106: generic and topic from the former AR_TRUST_DRAFT; Egyptian register.
-  ar: { generic: 'المعلومة دي لسه مش متأكدة من مصدر رسمي.', topic: 'مش قادر أأكد {topic} رسميًا دلوقتي.', registration: 'آخر ميعاد للتسجيل في {exam}', dates: 'ميعاد امتحان {exam}', fee: 'رسوم {exam}', rule: 'قاعدة {exam}', pass_rule: 'شرط النجاح في {exam}' },
+  ar: { generic: 'المعلومة دي لسه مش متأكدة من مصدر رسمي.', unfinished: 'الإجابة دي ماكملتش. من فضلك اسأل تاني، ويا ريت السؤال يكون أقصر شوية.', topic: 'مش قادر أأكد {topic} رسميًا دلوقتي.', registration: 'آخر ميعاد للتسجيل في {exam}', dates: 'ميعاد امتحان {exam}', fee: 'رسوم {exam}', rule: 'قاعدة {exam}', pass_rule: 'شرط النجاح في {exam}' },
 } as const;
 /**
  * A filing university without its own published deadline (gate round 3: r1-gap-graz-*).
@@ -88,10 +88,14 @@ export function topicNotice(lang: MentorLang, fact?: Pick<MentorFact, 'exam_key'
   const topic = c[fact.topic === 'registration' ? 'registration' : fact.topic === 'dates' ? 'dates' : fact.topic === 'fee' ? 'fee' : fact.topic === 'pass_rule' ? 'pass_rule' : 'rule'].replace('{exam}', exams[fact.exam_key]);
   return c.topic.replace('{topic}',topic);
 }
+/** The answer was cut off or came back empty: our side, so the line never says the fact is unconfirmed. */
+export function unfinishedNotice(lang: MentorLang): string {
+  return (COPY[lang as keyof typeof COPY] ?? COPY.en).unfinished;
+}
 export function isTopicNotice(text: string): boolean {
   if (isDeadlineGapNotice(text)) return true;
   const exams = ['SIP4a', 'SIP5a', 'Stichprobentest', 'Rezeptierkunde', 'Gerichtsmedizin', 'C1', 'Sprachprüfung', 'Nostrifizierung'];
-  return Object.values(COPY).some(copy => text === copy.generic || (['registration', 'dates', 'fee', 'rule', 'pass_rule'] as const).some(topic => exams.some(exam => text === copy.topic.replace('{topic}', copy[topic].replace('{exam}', exam)))));
+  return Object.values(COPY).some(copy => text === copy.generic || text === copy.unfinished || (['registration', 'dates', 'fee', 'rule', 'pass_rule'] as const).some(topic => exams.some(exam => text === copy.topic.replace('{topic}', copy[topic].replace('{exam}', exam)))));
 }
 
 /** Fact identity selects a topic through the verified resolver, never by a guessed prose label. */

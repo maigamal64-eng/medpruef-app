@@ -28,8 +28,17 @@ describe("isChunkLoadError", () => {
     new TypeError("error loading dynamically imported module: https://medpruf.com/_next/static/chunks/x.js"),
     new TypeError("Importing a module script failed."),
     { name: "ChunkLoadError", message: "" },
+    // An old page on a newer chunk: iPhone, 24 and 28 Dec 2026, and the same in Chrome.
+    Object.assign(new TypeError("undefined is not an object (evaluating 'e[n].call')"), { stack: "r@https://medpruf.com/_next/static/chunks/webpack-9c7c6e166beba89a.js:1:142" }),
+    Object.assign(new TypeError("Cannot read properties of undefined (reading 'call')"), { stack: "TypeError\n    at r (https://medpruf.com/_next/static/chunks/webpack-9c7c6e166beba89a.js:1:142)" }),
     "Loading chunk 9 failed.",
   ])("recognises %s", (err) => expect(isChunkLoadError(err)).toBe(true));
+
+  it("leaves the same wording alone when webpack is not in the stack (a bug of ours must be reported)", () => {
+    const own = Object.assign(new TypeError("Cannot read properties of undefined (reading 'call')"), { stack: "at x (https://medpruf.com/_next/static/chunks/app/quiz/page-1.js:1:1)" });
+    expect(isChunkLoadError(own)).toBe(false);
+    expect(isChunkLoadError("undefined is not an object (evaluating 'e[n].call')")).toBe(false);
+  });
 
   it.each([new Error("boom"), new TypeError("Failed to fetch"), null, undefined, 42, { message: "Unauthorized" }])(
     "ignores %s",

@@ -44,9 +44,11 @@ export default function IntercomMessenger() {
   const [silentOn, setSilentOn] = useState<string | null>(null);
   const generation = useRef(0);
   const showTimer = useRef<number | undefined>(undefined);
+  const sessionToken = useRef<string | null>(null);
 
   useEffect(() => {
     const sync = () => {
+      sessionToken.current = getSessionToken();
       generation.current += 1;
       (window as IntercomWindow).Intercom?.("shutdown");
       setSignedIn(Boolean(getSessionToken()));
@@ -57,12 +59,15 @@ export default function IntercomMessenger() {
     };
     sync();
     window.addEventListener("medpruef:session-changed", sync);
-    window.addEventListener("storage", sync);
+    // Another tab signed in or out. Every other storage write is not ours: in Safari's engine the chat's own
+    // frame writes on this page while it opens, and a reset here shut the chat down (29 Dec 2026).
+    const onStorage = () => { if (getSessionToken() !== sessionToken.current) sync(); };
+    window.addEventListener("storage", onStorage);
     return () => {
       generation.current += 1;
       window.clearTimeout(showTimer.current);
       window.removeEventListener("medpruef:session-changed", sync);
-      window.removeEventListener("storage", sync);
+      window.removeEventListener("storage", onStorage);
       (window as IntercomWindow).Intercom?.("shutdown");
     };
   }, []);

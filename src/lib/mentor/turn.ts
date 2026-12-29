@@ -67,7 +67,7 @@ import { nextActions, planItemsFromTool } from "./actions";
 import { citedFoundRows, citedQuestionIds, nextActionsV2, offersDeeper } from "./v2/actions";
 import { FIND_QUESTIONS_NAME } from "./v2/find-questions";
 import { studySentenceViolation } from "./study-safety";
-import { ownExamDateLine, topicNotice } from "./trust-copy";
+import { ownExamDateLine, topicNotice, unfinishedNotice } from "./trust-copy";
 import { refusalOffice } from "./office";
 import { SAFETY_REFUSAL_I18N, isRefusalI18nLang, type RefusalI18nLang } from "./prompt/refusal-i18n";
 import { isFallbackOnlyText, officialLinkForExam, officialLinkForUniversity, refusalLine } from "./prompt/refusals";
@@ -95,6 +95,14 @@ export const MENTOR_MIN_CALL_MS = 8_000;
 
 /** Automatic retries per turn (output cap or per-call timeout). */
 export const MENTOR_MAX_RETRIES = 1;
+/**
+ * The second attempt after a cut-off gets more room and is asked for a short answer. The model's thinking
+ * counts toward the cap, so the same request again could end empty (29 Dec 2026, a learner would have read
+ * the "not officially confirmed" line for a question we can answer).
+ */
+export const MENTOR_CUT_RETRY_EXTRA_TOKENS = 1000;
+export const CUT_RETRY_INSTRUCTION =
+  "Your previous attempt ran into the length limit and was not delivered. Answer the same question again now: think only briefly, give the direct answer first and use at most 90 words. Keep every rule on language, sources and fact ids.";
 
 /** Language regenerations per turn (track-A, 12 Oct): one, only on a language mismatch. */
 export const MENTOR_MAX_LANGUAGE_RETRIES = 1;
@@ -217,6 +225,7 @@ export function prepareCall(
   messages: MessageParam[],
   isLastRound: boolean,
   timeoutMs: number = MENTOR_CALL_TIMEOUT_MS,
+  maxTokens: number = deps.config.maxTokens,
 ): PreparedCall {
   let system: CallClaudeParams["system"];
   let tools: NonNullable<CallClaudeParams["tools"]>;
@@ -238,7 +247,7 @@ export function prepareCall(
     effort: deps.config.effort,
     system,
     messages: deps.config.tailCache === true ? withTailBreakpoint(trimmed.messages) : trimmed.messages,
-    max_tokens: deps.config.maxTokens,
+    max_tokens: maxTokens,
     stream: true,
     timeoutMs,
   };
@@ -516,6 +525,8 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
       let languageRetryLeft = MENTOR_MAX_LANGUAGE_RETRIES;
       let repairLeft = MENTOR_MAX_CITATION_REPAIRS;
       let forceText = false;
+      /** After a cut-off: the next attempts of this turn get the larger cap. */
+      let maxTokens = config.maxTokens;
       let callIndex = 0;
       /** Complete sentences of a cut-off attempt, kept in case its retry cannot run or yields less. */
       let wasTruncated = false;
@@ -569,7 +580,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
             return;
           }
           // The language retry only rewrites the text: no tool round (review P2).
-          const prep = prepareCall(deps, ctx, messages, isLast || forceText, Math.min(MENTOR_CALL_TIMEOUT_MS, Math.max(left, MENTOR_MIN_CALL_MS)));
+          const prep = prepareCall(deps, ctx, messages, isLast || forceText, Math.min(MENTOR_CALL_TIMEOUT_MS, Math.max(left, MENTOR_MIN_CALL_MS)), maxTokens);
           if (!prep.ok) {
             if (prep.detail) alert({ kind: "brain_error", userId, requestId, callIndex, detail: prep.detail });
             if (cutCandidate?.repair) {
@@ -623,6 +634,10 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
             retriesLeft--;
             retriesUsed++;
             alert({ kind: "retry", userId, requestId, callIndex: thisCall, detail: why });
+          };
+          const shortRetry = (): void => {
+            maxTokens = config.maxTokens + MENTOR_CUT_RETRY_EXTRA_TOKENS;
+            messages = withLanguageInstruction(messages, CUT_RETRY_INSTRUCTION);
           };
 
           yield { type: "status", phase: "writing" };
@@ -681,6 +696,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
             if (cutOff) wasTruncated = true;
             if ((err instanceof AiTimeout || cutOff) && canRetry()) {
               retry(cutOff ? "empty answer at the output cap" : "per-call timeout");
+              if (cutOff) shortRetry();
               continue;
             }
             if (cutCandidate) {
@@ -758,6 +774,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
               entry.learnerPays = false;
               if (trimmed.trim() && (!cutCandidate || cutCandidate.wrongLanguage || trimmed.length > cutCandidate.text.length)) cutCandidate = { text: trimmed, pending: entry };
               retry("answer cut off at the output cap");
+              shortRetry();
               continue;
             }
             if (cutCandidate && (cutCandidate.wrongLanguage ? !trimmed.trim() : trimmed.trim().length < cutCandidate.text.trim().length)) {
@@ -846,7 +863,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
           /* the default official page */
         }
         await flush(false);
-        const text = topicNotice(lang);
+        const text = reason === "no_source" ? topicNotice(lang) : unfinishedNotice(lang);
         return [
           { type: "delta", text },
           {

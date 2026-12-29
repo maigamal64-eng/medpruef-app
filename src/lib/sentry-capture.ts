@@ -69,6 +69,11 @@ export function captureServerWarning(message: string, ctx: SentryContext = {}): 
   sendToSentry(new Error(message), ctx, "warning");
 }
 
+/** Our own test accounts (SENTRY_TEST_USER_IDS, comma list): log line only, no issue and no mail. Learners are never on it. */
+export function isSentryTestUser(userId: string | undefined, list: string | undefined = process.env.SENTRY_TEST_USER_IDS): boolean {
+  return Boolean(userId) && (list ?? "").split(",").some((id) => id.trim() === userId);
+}
+
 function sendToSentry(err: unknown, ctx: SentryContext, level: "error" | "warning"): void {
   // A database stall (DbUnavailableError, its PostgREST shape, Postgres
   // 57014) is not a code defect: learners already get 503 + Retry-After and
@@ -94,6 +99,8 @@ function sendToSentry(err: unknown, ctx: SentryContext, level: "error" | "warnin
   } catch {
     /* noop — console should never throw, but guard anyway */
   }
+
+  if (isSentryTestUser(ctx.userId)) return;
 
   // Ship to Sentry on a best-effort basis. Dynamic import keeps Edge
   // runtime quiet; the try/catch keeps a missing/misconfigured

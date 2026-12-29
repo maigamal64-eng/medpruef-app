@@ -16,6 +16,12 @@ describe("support chat that stays silent", () => {
     expect(at("setSilentOn(pathname)")).toBeLessThan(at('messenger?.("show")'));
   });
 
+  it("is not reset by the chat's own storage writes, only by a changed sign-in (Safari's engine, 29 Dec 2026)", () => {
+    expect(src).toContain("if (getSessionToken() !== sessionToken.current) sync();");
+    expect(src).not.toContain('addEventListener("storage", sync)');
+    expect(src).toContain('removeEventListener("storage", onStorage)');
+  });
+
   it("stops the timer on sign-out, on unmount and on a new tap", () => {
     expect(src.match(/window\.clearTimeout\(showTimer\.current\)/g)).toHaveLength(3);
   });

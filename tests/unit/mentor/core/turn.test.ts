@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AiCacheTtlViolation, AiEmptyText, AiInputRejected, AiRefusal, AiTimeout, AiUpstream } from "@/lib/ai/anthropic";
 import { costMicroUsd } from "@/lib/ai/pricing";
 import type { MentorFinalEvent, MentorSseEvent } from "@/lib/mentor/contract";
-import { admitTurn, assistantBlocks, createRunMentorTurn, firstCallCeiling, MENTOR_REFUSAL_COPY, type MentorAlert } from "@/lib/mentor/turn";
+import { admitTurn, assistantBlocks, createRunMentorTurn, CUT_RETRY_INSTRUCTION, firstCallCeiling, MENTOR_CUT_RETRY_EXTRA_TOKENS, MENTOR_REFUSAL_COPY, type MentorAlert } from "@/lib/mentor/turn";
 import { USER, collect as collectAll, makeDeps, turnInput, usage, type Step } from "./helpers";
 
 async function collect<T extends MentorSseEvent>(events: AsyncIterable<T>): Promise<T[]> {
@@ -237,7 +237,7 @@ describe("runMentorTurn: billing matrix on failures", () => {
       env.deps.callClaude = claude.fn;
       const events = await collect(turn(env.deps, turnInput({ requestId: `22222222-2222-4222-8222-00000000000${i}` })));
       expect(events.map((e) => e.type)).toEqual(["delta", "final"]);
-      expect(finalOf(events).answer_blocks[0].text).toBe("Diese Angabe ist nicht offiziell bestätigt.");
+      expect(finalOf(events).answer_blocks[0].text).toBe("Diese Antwort ist nicht fertig geworden. Bitte stellen Sie die Frage noch einmal, am besten etwas kürzer.");
       expect(finalOf(events)).toMatchObject({ result: "notice", reason: "empty", charged: false });
       expect(claude.calls).toHaveLength(1); // not a cut-off: no retry
     }
@@ -303,12 +303,32 @@ describe("runMentorTurn: retry once, and the learner never pays for an error or 
     const f = finalOf(await t.events);
     expect(f.answer_blocks[0].text).toBe("Die Anmeldung läuft online.");
     expect(t.claude.calls).toHaveLength(2);
-    expect(t.claude.calls[1].messages).toEqual(t.claude.calls[0].messages); // same request again
+    // The second attempt has more room and is asked for a short answer; the question itself is unchanged.
+    expect(t.claude.calls[1].max_tokens).toBe(t.claude.calls[0].max_tokens + MENTOR_CUT_RETRY_EXTRA_TOKENS);
+    expect(t.claude.calls[1].messages).toHaveLength(t.claude.calls[0].messages.length);
+    const asked = JSON.stringify(t.claude.calls[1].messages.at(-1));
+    expect(asked).toContain(CUT_RETRY_INSTRUCTION);
+    const first = t.claude.calls[0].messages.at(-1)!.content;
+    expect(asked).toContain(JSON.stringify(typeof first === "string" ? first : (first[0] as { text: string }).text));
     expect(t.alerts.filter((a) => a.kind === "retry")).toHaveLength(1);
     expect(settled(t.ledger).map((e) => [e.kind, e.cost])).toEqual([
       ["house_cost", costMicroUsd(MODEL, u1)],
       ["settle", costMicroUsd(MODEL, u2)],
     ]);
+    invariant(t.ledger);
+  });
+
+  it("an empty answer at the output cap, then a short one: the learner reads the answer, not the notice (29 Dec 2026)", async () => {
+    const u1 = usage(1200, 1500);
+    const u2 = usage(1250, 700);
+    const t = run([
+      { throw: new AiEmptyText("empty", { usage: u1, stop_reason: "max_tokens", blocks: [] }) },
+      { text: "Nein, der Antrag ist noch keine Anmeldung.", usage: u2 },
+    ]);
+    expect(finalOf(await t.events).answer_blocks[0].text).toBe("Nein, der Antrag ist noch keine Anmeldung.");
+    expect(t.claude.calls[1].max_tokens).toBe(t.claude.calls[0].max_tokens + MENTOR_CUT_RETRY_EXTRA_TOKENS);
+    expect(JSON.stringify(t.claude.calls[1].messages)).toContain(CUT_RETRY_INSTRUCTION);
+    expect(settled(t.ledger).map((e) => e.kind)).toEqual(["house_cost", "settle"]);
     invariant(t.ledger);
   });
 
@@ -335,7 +355,7 @@ describe("runMentorTurn: retry once, and the learner never pays for an error or 
     ]);
     const events = await t.events;
     expect(events.map((e) => e.type)).toEqual(["delta", "final"]);
-    expect(finalOf(events).answer_blocks[0].text).toBe("Diese Angabe ist nicht offiziell bestätigt.");
+    expect(finalOf(events).answer_blocks[0].text).toBe("Diese Antwort ist nicht fertig geworden. Bitte stellen Sie die Frage noch einmal, am besten etwas kürzer.");
     expect(finalOf(events)).toMatchObject({ result: "notice", reason: "truncated", charged: false });
     expect(finalOf(events).answer_blocks[0].official_url).toMatch(/^https:\/\//);
     expect(t.claude.calls).toHaveLength(2);
