@@ -8,6 +8,9 @@
  *     --config tests/mentor-eval/vitest.config.ts scripts/mentor/v2-selftest.ts -- \
  *     --snapshot <rows.jsonl> --cases scripts/mentor/v2-selftest-cases.json --out <file.json> [--max-usd 0.5] [--only c01,c02]
  *
+ * --variants v2 runs only today's production prompt; --first-cap N forces the first attempt to be cut
+ * at N output tokens, so every case proves the second attempt (a-safari-chat-1229).
+ *
  * Prints no key or token. Refuses on Vercel.
  */
 import fs from "node:fs";
@@ -33,6 +36,7 @@ interface Case {
   message: string;
   question_id?: number;
   selected_option_text?: string;
+  filing_university?: MentorChatRequest["filing_university"];
   depth?: "deep";
   paid?: boolean;
   /** v2 only: a second turn in the same conversation, the deeper chip on the first answer. */
@@ -52,6 +56,8 @@ async function main(): Promise<number> {
   const snapshot = arg("--snapshot"), casesFile = arg("--cases"), out = arg("--out");
   const maxMicro = Math.round(Number(arg("--max-usd") ?? "0.5") * 1_000_000);
   const only = arg("--only")?.split(",");
+  const variants = (arg("--variants")?.split(",") ?? ["v1", "v2"]).filter((v): v is "v1" | "v2" => v === "v1" || v === "v2");
+  const firstCap = arg("--first-cap") ? Number(arg("--first-cap")) : null;
   if (!snapshot || !casesFile || !out) { console.error("usage: --snapshot <rows.jsonl> --cases <cases.json> --out <file.json>"); return 2; }
   if (process.env.ANTHROPIC_AUTH_MODE === "wif-local") await installWifLocal({ ...process.env } as NodeJS.ProcessEnv)?.get();
 
@@ -78,7 +84,7 @@ async function main(): Promise<number> {
   let spent = 0;
 
   for (const c of cases) {
-    for (const variant of ["v1", "v2"] as const) {
+    for (const variant of variants) {
       if (spent >= maxMicro) { console.error(`v2-selftest: stopped at the budget (${spent} micro-USD)`); break; }
       const learnerRows = { user: { active_exam: c.learner.active_exam, exam_date: c.learner.exam_date ?? null }, strengths: c.learner.strengths ?? [], recentWrong: c.learner.recent_wrong ?? [] };
       // A fake read-only DB with the case's learner rows and the snapshot questions.
@@ -105,19 +111,27 @@ async function main(): Promise<number> {
       const calls: Array<{ model: string; usage: unknown; costMicro: number; tools: string[] }> = [];
       const toolInputs: Array<{ name: string; input: unknown }> = [];
       const live: CallClaudeFn = async (params) => {
-        const r = await callClaude(params);
+        const r = await callClaude(params).catch((e: unknown) => {
+          // An empty or failed attempt costs money too: count it against the budget.
+          const usage = (e as { usage?: Parameters<typeof costMicroUsd>[1] }).usage;
+          const cost = usage ? costMicroUsd(params.model, usage, { onUnknown: "top_row", alert: () => undefined }) : 0;
+          spent += cost;
+          calls.push({ model: params.model, usage: usage ?? null, costMicro: cost, tools: [] });
+          throw e;
+        });
         const cost = costMicroUsd(r.model || params.model, r.usage, { onUnknown: "top_row", alert: () => undefined });
         spent += cost;
         calls.push({ model: r.model, usage: r.usage, costMicro: cost, tools: r.toolUses.map((t) => t.name) });
         for (const t of r.toolUses) toolInputs.push({ name: t.name, input: t.input });
         return r;
       };
-      const config: MentorConfig = { ...MENTOR_CONFIG_DEFAULTS, aiFeaturesEnabled: true, enabled: true, betaUserIds: [UID], ...(variant === "v2" ? { v2Enabled: true } : {}) };
+      const config: MentorConfig = { ...MENTOR_CONFIG_DEFAULTS, aiFeaturesEnabled: true, enabled: true, betaUserIds: [UID], ...(variant === "v2" ? { v2Enabled: true } : {}), ...(firstCap ? { maxTokens: firstCap } : {}) };
       const deps: MentorDeps = { meter: createTestMeter(ledger, UID), brain, facts, callClaude: live, clock: { now: () => now }, wallet: createTestWallet(ledger), house: createTestHousePolicy(3), config };
       const request: MentorChatRequest = {
         client_request_id: crypto.randomUUID(), message: c.message, lang: c.lang, mode: c.mode, entry: c.entry ?? "nav",
         ...(c.question_id ? { question_id: c.question_id, answered: true } : {}),
         ...(c.selected_option_text ? { selected_option_text: c.selected_option_text } : {}),
+        ...(c.filing_university ? { filing_university: c.filing_university } : {}),
         ...(variant === "v2" && c.depth ? { depth: c.depth } : {}),
       };
       let v2: MentorV2TurnContext | undefined;
@@ -126,7 +140,8 @@ async function main(): Promise<number> {
         const told = c.question_id && c.selected_option_text ? selectionWasCorrect(rows.get(c.question_id)?.choices, c.selected_option_text) : null;
         v2 = { learner, moment: mentorMoment({ ...request, ...(told !== null ? { was_correct: told } : {}) }, learner), depth: c.depth ?? "short" };
       }
-      const turn = createRunMentorTurn({ alert: (a) => console.error(`alert ${c.id}/${variant}: ${a.kind}`) });
+      const alerts: string[] = [];
+      const turn = createRunMentorTurn({ alert: (a) => { alerts.push(`${a.kind}: ${a.detail ?? ""}`); console.error(`alert ${c.id}/${variant}: ${a.kind}`); } });
       const conversationId = crypto.randomUUID();
       const runOne = async (req: MentorChatRequest, ctxV2: MentorV2TurnContext | undefined, history: Array<{ role: "user" | "assistant"; content: string }>) => {
         const t0 = Date.now();
@@ -146,7 +161,7 @@ async function main(): Promise<number> {
           final: f,
           record: {
             id: c.id, variant, lang: c.lang, mode: req.mode, note: c.note, message: req.message, moment: ctxV2?.moment ?? null, depth: ctxV2?.depth ?? null,
-            result: f?.result ?? null, refused: f?.refused ?? null, error, text,
+            result: f?.result ?? null, reason: f?.reason ?? null, alerts: [...alerts], refused: f?.refused ?? null, error, text,
             words: text.split(/\s+/).filter(Boolean).length,
             next_actions: (f?.next_actions ?? []).map((a) => a.kind + (a.topic ? `:${a.topic}` : "") + (a.question_id ? `#${a.question_id}` : "")),
             offer_deeper: f?.offer_deeper === true, from_bank: f?.from_bank === true, bank_ids: f?.bank_ids ?? [], practice_pointer: f?.practice_pointer === true,
