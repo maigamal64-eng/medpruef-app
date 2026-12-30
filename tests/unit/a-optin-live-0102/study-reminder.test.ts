@@ -161,6 +161,11 @@ describe("Settings never says a reminder is on while the do-not-email list holds
     const held = seed([listed("opt_out", "marketing", "intercom:contact.unsubscribed")]);
     expect(await readExamOptIn(held.sb, LEARNER)).toEqual({ available: true, email: MAIL, exam: "kenntnispruefung", state: "confirmed", held: true });
     expect(await startExamOptIn(held.sb, LEARNER)).toMatchObject({ ok: true, view: { state: "confirmed", held: true } });
+    // Off: nothing to hold, and Home pays no read for it.
+    held.tables.exam_reminders = [];
+    held.calls.length = 0;
+    expect(await readExamOptIn(held.sb, LEARNER)).toEqual({ available: true, email: MAIL, exam: "kenntnispruefung", state: "off" });
+    expect(held.calls.map((c) => c.table)).toEqual(["users", "exam_reminders"]);
     expect(parseExamReminderView({ available: true, email: MAIL, exam: "kenntnispruefung", state: "confirmed", held: true })).toMatchObject({ held: true });
     expect(parseExamReminderView({ available: true, email: MAIL, exam: "kenntnispruefung", state: "confirmed" })).toEqual({ email: MAIL, exam: "kenntnispruefung", state: "confirmed" });
   });
