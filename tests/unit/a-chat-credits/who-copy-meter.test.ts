@@ -132,7 +132,11 @@ describe("copy: true for a paying learner while the switch is on, unchanged for 
       expect(messageCostText(undefined, lang)).toBeNull();
     }
     expect(usageView(u, "de").messagesText).toBe("Eine kurze Frage kostet meist weniger als einen Credit, lange Antworten mehr.");
-    expect(usageView({ ...u, message_cap_credits: 5 }, "de").messagesText).toBe("Eine Nachricht kostet so viel, wie die Antwort verbraucht, höchstens 5 Credits. Zum Start brauchen Sie mindestens 5 Credits Guthaben.");
+    const line = "Eine Nachricht kostet so viel, wie die Antwort verbraucht, höchstens 5 Credits. Zum Start brauchen Sie mindestens 5 Credits Guthaben.";
+    expect(usageView({ ...u, message_cap_credits: 5, messages_left_estimate: 0 }, "de").messagesText).toBe(line);
+    expect(usageView({ ...u, message_cap_credits: 5, messages_left_estimate: 40 }, "de").messagesText).toBe(`${line} Nachrichten mit Ihrem Guthaben: mindestens 40.`);
+    // Without the cap the count is never shown.
+    expect(usageView({ ...u, messages_left_estimate: 40 }, "en").messagesText).not.toContain("40");
   });
 
   it("an offer counts messages at the cap, the price and the credits stay", () => {

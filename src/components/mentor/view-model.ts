@@ -140,6 +140,12 @@ export function messageCostText(capCredits: number | undefined, lang: MentorUiLa
   return typeof capCredits === "number" && capCredits > 0 ? shellT("cost_capped", lang, { n: capCredits }) : null;
 }
 
+/** The balance in whole messages, only under the message cap ([name]'s page of 30 Dec promised the number in the app). */
+function messagesLeftText(u: MentorUsageResponse, lang: MentorUiLang): string | null {
+  const n = Math.floor(u.messages_left_estimate);
+  return messageCostText(u.message_cap_credits, lang) !== null && n > 0 ? shellT("left_capped", lang, { n }) : null;
+}
+
 export function usageView(u: MentorUsageResponse, lang: MentorUiLang, now: Date = new Date()): UsageView {
   const credits = Math.max(0, Number.isFinite(u.credits_left) ? u.credits_left : 0);
   const balanceText = creditBalanceText(credits, lang);
@@ -169,7 +175,7 @@ export function usageView(u: MentorUsageResponse, lang: MentorUiLang, now: Date 
     hideCostDetails: u.state === "exhausted",
     // The pilot has not measured its cold-cache share. A fixed cost explanation
     // avoids silently rebasing an individual learner's message estimate.
-    messagesText: messageCostText(u.message_cap_credits, lang) ?? shellT("cost", lang),
+    messagesText: [messageCostText(u.message_cap_credits, lang) ?? shellT("cost", lang), messagesLeftText(u, lang)].filter(Boolean).join(" "),
     meterFill: Math.min(1, credits / METER_REFERENCE_CREDITS),
     expiryText,
   };
