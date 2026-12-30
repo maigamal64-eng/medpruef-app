@@ -2,7 +2,7 @@
  * The one question on Home for a learner who never decided about news by
  * email (a-optin-live-0102). Pure rules; the route reads, the card shows.
  *
- * Asked: at least 10 answered questions, an address that has not bounced, no
+ * Asked: at least 10 answered questions, a confirmed address, no
  * decision on record and no active do-not-email row of any kind for the account
  * or its address (someone who said stop is not asked again). Not asked on a
  * failed read, and not before the consent columns exist.

@@ -45,6 +45,6 @@ export async function POST(req: NextRequest) {
   if (!form || !form.token) return confirmResultPage(lang, "invalid");
   const result = await confirmEmail(getServiceClient(), form.token, { headers: req.headers });
   return result.outcome === "confirmed" || result.outcome === "already"
-    ? confirmResultPage(lang, result.outcome, result.trialActive)
+    ? confirmResultPage(lang, result.outcome, result.trialActive, result.news)
     : confirmResultPage(lang, result.outcome);
 }

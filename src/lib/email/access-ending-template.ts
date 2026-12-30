@@ -53,6 +53,12 @@ export interface AccessEndingMailArgs {
    * does the line "booking is not possible before then" give way.
    */
   canRenewEarly?: boolean;
+  /**
+   * a-optin-live-0102: false for a learner who said no to offers by email. The
+   * mail stays (it is about their own access) without the plan list, prices,
+   * cancellation line, button and win-back line; nothing is reworded.
+   */
+  offers?: boolean;
 }
 
 /** a-renew-early: the line that replaces "Vorher ist eine Buchung hier noch nicht möglich" (Lektor APPROVE with edits, 15 Oct 2026). */
@@ -152,7 +158,8 @@ export function renderAccessEndingReminder(args: AccessEndingMailArgs): { subjec
   if (streakDays > 0) stats.push(w.streak(streakDays));
   const statsLine = stats.length > 0 ? stats.join(" · ") : null;
   // After the plans and their button, never before them (price last still binds).
-  const winbackLine = args.winback ? `\n<p>${escapeHtml(winbackCopy(lang).mailLine(args.winback.credits, args.winback.days))}</p>\n` : "";
+  const offers = args.offers !== false;
+  const winbackLine = offers && args.winback ? `\n<p>${escapeHtml(winbackCopy(lang).mailLine(args.winback.credits, args.winback.days))}</p>\n` : "";
 
   const cohort = formatEuro(TIERS.premium_pass_guaranteed.price_cents);
   const threeMonth = formatEuro(TIERS.first_3mo_27.price_cents);
@@ -214,14 +221,14 @@ ${statsLine ? `<p><strong>Was Sie in dieser Zeit aufgebaut haben:</strong> ${sta
 <p>${nextReply}</p>
 
 ${args.canRenewEarly ? RENEW_EARLY_LINE.de(endFmt) : `<p>Wenn Sie danach weitermachen möchten: Sobald Ihr Zugang am <strong>${endFmt}</strong> endet, können Sie jederzeit selbst einen Tarif buchen. Vorher ist eine Buchung hier noch nicht möglich.</p>`}
-${v2 ? V2_PLAN_LIST.de : `<ul>
+${!offers ? "" : `${v2 ? V2_PLAN_LIST.de : `<ul>
   <li><strong>3 Monate</strong> (empfohlen): ${threeMonth} für 3 Monate, danach alle 90 Tage wieder ${threeMonth}.</li>
   <li><strong>Monatsabo</strong>: ${singleMonth} pro Monat, abgebucht alle 30 Tage.</li>
   <li><strong>Prüfungs-Kohorte</strong>: ${cohort} einmalig für 6 Monate, mit Pass-Until-You-Pass-Garantie. Einmalzahlung, kein Abo.</li>
 </ul>`}
 ${returning ? RETURNING_LIST.de : ""}
 <p>${returning ? "„Monatsabo“, „3 Monate“ und „Prüfungspass“ laufen weiter, bis Sie kündigen; „6 Monate“ läuft weiter, bis Sie kündigen oder Ihr Prüfungstermin vorbei ist." : v2 ? "„Monatsabo“ und „Prüfungspass“ laufen weiter, bis Sie kündigen; „6 Monate“ läuft weiter, bis Sie kündigen oder Ihr Prüfungstermin vorbei ist." : "„3 Monate“ und „Monatsabo“ sind Abos, die bis zur Kündigung weiterlaufen."} Kündigen können Sie bei Whop: <a href="${WHOP_MANAGE_URL}">${WHOP_MANAGE_TEXT}</a> (Mitgliedschaft auswählen, dann „Cancel membership“; die Seite ist auf Englisch). Gebucht wird per Karten-Checkout über Whop.</p>
-<p><a href="https://medpruf.com/pricing" style="${btnStyle}">Tarife ansehen →</a></p>
+<p><a href="https://medpruf.com/pricing" style="${btnStyle}">Tarife ansehen →</a></p>`}
 ${winbackLine}
 <p>Falls Sie nicht weitermachen möchten, ist das in Ordnung. Ihr Konto bleibt bestehen, Sie können die kostenlose Probe (${FREE_TIER.questions_per_exam_type} Fragen pro Fragenbank) weiter nutzen, und wenn Sie später zurückkommen, ist alles noch da.</p>
 
@@ -248,14 +255,14 @@ ${statsLine ? `<p><strong>What you've built so far:</strong> ${statsLine}.<br>Al
 <p>${nextReply}</p>
 
 ${args.canRenewEarly ? RENEW_EARLY_LINE.en(endFmt) : `<p>If you want to continue afterwards: once your access ends on <strong>${endFmt}</strong>, you can book a plan yourself at any time. Booking is not possible here before then.</p>`}
-${v2 ? V2_PLAN_LIST.en : `<ul>
+${!offers ? "" : `${v2 ? V2_PLAN_LIST.en : `<ul>
   <li><strong>3 months</strong> (recommended): ${threeMonth} for 3 months, then ${threeMonth} again every 90 days.</li>
   <li><strong>Monthly plan</strong>: ${singleMonth} per month, charged every 30 days.</li>
   <li><strong>Exam Cohort</strong>: ${cohort} once for 6 months, with the Pass-Until-You-Pass guarantee. One-time payment, no subscription.</li>
 </ul>`}
 ${returning ? RETURNING_LIST.en : ""}
 <p>${returning ? "The monthly plan, \"3 months\" and \"Sitting Pass\" keep running until you cancel; \"6 months\" runs until you cancel or your exam date has passed." : v2 ? "\"Monthly plan\" and \"Sitting Pass\" keep running until you cancel; \"6 months\" runs until you cancel or your exam date has passed." : "\"3 months\" and \"Monthly plan\" are subscriptions that keep running until you cancel."} You can cancel at Whop: <a href="${WHOP_MANAGE_URL}">${WHOP_MANAGE_TEXT}</a> (select your membership, then "Cancel membership"). Booking is by card checkout through Whop.</p>
-<p><a href="https://medpruf.com/pricing" style="${btnStyle}">See plans →</a></p>
+<p><a href="https://medpruf.com/pricing" style="${btnStyle}">See plans →</a></p>`}
 ${winbackLine}
 <p>If you want to stop, that's fine. Your account stays, you can keep using the free sample (${FREE_TIER.questions_per_exam_type} questions per question bank), and if you come back later everything is still there.</p>
 

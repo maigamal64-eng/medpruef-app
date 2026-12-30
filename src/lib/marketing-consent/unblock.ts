@@ -10,8 +10,9 @@
  * only when they are older than the recorded yes. Never: a Stopp by mail, a
  * hand-set row (source track-a:never-marketing-*), a complaint, a bounce, a row
  * widened to every mail, or an unsubscribe made after the yes. An address
- * nobody confirmed lifts nothing (someone else may own it); confirmEmail runs
- * this again once the learner has proven it.
+ * nobody confirmed lifts nothing (someone else may own it), also not when it
+ * is confirmed later: the learner sees in Settings that it is blocked and can
+ * say yes again. A no after such a yes puts the block back.
  *
  * The row is never deleted: the audited lift RPC records who and why. Intercom
  * keeps its own unsubscribed flag; clearing it belongs to the consent mirror,
@@ -20,7 +21,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { HANDLED_TOPICS, suppressionSourceFor } from "@/lib/intercom/webhook";
-import { liftSuppression, loadActiveSuppressions, suppressionKey, type SuppressionHit } from "@/lib/mail-suppression";
+import { SUPPRESSION_TABLE, checkSuppression, liftSuppression, loadActiveSuppressions, recordSuppression, suppressionKey, type SuppressionHit } from "@/lib/mail-suppression";
 import { captureServerError } from "@/lib/sentry-capture";
 import { marketingAllowed } from "./index";
 
@@ -53,5 +54,40 @@ export async function liftIntercomUnsubscribe(sb: SupabaseClient, userId: string
   } catch (err) {
     captureServerError(err, { route: "marketing-consent", phase: "lift_intercom_unsubscribe", userId });
     return "failed";
+  }
+}
+
+/**
+ * A no after a yes that lifted an Intercom unsubscribe: the block returns with
+ * its own source, so the learner is never less protected than before the yes,
+ * and a later yes can lift it again. Never throws.
+ */
+export async function restoreIntercomUnsubscribe(sb: SupabaseClient, userId: string): Promise<"restored" | "none" | "failed"> {
+  try {
+    const user = await sb.from("users").select("email").eq("id", userId).maybeSingle();
+    if (user.error) throw new Error("address read failed");
+    const email = user.data?.email as string | null | undefined;
+    const key = suppressionKey(email);
+    if (!email || key === null) return "none";
+    const { data, error } = await sb.from(SUPPRESSION_TABLE).select("source, lifted_at").eq("email_key", key).eq("lifted_by", LIFT_ACTOR).order("lifted_at", { ascending: false }).limit(1);
+    if (error) throw new Error("lifted rows unreadable");
+    const source = (data ?? [])[0]?.source as string | undefined;
+    if (!source || !INTERCOM_SOURCES.has(source)) return "none";
+    await recordSuppression(sb, { email, cause: "opt_out", scope: "marketing", source, actor: LIFT_ACTOR, userId, note: "no in the app after a lifted Intercom unsubscribe" }, { mirror: "skip" });
+    return "restored";
+  } catch (err) {
+    captureServerError(err, { route: "marketing-consent", phase: "restore_intercom_unsubscribe", userId });
+    return "failed";
+  }
+}
+
+/** Does the do-not-email list hold news to this learner's address although they said yes? An unreadable list reads as no. */
+export async function newsBlocked(sb: SupabaseClient, userId: string): Promise<boolean> {
+  try {
+    const { data, error } = await sb.from("users").select("email").eq("id", userId).maybeSingle();
+    if (error || !data?.email) return false;
+    return (await checkSuppression(sb, data.email as string, "marketing")) === "suppressed";
+  } catch {
+    return false;
   }
 }

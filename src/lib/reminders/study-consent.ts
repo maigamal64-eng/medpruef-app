@@ -4,6 +4,7 @@ import { renderReminderConfirmation } from "@/lib/email/reminder-confirm-templat
 import { isUiLanguage, renderLang } from "@/lib/language-model";
 import { normalizeEmail, signReminderToken, verifyReminderToken } from "./tokens";
 import { sendUnlessSuppressed } from "@/lib/mail-suppression";
+import { marketingAllowedNow } from "@/lib/marketing-consent/senders";
 
 type EmailOwner = { email?: string | null; email_status?: string | null };
 // The emailed study-confirm link is the destination proof for the study nudge, so
@@ -79,6 +80,8 @@ export async function confirmStudyConsent(db: ReminderDb, signed: string, now = 
   const pref = await db.from("study_nudge_prefs").select("id,user_id,pending_email").eq("confirmation_token", token).eq("channel", "email").maybeSingle();
   assertDb(pref.error);
   if (!pref.data?.pending_email) return false;
+  // a-optin-live-0102: without the opt-in the sender skips this learner, so the page never says the reminder is on.
+  if (!(await marketingAllowedNow(db, String(pref.data.user_id)))) return false;
   const owner = await db.from("users").select("email,email_status").eq("id", pref.data.user_id).maybeSingle();
   assertDb(owner.error);
   if (deliverableDestination(owner.data) !== pref.data.pending_email) return false;

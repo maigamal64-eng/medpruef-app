@@ -53,13 +53,14 @@ const REGISTER: Record<string, [Rule, string]> = {
 
   "scripts/broadcast-telegram.mjs": ["refused", "news over Telegram has no consent to read"],
 
+  "src/app/api/cron/trial-reminder/route.ts": ["door", "the daily run; calls the ruled senders and sends nothing itself"],
   "src/lib/mail-suppression/index.ts": ["door", "checks the do-not-email list, then sends"],
   "src/lib/reminders/common.ts": ["door", "reserves and sends one reminder; called by exam.ts and study.ts"],
   "src/lib/email/zoho.ts": ["door", "the mail provider"],
   "src/lib/telegram.ts": ["door", "the customer bot"],
 };
 
-const SENDS = /\b(sendZohoEmail|sendUnlessSuppressed|sendCustomerBotMessage|deliverBatch)\s*\(|api\.telegram\.org\/bot[^"'`]*\/sendMessage|["']sendMessage["']|accounts\/\$\{accountId\}\/messages/;
+const SENDS = /import \{[^}]*\bsendZohoEmail\b[^}]*\} from|\b(sendZohoEmail|sendUnlessSuppressed|sendCustomerBotMessage|deliverBatch)\s*\(|api\.telegram\.org\/bot[^"'`]*\/sendMessage|["']sendMessage["']|accounts\/\$\{accountId\}\/messages/;
 const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*(\/\/|#).*$/gm, "");
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -74,6 +75,10 @@ describe("every sender is ruled", () => {
   it("the register names exactly the files that can send", () => {
     const found = ["src", "scripts"].flatMap(files).filter((f) => SENDS.test(code(read(f)))).sort();
     expect(found).toEqual(Object.keys(REGISTER).sort());
+  });
+  it("the pattern also sees a sender that only passes the function on", () => {
+    expect(SENDS.test('import { sendZohoEmail } from "@/lib/email/zoho";\nconst post = sendZohoEmail;')).toBe(true);
+    expect(SENDS.test('import type { SendZohoEmailArgs } from "@/lib/email/zoho";')).toBe(false);
   });
   it("every gated sender reads the opt-in", () => {
     for (const [file, [rule]] of Object.entries(REGISTER)) {

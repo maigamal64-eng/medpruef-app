@@ -7,7 +7,9 @@ import { addressProven, marketingConsentEnabled } from "@/lib/marketing-consent"
 import { ASK_CLOSED_EVENT, ASK_MIN_ANSWERED, ASK_SHOWN_EVENT, askHistory, type AskEvent, type AskPhase } from "@/lib/marketing-consent/ask";
 
 // a-optin-live-0102: may Home ask this learner about news by email now?
-// GET {ask, addressProven}: writes nothing. POST {action:"shown"}: the card is
+// Only a confirmed address: a yes on any other cannot be used, and an account
+// older than 7 days has no way left to confirm it.
+// GET {ask}: writes nothing. POST {action:"shown"}: the card is
 // about to render; the same check again, one row per showing, and the card
 // renders only on {ask:true}. POST {action:"closed"}: ends the showing. The
 // answer itself is PATCH /api/user/marketing-consent {optIn, source:"home"}.
@@ -26,21 +28,19 @@ async function phaseOf(sb: Db, userId: string, now: Date): Promise<AskPhase> {
   return askHistory((data ?? []) as AskEvent[], now);
 }
 
-interface Candidate { phase: "start" | "running"; proven: boolean }
-
-/** null: not asked. Cheapest reads first; every failed read throws. */
-async function candidate(sb: Db, userId: string, now: Date): Promise<Candidate | null> {
+/** The phase of a learner who may be asked, else null. Cheapest reads first; every failed read throws. */
+async function candidate(sb: Db, userId: string, now: Date): Promise<"start" | "running" | null> {
   const user = await sb.from("users").select("email, email_verified_at, email_status, marketing_opt_in, marketing_consent_at").eq("id", userId).maybeSingle();
   if (user.error) throw new Error("consent unreadable");
   const u = user.data as { email: string | null; email_status: string | null; marketing_opt_in: boolean | null; marketing_consent_at: string | null } | null;
-  if (!u?.email || u.email_status === "bounced" || u.marketing_opt_in !== false || u.marketing_consent_at) return null;
+  if (!u?.email || !addressProven(u) || u.marketing_opt_in !== false || u.marketing_consent_at) return null;
   const answers = await sb.from("user_gamification").select("total_questions_answered").eq("user_id", userId).maybeSingle();
   if (answers.error) throw new Error("answers unreadable");
   if (!(Number(answers.data?.total_questions_answered) >= ASK_MIN_ANSWERED)) return null;
   const phase = await phaseOf(sb, userId, now);
   if (phase !== "start" && phase !== "running") return null;
   if (await accountSuppressed(sb, userId, u.email)) return null;
-  return { phase, proven: addressProven(u) };
+  return phase;
 }
 
 export async function GET(req: NextRequest) {
@@ -48,8 +48,7 @@ export async function GET(req: NextRequest) {
   const guard = await requireUser(req);
   if ("error" in guard) return guard.error;
   try {
-    const c = await candidate(getServiceClient(), guard.userId, new Date());
-    return json(c ? { ask: true, addressProven: c.proven } : { ask: false });
+    return json({ ask: (await candidate(getServiceClient(), guard.userId, new Date())) !== null });
   } catch {
     return json({ ask: false });
   }
@@ -75,9 +74,9 @@ export async function POST(req: NextRequest) {
       if ((await phaseOf(sb, guard.userId, now)) === "running") await store(ASK_CLOSED_EVENT);
       return json({ ask: false });
     }
-    const c = await candidate(sb, guard.userId, now);
-    if (!c) return json({ ask: false });
-    if (c.phase === "start") await store(ASK_SHOWN_EVENT);
+    const phase = await candidate(sb, guard.userId, now);
+    if (!phase) return json({ ask: false });
+    if (phase === "start") await store(ASK_SHOWN_EVENT);
     return json({ ask: true });
   } catch {
     return json({ ask: false });

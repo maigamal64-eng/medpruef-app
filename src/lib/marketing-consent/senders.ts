@@ -28,3 +28,19 @@ export async function loadMarketingAllowed(sb: SupabaseClient, ids: readonly str
   }
   return allowed;
 }
+
+/** The same rule for one learner right before the claim and the send: a withdrawal during the run counts. Unreadable = no. */
+export async function marketingAllowedNow(sb: SupabaseClient, id: string): Promise<boolean> {
+  try { return (await loadMarketingAllowed(sb, [id])).has(id); } catch { return false; }
+}
+
+/**
+ * True when the learner decided against news and offers. Service mail still
+ * goes to them, but carries no offer. Before the migration nobody has decided;
+ * an unreadable answer drops the offer, never the mail.
+ */
+export async function hasDeclinedNews(sb: SupabaseClient, id: string): Promise<boolean> {
+  const { data, error } = await sb.from("users").select("marketing_opt_in, marketing_consent_at").eq("id", id).maybeSingle();
+  if (error) return !isMissingConsentColumn(error);
+  return data?.marketing_opt_in === false && !!data.marketing_consent_at;
+}

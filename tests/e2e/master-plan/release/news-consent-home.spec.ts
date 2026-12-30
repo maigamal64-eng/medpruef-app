@@ -15,12 +15,12 @@ const VARIANTS: Variant[] = [375, 1280].flatMap((width) =>
 );
 const evidence = process.env.A35_EVIDENCE_DIR ?? "../../.artifacts/a35";
 const COPY = {
-  de: { title: "Neuigkeiten und Angebote per E-Mail erhalten", body: "Neue Funktionen, Lerntipps und Angebote von MedPrüf per E-Mail. Freiwillig und jederzeit abbestellbar.", yes: "Ja", no: "Nein, danke", close: "Schließen", on: "Ihre Zustimmung ist gespeichert. Wenn wir Neuigkeiten senden, gehen sie an release@example.invalid.", unconfirmed: "Ihre Zustimmung ist gespeichert. Neuigkeiten senden wir erst, wenn Ihre E-Mail-Adresse bestätigt ist.", off: "Sie erhalten keine E-Mails mit Neuigkeiten und Angeboten.", failed: "Nicht gespeichert." },
-  en: { title: "Get news and offers by email", body: "New features, study tips and offers from MedPrüf by email. Optional, unsubscribe any time.", yes: "Yes", no: "No, thanks", close: "Close", on: "Your consent is saved. When we send news, it goes to release@example.invalid.", unconfirmed: "Your consent is saved. We send news only once your email address is confirmed.", off: "You get no emails with news and offers.", failed: "Not saved." },
+  de: { title: "Neuigkeiten und Angebote per E-Mail erhalten", body: "Neue Funktionen, Lerntipps und Angebote von MedPrüf per E-Mail. Freiwillig und jederzeit abbestellbar.", yes: "Ja", no: "Nein, danke", close: "Schließen", on: "Ihre Zustimmung ist gespeichert. Wenn wir Neuigkeiten senden, gehen sie an release@example.invalid.", off: "Sie erhalten keine E-Mails mit Neuigkeiten und Angeboten.", failed: "Nicht gespeichert." },
+  en: { title: "Get news and offers by email", body: "New features, study tips and offers from MedPrüf by email. Optional, unsubscribe any time.", yes: "Yes", no: "No, thanks", close: "Close", on: "Your consent is saved. When we send news, it goes to release@example.invalid.", off: "You get no emails with news and offers.", failed: "Not saved." },
 };
 const json = (body: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
 
-interface World { answered?: number; addressProven?: boolean; tier?: "free" | "pro"; wall?: boolean; trialEndsAt?: string; saveFails?: number; path?: string }
+interface World { answered?: number; tier?: "free" | "pro"; wall?: boolean; trialEndsAt?: string; saveFails?: number; path?: string }
 interface Seen { asks: number; posts: string[]; patches: unknown[]; errors: string[] }
 
 /** Home with a real study snapshot, and an ask route that remembers what was answered. */
@@ -41,7 +41,7 @@ async function home(context: BrowserContext, page: Page, v: Variant, w: World = 
     { topic: "Kardiologie", total: 380, answered: 16, accuracy: 69, freeLeft: 0, freeTotal: 20 },
   ])));
   await page.route("**/api/user/marketing-consent/ask", async (r) => {
-    if (r.request().method() === "GET") { seen.asks++; return r.fulfill(json(over ? { ask: false } : { ask: true, addressProven: w.addressProven !== false })); }
+    if (r.request().method() === "GET") { seen.asks++; return r.fulfill(json(over ? { ask: false } : { ask: true })); }
     const { action } = JSON.parse(r.request().postData() ?? "{}") as { action: string };
     seen.posts.push(action);
     if (action === "closed") over = true;
@@ -134,11 +134,6 @@ for (const v of VARIANTS) {
 }
 
 const PHONE: Variant = { width: 375, height: 812, lang: "de", dark: false };
-test("an unconfirmed address is told what is still missing", async ({ page, context }) => {
-  await home(context, page, PHONE, { addressProven: false });
-  await card(page).getByTestId("home-news-consent-yes").click({ timeout: 25_000 });
-  await expect(page.getByTestId("home-news-consent-answer")).toHaveText(COPY.de.unconfirmed);
-});
 test("a failed save says so and keeps both buttons", async ({ page, context }) => {
   const seen = await home(context, page, PHONE, { saveFails: 1 });
   await card(page).getByTestId("home-news-consent-no").click({ timeout: 25_000 });

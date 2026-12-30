@@ -123,8 +123,9 @@ export async function runTrialEndNotices(
     for (const r of (n.data ?? []) as Array<{ user_id: string }>) inCap.add(r.user_id);
   }
 
+  const loadAllowed = opts.loadAllowed ?? ((list: string[]) => loadMarketingAllowed(sb, list));
   let allowed: Set<string>;
-  try { allowed = await (opts.loadAllowed ?? ((list: string[]) => loadMarketingAllowed(sb, list)))(ids); } catch { res.errors.push("read:marketing_consent"); return res; }
+  try { allowed = await loadAllowed(ids); } catch { res.errors.push("read:marketing_consent"); return res; }
 
   const excluded = resumeExcludedIds();
   const sittingLinks = sittingLinkEnabled() && !datesFrozen() && sittingLinksConfigured();
@@ -175,6 +176,9 @@ export async function runTrialEndNotices(
       await opts.recordEvent(id, NOTICE_HELD, { trial_ends_at: trial.endsAt, reason: decision.reason, claimed: false });
       continue;
     }
+
+    // A withdrawal since the run began counts; an unreadable answer sends nothing and claims nothing.
+    if (!(await loadAllowed([id]).catch(() => new Set<string>())).has(id)) { bump(res.skipped, "no_opt_in"); continue; }
 
     // 3. Claim first: the account is decided for good from here on.
     const claimBase = { reason: "trial_end_notice", user_id: id, outcome: decision.act === "send" ? decision.channel : decision.reason, claimed_at: now.toISOString() };

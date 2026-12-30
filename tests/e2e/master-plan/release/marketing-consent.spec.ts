@@ -19,6 +19,23 @@ const COPY = {
   en: { box: "Get emails with MedPrüf news, study tips and offers", saved: "Saved. You agreed to emails with news and offers.", privacy: "We send these emails through Intercom, Inc., USA, or Zoho Mail." },
 };
 
+/** a-optin-live-0102: Settings never promises mail that will not come. */
+for (const [name, state, wants] of [
+  ["an address that stays blocked", { optIn: true, addressProven: true, blocked: true, reminderPaused: false }, ["noch auf unserer Sperrliste"]],
+  ["a paused study reminder", { optIn: false, addressProven: true, blocked: false, reminderPaused: true }, ["Sie erhalten keine E-Mails mit Neuigkeiten und Angeboten.", "Ihre Lernerinnerungen sind pausiert."]],
+] as const) {
+  test(`settings names ${name}`, async ({ page, context }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await prepare(context, page, VARIANTS[0], { signedIn: true });
+    await page.route("**/api/user/marketing-consent", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ available: true, canOptIn: true, consentAt: null, hasEmail: true, ...state }) }));
+    await page.goto("/settings", { waitUntil: "domcontentloaded" });
+    const status = page.getByTestId("marketing-consent-status");
+    for (const text of wants) await expect(status).toContainText(text, { timeout: 25_000 });
+    await expect(status).not.toContainText("release@example.invalid");
+    await noOverflow(page);
+  });
+}
+
 async function noOverflow(page: Page) {
   const m = await measure(page);
   expect(m.scrollWidth, `no horizontal overflow: ${m.offenders.join(", ")}`).toBeLessThanOrEqual(m.innerWidth);

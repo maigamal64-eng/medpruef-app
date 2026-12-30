@@ -27,11 +27,12 @@ import { safeSessionStorage } from "@/lib/safe-storage";
 
 const ASK_URL = "/api/user/marketing-consent/ask";
 
-async function postAsk(action: "shown" | "closed"): Promise<boolean> {
+/** null when the server did not take it. */
+async function postAsk(action: "shown" | "closed"): Promise<boolean | null> {
   try {
     const res = await authFetch(ASK_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }), skipAuthRedirect: true });
-    return res.ok && (await res.json().catch(() => null))?.ask === true;
-  } catch { return false; }
+    return res.ok ? (await res.json().catch(() => null))?.ask === true : null;
+  } catch { return null; }
 }
 
 export default function HomeNewsConsentCard({ userId, lang, email, totalAnswered, suppressed, className = "" }: {
@@ -49,7 +50,7 @@ export default function HomeNewsConsentCard({ userId, lang, email, totalAnswered
   // One "no" from the server is enough for this browser session.
   const checkedKey = userScopedKey("medpruef_news_consent_checked", userId);
   const candidate = marketingConsentEnabled() && !userId.startsWith("guest_") && (totalAnswered ?? 0) >= ASK_MIN_ANSWERED;
-  const [ask, setAsk] = useState<{ addressProven: boolean } | null>(null);
+  const [ask, setAsk] = useState(false);
   const [stored, setStored] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -62,20 +63,20 @@ export default function HomeNewsConsentCard({ userId, lang, email, totalAnswered
     if (!candidate || isSurfaceDismissed("news_consent") || safeSessionStorage.getItem(checkedKey)) return;
     let live = true;
     void (async () => {
-      let data: { ask?: unknown; addressProven?: unknown } | null = null;
+      let data: { ask?: unknown } | null = null;
       try {
         const res = await authFetch(ASK_URL, { cache: "no-store", skipAuthRedirect: true });
         if (!res.ok) return;
         data = await res.json().catch(() => null);
       } catch { return; }
       if (!live) return;
-      if (data?.ask === true) setAsk({ addressProven: data.addressProven === true });
+      if (data?.ask === true) setAsk(true);
       else safeSessionStorage.setItem(checkedKey, "1");
     })();
     return () => { live = false; };
   }, [candidate, checkedKey]);
 
-  const wants = Boolean(ask) && !closed && (answer !== null || (candidate && !suppressed && !isExamActive(userId)));
+  const wants = ask && !closed && (answer !== null || (candidate && !suppressed && !isExamActive(userId)));
   const granted = useAnnouncementSlot("news_consent", wants);
 
   // Stored first, so the limit of two showings holds on every device.
@@ -104,7 +105,7 @@ export default function HomeNewsConsentCard({ userId, lang, email, totalAnswered
       const data = await res.json().catch(() => null);
       if (res.ok && data?.optIn === optIn) {
         safeSessionStorage.setItem(checkedKey, "1");
-        setAnswer(!optIn ? c.off : ask.addressProven && email ? c.on(email) : c.onUnconfirmed);
+        setAnswer(!optIn ? c.off : data.blocked === true ? c.onBlocked : email ? c.on(email) : c.outcome.saved_on);
         setBusy(false);
         return;
       }
@@ -118,7 +119,8 @@ export default function HomeNewsConsentCard({ userId, lang, email, totalAnswered
   const close = () => {
     setClosed(true);
     dismissSurface("news_consent");
-    void postAsk("closed");
+    // Once more when it did not arrive: the rest of 30 days holds on every device only if it is stored.
+    void postAsk("closed").then((ok) => { if (ok === null) void postAsk("closed"); });
   };
 
   return (

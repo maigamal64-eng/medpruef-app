@@ -29,7 +29,6 @@ import { confirmEmailKey, confirmLinkUrl, signConfirmToken, verifyConfirmToken }
 import { scheduleIntercomContactSync } from "@/lib/intercom/sync";
 import { EMAIL_STATUS_UNVERIFIED, EMAIL_STATUS_VERIFIED, needsStatusHeal, provenEmailFields } from "@/lib/email-status";
 import { marketingConsentEnabled } from "@/lib/marketing-consent";
-import { liftIntercomUnsubscribe } from "@/lib/marketing-consent/unblock";
 
 const DAY_MS = 86_400_000;
 /** Durable resend limits across instances (read from user_events). */
@@ -65,12 +64,13 @@ export function trialCanStart(u: { created_at: string | null; role: string | nul
  * any name, so a name like "Konto gesperrt, siehe evil.tld" would otherwise
  * reach any inbox inside a mail from our own domain.
  */
-export function renderConfirmMail(args: { lang: ConfirmLang; url: string; trial: boolean }): { subject: string; htmlBody: string } {
+export function renderConfirmMail(args: { lang: ConfirmLang; url: string; trial: boolean; news?: boolean }): { subject: string; htmlBody: string } {
   const t = EMAIL_CONFIRM_COPY[args.lang].mail;
   const greeting = e(t.greeting);
   const trial = args.trial ? `<p>${e(t.trial)}</p>` : "";
+  const news = args.news ? `<p>${e(t.news)}</p>` : "";
   const htmlBody = `<!DOCTYPE html><html lang="${args.lang}"><body style="font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:#1a2b3c;line-height:1.55;max-width:560px;margin:0 auto;padding:24px;">`
-    + `<p>${greeting}</p><p>${e(t.body)}</p>${trial}`
+    + `<p>${greeting}</p><p>${e(t.body)}</p>${trial}${news}`
     + `<p><a href="${e(args.url)}" style="display:inline-block;background:#007B5F;color:white;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:600;">${e(t.button)}</a></p>`
     + `<p style="color:#4a5568;font-size:13px;">${e(t.expiry)}</p>`
     + `<p style="margin-top:28px;">${e(t.signoff)}<br>[name]<br><small style="color:#4a5568;">${e(COMPANY.one_line[args.lang])}</small></p>`
@@ -106,7 +106,7 @@ export async function sendConfirmMail(
   if (!confirmEmailKey(args.email)) return "suppressed";
   try {
     const token = signConfirmToken({ userId: args.userId, email: args.email, now: args.now });
-    const mail = renderConfirmMail({ lang: args.lang, url: confirmLinkUrl(token, args.lang), trial: args.trial });
+    const mail = renderConfirmMail({ lang: args.lang, url: confirmLinkUrl(token, args.lang), trial: args.trial, news: await storedYes(sb, args.userId) });
     const result = await sendUnlessSuppressed(sb, "transactional", { to: args.email, subject: mail.subject, htmlBody: mail.htmlBody }, args.send ?? sendZohoEmail);
     if (result.ok) {
       await recordEventSafe(sb, { userId: args.userId, eventType: "email_confirm_sent", data: { source: args.source, lang: args.lang } });
@@ -138,15 +138,18 @@ type UserRow = {
 const USER_COLUMNS = "id, email, email_verified_at, email_status, telegram_id, created_at, role, tier, tier_expires_at, is_banned";
 
 export type ConfirmOutcome =
-  | { outcome: "confirmed" | "already"; trialActive: boolean }
+  | { outcome: "confirmed" | "already"; trialActive: boolean; news?: boolean }
   | { outcome: "invalid" | "expired" | "retry" };
 
 /**
- * a-optin-live-0102: a marketing yes given before the address was proven could
- * not lift an earlier Intercom unsubscribe; now it can. Never throws.
+ * a-optin-live-0102: is a yes to news stored on this account? Confirming the
+ * address makes it count, and whoever ticked the box may not own the mailbox,
+ * so the mail and the page after the click say it. Unreadable = not said.
  */
-async function liftBlockForStoredYes(sb: SupabaseClient, userId: string): Promise<void> {
-  if (marketingConsentEnabled()) await liftIntercomUnsubscribe(sb, userId);
+async function storedYes(sb: SupabaseClient, userId: string): Promise<boolean> {
+  if (!marketingConsentEnabled()) return false;
+  const { data, error } = await sb.from("users").select("marketing_opt_in").eq("id", userId).maybeSingle();
+  return !error && data?.marketing_opt_in === true;
 }
 
 /**
@@ -198,14 +201,12 @@ export async function confirmEmail(sb: SupabaseClient, token: unknown, args: { h
         heal = user.email_status == null ? heal.is("email_status", null) : heal.eq("email_status", EMAIL_STATUS_UNVERIFIED);
         const { data: healed, error: healError } = await heal.select("id").maybeSingle();
         if (!healError && healed) {
-          await liftBlockForStoredYes(sb, user.id);
           forgetGuardUser(user.id);
           scheduleIntercomContactSync(user.id, "email_change");
         }
       }
       return { outcome, trialActive: false };
     }
-    await liftBlockForStoredYes(sb, user.id);
     forgetGuardUser(user.id);
     forgetReverseTrialNo(user.id);
     // The address is proven now: the contact may carry it (no-op while the sync flag is off).
@@ -216,7 +217,7 @@ export async function confirmEmail(sb: SupabaseClient, token: unknown, args: { h
       headers: args.headers,
       now,
     });
-    return { outcome, trialActive: trial.active };
+    return { outcome, trialActive: trial.active, ...((await storedYes(sb, user.id)) ? { news: true } : {}) };
   } catch (err) {
     captureServerError(err, { route: "/confirm-email", phase: "confirm", userId: parsed.userId });
     return { outcome: "retry" };

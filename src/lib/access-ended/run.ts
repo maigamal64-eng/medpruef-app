@@ -25,7 +25,7 @@ import { loadMarketingCapHits } from "@/lib/day1-ask/run";
 import { resumeExcludedIds } from "@/lib/checkout-resume";
 import { isSittingWeek, resolveNamedSitting } from "@/lib/journey/moments";
 import { checkSuppression, sendUnlessSuppressed, type GuardedSendResult } from "@/lib/mail-suppression";
-import { loadMarketingAllowed } from "@/lib/marketing-consent/senders";
+import { loadMarketingAllowed, marketingAllowedNow } from "@/lib/marketing-consent/senders";
 import { reminderLang } from "@/lib/reminders/access-ending";
 import type { SendZohoEmailArgs, SendZohoEmailResult } from "@/lib/email/zoho";
 import { AUTO_RENEWING_TIERS } from "@/lib/billing-cadence";
@@ -185,6 +185,12 @@ export async function runAccessEndedMails(
       try { suppression = await checkSuppression(sb, email, "marketing"); } catch { suppression = "unknown"; }
       if (suppression === "clear") result.wouldSend += 1;
       result.rows.push({ ...base, lang, suppression, decision: suppression === "clear" ? "would_send" : "would_withhold" });
+      continue;
+    }
+
+    if (!(await marketingAllowedNow(sb, userId))) {
+      result.skipped.no_opt_in = (result.skipped.no_opt_in ?? 0) + 1;
+      result.rows.push({ ...base, lang, decision: "no_opt_in" });
       continue;
     }
 

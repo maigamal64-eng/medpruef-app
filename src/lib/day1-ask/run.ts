@@ -44,7 +44,7 @@ import { isStaffOrTestAccount } from "@/lib/admin/money-rules";
 import { sendUnlessSuppressed, checkSuppression, type GuardedSendResult, type MailCategory } from "@/lib/mail-suppression";
 import type { SendZohoEmailArgs, SendZohoEmailResult } from "@/lib/email/zoho";
 import { trialEmailKey } from "@/lib/pricing-v2/reverse-trial";
-import { loadMarketingAllowed } from "@/lib/marketing-consent/senders";
+import { loadMarketingAllowed, marketingAllowedNow } from "@/lib/marketing-consent/senders";
 import { sittingLinksConfigured, signSittingToken, sittingLinkUrl } from "@/lib/sitting-link/token";
 import { day1Lang, type Day1Lang } from "./copy";
 import { renderDay1Ask } from "./template";
@@ -315,6 +315,7 @@ export async function runDay1SittingAsk(sb: SupabaseClient, opts: Day1RunOptions
     if (!inHours) { bump(result.counts, "wait_send_hours"); continue; }
     if (!linksReady) { bump(result.counts, "links_not_configured"); continue; }
     if (attempted >= maxPerRun) { bump(result.counts, "wait_run_cap"); continue; }
+    if (!(await marketingAllowedNow(sb, u.id))) { bump(result.counts, "skip_no_opt_in"); continue; }
     attempted += 1;
 
     const claimKey = day1ClaimKey(u.id);

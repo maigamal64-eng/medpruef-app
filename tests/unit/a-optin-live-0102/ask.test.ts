@@ -7,7 +7,7 @@ const h = vi.hoisted(() => ({ db: null as unknown, signedIn: true }));
 vi.mock("@/lib/supabase", () => ({ getServiceClient: () => h.db }));
 vi.mock("@/lib/auth-guard", () => ({ requireUser: async () => (h.signedIn ? { userId: USER } : { error: new Response("{}", { status: 401 }) }) }));
 import { ASK_CLOSED_EVENT, ASK_SHOWN_EVENT, askHistory, type AskEvent } from "@/lib/marketing-consent/ask";
-import { marketingConsentCopy } from "@/lib/marketing-consent/copy";
+import { MARKETING_CONSENT_VERSION, marketingConsentCopy } from "@/lib/marketing-consent/copy";
 import { SURFACES, electSurfaces, type QueueContext } from "@/lib/announcements/queue";
 import { GET, POST } from "@/app/api/user/marketing-consent/ask/route";
 
@@ -71,9 +71,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 describe("GET: who is asked", () => {
   it("a learner with 10 answers who never decided; the address is never returned", async () => {
     const body = await get();
-    expect(body).toEqual({ ask: true, addressProven: true });
-    setup({ user: user({ email_verified_at: null, email_status: "unverified" }) });
-    expect(await get()).toEqual({ ask: true, addressProven: false });
+    expect(body).toEqual({ ask: true });
   });
   const no: Array<[string, Parameters<typeof setup>[0], object?]> = [
     ["fewer than 10 answers", { answered: 9 }],
@@ -81,6 +79,7 @@ describe("GET: who is asked", () => {
     ["said yes", { user: user({ marketing_opt_in: true, marketing_consent_at: "2027-01-01T00:00:00Z" }) }],
     ["said no", { user: user({ marketing_consent_at: "2027-01-01T00:00:00Z" }) }],
     ["no address", { user: user({ email: null }) }],
+    ["an address nobody confirmed (the yes could never be used)", { user: user({ email_verified_at: null, email_status: "unverified" }) }],
     ["bounced address", { user: user({ email_status: "bounced" }) }],
     ["a Stopp by mail", { block: { email_key: emailKey(MAIL), cause: "opt_out", scope: "marketing", source: "comms-log" } }],
     ["an Intercom unsubscribe", { block: { email_key: emailKey(MAIL), cause: "opt_out", scope: "marketing", source: "intercom:contact.unsubscribed" } }],
@@ -142,6 +141,11 @@ describe("the quiet card", () => {
     expect(electSurfaces(["news_consent"], { ...ctx, marketingPaused: true }, {}, {}, 0).inline).toBeNull();
     expect(electSurfaces(["news_consent"], { ...ctx, onboardingOpen: true }, {}, {}, 0).inline).toBeNull();
     expect(SURFACES.news_consent.laterMs).toBe(30 * 86_400_000);
+  });
+  it("the question itself is pinned: what a stored Home answer answered", () => {
+    // Changing one of these lines needs a new MARKETING_CONSENT_VERSION and Lektor, like the consent text.
+    for (const [l, line] of [["de", "Neuigkeiten und Angebote per E-Mail erhalten"], ["en", "Get news and offers by email"]]) expect(marketingConsentCopy(l).switchLabel).toBe(line);
+    expect(MARKETING_CONSENT_VERSION).toBe("mc-2026-10-17.1");
   });
   it("has yes and no thanks in German and English, no dash, no push", () => {
     expect(marketingConsentCopy("de").ask).toEqual({ yes: "Ja", no: "Nein, danke", close: "Schließen" });

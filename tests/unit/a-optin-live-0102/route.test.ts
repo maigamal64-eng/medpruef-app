@@ -44,11 +44,11 @@ describe("a yes lifts the Intercom block in the same request", () => {
       expect(db.tables.mail_suppression[0].lifted_at).not.toBeNull();
     }
   });
-  it("a no lifts nothing and reads no list", async () => {
+  it("a no lifts nothing", async () => {
     setup(user({ marketing_opt_in: true, marketing_consent_at: "2026-12-21T10:00:00Z", marketing_consent_version: "v" }), [block()]);
     await patch({ optIn: false });
+    expect(db.tables.mail_suppression).toHaveLength(1);
     expect(db.tables.mail_suppression[0].lifted_at).toBeNull();
-    expect(db.calls.some((c) => c.table === "mail_suppression")).toBe(false);
   });
   it("a Stopp by mail stays, the yes is stored all the same", async () => {
     setup(user(), [block({ source: "comms-log" })]);

@@ -30,12 +30,13 @@ export function confirmFormPage(lang: ConfirmLang, token: string): NextResponse 
   return page(lang, `<p>${e(t.lead)}</p><form method="post" action="/confirm-email"><input type="hidden" name="t" value="${e(token)}"><input type="hidden" name="lang" value="${lang}"><button type="submit">${e(t.button)}</button></form>`, 200);
 }
 
-export function confirmResultPage(lang: ConfirmLang, state: PageState, trialActive = false): NextResponse {
+export function confirmResultPage(lang: ConfirmLang, state: PageState, trialActive = false, news = false): NextResponse {
   const t = EMAIL_CONFIRM_COPY[lang].page;
   const text = state === "confirmed" ? t.confirmed : state === "already" ? t.already : state === "expired" ? t.expired : state === "invalid" ? t.invalid : t.retry;
   const trial = trialActive && (state === "confirmed" || state === "already") ? ` ${t.trial}` : "";
+  const newsLine = news && state === "confirmed" ? `<p>${e(t.news)}</p>` : "";
   const status = state === "invalid" ? 400 : state === "expired" ? 410 : state === "retry" ? 503 : 200;
-  return page(lang, `<p role="status">${e(text + trial)}</p>`, status);
+  return page(lang, `<p role="status">${e(text + trial)}</p>${newsLine}`, status);
 }
 
 /** Reads the token and language from a form POST; null when the body is not a form. */
