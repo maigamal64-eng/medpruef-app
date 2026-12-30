@@ -1561,7 +1561,7 @@ function ExamContent() {
   return (
     <AppLayout variant="focus">
       {safetyDialog}
-      <main className="mp-focus-main safe-area-top bg-[var(--mp-surface-sunken)]">
+      <main data-exam-run="" className="mp-focus-main safe-area-top bg-[var(--mp-surface-sunken)]">
         <PartialTranslationNote />
         <header className="px-3 py-2 border-b border-[var(--mp-border)] flex-shrink-0 bg-[var(--mp-surface-raised)]">
           <div className="flex items-center justify-between gap-2">
@@ -1594,7 +1594,7 @@ function ExamContent() {
         <p className="sr-only" aria-live="polite">{t("q", lang)} {currentIdx + 1} / {questions.length}</p>
         <div className="flex-1 min-h-0 flex overflow-hidden">
           {isDesktop && (
-            <aside className="flex flex-col w-[320px] flex-shrink-0 border-r border-[var(--mp-border-subtle)] bg-[var(--mp-surface-raised)] overflow-y-auto p-4">
+            <aside className="relative flex flex-col w-[320px] flex-shrink-0 border-r border-[var(--mp-border-subtle)] bg-[var(--mp-surface-raised)] overflow-y-auto p-4">
               {sidebarContent}
               <button type="button" onClick={() => setShowSubmitConfirm(true)} className="mp-btn mp-btn--secondary w-full justify-center mt-4 min-h-12">
                 <GraduationCap className="w-4 h-4" aria-hidden />{te("submit", lang)}{unansweredCount > 0 ? ` (${unansweredCount} ${te("legend_open", lang)})` : ""}

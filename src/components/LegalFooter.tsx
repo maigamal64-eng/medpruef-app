@@ -93,6 +93,7 @@ export default function LegalFooter({ renderedYear }: { renderedYear: number }) 
 
   return (
     <footer
+      data-legal-footer=""
       className="px-4 py-3 text-[11px] text-[var(--mp-fg-subtle)] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-[var(--mp-border)] mt-8"
       aria-label={{ de: "Rechtliche Links", en: "Legal links" }[L]}
     >

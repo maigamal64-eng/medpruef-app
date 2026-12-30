@@ -23,6 +23,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-31",
+    tag: "fix",
+    title: { de: "Prüfungssimulation: Die Seite bleibt stehen", en: "Exam simulation: the page stays in place" },
+    description: {
+      de: "Während einer laufenden Simulation ließ sich auf dem Laptop die ganze Seite über ihr Ende hinaus scrollen, und die Leiste mit „Weiter“ rutschte in die Mitte des Bildschirms. Das ist behoben. Jetzt scrollen Sie nur noch die Frage und die Übersicht.",
+      en: "During a running simulation on a laptop, the whole page could scroll past its end, and the bar with “Next” moved to the middle of the screen. This is fixed. Now only the question and the overview scroll.",
+    },
+  },
+  {
+    date: "2026-12-31",
+    tag: "fix",
+    title: { de: "Pharmakologie: 2 Erklärungen korrigiert", en: "Pharmacology: 2 explanations corrected" },
+    description: {
+      de: "40 Übungsfragen zu Suchtgiftverschreibungen, Antiinfektiva, Endokrinologie und magistraler Rezeptur wurden in zwei unabhängigen Prüfdurchgängen gegen die aktuelle Rechtslage und die Fachinformationen kontrolliert, auch gegen die ab 1. Jänner 2027 geltende Fassung der Suchtgiftverordnung; 38 blieben unverändert. Bei Ceftriaxon in der Neugeborenenzeit nennt die Erklärung jetzt den richtigen Abschnitt der Fachinformation. Bei der Substitutions-Einzelverschreibung erklärt sie jetzt, aus welcher Regel die Mitgabe von bis zu sieben Tagesdosen stammt.",
+      en: "40 practice questions on narcotic prescriptions, anti-infectives, endocrinology and compounded prescriptions were checked in two independent review passes against current Austrian law and the product information, including the version of the Narcotics Ordinance (Suchtgiftverordnung) in force from 1 January 2027; 38 stayed unchanged. For ceftriaxone in newborns, the explanation now names the correct section of the product information. For the single substitution prescription, it now explains which rule the take-home supply of up to seven daily doses comes from.",
+    },
+  },
+  {
     date: "2026-12-30",
     tag: "improvement",
     title: { de: "Gerichtsmedizin: drei Fragen ohne Konto", en: "Forensic medicine: three questions without an account" },
