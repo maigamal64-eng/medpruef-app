@@ -132,7 +132,7 @@ describe("copy: true for a paying learner while the switch is on, unchanged for 
       const paid = usageView({ ...u, message_cap_credits: 5 }, lang).messagesText;
       expect(paid, lang).toContain("5");
       expect(paid, lang).not.toBe(today);
-      expect(paid, lang).not.toMatch(/[‒-―]| - |!|\{/);
+      expect(paid, lang).not.toMatch(/[\u2012-\u2015]| - |!|\{/);
       expect(messageCostText(undefined, lang)).toBeNull();
     }
     expect(usageView(u, "de").messagesText).toBe("Eine kurze Frage kostet meist weniger als einen Credit, lange Antworten mehr.");

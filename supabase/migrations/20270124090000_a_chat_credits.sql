@@ -9,7 +9,7 @@
 --
 -- Why new functions: mentor_settle books one call either to the learner or to
 -- the house, never split, and mentor_reserve holds a call's full maximum cost
--- (about 28 credits a call on the paid model), so 5 credits could never start
+-- (about 35 credits a call on the paid model), so 5 credits could never start
 -- a message. The existing functions are not touched.
 --
 --   ai_mentor_reservation.full_ceiling_micro  NULL on every existing kind of
