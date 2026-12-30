@@ -77,6 +77,53 @@ describe("/api/user/mistakes round", () => {
     expect(h.captured.map((c) => c.phase)).toEqual(["round"]);
   });
 
+  describe("the read of the waiting count has an end (a-rel-0102-fix)", () => {
+    /** 200 ready mistakes and older ones right today, each of those with that many older answers. */
+    const longList = (rightToday: number, olderAnswers: number) => {
+      for (let id = 1; id <= rightToday + 200; id++) {
+        mistake(id, 1000 - id, id <= rightToday ? [3] : []);
+        if (id <= rightToday) for (let k = 0; k < olderAnswers; k++) answered(id, 1100 + k, k % 2 === 0);
+      }
+    };
+    const answerReads = () => readsOf("answer_history").filter((u) => u.searchParams.has("question_id")).map((u) => Number(u.searchParams.get("offset")));
+
+    it("150 right today with 40 older answers each: still counted", async () => {
+      longList(150, 40);
+      const { body } = await get();
+      expect(body.round).toMatchObject({ waiting: 150, nextAt: inHours(21) });
+      expect(body.round!.ready).toHaveLength(200);
+      expect(answerReads()).toEqual([0, 1000, 2000, 3000, 4000, 0, 1000, 2000]);
+      expect(h.captured).toEqual([]);
+    }, 20_000);
+    it("a history without end: five pages, then the round goes on without the count", async () => {
+      longList(100, 70);
+      const { status, body } = await get();
+      expect(status).toBe(200);
+      expect(answerReads()).toEqual([0, 1000, 2000, 3000, 4000]);
+      expect(body.round).toMatchObject({ waiting: 0, nextAt: null });
+      expect(body.round!.ready).toHaveLength(200);
+      expect(body.rows).toHaveLength(20);
+      expect(h.captured.map((c) => c.phase)).toEqual(["round"]);
+    }, 20_000);
+    it("one time limit for all its reads: a slow database never holds the list back longer", async () => {
+      longList(250, 5);
+      // Three chunks of 100 questions: each read alone stays inside the limit, all of them together do not.
+      db.slowAnswers = 60;
+      const limits: number[] = [];
+      const timeout = AbortSignal.timeout.bind(AbortSignal);
+      const spy = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => { limits.push(ms); return timeout(limits.length === 2 ? 100 : ms); });
+      const { status, body } = await get();
+      spy.mockRestore();
+      expect(status).toBe(200);
+      // One for the recent right answers, one for everything the waiting count reads.
+      expect(limits).toEqual([3_000, 3_000]);
+      expect(body.round).toMatchObject({ waiting: 0, nextAt: null });
+      expect(body.round!.ready).toHaveLength(200);
+      expect(h.captured.map((c) => c.phase)).toEqual(["round"]);
+      expect(answerReads().length).toBeLessThan(6);
+    });
+  });
+
   it("other tabs and later pages carry no round and cost no extra read", async () => {
     for (let id = 1; id <= 30; id++) mistake(id, 300 - id, [1]);
     expect((await get("&offset=20")).body.round).toBeUndefined();

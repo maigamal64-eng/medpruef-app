@@ -12,7 +12,7 @@ type Db = SupabaseClient;
 export const MISTAKE_WAIT_MS = 24 * 60 * 60 * 1000;
 const READ_PAGE = 1000;
 const READ_MAX_PAGES = 5;
-/** The round goes on without this read, so it never holds the learner up for the full database deadline. */
+/** The round goes on without these reads, so they never hold the learner up for the full database deadline. */
 const READ_TIMEOUT_MS = 3_000;
 
 /** Question id to the times of its recent right answers, oldest first. */
@@ -66,22 +66,25 @@ const ID_CHUNK = 100;
  * The questions that wait, without the open list. Two days do not tell an open question from a corrected
  * one, so this reads every answer to the questions answered right in the last day (index
  * answer_history_user_question_id_idx) and which of them are active in the chosen bank and topic.
+ * One time limit for all of it, and a page limit for each group of questions: past either, the count is unknown.
  */
 async function readWaiting(sb: Db, userId: string, scope: { examTypes: string[] | null; topic: string | null }, recent: RecentRight, now: number): Promise<{ waits: number[]; error: ReadError | null }> {
   const candidates = [...recent].filter(([, times]) => times[times.length - 1] > now - MISTAKE_WAIT_MS).map(([id]) => id);
   const waits: number[] = [];
+  const signal = AbortSignal.timeout(READ_TIMEOUT_MS);
   for (let from = 0; from < candidates.length; from += ID_CHUNK) {
     const ids = candidates.slice(from, from + ID_CHUNK);
     let active = sb.from("questions").select("id").in("id", ids).eq("is_active", true);
     if (scope.examTypes) active = active.in("exam_type", scope.examTypes);
     if (scope.topic) active = active.eq("topic", scope.topic);
-    const { data, error } = await active;
+    const { data, error } = await active.abortSignal(signal);
     if (error) return { waits: [], error };
     const inScope = ((data ?? []) as { id: number }[]).map((row) => Number(row.id));
     if (inScope.length === 0) continue;
     const right = new Map<number, number[]>();
     const lastMiss = new Map<number, string>();
     for (let page = 0; ; page++) {
+      if (page === READ_MAX_PAGES) return { waits: [], error: new Error("waiting answers cap reached") };
       const answers = await sb
         .from("answer_history")
         .select("question_id, is_correct, created_at")
@@ -89,7 +92,8 @@ async function readWaiting(sb: Db, userId: string, scope: { examTypes: string[] 
         .in("question_id", inScope)
         .order("created_at", { ascending: true })
         .order("id", { ascending: true })
-        .range(page * READ_PAGE, (page + 1) * READ_PAGE - 1);
+        .range(page * READ_PAGE, (page + 1) * READ_PAGE - 1)
+        .abortSignal(signal);
       if (answers.error) return { waits: [], error: answers.error };
       const rows = (answers.data ?? []) as { question_id: number; is_correct: boolean | null; created_at: string }[];
       for (const row of rows) {

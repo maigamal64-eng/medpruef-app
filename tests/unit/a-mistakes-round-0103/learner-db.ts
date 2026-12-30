@@ -23,10 +23,12 @@ export const db = {
   fail: "",
   /** Fails only from this offset on. */
   failFrom: 0,
+  /** Milliseconds each read of the answers to chosen questions takes; a request given up on ends at once. */
+  slowAnswers: 0,
 };
 
 export function reset() {
-  Object.assign(db, { answers: [], questions: [], urls: [], bodies: [], fail: "", failFrom: 0 });
+  Object.assign(db, { answers: [], questions: [], urls: [], bodies: [], fail: "", failFrom: 0, slowAnswers: 0 });
 }
 export function addQuestion(id: number, extra: Partial<Question> = {}) {
   db.questions.push({ id, topic: "Chirurgie", exam_type: "kenntnispruefung", is_active: true, question: `Frage ${id}`, answer: "A", tags: [], choices: [{ text: "A", correct: true }, { text: "B", correct: false }], ...extra });
@@ -77,6 +79,12 @@ function matches(row: Record<string, unknown>, column: string, condition: string
   throw new Error(`Unsupported filter ${column}=${condition}`);
 }
 
+const answerAfter = (ms: number, signal?: AbortSignal | null) => new Promise<void>((done, stop) => {
+  if (signal?.aborted) return stop(signal.reason);
+  const timer = setTimeout(done, ms);
+  signal?.addEventListener("abort", () => { clearTimeout(timer); stop(signal.reason); });
+});
+
 async function rest(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = new URL(String(input));
   db.urls.push(url);
@@ -85,6 +93,7 @@ async function rest(input: RequestInfo | URL, init?: RequestInit): Promise<Respo
   const offset = Number(body.p_offset ?? url.searchParams.get("offset") ?? 0);
   if (table === db.fail && offset >= db.failFrom) return Response.json({ message: "canceling statement due to statement timeout", code: "57014" }, { status: 500 });
   if (db.fail === "questions-in-scope" && table === "questions" && url.searchParams.has("is_active")) return Response.json({ message: "canceling statement due to statement timeout", code: "57014" }, { status: 500 });
+  if (db.slowAnswers && table === "answer_history" && url.searchParams.has("question_id")) await answerAfter(db.slowAnswers, init?.signal);
   if (table === "get_mistake_rows") {
     db.bodies.push(body);
     return Response.json(ruleRows(body as Parameters<typeof ruleRows>[0]));
