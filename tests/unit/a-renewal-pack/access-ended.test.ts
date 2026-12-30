@@ -47,7 +47,7 @@ describe("isPaidPass", () => {
 describe("decideAccessEnded", () => {
   const input = (over: Partial<DecideInput> = {}): DecideInput => ({
     account: { id: UID, email: "user-610e28c1@example.com", role: "user", tier: "free", tier_expires_at: null, is_banned: false },
-    endMs: Date.parse(END), otherRows: [], claimed: false, capHit: false, sittingWeek: false, excluded: new Set(), nowMs: NOW.getTime(), ...over,
+    endMs: Date.parse(END), otherRows: [], claimed: false, marketingAllowed: true, capHit: false, sittingWeek: false, excluded: new Set(), nowMs: NOW.getTime(), ...over,
   });
   it("sends on day 1; days 2 and 3 catch up; the end day and day 4 do not", () => {
     expect(decideAccessEnded(input())).toEqual({ act: "send", daysAfter: 1 });
@@ -68,6 +68,7 @@ describe("decideAccessEnded", () => {
     expect(decideAccessEnded(input({ account: { ...input().account!, is_banned: true } }))).toEqual({ act: "skip", reason: "banned" });
     expect(decideAccessEnded(input({ account: { ...input().account!, email: " " } }))).toEqual({ act: "skip", reason: "no_email" });
     expect(decideAccessEnded(input({ claimed: true }))).toEqual({ act: "skip", reason: "already_claimed" });
+    expect(decideAccessEnded(input({ marketingAllowed: false, capHit: true, sittingWeek: true }))).toEqual({ act: "skip", reason: "no_opt_in" });
   });
   it("holds for the 14-day cap, an unreadable cap and the learner's sitting week", () => {
     expect(decideAccessEnded(input({ capHit: true }))).toEqual({ act: "hold", reason: "mail_cap" });
@@ -103,7 +104,7 @@ const tables = (over: Record<string, unknown[]> = {}) => ({
     { id: "p1", user_id: UID, tier: "first_month_19", status: "expired", payment_provider: "whop", provider_payment_id: "pay_1", amount_cents: 1900, expires_at: END, created_at: "2026-09-21T06:58:04Z" },
   ],
   payment_events: [{ payment_id: "pay_1", plan_id: ONE_TIME_19 }],
-  users: [{ id: UID, email: "user-610e28c1@example.com", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck" }],
+  users: [{ id: UID, email: "user-610e28c1@example.com", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck", marketing_opt_in: true, email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid" }],
   user_gamification: [{ user_id: UID, total_questions_answered: 58 }],
   user_events: [],
   study_nudge_prefs: [],

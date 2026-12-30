@@ -7,8 +7,9 @@
  * no offer. Until now nothing reached a learner after the end, and the 07:00
  * UTC expiry sweep removes the in-app lapsed banner within the day.
  *
- * Mail class: marketing (it points to the plans), so it obeys the
- * do-not-email list, carries the Stopp line and the L0 cap (at most one
+ * Mail class: marketing (it points to the plans), so it needs the recorded
+ * opt-in (marketingAllowed, a-optin-live-0102), obeys the do-not-email list,
+ * carries the Stopp line and the L0 cap (at most one
  * marketing mail per learner per 14 days, read by loadMarketingCapHits). Its
  * claim sits under the "mail_reminder" provider with the user id, so every
  * later sender's cap read sees it.
@@ -79,7 +80,7 @@ export interface OtherRow {
 }
 
 export type AccessEndedSkip =
-  | "no_user" | "excluded" | "staff" | "banned" | "has_access" | "rebought" | "not_in_window" | "no_email" | "already_claimed";
+  | "no_user" | "excluded" | "staff" | "banned" | "has_access" | "rebought" | "not_in_window" | "no_email" | "already_claimed" | "no_opt_in";
 export type AccessEndedHold = "mail_cap" | "cap_unreadable" | "sitting_week";
 export type AccessEndedDecision =
   | { act: "skip"; reason: AccessEndedSkip }
@@ -93,6 +94,8 @@ export interface DecideInput {
   /** Every subscription row of the learner except the ended passes themselves. */
   otherRows: OtherRow[];
   claimed: boolean;
+  /** The recorded marketing opt-in on a proven address (loadMarketingAllowed). */
+  marketingAllowed: boolean;
   /** true: a marketing mail inside the 14-day cap; null: the cap could not be read. */
   capHit: boolean | null;
   sittingWeek: boolean;
@@ -118,6 +121,7 @@ export function decideAccessEnded(i: DecideInput): AccessEndedDecision {
   if (i.endMs >= i.nowMs || daysAfter < FIRST_DAY_AFTER || daysAfter > LAST_DAY_AFTER) return { act: "skip", reason: "not_in_window" };
   if (!a.email || a.email.trim().length === 0) return { act: "skip", reason: "no_email" };
   if (i.claimed) return { act: "skip", reason: "already_claimed" };
+  if (!i.marketingAllowed) return { act: "skip", reason: "no_opt_in" };
   if (i.sittingWeek) return { act: "hold", reason: "sitting_week" };
   if (i.capHit === null) return { act: "hold", reason: "cap_unreadable" };
   if (i.capHit) return { act: "hold", reason: "mail_cap" };

@@ -11,7 +11,7 @@ function input(over: Partial<NoticeInput> = {}, acct: Partial<NoticeInput["accou
   return {
     account: { id: nonHoldoutId, role: "user", tier: "pro", tierExpiresAt: "2026-11-02T04:00:00Z", email: "user-610e28c1@example.com", emailVerifiedAt: "2026-10-30T00:00:00Z", isBanned: false, telegramChatConfirmed: false, ...acct },
     trial: { startedAt: "2026-10-30T04:00:00Z", endsAt: "2026-11-02T04:00:00Z" },
-    everPaid: false, checkoutSinceStart: false, mailInCap: false, decidedBefore: false, telegramEnabled: false, excluded: new Set(), now, ...over,
+    everPaid: false, checkoutSinceStart: false, marketingAllowed: true, mailInCap: false, decidedBefore: false, telegramEnabled: false, excluded: new Set(), now, ...over,
   };
 }
 
@@ -36,6 +36,11 @@ describe("decideNotice", () => {
     expect(decideNotice(input({ trial: { startedAt: "2026-10-30T04:00:00Z", endsAt: "2026-11-03T10:00:00Z" } }))).toEqual({ act: "skip", reason: "not_in_window" });
     expect(decideNotice(input({ trial: { startedAt: "2026-10-30T04:00:00Z", endsAt: "2026-11-01T10:20:00Z" } }))).toEqual({ act: "skip", reason: "not_in_window" });
     expect(decideNotice(input({ trial: null }))).toEqual({ act: "skip", reason: "no_trial" });
+  });
+  it("no recorded opt-in: skipped before any hold, on both channels", () => {
+    expect(decideNotice(input({ marketingAllowed: false }))).toEqual({ act: "skip", reason: "no_opt_in" });
+    expect(decideNotice(input({ marketingAllowed: false, sittingWeek: true, mailInCap: true }, { id: holdoutId }))).toEqual({ act: "skip", reason: "no_opt_in" });
+    expect(decideNotice(input({ marketingAllowed: false, telegramEnabled: true }, { email: null, emailVerifiedAt: null, telegramChatConfirmed: true }))).toEqual({ act: "skip", reason: "no_opt_in" });
   });
   it("promotion pause in the learner's own sitting week", () => {
     expect(decideNotice(input({ sittingWeek: true }))).toEqual({ act: "hold", reason: "sitting_week" });

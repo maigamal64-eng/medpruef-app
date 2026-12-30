@@ -55,8 +55,12 @@ const trialFor = (id: string, endsAt = "2026-11-02T04:00:00Z") => ({ user_id: id
 const userFor = (id: string, over: Record<string, unknown> = {}) => ({
   id, email: `${id.slice(-4)}@gmail.com`, email_verified_at: "2026-10-30T00:00:00Z", first_name: "A", language_code: "de",
   role: "user", tier: "pro", tier_expires_at: "2026-11-02T04:00:00Z", is_banned: false, exam_date: null, active_exam: "kenntnispruefung",
-  telegram_id: null, telegram_chat_confirmed: false, telegram_chat_id_confirmed: null, ...over,
+  telegram_id: null, telegram_chat_confirmed: false, telegram_chat_id_confirmed: null, marketing_opt_in: true, email_status: "valid", ...over,
 });
+
+// The opt-in needs a confirmed address, so the real read never allows the Telegram channel
+// (a-optin-live-0102/senders.test.ts); these tests keep proving the channel's own rules.
+const loadAllowed = async (list: string[]) => new Set(list);
 
 describe("runTrialEndNotices", () => {
   it("dry run counts and writes nothing", async () => {
@@ -134,13 +138,13 @@ describe("runTrialEndNotices", () => {
     const id = live[0];
     const tgUser = userFor(id, { email: null, email_verified_at: null, telegram_id: 12345, telegram_chat_id_confirmed: "12345" });
     const sendBot = vi.fn(async () => ({ ok: true } as any));
-    const off = await runTrialEndNotices(fakeSb({ trials: [trialFor(id)], users: [tgUser] }).sb, { now, dryRun: false, telegramEnabled: false, recordEvent: async () => {}, sendBot });
+    const off = await runTrialEndNotices(fakeSb({ trials: [trialFor(id)], users: [tgUser] }).sb, { now, dryRun: false, telegramEnabled: false, loadAllowed, recordEvent: async () => {}, sendBot });
     expect(sendBot).not.toHaveBeenCalled(); expect(off.held.no_channel).toBe(1);
     const f = fakeSb({ trials: [trialFor(id)], users: [tgUser] });
-    const on = await runTrialEndNotices(f.sb, { now, dryRun: false, telegramEnabled: true, recordEvent: async () => {}, sendBot });
+    const on = await runTrialEndNotices(f.sb, { now, dryRun: false, telegramEnabled: true, loadAllowed, recordEvent: async () => {}, sendBot });
     expect(on.sent.telegram).toBe(1); expect(sendBot).toHaveBeenCalledWith(12345, expect.stringContaining("MedPrüf"), expect.any(Array));
     const f2 = fakeSb({ trials: [trialFor(id)], users: [tgUser] });
-    const blocked = await runTrialEndNotices(f2.sb, { now, dryRun: false, telegramEnabled: true, recordEvent: async () => {}, sendBot: async () => ({ ok: false, reason: "blocked" }) });
+    const blocked = await runTrialEndNotices(f2.sb, { now, dryRun: false, telegramEnabled: true, loadAllowed, recordEvent: async () => {}, sendBot: async () => ({ ok: false, reason: "blocked" }) });
     expect(blocked.held.telegram_blocked).toBe(1);
   });
   it("clearable holds (cap) record an event but keep the account undecided", async () => {
@@ -153,7 +157,7 @@ describe("runTrialEndNotices", () => {
     const u = userFor(live[0], { email: "user-bd1e93d1@example.com", email_verified_at: null, telegram_id: 12345, telegram_chat_id_confirmed: "12345" });
     const f = fakeSb({ trials: [trialFor(live[0])], users: [u], mail_suppression: [{ email_key: suppressionKey("user-bd1e93d1@example.com"), cause: "opt_out", scope: "marketing", lifted_at: null, id: "1", source: "t", created_at: "x" }] });
     const sendBot = vi.fn();
-    const r = await runTrialEndNotices(f.sb, { now, dryRun: false, telegramEnabled: true, recordEvent: async () => {}, sendBot });
+    const r = await runTrialEndNotices(f.sb, { now, dryRun: false, telegramEnabled: true, loadAllowed, recordEvent: async () => {}, sendBot });
     expect(sendBot).not.toHaveBeenCalled(); expect(r.held.do_not_contact).toBe(1); expect(f.claims.size).toBe(1);
   });
   it("reports when the trial read hits its limit", async () => {

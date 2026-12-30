@@ -12,6 +12,9 @@
  *   - not admin, staff or test, not banned
  *   - users.email_verified_at set (CEO day1-mail-verified-only); otherwise a
  *     silent skip counted as skip_unverified in the run result
+ *   - a recorded marketing opt-in (marketingAllowed, ruling of 6 Nov);
+ *     otherwise a silent skip counted as skip_no_opt_in, before any claim, so
+ *     a yes inside the 72 hours still counts
  * Then, each ends in one claim and one event, never a retry:
  *   - email_status "bounced"           held, reason "bounced"
  *   - 1 in 5 by a stable hash of the id held out for attribution
@@ -41,6 +44,7 @@ import { isStaffOrTestAccount } from "@/lib/admin/money-rules";
 import { sendUnlessSuppressed, checkSuppression, type GuardedSendResult, type MailCategory } from "@/lib/mail-suppression";
 import type { SendZohoEmailArgs, SendZohoEmailResult } from "@/lib/email/zoho";
 import { trialEmailKey } from "@/lib/pricing-v2/reverse-trial";
+import { loadMarketingAllowed } from "@/lib/marketing-consent/senders";
 import { sittingLinksConfigured, signSittingToken, sittingLinkUrl } from "@/lib/sitting-link/token";
 import { day1Lang, type Day1Lang } from "./copy";
 import { renderDay1Ask } from "./template";
@@ -218,7 +222,7 @@ export async function loadDay1Engaged(sb: SupabaseClient, ids: string[]): Promis
 export interface Day1RunResult {
   dry_run: boolean;
   candidates: number;
-  /** Decision counts, plus held_cap, held_suppressed, skip_already_claimed. */
+  /** Decision counts, plus held_cap, held_suppressed, skip_already_claimed, skip_no_opt_in. */
   counts: Record<string, number>;
   would_send: number;
   sent: number;
@@ -250,7 +254,13 @@ export async function runDay1SittingAsk(sb: SupabaseClient, opts: Day1RunOptions
 
   const decided = users.map((u) => ({ u, d: decideDay1(u, nowMs) }));
   for (const x of decided) bump(result.counts, x.d);
-  const pending = decided.filter((x) => x.d === "send" || x.d === "holdout" || x.d === "held_bounced");
+  const eligible = decided.filter((x) => x.d === "send" || x.d === "holdout" || x.d === "held_bounced");
+  let allowed: Set<string>;
+  try { allowed = await loadMarketingAllowed(sb, eligible.map((x) => x.u.id)); } catch (err) { result.errors.push((err as Error).message); return result; }
+  const pending = eligible.filter((x) => {
+    if (!allowed.has(x.u.id)) { bump(result.counts, "skip_no_opt_in"); return false; }
+    return true;
+  });
   let claimed: Set<string>;
   try { claimed = await loadDay1Claimed(sb, pending.map((x) => x.u.id)); } catch (err) { result.errors.push((err as Error).message); return result; }
 

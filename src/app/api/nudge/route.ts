@@ -6,6 +6,7 @@ import { assertDb, enabled, noStore } from "@/lib/reminders/common";
 import { checkRateLimit, rateKey } from "@/lib/rate-limit";
 import { confirmFormPage, linkLang, readConfirmForm, resultPage } from "@/lib/reminders/link-page";
 import { isStudyNudgeHour, STUDY_NUDGE_HOURS } from "@/lib/reminders/schedule";
+import { loadMarketingAllowed } from "@/lib/marketing-consent/senders";
 import { consentMatches, telegramDestination } from "@/lib/reminders/study";
 import { unsubscribeCredential, verifyReminderToken } from "@/lib/reminders/tokens";
 import { confirmStudyConsent, grantTelegramConsent, requestStudyConsent, deliverableDestination } from "@/lib/reminders/study-consent";
@@ -43,6 +44,8 @@ export async function GET(req: NextRequest) {
   if (!enabled("STUDY_NUDGE_ENABLED")) return json({ enabled: false, opt_in: null, channel: "email" });
   try {
     const db = getServiceClient();
+    // a-optin-live-0102: without the marketing opt-in the sender skips this learner, so the row stays away too.
+    if (!(await loadMarketingAllowed(db, [guard.userId])).size) return json({ enabled: false, opt_in: null, channel: "email" });
     const { data, error } = await db.from("study_nudge_prefs").select("opt_in,channel,hour,last_sent,pending_email,consent_email,consent_telegram_id,consent_confirmed_at,consent_version").eq("user_id", guard.userId).maybeSingle();
     assertDb(error);
     const owner = await db.from("users").select("email,email_status,is_banned,telegram_id,telegram_chat_id_confirmed,telegram_username").eq("id", guard.userId).maybeSingle();
@@ -96,6 +99,7 @@ export async function POST(req: NextRequest) {
       assertDb(error);
       return json({ ok: true, opt_in: false, channel });
     }
+    if (!(await loadMarketingAllowed(db, [guard.userId])).size) return json({ error: "Study reminders need the opt-in to news by email" }, 409);
     // Same channel, consent still bound: only the hour changes, no new confirmation.
     const current = await db.from("study_nudge_prefs").select("opt_in,channel,consent_email,consent_telegram_id,consent_confirmed_at,consent_version").eq("user_id", guard.userId).maybeSingle();
     assertDb(current.error);

@@ -8,8 +8,8 @@
  *   1. Paid one-time pass rows that ended 1 to 3 Vienna days ago (isPaidPass),
  *      grouped by learner (latest end wins).
  *   2. Per learner: the account, every other subscription row, the claim, the
- *      L0 cap (loadMarketingCapHits) and the sitting week, then
- *      decideAccessEnded.
+ *      marketing opt-in, the L0 cap (loadMarketingCapHits) and the sitting
+ *      week, then decideAccessEnded.
  *   3. At most one mail per learner and end day: a claim under the
  *      "mail_reminder" provider (counted by the cap) is written before the
  *      provider call and released only when the mail certainly did not go out.
@@ -25,6 +25,7 @@ import { loadMarketingCapHits } from "@/lib/day1-ask/run";
 import { resumeExcludedIds } from "@/lib/checkout-resume";
 import { isSittingWeek, resolveNamedSitting } from "@/lib/journey/moments";
 import { checkSuppression, sendUnlessSuppressed, type GuardedSendResult } from "@/lib/mail-suppression";
+import { loadMarketingAllowed } from "@/lib/marketing-consent/senders";
 import { reminderLang } from "@/lib/reminders/access-ending";
 import type { SendZohoEmailArgs, SendZohoEmailResult } from "@/lib/email/zoho";
 import { AUTO_RENEWING_TIERS } from "@/lib/billing-cadence";
@@ -148,6 +149,8 @@ export async function runAccessEndedMails(
     if (claimsError) return fail("claims_unreadable");
     for (const c of (claims ?? []) as Array<{ event_id: string }>) claimed.add(c.event_id);
   }
+  let allowed: Set<string>;
+  try { allowed = await loadMarketingAllowed(sb, userIds); } catch { return fail("consent_unreadable"); }
   let capHits: Set<string> | null = null;
   try { capHits = await loadMarketingCapHits(sb, userIds, now); } catch { capHits = null; result.errors.push("cap_unreadable"); }
   const excluded = opts.excluded ?? resumeExcludedIds();
@@ -159,7 +162,7 @@ export async function runAccessEndedMails(
     const claimKey = accessEndedClaimKey(userId, endMs);
     const named = account ? resolveNamedSitting({ examDate: account.exam_date, activeExam: account.active_exam }, now) : null;
     const decision = decideAccessEnded({
-      account, endMs, otherRows: others.get(userId) ?? [], claimed: claimed.has(claimKey),
+      account, endMs, otherRows: others.get(userId) ?? [], claimed: claimed.has(claimKey), marketingAllowed: allowed.has(userId),
       capHit: capHits ? capHits.has(userId) : null, sittingWeek: isSittingWeek(named, now), excluded, nowMs,
     });
     const base: AccessEndedRow = { user: userId.slice(0, 8), decision: "", end_day: viennaDayFmt.format(new Date(endMs)), lang: null, suppression: null };

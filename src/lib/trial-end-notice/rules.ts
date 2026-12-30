@@ -9,8 +9,11 @@
  * has the checkout-resume card), or is staff, banned, excluded or on the
  * do-not-contact list.
  *
- * Mail class: marketing (it points to a plan), so it obeys the do-not-contact
- * list, carries the Stopp line and counts against the learner mail cap.
+ * Mail class: marketing (it points to a plan), so it needs the recorded
+ * opt-in (marketingAllowed, ruling of 6 Nov), obeys the do-not-contact list,
+ * carries the Stopp line and counts against the learner mail cap. The opt-in
+ * text speaks of emails and needs a confirmed address, so the Telegram channel
+ * reaches nobody until a consent for Telegram exists.
  * Holdout: one account in five is decided but never contacted, so the
  * Monday scoreboard can compare day-3 conversion with and without the notice.
  */
@@ -48,7 +51,7 @@ export type HoldReason =
   | "holdout" | "mail_cap" | "do_not_contact" | "dry_run"
   | "telegram_blocked" | "no_channel" | "sitting_week";
 export type SkipReason =
-  | "excluded" | "staff" | "banned" | "has_access" | "not_in_window" | "checkout_opened" | "no_trial" | "already_decided";
+  | "excluded" | "staff" | "banned" | "has_access" | "not_in_window" | "checkout_opened" | "no_trial" | "already_decided" | "no_opt_in";
 
 export type NoticeDecision =
   | { act: "skip"; reason: SkipReason }
@@ -79,6 +82,8 @@ export interface NoticeInput {
   everPaid: boolean;
   /** A checkout_session_created payment event at or after the trial start. */
   checkoutSinceStart: boolean;
+  /** The recorded marketing opt-in on a proven address (loadMarketingAllowed). */
+  marketingAllowed: boolean;
   /** A learner mail or study reminder inside the cap window (any channel). */
   mailInCap: boolean;
   /** Today falls in the learner's own sitting week: promotion pauses (journey section 7). */
@@ -109,6 +114,8 @@ export function decideNotice(i: NoticeInput): NoticeDecision {
   });
   if (i.everPaid || state !== "last_day") return { act: "skip", reason: "has_access" };
   if (i.checkoutSinceStart) return { act: "skip", reason: "checkout_opened" };
+  // Before every hold: a learner without the opt-in is never claimed as decided.
+  if (!i.marketingAllowed) return { act: "skip", reason: "no_opt_in" };
 
   const mailable = !!a.email && !!a.emailVerifiedAt;
   const channel: NoticeChannel | null = mailable ? "email" : i.telegramEnabled && a.telegramChatConfirmed ? "telegram" : null;

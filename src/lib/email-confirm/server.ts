@@ -28,6 +28,8 @@ import { EMAIL_CONFIRM_WINDOW_DAYS, emailConfirmEnabled } from "./flag";
 import { confirmEmailKey, confirmLinkUrl, signConfirmToken, verifyConfirmToken } from "./token";
 import { scheduleIntercomContactSync } from "@/lib/intercom/sync";
 import { EMAIL_STATUS_UNVERIFIED, EMAIL_STATUS_VERIFIED, needsStatusHeal, provenEmailFields } from "@/lib/email-status";
+import { marketingConsentEnabled } from "@/lib/marketing-consent";
+import { liftIntercomUnsubscribe } from "@/lib/marketing-consent/unblock";
 
 const DAY_MS = 86_400_000;
 /** Durable resend limits across instances (read from user_events). */
@@ -140,6 +142,14 @@ export type ConfirmOutcome =
   | { outcome: "invalid" | "expired" | "retry" };
 
 /**
+ * a-optin-live-0102: a marketing yes given before the address was proven could
+ * not lift an earlier Intercom unsubscribe; now it can. Never throws.
+ */
+async function liftBlockForStoredYes(sb: SupabaseClient, userId: string): Promise<void> {
+  if (marketingConsentEnabled()) await liftIntercomUnsubscribe(sb, userId);
+}
+
+/**
  * The confirmation POST. Writes email_verified_at once (compare-and-set on
  * the address the link was mailed to and on a still empty column), then lets
  * the reverse trial start in the same request. A replayed link is an
@@ -188,12 +198,14 @@ export async function confirmEmail(sb: SupabaseClient, token: unknown, args: { h
         heal = user.email_status == null ? heal.is("email_status", null) : heal.eq("email_status", EMAIL_STATUS_UNVERIFIED);
         const { data: healed, error: healError } = await heal.select("id").maybeSingle();
         if (!healError && healed) {
+          await liftBlockForStoredYes(sb, user.id);
           forgetGuardUser(user.id);
           scheduleIntercomContactSync(user.id, "email_change");
         }
       }
       return { outcome, trialActive: false };
     }
+    await liftBlockForStoredYes(sb, user.id);
     forgetGuardUser(user.id);
     forgetReverseTrialNo(user.id);
     // The address is proven now: the contact may carry it (no-op while the sync flag is off).

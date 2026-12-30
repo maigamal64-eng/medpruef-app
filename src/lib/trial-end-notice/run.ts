@@ -17,6 +17,7 @@ import { resumeExcludedIds } from "@/lib/checkout-resume";
 import { sendZohoEmail, type SendZohoEmailArgs, type SendZohoEmailResult } from "@/lib/email/zoho";
 import { isSittingWeek, resolveNamedSitting } from "@/lib/journey/moments";
 import { isMailSuppressed, sendUnlessSuppressed, type GuardedSendResult } from "@/lib/mail-suppression";
+import { loadMarketingAllowed } from "@/lib/marketing-consent/senders";
 import { trialEmailKey } from "@/lib/pricing-v2/reverse-trial";
 import { reminderLang } from "@/lib/reminders/access-ending";
 import { datesFrozen, sittingLinkEnabled } from "@/lib/sitting-link/flag";
@@ -63,6 +64,8 @@ export async function runTrialEndNotices(
     telegramEnabled?: boolean;
     send?: (mail: SendZohoEmailArgs) => Promise<SendZohoEmailResult>;
     sendBot?: (chatId: number, text: string, buttons: { text: string; url: string }[]) => Promise<CustomerBotSendResult>;
+    /** Test seam: the ids with a marketing opt-in instead of a database read. */
+    loadAllowed?: (ids: string[]) => Promise<Set<string>>;
   },
 ): Promise<NoticeRunResult> {
   const now = opts.now ?? new Date();
@@ -120,6 +123,9 @@ export async function runTrialEndNotices(
     for (const r of (n.data ?? []) as Array<{ user_id: string }>) inCap.add(r.user_id);
   }
 
+  let allowed: Set<string>;
+  try { allowed = await (opts.loadAllowed ?? ((list: string[]) => loadMarketingAllowed(sb, list)))(ids); } catch { res.errors.push("read:marketing_consent"); return res; }
+
   const excluded = resumeExcludedIds();
   const sittingLinks = sittingLinkEnabled() && !datesFrozen() && sittingLinksConfigured();
   const sendMail = opts.send ?? sendZohoEmail;
@@ -144,6 +150,7 @@ export async function runTrialEndNotices(
       trial,
       everPaid: everPaid.has(id),
       checkoutSinceStart: (checkoutAt.get(id) ?? []).some((t) => !Number.isFinite(startedMs) || t >= startedMs),
+      marketingAllowed: allowed.has(id),
       mailInCap: inCap.has(id),
       sittingWeek: isSittingWeek(resolveNamedSitting({ examDate: (user.exam_date as string | null) ?? null, activeExam: (user.active_exam as string | null) ?? null }, now), now),
       decidedBefore: claimed.has(id),

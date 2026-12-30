@@ -47,7 +47,7 @@ import { getServiceClient } from "@/lib/supabase";
 const CONTACT_READ_TIMEOUT_MS = 600;
 
 type Db = ReturnType<typeof getServiceClient>;
-type Outcome = "suppressed" | "no_address" | "foreign_app";
+type Outcome = "suppressed" | "no_address" | "foreign_app" | "older_than_opt_in";
 
 /** What the route answers: status plus a JSON body. */
 export interface WebhookAnswer {
@@ -142,24 +142,27 @@ async function readContactEmail(contactId: string): Promise<ContactRead> {
 class WorkError extends Error {}
 
 /**
- * True when the learner's recorded consent decision predates the notification
- * (or none is recorded, or the notification carries no time). False when the
- * learner decided in the app after Intercom created the notification, or the
- * row cannot be read (best effort: the suppression row above stands either way).
+ * How the learner's recorded yes relates to the notification.
+ *   "newer"  the yes came after the unsubscribe (a resend that arrived late):
+ *            it is the learner's latest word, so nothing is blocked.
+ *   "older"  the unsubscribe came after the yes (or one of the two carries no
+ *            time, or both fall in the same second): the opt-in is withdrawn.
+ *   "none"   no yes on record, or the row cannot be read (before migration
+ *            20270114090000 too): the suppression row alone counts.
+ * notifiedAt has whole seconds, so only a yes at least one full second later is newer.
  */
-async function consentOlderThan(db: Db, userId: string, notifiedAt: number | null): Promise<boolean> {
+async function recordedYes(db: Db, userId: string, notifiedAt: number | null): Promise<"newer" | "older" | "none"> {
   try {
     const { data, error } = await db.from("users").select("marketing_opt_in, marketing_consent_at").eq("id", userId).maybeSingle();
-    if (error || !data || data.marketing_opt_in !== true) return false;
-    if (notifiedAt === null || !data.marketing_consent_at) return true;
-    const decided = Date.parse(String(data.marketing_consent_at));
-    return !Number.isFinite(decided) || decided < notifiedAt * 1000;
+    if (error || !data || data.marketing_opt_in !== true) return "none";
+    const decided = Date.parse(String(data.marketing_consent_at ?? ""));
+    return notifiedAt !== null && Number.isFinite(decided) && decided >= (notifiedAt + 1) * 1000 ? "newer" : "older";
   } catch {
-    return false;
+    return "none";
   }
 }
 
-async function suppressFor(db: Db, topic: HandledTopic, contact: NotifiedContact, notifiedAt: number | null = null): Promise<{ rows: number; matchedUser: boolean }> {
+async function suppressFor(db: Db, topic: HandledTopic, contact: NotifiedContact, notifiedAt: number | null = null): Promise<{ rows: number; matchedUser: boolean; superseded: boolean }> {
   const addresses = new Map<string, string>();
   const add = (email: string | null | undefined) => {
     const norm = normalizeMailAddress(email);
@@ -185,6 +188,11 @@ async function suppressFor(db: Db, topic: HandledTopic, contact: NotifiedContact
     if (read.kind === "unavailable") throw new WorkError("contact read unavailable");
     if (read.kind === "email") add(read.email);
   }
+  // a-optin-live-0102 (P2-b): the learner said yes in the app after this
+  // unsubscribe, so a late resend must not block them again. Only for their
+  // own account address: userId is set only when the addresses agree.
+  const yes = userId ? await recordedYes(db, userId, notifiedAt) : "none";
+  if (yes === "newer") return { rows: 0, matchedUser: true, superseded: true };
   let rows = 0;
   for (const email of addresses.values()) {
     const fromContact = normalizeMailAddress(contact.email) === normalizeMailAddress(email);
@@ -216,10 +224,9 @@ async function suppressFor(db: Db, topic: HandledTopic, contact: NotifiedContact
   // so our own senders and the consent mirror agree with Intercom. Best
   // effort: the suppression row above is the binding record; before migration
   // 20270114090000 the column is missing and this is a no-op.
-  // Reviewer P2-a: a late resend never undoes a newer in-app opt-in, so the
-  // withdrawal applies only when the recorded decision is older than the
-  // notification (or there is none).
-  if (userId && rows > 0 && (await consentOlderThan(db, userId, notifiedAt))) {
+  // Reviewer P2-a: a late resend never undoes a newer in-app opt-in (it left
+  // above); the withdrawal applies only to a yes older than the notification.
+  if (userId && rows > 0 && yes === "older") {
     const withdrawn = await setMarketingConsent(db, userId, false, "intercom").catch(() => null);
     if (!withdrawn?.ok) {
       console.warn("[intercom-webhook] consent withdrawal not recorded", userId.replace(/-/g, "").slice(0, 8));
@@ -228,13 +235,17 @@ async function suppressFor(db: Db, topic: HandledTopic, contact: NotifiedContact
       scheduleIntercomContactSync(userId, "consent_change");
     }
   }
-  return { rows, matchedUser: userId !== null };
+  return { rows, matchedUser: userId !== null, superseded: false };
 }
 
 async function work(db: Db, n: IntercomNotification, topic: HandledTopic): Promise<Outcome> {
   try {
     const contact = extractContact(n.item);
-    const { rows, matchedUser } = await suppressFor(db, topic, contact, n.createdAt);
+    const { rows, matchedUser, superseded } = await suppressFor(db, topic, contact, n.createdAt);
+    if (superseded) {
+      await markOutcome(db, n, "older_than_opt_in", { matched_user: true });
+      return "older_than_opt_in";
+    }
     if (rows === 0) {
       Sentry.captureMessage(`Intercom ${topic} ${n.id} carried no usable address; nothing suppressed`, "warning");
       await markOutcome(db, n, "no_address", { matched_user: matchedUser });

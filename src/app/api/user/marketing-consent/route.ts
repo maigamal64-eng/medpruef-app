@@ -4,6 +4,7 @@ import { getServiceClient } from "@/lib/supabase";
 import { checkRateLimit, rateKey } from "@/lib/rate-limit";
 import { afterResponse } from "@/lib/after-response";
 import { marketingConsentEnabled, parseOptIn, readMarketingConsent, setMarketingConsent } from "@/lib/marketing-consent";
+import { liftIntercomUnsubscribe } from "@/lib/marketing-consent/unblock";
 import { mirrorMarketingConsent } from "@/lib/intercom/marketing-subscription";
 
 // a-intercom-marketing-consent: the signed-in learner's own marketing opt-in.
@@ -11,6 +12,8 @@ import { mirrorMarketingConsent } from "@/lib/intercom/marketing-subscription";
 // still opted in (then only withdrawal is offered). PATCH {optIn}: flag off
 // accepts only false. The address is never returned; hasEmail says whether
 // one exists. Before the migration every read fails and the card stays away.
+// a-optin-live-0102: source "home" names the Home question (default
+// "settings"), and a yes lifts the block an earlier Intercom unsubscribe left.
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -37,9 +40,11 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const guard = await requireUser(req);
   if ("error" in guard) return guard.error;
-  const body = (await req.json().catch(() => null)) as { optIn?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { optIn?: unknown; source?: unknown } | null;
   const optIn = parseOptIn(body?.optIn);
   if (optIn === null) return json({ error: "optIn must be true or false" }, 400);
+  const source = body?.source === undefined ? "settings" : body.source;
+  if (source !== "settings" && source !== "home") return json({ error: "unknown source" }, 400);
   if (optIn && !marketingConsentEnabled()) return unavailable();
   if (!checkRateLimit({ key: rateKey("marketing-consent", guard.userId), limit: 10, windowMs: 10 * 60_000 }).allowed) {
     return json({ error: "rate_limited" }, 429);
@@ -56,8 +61,10 @@ export async function PATCH(req: NextRequest) {
     if (!state) return json({ error: "not_found" }, 404);
     if (!state.hasEmail) return json({ error: "no_email" }, 409);
   }
-  const result = await setMarketingConsent(sb, guard.userId, optIn, "settings");
+  const result = await setMarketingConsent(sb, guard.userId, optIn, source);
   if (!result.ok) return result.reason === "not_found" ? json({ error: "not_found" }, 404) : failed();
+  // Before the answer: "saved" is only true for a learner this yes unblocked. Never fails the save.
+  if (optIn) await liftIntercomUnsubscribe(sb, guard.userId);
   if (result.changed) {
     const userId = guard.userId;
     await afterResponse("marketing-consent-mirror", async () => {

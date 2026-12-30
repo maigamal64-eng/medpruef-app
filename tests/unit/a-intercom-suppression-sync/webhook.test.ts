@@ -184,7 +184,9 @@ describe("POST /api/intercom/webhook", () => {
     ) as (call: unknown) => unknown;
     const res = await deliver(notification("contact.unsubscribed", contactItem, "notif_consent_withdraw_0003"));
     expect(res.status).toBe(200);
-    expect(rpcCalls()).toHaveLength(1);
+    // a-optin-live-0102 (P2-b): until then the row was written all the same and blocked a learner who had said yes since.
+    expect(await res.json()).toEqual({ ok: true, outcome: "older_than_opt_in" });
+    expect(rpcCalls()).toHaveLength(0);
     expect(calls.some((c) => c.table === "users" && c.op === "update")).toBe(false);
   });
 
