@@ -13,7 +13,8 @@
  * nobody confirmed lifts nothing (someone else may own it), also not when it
  * is confirmed later: the learner sees in Settings that it is blocked and can
  * say yes again. A no after such a yes puts the block back, whether it was given
- * in the app or pulled back from Intercom by the consent mirror.
+ * in the app or pulled back from Intercom by the consent mirror, unless a person
+ * has lifted a row of the address since.
  *
  * The row is never deleted: the audited lift RPC records who and why. Intercom
  * keeps its own unsubscribed flag; clearing it belongs to the consent mirror,
@@ -61,7 +62,10 @@ export async function liftIntercomUnsubscribe(sb: SupabaseClient, userId: string
 /**
  * A no after a yes that lifted an Intercom unsubscribe: the block returns with
  * its own source, so the learner is never less protected than before the yes,
- * and a later yes can lift it again. Never throws.
+ * and a later yes can lift it again. Only while that yes is the last lift of
+ * this address: a row of any cause that a person lifted later was lifted on the
+ * learner's word, often for the reminders the list also holds, and a no to news
+ * does not undo it. Never throws.
  */
 export async function restoreIntercomUnsubscribe(sb: SupabaseClient, userId: string): Promise<"restored" | "none" | "failed"> {
   try {
@@ -70,10 +74,11 @@ export async function restoreIntercomUnsubscribe(sb: SupabaseClient, userId: str
     const email = user.data?.email as string | null | undefined;
     const key = suppressionKey(email);
     if (!email || key === null) return "none";
-    const { data, error } = await sb.from(SUPPRESSION_TABLE).select("source, lifted_at").eq("email_key", key).eq("lifted_by", LIFT_ACTOR).order("lifted_at", { ascending: false }).limit(1);
+    const { data, error } = await sb.from(SUPPRESSION_TABLE).select("source, lifted_by, lifted_at").eq("email_key", key).not("lifted_at", "is", null).order("lifted_at", { ascending: false }).limit(1);
     if (error) throw new Error("lifted rows unreadable");
-    const source = (data ?? [])[0]?.source as string | undefined;
-    if (!source || !INTERCOM_SOURCES.has(source)) return "none";
+    const last = (data ?? [])[0] as { source: string; lifted_by: string | null } | undefined;
+    if (last?.lifted_by !== LIFT_ACTOR || !INTERCOM_SOURCES.has(last.source)) return "none";
+    const source = last.source;
     await recordSuppression(sb, { email, cause: "opt_out", scope: "marketing", source, actor: LIFT_ACTOR, userId, note: "a no after a lifted Intercom unsubscribe" }, { mirror: "skip" });
     return "restored";
   } catch (err) {
