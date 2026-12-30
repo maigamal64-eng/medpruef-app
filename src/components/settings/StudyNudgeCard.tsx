@@ -34,7 +34,8 @@ export default function StudyNudgeCard({ lang }: { lang: string }) {
       try {
         const res = await authFetch("/api/nudge", { skipAuthRedirect: true });
         const next = res.ok ? parseNudgeState(await res.json()) : null;
-        if (alive) setState(next);
+        // A line about an earlier save no longer fits the state read again.
+        if (alive) { setState(next); setMessage(null); }
       } catch { /* unreadable: render nothing */ }
     };
     void load();

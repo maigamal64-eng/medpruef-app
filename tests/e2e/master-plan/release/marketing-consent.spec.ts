@@ -97,9 +97,12 @@ for (const v of VARIANTS) {
     reminder = { ...reminder, opt_in: true, confirmation_pending: false, mail_held: true };
     await newsSwitch.click();
     await expect(status).toContainText(t.held);
+    await expect(card).not.toContainText(t.pending);
     await expect(exam).toContainText(t.held);
     await noOverflow(page);
     await shot("settings-reminder-held");
+    await page.getByTestId("settings-exam-reminder").evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await page.screenshot({ path: `${evidence}/settings-exam-held-${tag(v)}.png` });
     expect(posts).toEqual([{ opt_in: true, channel: "email", hour: 8 }, { opt_in: false, channel: "email", hour: 8 }, { opt_in: true, channel: "email", hour: 8 }]);
     expect(errors).toEqual([]);
     await context.close();
