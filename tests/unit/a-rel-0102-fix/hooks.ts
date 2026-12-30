@@ -14,18 +14,23 @@ function slot(init: () => Slot): [Slot, Instance] {
   return [me.slots[i], me];
 }
 
+const same = (a: readonly unknown[] | undefined, b: readonly unknown[] | undefined) => !!a && !!b && a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
+
 export const hooks = {
   useState: (initial: unknown) => {
     const [s, me] = slot(() => ({ value: typeof initial === "function" ? (initial as () => unknown)() : initial }));
     return [s.value, (next: unknown) => { s.value = typeof next === "function" ? (next as (v: unknown) => unknown)(s.value) : next; me.render(); }];
   },
   useRef: (initial: unknown) => slot(() => ({ value: { current: initial } }))[0].value,
-  useCallback: (fn: unknown) => fn,
+  useCallback: (fn: unknown, deps?: readonly unknown[]) => {
+    const [s] = slot(() => ({}));
+    if (!same(s.deps, deps)) { s.value = fn; s.deps = deps; }
+    return s.value;
+  },
   useId: () => "id",
   useEffect: (effect: Slot["effect"], deps?: readonly unknown[]) => {
     const [s] = slot(() => ({}));
-    if (!s.deps || !deps || deps.some((d, i) => d !== s.deps![i])) s.effect = effect;
-    s.deps = deps ?? [];
+    if (!same(s.deps, deps)) { s.effect = effect; s.deps = deps; }
   },
 };
 
@@ -50,11 +55,11 @@ export function mount<T>(component: () => T) {
   return { get out() { return out; }, unmount() { for (const s of me.slots) s.cleanup?.(); } };
 }
 
-type Node = { props?: Record<string, unknown> & { children?: unknown } } | string | null | undefined | boolean | Node[];
-/** The first element that carries this prop value. */
-export function find(node: unknown, prop: string, value: unknown): Record<string, unknown> | null {
+type Node = { type?: unknown; props?: Record<string, unknown> & { children?: unknown } } | string | null | undefined | boolean | Node[];
+/** The props of the first element that matches. */
+export function find(node: unknown, match: (props: Record<string, unknown>, type: unknown) => boolean): Record<string, unknown> | null {
   const n = node as Node;
-  if (Array.isArray(n)) { for (const child of n) { const hit = find(child, prop, value); if (hit) return hit; } return null; }
+  if (Array.isArray(n)) { for (const child of n) { const hit = find(child, match); if (hit) return hit; } return null; }
   if (!n || typeof n !== "object" || !n.props) return null;
-  return n.props[prop] === value ? n.props : find(n.props.children, prop, value);
+  return match(n.props, n.type) ? n.props : find(n.props.children, match);
 }

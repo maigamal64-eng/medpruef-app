@@ -12,6 +12,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { BellRing } from "lucide-react";
 import { authFetch } from "@/lib/authFetch";
 import { announce } from "@/lib/announce";
+import { stateReader, type StateReader } from "@/lib/hooks/state-reader";
 import { NEWS_CONSENT_CHANGED } from "@/lib/marketing-consent/changed";
 import { Switch } from "@/components/ui";
 import { studyNudgeCopy } from "./study-nudge-copy";
@@ -27,32 +28,36 @@ export default function StudyNudgeCard({ lang }: { lang: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const inFlight = useRef(false);
-  // Reads are numbered: only the newest one counts, and a saved change makes those before it out of date.
-  const reads = useRef(0);
+  // What the card shows, readable at once: a read can end while a save is on its way.
+  const shown = useRef<NudgeState | null>(null);
+  const show = useCallback((next: NudgeState | null) => { shown.current = next; setState(next); }, []);
+  const reader = useRef<StateReader | null>(null);
 
   useEffect(() => {
     let alive = true;
-    const load = async () => {
-      const read = ++reads.current;
-      try {
-        const res = await authFetch("/api/nudge", { skipAuthRedirect: true });
-        if (!res.ok) return;
-        const next = parseNudgeState(await res.json());
-        // A line about an earlier save no longer fits the state read again.
-        if (alive && read === reads.current) { setState(next); setMessage(null); }
-      } catch { /* unreadable, as an error answer: what is shown stays, at first that is nothing */ }
-    };
-    void load();
-    window.addEventListener(NEWS_CONSENT_CHANGED, load);
-    return () => { alive = false; window.removeEventListener(NEWS_CONSENT_CHANGED, load); };
-  }, []);
+    const own = stateReader<NudgeState | null>(async () => {
+      const res = await authFetch("/api/nudge", { skipAuthRedirect: true });
+      return res.ok ? parseNudgeState(await res.json()) : undefined;
+    }, (next) => {
+      // A line about an earlier save no longer fits the state read again.
+      if (alive) { show(next); setMessage(null); }
+    });
+    reader.current = own;
+    const again = () => void own.again();
+    void own.read();
+    window.addEventListener(NEWS_CONSENT_CHANGED, again);
+    return () => { alive = false; window.removeEventListener(NEWS_CONSENT_CHANGED, again); };
+  }, [show]);
 
   const save = useCallback(async (optIn: boolean, channel: Channel, hour: number) => {
-    if (!state || inFlight.current) return;
+    const previous = shown.current;
+    if (!previous || inFlight.current) return;
     inFlight.current = true;
-    const previous = state;
-    // The chosen channel and hour show at once; a failed save puts the saved state back.
-    setState({ ...state, channel, hour });
+    // Only the fields of this save: a read can end meanwhile and bring what a news answer moved.
+    const put = (fields: Partial<NudgeState>) => { if (shown.current) show({ ...shown.current, ...fields }); };
+    const putBack = () => put({ channel: previous.channel, hour: previous.hour });
+    // The chosen channel and hour show at once; a failed save puts the saved ones back.
+    put({ channel, hour });
     setBusy(true);
     setMessage({ ok: true, text: c.saving });
     let next: { ok: boolean; text: string };
@@ -61,19 +66,19 @@ export default function StudyNudgeCard({ lang }: { lang: string }) {
       const body = res.ok ? await res.json().catch(() => null) as { opt_in?: boolean; confirmation_pending?: boolean } | null : null;
       if (res.ok && body) {
         const pending = body.confirmation_pending === true;
-        reads.current++;
-        setState({ ...state, opt_in: body.opt_in === true, channel, hour, confirmation_pending: pending });
-        next = { ok: true, text: !pending ? c.saved : state.mail_held ? c.held : c.pending };
+        reader.current?.saved();
+        put({ opt_in: body.opt_in === true, channel, hour, confirmation_pending: pending });
+        next = { ok: true, text: !pending ? c.saved : shown.current?.mail_held ? c.held : c.pending };
       } else {
-        setState(previous);
+        putBack();
         next = { ok: false, text: res.status === 429 ? c.rateLimited : c.failed };
       }
-    } catch { setState(previous); next = { ok: false, text: c.failed }; }
+    } catch { putBack(); next = { ok: false, text: c.failed }; }
     inFlight.current = false;
     setBusy(false);
     setMessage(next);
     announce(next.text, next.ok ? "polite" : "assertive");
-  }, [state, c]);
+  }, [show, c]);
 
   if (!state) return null;
   const channels: Channel[] = [...(state.email_available || state.channel === "email" ? ["email" as const] : []), ...(state.telegram_available ? ["telegram" as const] : [])];

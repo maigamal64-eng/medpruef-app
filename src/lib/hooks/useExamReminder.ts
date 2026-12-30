@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { authFetch } from "@/lib/authFetch";
 import { getSessionToken } from "@/lib/auth";
 import { NEWS_CONSENT_CHANGED } from "@/lib/marketing-consent/changed";
+import { stateReader, type StateReader } from "./state-reader";
 
 export type ExamReminderState = "off" | "pending" | "confirmed";
 export type ExamReminderBank = "kenntnispruefung" | "kmp_innsbruck" | "pharma";
@@ -59,47 +60,28 @@ export function outcomeFromPost(status: number, body: Record<string, unknown> | 
 }
 
 const TTL_MS = 2 * 60_000;
-type Cache = { token: string; at: number; view: ExamReminderView | null };
-let cache: Cache | null = null;
-type Read = { token: string; promise?: Promise<ExamReminderView | null | undefined> };
-let inflight: Read | null = null;
-/** The last change of the news answer: several surfaces hear it, one new read is enough. */
-let changed: Event | null = null;
-const listeners = new Set<(view: ExamReminderView | null) => void>();
+type View = ExamReminderView | null;
+let cache: { token: string; at: number; view: View } | null = null;
+let reader: ({ token: string } & StateReader) | null = null;
+/** The last news answer saved on this page: every surface hears it, one new read is enough. */
+let newsAnswer: Event | null = null;
+const listeners = new Set<(view: View, token: string) => void>();
 
-function publish(token: string, view: ExamReminderView | null) {
-  cache = { token, at: Date.now(), view };
-  // A read still on its way began before this state and must not replace it.
-  inflight = null;
-  for (const listener of listeners) listener(view);
+function publish(token: string, view: View, current: boolean) {
+  // Kept for the next surface only when nothing was saved since it was asked for.
+  cache = current ? { token, at: Date.now(), view } : null;
+  for (const listener of listeners) listener(view, token);
 }
 
-/** The view, null when there is nothing to show, undefined when nothing was learned (what is shown stays). */
-async function fetchView(read: Read): Promise<ExamReminderView | null | undefined> {
-  let body: unknown;
-  let ok = false;
-  try {
-    const res = await authFetch("/api/reminders/me", { skipAuthRedirect: true });
-    if (res.ok) { body = await res.json(); ok = true; }
-  } catch { /* a failed read retries on the next mount */ }
-  const newest = inflight === read;
-  if (newest) inflight = null;
-  // Only while the same account is signed in, only a definite answer, and never one a newer state overtook.
-  if (getSessionToken() !== read.token) return null;
-  if (!ok || !newest) return undefined;
-  const view = parseExamReminderView(body);
-  publish(read.token, view);
-  return view;
-}
-
-async function load(token: string): Promise<ExamReminderView | null | undefined> {
-  if (cache && cache.token === token && Date.now() - cache.at < TTL_MS) return cache.view;
-  if (!inflight || inflight.token !== token) {
-    const read: Read = { token };
-    inflight = read;
-    read.promise = fetchView(read);
+/** One reader per signed-in account. Only a definite answer is shown; a failed read retries on the next mount. */
+function readerFor(token: string): StateReader {
+  if (reader?.token !== token) {
+    reader = { token, ...stateReader<View>(async () => {
+      const res = await authFetch("/api/reminders/me", { skipAuthRedirect: true });
+      return res.ok ? parseExamReminderView(await res.json()) : undefined;
+    }, (view, current) => { if (getSessionToken() === token) publish(token, view, current); }) };
   }
-  return inflight.promise;
+  return reader;
 }
 
 export function useExamReminder() {
@@ -113,15 +95,19 @@ export function useExamReminder() {
     let alive = true;
     const token = getSessionToken();
     if (!token) return;
-    const listener = (next: ExamReminderView | null) => { if (alive) setView(next); };
+    const listener = (next: View, of: string) => { if (alive && of === token) setView(next); };
     listeners.add(listener);
-    const read = () => void load(token).then((next) => { if (alive && next !== undefined) setView(next); });
+    // Another account signed in meanwhile: this surface has nothing to show.
+    const settled = () => { if (alive && getSessionToken() !== token) setView(null); };
     const again = (event: Event) => {
-      // Neither the kept state nor a read that began before the change counts any more.
-      if (changed !== event) { changed = event; cache = null; inflight = null; }
-      read();
+      const own = readerFor(token);
+      if (newsAnswer === event) return void own.read().then(settled);
+      newsAnswer = event;
+      cache = null;
+      void own.again().then(settled);
     };
-    read();
+    if (cache?.token === token && Date.now() - cache.at < TTL_MS) setView(cache.view);
+    else void readerFor(token).read().then(settled);
     window.addEventListener(NEWS_CONSENT_CHANGED, again);
     return () => { alive = false; listeners.delete(listener); window.removeEventListener(NEWS_CONSENT_CHANGED, again); };
   }, []);
@@ -131,11 +117,19 @@ export function useExamReminder() {
     if (!token || running.current) return null;
     running.current = true;
     setBusy(true);
+    const newsBefore = newsAnswer;
     let next: ExamReminderOutcome;
     try {
       const res = await authFetch("/api/reminders/me", { method, skipAuthRedirect: true });
       const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-      if (res.ok && getSessionToken() === token) publish(token, parseExamReminderView(body));
+      if (res.ok && getSessionToken() === token) {
+        const own = readerFor(token);
+        own.saved();
+        // News answered while this was on its way: the answer may be from before it, so it is read again.
+        const current = newsAnswer === newsBefore;
+        publish(token, parseExamReminderView(body), current);
+        if (!current) void own.again();
+      }
       next = method === "POST" ? outcomeFromPost(res.status, body) : res.ok ? "turned_off" : res.status === 429 ? "rate_limited" : "failed";
     } catch {
       next = "failed";
