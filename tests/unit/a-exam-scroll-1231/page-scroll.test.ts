@@ -29,6 +29,7 @@ describe("the page behind an open exam run", () => {
     const run = page.slice(page.indexOf("data-exam-run"));
     expect(run).toContain("<ExamClock");
     expect(run).not.toContain('phase === "results"');
+    expect(run).not.toContain("<AppLayout");
   });
 
   it("the footer steps out of the page while a run is marked, and only then", () => {

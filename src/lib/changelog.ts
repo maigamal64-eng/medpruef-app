@@ -27,8 +27,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     tag: "fix",
     title: { de: "Prüfungssimulation: Die Seite bleibt stehen", en: "Exam simulation: the page stays in place" },
     description: {
-      de: "Während einer laufenden Simulation ließ sich auf dem Laptop die ganze Seite über ihr Ende hinaus scrollen, und die Leiste mit „Weiter“ rutschte in die Mitte des Bildschirms. Das ist behoben. Jetzt scrollen Sie nur noch die Frage und die Übersicht.",
-      en: "During a running simulation on a laptop, the whole page could scroll past its end, and the bar with “Next” moved to the middle of the screen. This is fixed. Now only the question and the overview scroll.",
+      de: "Während einer laufenden Simulation ließ sich die ganze Seite über ihr Ende hinaus scrollen. Auf dem Laptop rutschte dabei die Leiste mit „Weiter“ in die Mitte des Bildschirms. Das ist behoben. Jetzt scrollen nur noch die Frage und die Übersicht.",
+      en: "During a running simulation the whole page could scroll past its end. On a laptop this moved the bar with “Next” to the middle of the screen. This is fixed. Now only the question and the overview scroll.",
     },
   },
   {

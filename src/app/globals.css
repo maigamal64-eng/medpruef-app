@@ -2092,7 +2092,7 @@ main[data-mentor-packages] [class*="text-[12px]"] { font-size: var(--mp-text-cap
    back with the results, on leaving, after an error or a reload, because the mark is part of the run's own markup),
    and an open cookie choice takes its room from the run, so the action bar stands above it. */
 body:has([data-exam-run]) [data-legal-footer] { display: none; }
-.mp-consent-pending .mp-focus-layout:has([data-exam-run]) { max-height: calc(100dvh - var(--mp-cookie-h, 96px)); }
+@media (min-height: 480px) { .mp-consent-pending .mp-focus-layout:has([data-exam-run]) { max-height: calc(100dvh - var(--mp-cookie-h, 96px)); } }
 .mp-exam-pane { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .mp-exam-actions { display: flex; gap: 8px; flex-shrink: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--mp-border); background: var(--mp-surface-raised); box-shadow: var(--mp-shadow-elev); }
 .mp-exam-actions .mp-btn { min-height: 44px; padding-inline: 10px; }
