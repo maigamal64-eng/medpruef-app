@@ -132,7 +132,7 @@ describe("copy: true for a paying learner while the switch is on, unchanged for 
       expect(messageCostText(undefined, lang)).toBeNull();
     }
     expect(usageView(u, "de").messagesText).toBe("Eine kurze Frage kostet meist weniger als einen Credit, lange Antworten mehr.");
-    expect(usageView({ ...u, message_cap_credits: 5 }, "de").messagesText).toBe("Eine Nachricht kostet so viel, wie die Antwort verbraucht, höchstens 5 Credits. Zum Start brauchen Sie 5 Credits.");
+    expect(usageView({ ...u, message_cap_credits: 5 }, "de").messagesText).toBe("Eine Nachricht kostet so viel, wie die Antwort verbraucht, höchstens 5 Credits. Zum Start brauchen Sie mindestens 5 Credits Guthaben.");
   });
 
   it("an offer counts messages at the cap, the price and the credits stay", () => {
@@ -165,7 +165,7 @@ describe("L3: the code page tells a paying learner what a message costs them", (
 
   it("an account with the message cap reads the mentor's own line, in German and in English", async () => {
     for (const [lang, line, old] of [
-      ["de", "Eine Nachricht kostet so viel, wie die Antwort verbraucht, höchstens 5 Credits. Zum Start brauchen Sie 5 Credits.", "etwa einen Credit"],
+      ["de", "Eine Nachricht kostet so viel, wie die Antwort verbraucht, höchstens 5 Credits. Zum Start brauchen Sie mindestens 5 Credits Guthaben.", "etwa einen Credit"],
       ["en", messageCostText(5, "en")!, "about one credit"],
     ] as const) {
       const cost = await accountCostLine(lang, reply({ message_cap_credits: 5 }));
