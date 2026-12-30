@@ -58,10 +58,10 @@ export type MentorAuth =
        */
       seatFunded?: () => Promise<boolean>;
       /**
-       * a-chat-credits: does this account's Pro come only from a trial or a seat (nothing paid)? Asked
+       * a-chat-credits: does a captured payment cover this account's access now? Asked
        * lazily, only while MENTOR_PAID_MODEL_ENABLED is on. Missing: today's model.
        */
-      trialOnly?: () => Promise<boolean>;
+      paying?: () => Promise<boolean>;
     }
   | { ok: false; reason: MentorAuthFailureReason };
 

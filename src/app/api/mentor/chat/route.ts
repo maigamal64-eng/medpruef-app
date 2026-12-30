@@ -7,7 +7,7 @@ import { readMentorConfig } from "@/lib/mentor/config";
 import { createConversationStore } from "@/lib/mentor/conversation";
 import { resolveMentorServices } from "@/lib/mentor/guard";
 import { createHousePolicy, createMessageMeter, createMeter } from "@/lib/mentor/meter";
-import { readTrialOnlyAccess } from "@/lib/mentor/paid-model";
+import { readPaying } from "@/lib/mentor/paid-model";
 import { createRunMentorTurn } from "@/lib/mentor/turn";
 import { buildV2TurnContext } from "@/lib/mentor/v2/learner-context";
 import { captureServerError } from "@/lib/sentry-capture";
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
         ok: true,
         userId: guard.userId,
         paidAccess,
-        trialOnly: () => readTrialOnlyAccess(db, guard),
+        paying: () => readPaying(db, guard.userId),
         // a-seed-seats: one read, asked only at the 95 % stop while seats are on.
         ...(paidAccess ? { seatFunded: async () => (await seatOnlyAccess(db, guard.userId, { createdAt: guard.profile?.createdAt ?? null, role: guard.role, tier: guard.tier, tierExpiresAt: guard.tierExpiresAt })) !== null } : {}),
       };

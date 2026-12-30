@@ -18,7 +18,7 @@ const CAP = 25_000;
 const ON: Partial<MentorConfig> = { paidModelEnabled: true, modelPaid: MODEL_IDS.SONNET_5_6 };
 const golden = JSON.parse(readFileSync(resolve(__dirname, "fixtures/switch-off.json"), "utf8")) as Record<string, unknown>;
 const only = (o: Record<string, unknown>, prefix: string) => JSON.stringify(Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith(prefix))));
-const payer = async () => ({ ok: true as const, userId: USER, paidAccess: true, trialOnly: async () => false });
+const payer = async () => ({ ok: true as const, userId: USER, paidAccess: true, paying: async () => true });
 
 /** A paying account with the switch on. The meter follows the decision the handler hands over. */
 function paidSetup(steps: Step[], opts: SetupOptions = {}, over: Partial<ChatHandlerDeps> = {}): ChatSetup {
@@ -61,8 +61,8 @@ describe("rule 1: the switch, the model and the staff list", () => {
       ["no price row", { ...ON, modelPaid: "claude-sonnet-9" }, { authenticate: payer }],
       ["not on the list", { ...ON, paidModelUserIds: [REQ_B] }, { authenticate: payer }],
       ["empty list", { ...ON, paidModelUserIds: [] }, { authenticate: payer }],
-      ["trial", ON, { authenticate: async () => ({ ok: true, userId: USER, paidAccess: true, trialOnly: async () => true }) }],
-      ["decision unreadable", ON, { authenticate: async () => ({ ok: true, userId: USER, paidAccess: true, trialOnly: async () => { throw new Error("db"); } }) }],
+      ["trial, reward or Pro by hand", ON, { authenticate: async () => ({ ok: true, userId: USER, paidAccess: true, paying: async () => false }) }],
+      ["decision unreadable", ON, { authenticate: async () => ({ ok: true, userId: USER, paidAccess: true, paying: async () => { throw new Error("db"); } }) }],
       ["route without the check", ON, { authenticate: async () => ({ ok: true, userId: USER, paidAccess: true }) }],
     ];
     const paidChats = Object.fromEntries(Object.entries(golden).filter(([k]) => k.startsWith("paid") && !k.includes("usage at")));
@@ -99,7 +99,7 @@ describe("rule 2: one decision per message", () => {
   it("is asked once and used for the hold, every call, the booking and the receipt", async () => {
     let asked = 0;
     const caps: Array<number | undefined> = [];
-    const s = paidSetup([TOOL("t1"), CUT, CHEAP], {}, { authenticate: async () => ({ ok: true, userId: USER, paidAccess: true, trialOnly: async () => { asked++; return asked > 1; } }) });
+    const s = paidSetup([TOOL("t1"), CUT, CHEAP], {}, { authenticate: async () => ({ ok: true, userId: USER, paidAccess: true, paying: async () => { asked++; return asked === 1; } }) });
     const meterFor = s.deps.meterFor;
     s.deps.meterFor = (u, cap) => { caps.push(cap); return meterFor(u, cap); };
     await ask(s);
@@ -217,11 +217,21 @@ describe("rule 4: 5 credits start a message, and one function says so everywhere
     expect((await readUsage(usageDeps({ grantMicro: 40_000, cfg: ON }, { authenticate: payer }))).state).toBe("low");
   });
 
+  it("the test list names the team: no payment asked, paid access still needed", async () => {
+    const cfg = { paidModelUserIds: [USER] };
+    const team = paidSetup([CHEAP], { cfg }, { authenticate: async () => ({ ok: true, userId: USER, paidAccess: true, paying: async () => false }) });
+    await ask(team);
+    expect(team.env.claude.calls[0].model).toBe("claude-sonnet-5-6");
+    const free = paidSetup([CHEAP], { cfg }, { authenticate: async () => ({ ok: true, userId: USER, paidAccess: false, paying: async () => false }) });
+    await ask(free);
+    expect(free.env.claude.calls[0].model).not.toBe("claude-sonnet-5-6");
+  });
+
   it("/usage is today's for a free account, a trial and an unreadable decision", async () => {
     for (const authenticate of [
       async () => ({ ok: true as const, userId: USER, paidAccess: false }),
-      async () => ({ ok: true as const, userId: USER, paidAccess: true, trialOnly: async () => true }),
-      async () => ({ ok: true as const, userId: USER, paidAccess: true, trialOnly: async () => { throw new Error("db"); } }),
+      async () => ({ ok: true as const, userId: USER, paidAccess: true, paying: async () => false }),
+      async () => ({ ok: true as const, userId: USER, paidAccess: true, paying: async () => { throw new Error("db"); } }),
     ]) expect(JSON.stringify(await readUsage(usageDeps({ cfg: ON }, { authenticate })))).toBe(JSON.stringify(golden["free: usage at 500000"]));
   });
 

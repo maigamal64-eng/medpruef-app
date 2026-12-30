@@ -13,55 +13,49 @@ import { MENTOR_MESSAGE_CAP_MICRO, messageBarMicro, messagesLeft } from "@/lib/m
 import { buildOffers } from "@/lib/mentor/credits/packages";
 import { interpretSettleMessage } from "@/lib/mentor/ledger";
 import { createMessageMeter } from "@/lib/mentor/meter";
-import { readTrialOnlyAccess, trialOnlyAccess } from "@/lib/mentor/paid-model";
+import { paidTimeRunning, readPaying } from "@/lib/mentor/paid-model";
 import { InMemoryLedger } from "@/lib/mentor/test-meter";
 import { REQ_A, USER, usage } from "./setup";
 
 const NOW = new Date("2026-12-30T04:00:00Z");
 const days = (n: number) => new Date(NOW.getTime() + n * 86_400_000).toISOString();
-type Row = Parameters<typeof trialOnlyAccess>[0][number];
+type Row = Parameters<typeof paidTimeRunning>[0][number];
 const row = (over: Partial<Row>): Row => ({ id: "s1", user_id: USER, tier: "flex_month", status: "active", payment_provider: "whop", amount_cents: 2400, provider_payment_id: "pay_1", granted_payment_ids: null, started_at: days(-1), expires_at: days(2), ...over });
 
-describe("rule 2: a trial is not paying", () => {
+describe("rule 2: only a captured payment is paying", () => {
   const reverse = row({ tier: "reverse_trial", payment_provider: "trial", amount_cents: 0 });
   const card = row({ tier: "flex_month_trial", amount_cents: 0 });
   const seat = row({ tier: "seed_seat", payment_provider: "seat", amount_cents: 0 });
   const legacy = row({ tier: "notes_free_trial", payment_provider: "trial", amount_cents: null });
+  const byHand = row({ tier: "half_year", payment_provider: "manual", amount_cents: 0, expires_at: days(180) });
 
-  it("the trial without a card, the card trial, the old trials and a seat keep today's model", () => {
-    for (const r of [reverse, card, seat, legacy, row({ tier: "notes_pro_trial", amount_cents: null })]) expect(trialOnlyAccess([r], days(2), NOW), String(r.tier)).toBe(true);
-    expect(trialOnlyAccess([reverse, seat], days(2), NOW)).toBe(true);
+  it("trials, a seat, Pro by hand, a reward (no row) and the team keep today's model", () => {
+    for (const r of [reverse, card, seat, legacy, byHand]) expect(paidTimeRunning([r], NOW), String(r.tier)).toBe(false);
+    expect(paidTimeRunning([reverse, seat, byHand], NOW)).toBe(false);
+    expect(paidTimeRunning([], NOW)).toBe(false);
   });
 
-  it("a payment ends the trial: the converted card trial, a plan bought during it, a paid row beside a seat", () => {
-    expect(trialOnlyAccess([row({ tier: "flex_month_trial", amount_cents: 2400, expires_at: days(30) })], days(30), NOW)).toBe(false);
-    expect(trialOnlyAccess([{ ...card, granted_payment_ids: [{ payment_id: "pay_2", amount_cents: 2400 }] }], days(2), NOW)).toBe(false);
-    expect(trialOnlyAccess([reverse, row({ expires_at: days(30) })], days(30), NOW)).toBe(false);
-    expect(trialOnlyAccess([seat, row({ tier: "half_year" })], days(2), NOW)).toBe(false);
+  it("money on a running row is paying: a plan, the converted card trial, a plan beside a seat, a hand sale", () => {
+    expect(paidTimeRunning([row({})], NOW)).toBe(true);
+    expect(paidTimeRunning([row({ expires_at: null })], NOW)).toBe(true);
+    expect(paidTimeRunning([{ ...card, granted_payment_ids: [{ payment_id: "pay_2", amount_cents: 2400 }] }], NOW)).toBe(true);
+    expect(paidTimeRunning([seat, row({ tier: "half_year" })], NOW)).toBe(true);
+    expect(paidTimeRunning([row({ tier: "half_year", payment_provider: "manual", amount_cents: 10_000 })], NOW)).toBe(true);
   });
 
-  it("Pro given by hand, a reward and the zero amount bridge row of a payer are paid access, not a trial", () => {
-    expect(trialOnlyAccess([], days(40), NOW)).toBe(false);
-    expect(trialOnlyAccess([], null, NOW)).toBe(false);
-    expect(trialOnlyAccess([row({ tier: "half_year", payment_provider: "manual", amount_cents: 0 })], days(2), NOW)).toBe(false);
-    // Pro that runs past the trial, or without an end, is Pro on top of it.
-    expect(trialOnlyAccess([reverse], days(30), NOW)).toBe(false);
-    expect(trialOnlyAccess([reverse], null, NOW)).toBe(false);
+  it("a cancelled plan pays to its paid end; ended, refunded and undated cancelled rows do not", () => {
+    expect(paidTimeRunning([row({ status: "cancelled" })], NOW)).toBe(true);
+    expect(paidTimeRunning([row({ status: "cancelled", expires_at: days(-1) }), reverse], NOW)).toBe(false);
+    expect(paidTimeRunning([row({ status: "cancelled", expires_at: null })], NOW)).toBe(false);
+    expect(paidTimeRunning([row({ expires_at: days(-1) })], NOW)).toBe(false);
+    for (const status of ["expired", "refunded"]) expect(paidTimeRunning([row({ status })], NOW), status).toBe(false);
   });
 
-  it("an ended trial row says nothing about today's access", () => {
-    expect(trialOnlyAccess([{ ...reverse, expires_at: days(-1) }], days(30), NOW)).toBe(false);
-    expect(trialOnlyAccess([{ ...reverse, status: "expired" }], days(30), NOW)).toBe(false);
-  });
-
-  it("the team is asked nothing; a read error is thrown, never read as paying", async () => {
-    let reads = 0;
-    const db = (result: { data: unknown; error: unknown }) => ({ from: () => { reads++; const q = { select: () => q, eq: () => q, limit: async () => result }; return q; } }) as never;
-    expect(await readTrialOnlyAccess(db({ data: null, error: null }), { userId: USER, role: "admin", tier: "free", tierExpiresAt: null }, NOW)).toBe(false);
-    expect(reads).toBe(0);
-    const pro = { userId: USER, role: "user", tier: "pro", tierExpiresAt: days(2) };
-    expect(await readTrialOnlyAccess(db({ data: [reverse], error: null }), pro, NOW)).toBe(true);
-    await expect(readTrialOnlyAccess(db({ data: null, error: { code: "57014" } }), pro, NOW)).rejects.toThrow("57014");
+  it("reads the account's rows; a read error is thrown, never read as paying", async () => {
+    const db = (result: { data: unknown; error: unknown }) => ({ from: () => { const q = { select: () => q, eq: () => q, in: () => q, order: () => q, limit: async () => result }; return q; } }) as never;
+    expect(await readPaying(db({ data: [row({})], error: null }), USER, NOW)).toBe(true);
+    expect(await readPaying(db({ data: [reverse], error: null }), USER, NOW)).toBe(false);
+    await expect(readPaying(db({ data: null, error: { code: "57014" } }), USER, NOW)).rejects.toThrow("57014");
   });
 });
 
