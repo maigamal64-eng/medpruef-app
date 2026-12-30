@@ -6,7 +6,7 @@ import { sanitizeAttribution } from "@/lib/attribution";
 import { EXAM_SOURCE_IDS } from "@/lib/topics";
 import { sendUnlessSuppressed } from "@/lib/mail-suppression";
 import { checkRateLimit, callerIdentity, rateKey } from "@/lib/rate-limit";
-import { assertDb, CONFIRMATION_COOLDOWN_MS, enabled, noStore, SITE } from "./common";
+import { assertDb, CONFIRMATION_COOLDOWN_MS, enabled, noStore, sendConfirmationUnseen, SITE } from "./common";
 import { renderReminderConfirmation } from "@/lib/email/reminder-confirm-template";
 import { provenDestination } from "./study-consent";
 import { confirmFormPage, linkLang, readConfirmForm, resultPage } from "./link-page";
@@ -48,15 +48,16 @@ export function examConsentActive(row: ExamConsentRow | null | undefined, email:
   return row?.confirmed === true && !row.unsubscribed_at && (row.consent_version == null || row.consent_email === email);
 }
 export type ExamSubscribeInput = { email: string; exam: string; locale: string; source: string; attribution?: unknown; userId: string | null };
-/** sent: a confirmation mail was accepted; cooldown: one went out inside the last hour; withheld: the do-not-email list blocks it; skipped: not sent by design (already active or the gate is closed); failed: provider or list error, nothing accepted. */
+/** sent: a confirmation mail was accepted (`unseen`: asked for, whatever became of it); cooldown: one went out inside the last hour; withheld: the do-not-email list blocks it; skipped: not sent by design (already active or the gate is closed); failed: provider or list error, nothing accepted. */
 export type ConfirmationMail = "sent" | "cooldown" | "withheld" | "skipped" | "failed";
 /**
  * Creates or reuses the (address, exam) row and, when `sendConfirmation`,
  * mails the double opt-in link. Never confirms, never clears an opt-out:
  * only the emailed, purpose-bound credential grants consent. Throws on a
- * database failure.
+ * database failure. `unseen`: nobody has proven this address, so the answer is
+ * "sent" before the do-not-email list is read (sendConfirmationUnseen).
  */
-export async function subscribeExamAddress(db: ReturnType<typeof getServiceClient>, input: ExamSubscribeInput, sendConfirmation: boolean): Promise<{ confirmation_pending: boolean; mail: ConfirmationMail; rowId?: number }> {
+export async function subscribeExamAddress(db: ReturnType<typeof getServiceClient>, input: ExamSubscribeInput, sendConfirmation: boolean, unseen = false): Promise<{ confirmation_pending: boolean; mail: ConfirmationMail; rowId?: number }> {
   const { email, exam, locale } = input;
   const columns = "id,confirmation_token,confirmed,consent_email,consent_confirmed_at,consent_version,unsubscribed_at";
   const existing = await db.from("exam_reminders").select(columns).eq("email", email).eq("exam_type", exam).maybeSingle();
@@ -76,10 +77,12 @@ export async function subscribeExamAddress(db: ReturnType<typeof getServiceClien
   if (!await claimConfirmationSlot(db, row.id, email)) return { confirmation_pending: true, mail: "cooldown", rowId: row.id };
   const lang = locale === "de" ? "de" : "en";
   const url = `${SITE}/api/reminders?confirm=${encodeURIComponent(signReminderToken("exam-confirm", row.confirmation_token))}&lang=${lang}`;
+  const mail = { to: email, ...renderReminderConfirmation("exam", lang, url) };
+  if (unseen) { await sendConfirmationUnseen(db, "exam", mail); return { confirmation_pending: true, mail: "sent", rowId: row.id }; }
   // a46: the confirmation answers the visitor's own request (transactional),
   // but a bounced or complained address is still never mailed. A withheld
   // address answers like a sent one on the open form, so it never reveals the list.
-  const sent = await sendUnlessSuppressed(db, "transactional", { to: email, ...renderReminderConfirmation("exam", lang, url) });
+  const sent = await sendUnlessSuppressed(db, "transactional", mail);
   if (sent.ok) return { confirmation_pending: true, mail: "sent", rowId: row.id };
   if (sent.reason === "suppressed" || sent.reason === "invalid_address") return { confirmation_pending: true, mail: "withheld", rowId: row.id };
   // Release the slot so a genuine retry is possible; no mail was accepted.

@@ -5,11 +5,14 @@ import { emailKey, memoryDb, type Row } from "../a-optin-live-0102/memory-db";
 // a-rel-0102-fix, MEDIUM 1: anyone can type someone else's address into an
 // account, so no answer may tell that the do-not-email list holds it. Every
 // answer is compared whole: status, headers and body, listed against unlisted.
-const h = vi.hoisted(() => ({ db: null as unknown, id: "", send: vi.fn() }));
+const h = vi.hoisted(() => ({ db: null as unknown, id: "", send: vi.fn(), captured: [] as string[], later: null as Array<() => Promise<void>> | null }));
 vi.mock("@/lib/supabase", () => ({ getServiceClient: () => h.db }));
 vi.mock("@/lib/email/zoho", () => ({ sendZohoEmail: h.send }));
 vi.mock("@/lib/auth-guard", () => ({ requireUser: async () => ({ userId: h.id, role: "user", tier: "free" }), resolveOptionalUser: () => h.id, forgetGuardUser: () => {} }));
 vi.mock("@/lib/intercom/marketing-subscription", () => ({ mirrorMarketingConsent: async () => "off" }));
+vi.mock("@/lib/sentry-capture", async (orig) => ({ ...(await orig<typeof import("@/lib/sentry-capture")>()), captureServerError: (e: unknown, c: object) => { h.captured.push(`${String(e)} ${JSON.stringify(c)}`); } }));
+// Outside a request the helper runs its task at once; `later` keeps the tasks, as after a real response.
+vi.mock("@/lib/after-response", () => ({ afterResponse: async (_label: string, task: () => Promise<void>) => { if (h.later) h.later.push(task); else await task().catch(() => {}); } }));
 import * as nudge from "@/app/api/nudge/route";
 import * as exam from "@/app/api/reminders/me/route";
 import * as news from "@/app/api/user/marketing-consent/route";
@@ -24,6 +27,8 @@ const UNPROVEN: Array<[string, Row]> = [
   ["just typed in", { email_verified_at: null, email_status: "unverified" }],
   ["marked valid without a confirmation", { email_verified_at: null, email_status: "valid" }],
   ["an account from before the status", { email_verified_at: null, email_status: null }],
+  // Until 15 Oct an address change kept the old date (scripts/sql/track-a/a-email-status-fix/apply.sql).
+  ["changed since the last confirmation", { ...PROVEN, email_status: "unverified" }],
 ];
 const row = (cause: string, scope: string, source: string, over: Row = {}): Row => ({ id: `s-${cause}-${source}`, email_key: emailKey(MAIL), user_id: null, cause, scope, source, created_at: "2026-09-20T10:00:00Z", lifted_at: null, lifted_by: null, ...over });
 const LIFTED = { lifted_at: "2026-10-01T10:00:00Z", lifted_by: "learner:app" };
@@ -60,11 +65,12 @@ function world(user: Row, list: Row[], more: Record<string, () => Row[]> = {}, o
   }, opts);
   h.db = db.sb;
   h.send.mockClear();
+  return db;
 }
 const req = (path: string, method = "GET", body?: object) => new NextRequest(`https://medpruf.com${path}`, { method, headers: { "x-forwarded-for": `10.0.${n >> 8}.${n & 255}` }, ...(body ? { body: JSON.stringify(body) } : {}) });
 type Answer = { step: string; status: number; headers: [string, string][]; body: string };
-/** Every answer an account can get about its address, in the order a learner could ask. */
-async function everyAnswer(): Promise<Answer[]> {
+/** Every answer an account can get about its address, in the order a learner could ask, and the open form's. */
+async function everyAnswer(openForm = true): Promise<Answer[]> {
   const study = "/api/nudge", exams = "/api/reminders/me", consent = "/api/user/marketing-consent";
   const steps: Array<[string, () => Promise<Response>]> = [
     ["study card, off", () => nudge.GET(req(study))],
@@ -85,7 +91,7 @@ async function everyAnswer(): Promise<Answer[]> {
     ["news card, a no", () => news.PATCH(req(consent, "PATCH", { optIn: false }))],
     ["news card, after the no", () => news.GET(req(consent))],
     ["news card, a yes from Home", () => news.PATCH(req(consent, "PATCH", { optIn: true, source: "home" }))],
-    ["open form", () => subscribeExamReminder(req("/api/reminders", "POST", { email: MAIL, exam_type: "pharma", locale: "de" }))],
+    ...(!openForm ? [] : [["open form", () => subscribeExamReminder(req("/api/reminders", "POST", { email: MAIL, exam_type: "pharma", locale: "de" }))] as [string, () => Promise<Response>]]),
   ];
   const out: Answer[] = [];
   for (const [step, run] of steps) {
@@ -96,6 +102,7 @@ async function everyAnswer(): Promise<Answer[]> {
 }
 
 beforeEach(() => {
+  h.captured = []; h.later = null;
   vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(NOW);
   h.send.mockReset(); h.send.mockResolvedValue({ ok: true });
   vi.stubEnv("REMINDER_LINK_SIGNING_SECRET", "synthetic-reminder-test-secret-32bytes");
@@ -118,6 +125,42 @@ describe("an address the learner has not proven: listed and unlisted answer the 
       expect(h.send).toHaveBeenCalledTimes(stopsConfirmation ? 0 : mails);
     });
   }
+  // The open form keeps its own rule (it says when a mail did not go out): release.md names it.
+  for (const [name, list] of LISTED) for (const [how, provider] of [["refuses", async () => ({ ok: false, reason: "send_failed" })], ["breaks off", async () => { throw new Error("socket closed"); }]] as const) {
+    it(`${name}, while the mail provider ${how}`, async () => {
+      h.send.mockImplementation(provider);
+      world(UNPROVEN[0][1], []);
+      const unlisted = await everyAnswer(false);
+      expect(unlisted.filter((a) => a.status !== 200)).toEqual([]);
+      world(UNPROVEN[0][1], list);
+      expect(await everyAnswer(false)).toEqual(unlisted);
+    });
+  }
+  it("the answer is there before the list is read or the mail is sent, so its time tells nothing either", async () => {
+    for (const list of [[], LISTED[6][1]]) for (const [post, body] of [[nudge.POST, { opt_in: true, channel: "email", hour: 9 }], [exam.POST, undefined]] as const) {
+      h.later = [];
+      const db = world(UNPROVEN[0][1], list);
+      expect((await post(req("/api/x", "POST", body))).status).toBe(200);
+      expect(db.calls.filter((c) => c.table === "mail_suppression")).toEqual([]);
+      expect(h.send).not.toHaveBeenCalled();
+      expect(h.later).toHaveLength(1);
+      await h.later[0]();
+      expect(h.send).toHaveBeenCalledTimes(list.length ? 0 : 1);
+    }
+  });
+  it("a mail the provider refused is reported without the address; after the hour the learner can ask again", async () => {
+    h.send.mockResolvedValueOnce({ ok: false, reason: "send_failed" }).mockResolvedValueOnce({ ok: false, reason: "send_failed" });
+    world(UNPROVEN[0][1], []);
+    const tap = async () => { await nudge.POST(req("/api/nudge", "POST", { opt_in: true, channel: "email", hour: 9 })); return (await (await exam.POST(req("/api/reminders/me", "POST"))).json()).mail; };
+    expect(await tap()).toBe("sent");
+    expect(h.captured.map((c) => /send_failed/.test(c))).toEqual([true, true]);
+    expect(h.captured.join()).not.toMatch(/@|example/);
+    expect(await tap()).toBe("cooldown");
+    expect(h.send).toHaveBeenCalledTimes(2);
+    vi.setSystemTime(NOW.getTime() + 61 * 60_000);
+    expect(await tap()).toBe("sent");
+    expect(h.send).toHaveBeenCalledTimes(4);
+  });
   it("while the list cannot be read, the answers do not depend on it either", async () => {
     const answers = (list: Row[]) => { world(UNPROVEN[0][1], list, {}, { failTable: "mail_suppression" }); return everyAnswer(); };
     expect(await answers(LISTED[6][1])).toEqual(await answers([]));
@@ -157,5 +200,20 @@ describe("an address the learner has proven: the hold is still said", () => {
     // That link proved another address, or the learner stopped the reminder since.
     expect(await said(unproven, OPT_OUT, { exam_reminders: () => [examRow({ ...byLink, consent_email: "old@example.org" })] })).toEqual({ study: false, exam: undefined });
     expect(await said(unproven, OPT_OUT, { study_nudge_prefs: () => [{ ...studyByLink()[0], opt_in: false }] })).toEqual({ study: false, exam: undefined });
+  });
+  it("a reminder over Telegram proves the Telegram account, not the address", async () => {
+    vi.stubEnv("STUDY_NUDGE_TELEGRAM_ENABLED", "true");
+    const telegram = () => [{ ...studyByLink()[0], channel: "telegram", consent_email: null, consent_telegram_id: 4242 }];
+    world({ ...UNPROVEN[0][1], telegram_id: 4242, telegram_chat_id_confirmed: "2026-09-01T00:00:00Z" }, OPT_OUT, { study_nudge_prefs: telegram });
+    expect(await (await nudge.GET(req("/api/nudge"))).json()).toMatchObject({ opt_in: true, channel: "telegram", email_available: true, mail_held: false });
+  });
+  it("a provider that refuses is still said, and the next tap tries again", async () => {
+    h.send.mockResolvedValue({ ok: false, reason: "send_failed" });
+    world(PROVEN, []);
+    for (let tap = 1; tap <= 2; tap++) {
+      expect((await nudge.POST(req("/api/nudge", "POST", { opt_in: true, channel: "email", hour: 9 }))).status).toBe(503);
+      expect((await exam.POST(req("/api/reminders/me", "POST"))).status).toBe(503);
+      expect(h.send).toHaveBeenCalledTimes(tap * 2);
+    }
   });
 });

@@ -12,6 +12,7 @@ import { randomUUID } from "node:crypto";
 import { OFFICIAL_KEYS_BY_BANK, asPuypExamType, type PuypExamType } from "@/lib/exam-dates";
 import { isUiLanguage, renderLang } from "@/lib/language-model";
 import { suppressionKey } from "@/lib/mail-suppression";
+import { addressProven } from "@/lib/marketing-consent";
 import { assertDb, mailHeld, type ReminderDb } from "./common";
 import { examConsentActive, subscribeExamAddress, type ConfirmationMail } from "./exam-consent";
 import { deliverableDestination, provenDestination } from "./study-consent";
@@ -92,7 +93,7 @@ async function ownState(db: ReminderDb, userId: string, email: string, exam: Puy
  */
 async function viewFor(db: ReminderDb, userId: string, owner: Owner | null, email: string, exam: PuypExamType | null, now: number): Promise<ExamOptInView> {
   const { state, provenByLink } = await ownState(db, userId, email, exam, now);
-  const held = state !== "off" && (provenByLink || provenDestination(owner) !== null) && (await mailHeld(db, email));
+  const held = state !== "off" && (provenByLink || addressProven(owner)) && (await mailHeld(db, email));
   return { available: true, email, exam, state, ...(held ? { held: true as const } : {}) };
 }
 
@@ -137,13 +138,12 @@ export async function startExamOptIn(db: ReminderDb, userId: string, now = Date.
     if (!claimed.data) return { ok: false, reason: "managed_elsewhere" };
   }
   const locale = isUiLanguage(owner?.language_code) ? renderLang(owner.language_code) : "en";
-  const result = await subscribeExamAddress(db, { email, exam, locale, source: "app-optin", userId }, true);
+  // a-rel-0102-fix: for an address the learner has not proven the answer must not
+  // depend on the do-not-email list. (One that cannot be keyed is withheld for
+  // its spelling, listed or not, and still says so.)
+  const unseen = !addressProven(owner) && suppressionKey(email) !== null;
+  const result = await subscribeExamAddress(db, { email, exam, locale, source: "app-optin", userId }, true, unseen);
   if (result.mail === "failed") return { ok: false, reason: "send_failed" };
-  // a-rel-0102-fix: nobody proved this address, so a listed one answers like a
-  // sent one, as on the open form. The slot stays taken: the next read and the
-  // next tap answer the same too. (An address that cannot be keyed is withheld
-  // for its spelling, not by the list, and still says so.)
-  if (result.mail === "withheld" && provenDestination(owner) === null && suppressionKey(email) !== null) return { ok: true, view: await view(), mail: "sent" };
   // Nothing went out: free the slot so the card never shows a link as pending.
   if (result.mail === "withheld" && result.rowId != null) assertDb((await db.from("exam_reminders").update({ confirmation_sent_at: null }).eq("id", result.rowId)).error);
   return { ok: true, view: await view(), mail: result.mail };

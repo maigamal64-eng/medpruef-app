@@ -8,7 +8,8 @@ import { confirmFormPage, linkLang, readConfirmForm, resultPage } from "@/lib/re
 import { isStudyNudgeHour, STUDY_NUDGE_HOURS } from "@/lib/reminders/schedule";
 import { consentMatches, telegramDestination } from "@/lib/reminders/study";
 import { unsubscribeCredential, verifyReminderToken } from "@/lib/reminders/tokens";
-import { confirmStudyConsent, grantTelegramConsent, provenDestination, requestStudyConsent, deliverableDestination } from "@/lib/reminders/study-consent";
+import { addressProven } from "@/lib/marketing-consent";
+import { confirmStudyConsent, grantTelegramConsent, requestStudyConsent, deliverableDestination } from "@/lib/reminders/study-consent";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -52,7 +53,7 @@ export async function GET(req: NextRequest) {
     const active = !!data?.opt_in && consentMatches(data, owner.data) && (channel === "email" || telegramOn());
     const destination = deliverableDestination(owner.data);
     // a-rel-0102-fix: proven by the account's confirmation link, or by the link that switched this reminder on.
-    const proven = provenDestination(owner.data) !== null || (active && channel === "email");
+    const proven = addressProven(owner.data) || (active && channel === "email");
     const telegramAvailable = telegramOn() && telegramDestination(owner.data) != null;
     const handle = typeof owner.data?.telegram_username === "string" && /^[A-Za-z0-9_]{1,64}$/.test(owner.data.telegram_username) ? `@${owner.data.telegram_username}` : null;
     return json({

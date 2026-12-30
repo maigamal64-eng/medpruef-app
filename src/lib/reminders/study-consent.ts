@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { assertDb, CONFIRMATION_COOLDOWN_MS, SITE, type ReminderDb } from "./common";
+import { assertDb, CONFIRMATION_COOLDOWN_MS, sendConfirmationUnseen, SITE, type ReminderDb } from "./common";
 import { renderReminderConfirmation } from "@/lib/email/reminder-confirm-template";
 import { isUiLanguage, renderLang } from "@/lib/language-model";
 import { normalizeEmail, signReminderToken, verifyReminderToken } from "./tokens";
 import { sendUnlessSuppressed } from "@/lib/mail-suppression";
+import { addressProven } from "@/lib/marketing-consent";
 
 type EmailOwner = { email?: string | null; email_status?: string | null };
 // The emailed study-confirm link is the destination proof for the study nudge, so
@@ -24,7 +25,7 @@ export function provenDestination(owner: (EmailOwner & { email_verified_at?: str
   return owner?.email_verified_at ? deliverableDestination(owner) : null;
 }
 export async function requestStudyConsent(db: ReminderDb, userId: string, hour = 9) {
-  const owner = await db.from("users").select("email,email_status,language_code").eq("id", userId).maybeSingle();
+  const owner = await db.from("users").select("email,email_status,email_verified_at,language_code").eq("id", userId).maybeSingle();
   assertDb(owner.error);
   const email = deliverableDestination(owner.data);
   if (!email) return false;
@@ -45,9 +46,11 @@ export async function requestStudyConsent(db: ReminderDb, userId: string, hour =
   // Re-enabling requires a fresh destination confirmation, never a session alone.
   const saved = await db.from("study_nudge_prefs").upsert({ user_id: userId, opt_in: false, channel: "email", hour, pending_email: email, confirmation_token: token, consent_email: null, consent_telegram_id: null, consent_confirmed_at: null, consent_version: null, confirmation_sent_at: new Date().toISOString() }, { onConflict: "user_id" });
   assertDb(saved.error);
+  const mail = { to: email, ...renderReminderConfirmation("study", lang, url) };
+  if (!addressProven(owner.data)) { await sendConfirmationUnseen(db, "study", mail); return true; }
   // a46: transactional (the learner's own request); a bounced or complained
   // address is withheld silently, an unreadable list fails like a send failure.
-  const sent = await sendUnlessSuppressed(db, "transactional", { to: email, ...renderReminderConfirmation("study", lang, url) });
+  const sent = await sendUnlessSuppressed(db, "transactional", mail);
   const withheld = !sent.ok && (sent.reason === "suppressed" || sent.reason === "invalid_address");
   if (!sent.ok && !withheld) {
     assertDb((await db.from("study_nudge_prefs").update({ confirmation_sent_at: null }).eq("user_id", userId)).error);

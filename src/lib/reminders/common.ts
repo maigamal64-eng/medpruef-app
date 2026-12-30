@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { safeEqual } from "@/lib/security/timing-safe";
 import { getServiceClient } from "@/lib/supabase";
 import { sendZohoEmail, type SendZohoEmailArgs } from "@/lib/email/zoho";
-import { checkSuppression } from "@/lib/mail-suppression";
+import { checkSuppression, sendUnlessSuppressed } from "@/lib/mail-suppression";
+import { afterResponse } from "@/lib/after-response";
+import { captureServerError } from "@/lib/sentry-capture";
 
 import { signReminderToken } from "./tokens";
 
@@ -55,6 +57,22 @@ async function suppressed(db: ReminderDb, delivery: Delivery): Promise<boolean> 
 /** Does the list hold reminders to this address? For Settings, so no card says "on" while nothing arrives. Unreadable = not said. Ask only for an address the learner has proven: the answer is about its owner. */
 export async function mailHeld(db: ReminderDb, address: string): Promise<boolean> {
   try { return await checkSuppression(db, address, "marketing") !== "clear"; } catch { return false; }
+}
+/**
+ * a-rel-0102-fix: the confirmation link to an address nobody has proven. The
+ * list is read and the mail sent after the response, so neither the words nor
+ * the time of the answer tell whether the list stopped it. The caller answers
+ * "sent" and keeps the cooldown whatever happens here; a mail the provider did
+ * not take is reported without the address, and the learner can ask again after
+ * the cooldown.
+ */
+export async function sendConfirmationUnseen(db: ReminderDb, kind: "exam" | "study", mail: SendZohoEmailArgs): Promise<void> {
+  await afterResponse(`${kind}-reminder-confirmation`, async () => {
+    const sent = await sendUnlessSuppressed(db, "transactional", mail);
+    if (!sent.ok && sent.reason !== "suppressed" && sent.reason !== "invalid_address") {
+      captureServerError(new Error(`reminder confirmation not sent: ${sent.reason}`), { route: "reminders", phase: `${kind}_confirmation` });
+    }
+  });
 }
 export async function deliverBatch(db: ReminderDb, table: string, deliveries: Delivery[], dryRun: boolean, now: Date) {
   const counts = { eligible: deliveries.length, pending: 0, sent: 0, failed: 0, skipped: 0 };
