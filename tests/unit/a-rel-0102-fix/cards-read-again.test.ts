@@ -199,6 +199,15 @@ describe("the exam deadline card", () => {
     expect(later.out.view).toEqual({ ...SHOWN, state: "pending", held: true });
     expect(h.asked).toHaveLength(4);
   });
+  it("the same learner gets a new token while the card is open: a tap still moves it", async () => {
+    const k = surface();
+    await answer(0, { ...VIEW, state: "off" });
+    h.token = `t-${++n}`;
+    const done = k.out.optIn();
+    await answer(1, { ...VIEW, state: "pending", mail: "sent" });
+    expect(await done).toBe("sent");
+    expect(k.out.view?.state).toBe("pending");
+  });
 });
 
 describe("the reader both cards use", () => {
@@ -224,6 +233,23 @@ describe("the reader both cards use", () => {
     expect(w.asked).toBe(2);
     await end();
     expect(w.shown.at(-1)).toEqual([5, true]);
+  });
+  it("an answer that never ends counts as failed after ten seconds and does not block the next read", async () => {
+    vi.useFakeTimers();
+    try {
+      const { w, reader } = world();
+      const first = reader.read();
+      await vi.advanceTimersByTimeAsync(9_999);
+      void reader.again();
+      expect(w.asked).toBe(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(w.asked).toBe(2);
+      w.waiting[1](); await first;
+      // The late answer of the first read changes nothing any more.
+      w.waiting[0](); await vi.advanceTimersByTimeAsync(0);
+      expect(w.shown).toEqual([[0, true]]);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
   });
   it("the card's own save needs no read when none is on its way", async () => {
     const { w, reader, end } = world();

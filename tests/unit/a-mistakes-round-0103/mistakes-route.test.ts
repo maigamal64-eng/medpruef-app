@@ -107,13 +107,16 @@ describe("/api/user/mistakes round", () => {
     }, 20_000);
     for (const slow of ["answer_history", "questions"] as const) it(`one time limit for all its reads, ${slow} slow: the list is never held back longer`, async () => {
       longList(250, 5);
-      // Three groups of 100 questions: each read alone stays inside the limit, all of them together do not.
+      // One such read takes far longer than the limit, so the answer is only quick when that read is given up.
       db.slow = slow;
       const limits: number[] = [];
       const timeout = AbortSignal.timeout.bind(AbortSignal);
-      const spy = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => { limits.push(ms); return timeout(limits.length === 2 ? 100 : ms); });
+      const spy = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => { limits.push(ms); return timeout(limits.length === 2 ? 50 : ms); });
+      const began = performance.now();
       const { status, body } = await get();
+      const took = performance.now() - began;
       spy.mockRestore();
+      expect(took).toBeLessThan(db.slowMs - 1_000);
       expect(status).toBe(200);
       // One for the recent right answers, one for everything the waiting count reads.
       expect(limits).toEqual([3_000, 3_000]);
@@ -121,7 +124,7 @@ describe("/api/user/mistakes round", () => {
       expect(body.round!.ready).toHaveLength(200);
       expect(h.captured.map((c) => c.phase)).toEqual(["round"]);
       expect(answerReads().length).toBeLessThan(3);
-    });
+    }, 20_000);
   });
 
   it("other tabs and later pages carry no round and cost no extra read", async () => {

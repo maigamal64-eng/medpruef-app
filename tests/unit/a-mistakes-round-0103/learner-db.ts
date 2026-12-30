@@ -25,7 +25,7 @@ export const db = {
   failFrom: 0,
   /** The reads of the waiting count that take `slowMs` each: the answers to chosen questions, or which of those are active. A request given up on ends at once. */
   slow: "" as "" | "answer_history" | "questions",
-  slowMs: 60,
+  slowMs: 8_000,
 };
 
 export function reset() {

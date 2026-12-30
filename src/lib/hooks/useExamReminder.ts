@@ -65,12 +65,13 @@ let cache: { token: string; at: number; view: View } | null = null;
 let reader: ({ token: string } & StateReader) | null = null;
 /** The last news answer saved on this page: every surface hears it, one new read is enough. */
 let newsAnswer: Event | null = null;
-const listeners = new Set<(view: View, token: string) => void>();
+const listeners = new Set<(view: View) => void>();
 
+/** Only for the account that is signed in: both callers compare the token first. */
 function publish(token: string, view: View, current: boolean) {
   // Kept for the next surface only when nothing was saved since it was asked for.
   cache = current ? { token, at: Date.now(), view } : null;
-  for (const listener of listeners) listener(view, token);
+  for (const listener of listeners) listener(view);
 }
 
 /** One reader per signed-in account. Only a definite answer is shown; a failed read retries on the next mount. */
@@ -95,7 +96,8 @@ export function useExamReminder() {
     let alive = true;
     const token = getSessionToken();
     if (!token) return;
-    const listener = (next: View, of: string) => { if (alive && of === token) setView(next); };
+    // Not tied to this surface's token: the Telegram Mini App gives the same learner a new one while Home is open.
+    const listener = (next: View) => { if (alive) setView(next); };
     listeners.add(listener);
     // Another account signed in meanwhile: this surface has nothing to show.
     const settled = () => { if (alive && getSessionToken() !== token) setView(null); };
