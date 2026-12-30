@@ -27,16 +27,20 @@ export default function StudyNudgeCard({ lang }: { lang: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const inFlight = useRef(false);
+  // Reads are numbered: only the newest one counts, and a saved change makes those before it out of date.
+  const reads = useRef(0);
 
   useEffect(() => {
     let alive = true;
     const load = async () => {
+      const read = ++reads.current;
       try {
         const res = await authFetch("/api/nudge", { skipAuthRedirect: true });
-        const next = res.ok ? parseNudgeState(await res.json()) : null;
+        if (!res.ok) return;
+        const next = parseNudgeState(await res.json());
         // A line about an earlier save no longer fits the state read again.
-        if (alive) { setState(next); setMessage(null); }
-      } catch { /* unreadable: render nothing */ }
+        if (alive && read === reads.current) { setState(next); setMessage(null); }
+      } catch { /* unreadable, as an error answer: what is shown stays, at first that is nothing */ }
     };
     void load();
     window.addEventListener(NEWS_CONSENT_CHANGED, load);
@@ -57,6 +61,7 @@ export default function StudyNudgeCard({ lang }: { lang: string }) {
       const body = res.ok ? await res.json().catch(() => null) as { opt_in?: boolean; confirmation_pending?: boolean } | null : null;
       if (res.ok && body) {
         const pending = body.confirmation_pending === true;
+        reads.current++;
         setState({ ...state, opt_in: body.opt_in === true, channel, hour, confirmation_pending: pending });
         next = { ok: true, text: !pending ? c.saved : state.mail_held ? c.held : c.pending };
       } else {

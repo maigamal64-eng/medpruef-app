@@ -109,8 +109,38 @@ for (const v of VARIANTS) {
   });
 }
 
-function json(body: unknown) {
-  return { status: 200, contentType: "application/json", body: JSON.stringify(body) };
+/** a-rel-0102-fix: the cards read their state again after a news answer; when that read fails they stay as they are. */
+for (const v of VARIANTS.filter((x) => !x.dark)) {
+  test(`both reminder cards stay when their second read fails (${tag(v)})`, async ({ page, context }) => {
+    await page.setViewportSize({ width: v.width, height: v.height });
+    await prepare(context, page, v, { signedIn: true });
+    let optIn = false;
+    const reads = { study: 0, exam: 0 };
+    await page.route("**/api/user/marketing-consent", (r) => {
+      if (r.request().method() === "PATCH") optIn = (JSON.parse(r.request().postData() ?? "{}") as { optIn: boolean }).optIn;
+      return r.fulfill(json({ available: true, canOptIn: true, optIn, consentAt: "2027-01-04T10:00:00Z", hasEmail: true, addressProven: true, blocked: false }));
+    });
+    // Works until the news answer is saved, then only errors.
+    await page.route("**/api/nudge", (r) => { reads.study++; return optIn ? r.fulfill(json({ error: "synthetic" }, 503)) : r.fulfill(json({ enabled: true, opt_in: true, channel: "email", hour: 20, confirmation_pending: false, email_available: true, telegram_available: false, telegram_handle: null, last_sent: null, mail_held: false })); });
+    await page.route("**/api/reminders/me", (r) => { reads.exam++; return optIn ? r.fulfill(json({ error: "synthetic" }, 503)) : r.fulfill(json({ available: true, email: "release@example.invalid", exam: "kenntnispruefung", state: "confirmed" })); });
+    await page.goto("/settings", { waitUntil: "domcontentloaded" });
+    const study = page.getByTestId("study-nudge-status"), exam = page.getByTestId("exam-reminder-status");
+    await expect(study).toHaveText(REMINDER[v.lang].on("20:00"), { timeout: 25_000 });
+    await expect(exam).toContainText("release@example.invalid");
+    const before = { ...reads };
+    await page.getByTestId("marketing-consent-switch").click();
+    await expect.poll(() => [reads.study > before.study, reads.exam > before.exam]).toEqual([true, true]);
+    await page.waitForTimeout(500);
+    await expect(study).toHaveText(REMINDER[v.lang].on("20:00"));
+    await expect(exam).toContainText("release@example.invalid");
+    await noOverflow(page);
+    await page.getByTestId("settings-marketing-consent").evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await page.screenshot({ path: `${evidence}/settings-second-read-failed-${tag(v)}.png` });
+  });
+}
+
+function json(body: unknown, status = 200) {
+  return { status, contentType: "application/json", body: JSON.stringify(body) };
 }
 
 async function noOverflow(page: Page) {

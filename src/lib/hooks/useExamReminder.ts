@@ -61,32 +61,43 @@ export function outcomeFromPost(status: number, body: Record<string, unknown> | 
 const TTL_MS = 2 * 60_000;
 type Cache = { token: string; at: number; view: ExamReminderView | null };
 let cache: Cache | null = null;
-let inflight: { token: string; promise: Promise<ExamReminderView | null> } | null = null;
+type Read = { token: string; promise?: Promise<ExamReminderView | null | undefined> };
+let inflight: Read | null = null;
+/** The last change of the news answer: several surfaces hear it, one new read is enough. */
+let changed: Event | null = null;
 const listeners = new Set<(view: ExamReminderView | null) => void>();
 
 function publish(token: string, view: ExamReminderView | null) {
   cache = { token, at: Date.now(), view };
+  // A read still on its way began before this state and must not replace it.
+  inflight = null;
   for (const listener of listeners) listener(view);
 }
 
-async function load(token: string): Promise<ExamReminderView | null> {
+/** The view, null when there is nothing to show, undefined when nothing was learned (what is shown stays). */
+async function fetchView(read: Read): Promise<ExamReminderView | null | undefined> {
+  let body: unknown;
+  let ok = false;
+  try {
+    const res = await authFetch("/api/reminders/me", { skipAuthRedirect: true });
+    if (res.ok) { body = await res.json(); ok = true; }
+  } catch { /* a failed read retries on the next mount */ }
+  const newest = inflight === read;
+  if (newest) inflight = null;
+  // Only while the same account is signed in, only a definite answer, and never one a newer state overtook.
+  if (getSessionToken() !== read.token) return null;
+  if (!ok || !newest) return undefined;
+  const view = parseExamReminderView(body);
+  publish(read.token, view);
+  return view;
+}
+
+async function load(token: string): Promise<ExamReminderView | null | undefined> {
   if (cache && cache.token === token && Date.now() - cache.at < TTL_MS) return cache.view;
   if (!inflight || inflight.token !== token) {
-    const promise: Promise<ExamReminderView | null> = (async () => {
-      try {
-        const res = await authFetch("/api/reminders/me", { skipAuthRedirect: true });
-        const view = res.ok ? parseExamReminderView(await res.json().catch(() => null)) : null;
-        // Only a definite answer is kept, and only while the same account is
-        // signed in; a failed read retries on the next mount.
-        if (res.ok && getSessionToken() === token) publish(token, view);
-        return getSessionToken() === token ? view : null;
-      } catch {
-        return null;
-      } finally {
-        if (inflight?.token === token) inflight = null;
-      }
-    })();
-    inflight = { token, promise };
+    const read: Read = { token };
+    inflight = read;
+    read.promise = fetchView(read);
   }
   return inflight.promise;
 }
@@ -104,8 +115,12 @@ export function useExamReminder() {
     if (!token) return;
     const listener = (next: ExamReminderView | null) => { if (alive) setView(next); };
     listeners.add(listener);
-    const read = () => void load(token).then((next) => { if (alive) setView(next); });
-    const again = () => { cache = null; read(); };
+    const read = () => void load(token).then((next) => { if (alive && next !== undefined) setView(next); });
+    const again = (event: Event) => {
+      // Neither the kept state nor a read that began before the change counts any more.
+      if (changed !== event) { changed = event; cache = null; inflight = null; }
+      read();
+    };
     read();
     window.addEventListener(NEWS_CONSENT_CHANGED, again);
     return () => { alive = false; listeners.delete(listener); window.removeEventListener(NEWS_CONSENT_CHANGED, again); };
