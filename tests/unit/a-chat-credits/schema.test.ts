@@ -2,7 +2,7 @@
  * a-chat-credits: the changeset on a throwaway PostgreSQL 16 cluster (npm run test:db:chat-credits), with the
  * real meter and turn loop on top. Opt-in only; a local socket in a temp folder, never a connection URL.
  */
-import { execFile, spawnSync } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -14,6 +14,7 @@ import { createMessageMeter } from "@/lib/mentor/meter";
 import { MENTOR_MESSAGE_CAP_MICRO } from "@/lib/mentor/config";
 import type { Wallet } from "@/lib/mentor/seam";
 import { createRunMentorTurn } from "@/lib/mentor/turn";
+import { COMP_LOT_SQL } from "../../../scripts/release/lib/gate-reads.mjs";
 import { collect, makeDeps, turnInput, usage, type Step } from "../mentor/core/helpers";
 
 const databaseEnabled = process.env.CHAT_CREDITS_DATABASE_TESTS === "1";
@@ -257,6 +258,27 @@ describe.skipIf(!databaseEnabled)("a-chat-credits changeset on isolated PostgreS
     expect(await call("mentor_settle_message", { p_request: request, p_calls: [item(0, 5, true)] })).toMatchObject({ ok: true, duplicate: true, user_micro: 0, house_micro: 282_560 });
   });
 
+  it("L1: the Ops read of gift holders leaves a crashed paid message out and keeps today's crash and today's refusals", async () => {
+    const user = learner(0);
+    value(`SET ROLE service_role; SELECT public.mentor_grant_credits('${user}', 'gift_admin', 'admin_gift', 'gift_${user}', 200000)::text;`);
+    // The only gift holder in this database.
+    const houseMicro = () => num(`SELECT house_micro FROM (${COMP_LOT_SQL}) h;`);
+    expect(houseMicro()).toBe(0);
+    const paid = uuid();
+    expect((await call("mentor_reserve_message", { p_user: user, p_request: paid, p_call_index: 0, p_ceiling_micro: 141_280, p_cap_micro: CAP })).ok).toBe(true);
+    sql(`UPDATE public.ai_mentor_reservation SET created_at = now() - interval '16 minutes' WHERE request_id = '${paid}';`);
+    await call("mentor_sweep_stale", { p_older_than: "15 minutes" });
+    // The two rows of the finding: the hold under today's mark, the rest under the paid one.
+    expect(ledger(paid).filter((r) => r.kind === "house_cost").map((r) => [r.cost, r.source])).toEqual([[116_280, "mentor_paid_house"], [25_000, "mentor_call"]]);
+    expect(value(`SELECT source_id FROM public.ai_usage_ledger WHERE request_id = '${paid}' AND source = 'mentor_paid_house';`)).toBe(`${paid}:swept`);
+    expect(houseMicro()).toBe(0);
+    const old = uuid();
+    await call("mentor_reserve", { p_user: user, p_request: old, p_call_index: 0, p_ceiling_micro: 7_000 });
+    sql(`UPDATE public.ai_mentor_reservation SET created_at = now() - interval '16 minutes' WHERE request_id = '${old}';`);
+    await call("mentor_sweep_stale", { p_older_than: "15 minutes" });
+    expect(houseMicro()).toBe(7_000);
+  });
+
   it("a refund while the answer is written never leaves a debt from this message", async () => {
     const user = learner(25_000);
     const request = uuid();
@@ -296,18 +318,42 @@ describe.skipIf(!databaseEnabled)("a-chat-credits changeset on isolated PostgreS
     expect(sum(ledger(request), "cost")).toBe(24_000 + 16_250 + 7_250);
   });
 
-  it("the way back: refuses while a message is open, then restores the schema; the changeset applies again", async () => {
+  it("the way back: refuses while a message is open, gives up on a held table, then restores the schema; the changeset applies again", async () => {
+    const functions = () => value(`SELECT count(*) FROM pg_proc WHERE proname IN ('mentor_reserve_message', 'mentor_settle_message', 'mentor_swept_message_rest');`);
+    const columns = () => value(`SELECT count(*) FROM information_schema.columns WHERE table_name = 'ai_mentor_reservation' AND column_name = 'full_ceiling_micro';`);
     sql(`UPDATE public.ai_mentor_reservation SET created_at = now() - interval '16 minutes' WHERE status = 'open';`);
     await call("mentor_sweep_stale", { p_older_than: "15 minutes" });
     const user = learner(25_000);
     const request = uuid();
     await call("mentor_reserve_message", { p_user: user, p_request: request, p_call_index: 0, p_ceiling_micro: 141_280, p_cap_micro: CAP });
     expect(sql(read(DOWN), true).stderr).toMatch(/open paid-model messages/);
+    expect(functions()).toBe("3");
     await call("mentor_release", { p_request: request, p_call_index: 0 });
+    // L4: a long read holds the table. The way back gives up after 3 seconds and changes nothing.
+    const reader = spawn(join(pgBin, "psql"), psqlArgs(), { env: pgEnv, stdio: ["pipe", "pipe", "pipe"] });
+    const closed = new Promise((done) => reader.once("close", done));
+    try {
+      const holding = new Promise<void>((done, fail) => { reader.stdout.on("data", (d: Buffer) => { if (String(d).includes("holding")) done(); }); reader.once("error", fail); });
+      reader.stdin.write("BEGIN; SELECT 'holding', count(*) FROM public.ai_mentor_reservation;\n");
+      await holding;
+      const started = Date.now();
+      const blocked = sql(read(DOWN), true);
+      const waited = Date.now() - started;
+      expect(blocked.status).not.toBe(0);
+      expect(blocked.stderr).toMatch(/lock timeout/);
+      expect(waited).toBeGreaterThan(2_500);
+      expect(waited).toBeLessThan(10_000);
+      expect(functions()).toBe("3");
+      expect(columns()).toBe("1");
+      expect(value(`SELECT count(*) FROM pg_trigger WHERE tgname = 'mentor_swept_message_rest';`)).toBe("1");
+    } finally {
+      reader.stdin.end("ROLLBACK;\n");
+      await closed;
+    }
     sql(read(DOWN));
     sql(read(DOWN));
-    expect(value(`SELECT count(*) FROM pg_proc WHERE proname IN ('mentor_reserve_message', 'mentor_settle_message', 'mentor_swept_message_rest');`)).toBe("0");
-    expect(value(`SELECT count(*) FROM information_schema.columns WHERE table_name = 'ai_mentor_reservation' AND column_name = 'full_ceiling_micro';`)).toBe("0");
+    expect(functions()).toBe("0");
+    expect(columns()).toBe("0");
     expect(fingerprint()).toBe(before);
     expect(await call("mentor_reserve", { p_user: user, p_request: uuid(), p_call_index: 0, p_ceiling_micro: 100 })).toMatchObject({ ok: true });
     sql(read(UP));

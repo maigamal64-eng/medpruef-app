@@ -271,10 +271,15 @@ describe("G0 house cap", () => {
   });
   it("reads this UTC month's house_cost rows and sums them; a read error throws", async () => {
     expect(utcMonthStart(new Date("2026-10-31T23:30:00Z")).toISOString()).toBe("2026-10-01T00:00:00.000Z");
-    const { sb, calls } = createFakeSupabase(() => ({ data: [{ cost_micro: 1800 }, { cost_micro: "700" }, { cost_micro: null }] }));
+    const { sb, calls } = createFakeSupabase((c) => ({ data: c.filters.some((f) => f.kind === "like") ? [{ request_id: "crashed" }]
+      : [{ cost_micro: 1800, request_id: "a" }, { cost_micro: "700", request_id: null }, { cost_micro: null }, { cost_micro: 25_000, request_id: "crashed" }] }));
     expect(await readHouseCostThisMonth(sb, USER, NOW)).toBe(2500);
+    const month = { kind: "gte", column: "created_at", value: "2026-10-01T00:00:00.000Z" };
+    expect(calls[1].filters).toEqual(expect.arrayContaining([{ kind: "eq", column: "user_id", value: USER }, { kind: "eq", column: "source", value: "mentor_paid_house" }, { kind: "like", column: "source_id", value: "%:swept" }, month]));
     expect(calls[0].filters).toEqual(expect.arrayContaining([{ kind: "eq", column: "kind", value: "house_cost" }, { kind: "gte", column: "created_at", value: "2026-10-01T00:00:00.000Z" }]));
     await expect(readHouseCostThisMonth(createFakeSupabase(() => ({ error: { code: "57014" } })).sb, USER, NOW)).rejects.toThrow();
+    const second = createFakeSupabase((c) => (c.filters.some((f) => f.kind === "like") ? { error: { code: "57014" } } : { data: [{ cost_micro: 1, request_id: "a" }] }));
+    await expect(readHouseCostThisMonth(second.sb, USER, NOW)).rejects.toThrow();
   });
 });
 

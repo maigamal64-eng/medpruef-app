@@ -296,8 +296,10 @@ describe("rule 5: no wallet below zero", () => {
 describe("rule 6: the full cost is counted, the house cap is not tripped", () => {
   const house = (s: ChatSetup) => readHouseCostThisMonth({ from: () => {
     const eq: Record<string, unknown> = {};
-    const q = { select: () => q, eq: (c: string, v: unknown) => { eq[c] = v; return q; }, gte: () => q,
-      limit: async () => ({ data: s.env.ledger.entries.filter((e) => e.userId === eq.user_id && e.kind === eq.kind && (eq.source === undefined || (e.source ?? "mentor_call") === eq.source)).map((e) => ({ cost_micro: e.cost })), error: null }) };
+    let ending = "";
+    const q = { select: () => q, eq: (c: string, v: unknown) => { eq[c] = v; return q; }, gte: () => q, like: (_c: string, v: string) => { ending = v.replace("%", ""); return q; },
+      limit: async () => ({ data: s.env.ledger.entries.filter((e) => e.userId === eq.user_id && e.kind === eq.kind && (eq.source === undefined || (e.source ?? "mentor_call") === eq.source) && e.key.endsWith(ending))
+        .map((e) => ({ cost_micro: e.cost, request_id: /[0-9a-f-]{36}/.exec(e.key)?.[0] ?? null })), error: null }) };
     return q;
   } }, USER, s.env.deps.clock.now());
 
@@ -317,6 +319,16 @@ describe("rule 6: the full cost is counted, the house cap is not tripped", () =>
     expect(s.env.ledger.spendMicro()).toBe(21 * 45_400);
     expect(await house(s)).toBe(0);
     expect(limits).toEqual(Array(21).fill(60));
+  });
+
+  it("L1: ten crashed messages of the paid rule count nothing toward the cap; a crashed message of today's rule does", async () => {
+    const s = paidSetup([], { grantMicro: 600_000 });
+    const meter = createTestMessageMeter(s.env.ledger, USER, CAP);
+    for (let i = 0; i < 10; i++) expect((await meter.reserve(`66666666-6666-4666-8666-${String(i).padStart(12, "0")}`, 0, 141_280)).ok).toBe(true);
+    expect((await createTestMeter(s.env.ledger, USER).reserve(REQ_B, 0, 7_000)).ok).toBe(true);
+    s.env.ledger.sweepUser(USER, -1);
+    expect(s.env.ledger.entries.filter((e) => e.kind === "house_cost" && !e.source).map((e) => e.cost)).toEqual([...Array(10).fill(CAP), 7_000]);
+    expect(await house(s)).toBe(7_000);
   });
 
   it("a house cost of today's model still counts toward the cap", async () => {

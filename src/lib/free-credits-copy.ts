@@ -45,6 +45,8 @@ interface Copy {
   landingTitle: (credits: number) => string;
   landingLead: (credits: number) => string;
   landingWhat: string;
+  /** The cost sentence inside landingWhat (src/lib/gratis-cost-line.ts puts the paid rule's line there). */
+  landingCost: string;
   landingExpiry: (days: number) => string;
   landingRule: (maxAgeDays: number) => string;
   landingFreeStart: (freeQuestions: number) => string;
@@ -85,6 +87,7 @@ const COPY: Record<FreeCreditsLang, Copy> = {
     landingTitle: (c) => `${c} Credits für den KI-Mentor von MedPrüf`,
     landingLead: (c) => `MedPrüf ist eine Lernplattform für die Nostrifizierung in Österreich, mit Übungsfragen für ${examList("de")}. Mit diesem Code erhalten Sie ${c} Credits für den KI-Mentor.`,
     landingWhat: "Der KI-Mentor beantwortet Fragen zu Prüfungsterminen, Fristen und Regeln mit Verweis auf die offizielle Quelle und erklärt Übungsfragen, die Sie in MedPrüf beantwortet haben. Eine Frage an den Mentor kostet meist etwa einen Credit.",
+    landingCost: "Eine Frage an den Mentor kostet meist etwa einen Credit.",
     landingExpiry: (d) => `Die Credits gelten ${d} Tage ab dem Einlösen und verfallen danach. Sie sind kein Pro-Zugang und haben keinen Geldwert.`,
     landingRule: (n) => `Pro Konto können Sie einen Code einlösen, solange das Konto höchstens ${n} Tage alt ist. Ein neues Konto zählt dazu. Zum Einlösen braucht das Konto eine bestätigte E-Mail-Adresse, eine Telegram-Anmeldung oder 10 verschiedene beantwortete Übungsfragen.`,
     landingFreeStart: (q) => `Unabhängig davon können Sie ${q} Übungsfragen pro Fragenbank kostenlos und ohne Karte ausprobieren.`,
@@ -136,6 +139,7 @@ const COPY: Record<FreeCreditsLang, Copy> = {
     landingTitle: (c) => `${c} credits for the MedPrüf AI Mentor`,
     landingLead: (c) => `MedPrüf is a study platform for medical degree recognition (Nostrifizierung) in Austria, with practice questions for ${examList("en")}. With this code you receive ${c} credits for the AI Mentor.`,
     landingWhat: "The AI Mentor answers questions about exam dates, deadlines and rules with a link to the official source, and explains practice questions you have answered in MedPrüf. One question to the mentor usually costs about one credit.",
+    landingCost: "One question to the mentor usually costs about one credit.",
     landingExpiry: (d) => `The credits are valid for ${d} days from redeeming and then expire. They are not Pro access and have no cash value.`,
     landingRule: (n) => `You can redeem one code per account while the account is at most ${n} days old. A new account counts. To redeem, the account needs a confirmed email address, a Telegram sign-in or 10 different answered practice questions.`,
     landingFreeStart: (q) => `Separately, you can try ${q} practice questions per question bank for free, no card needed.`,

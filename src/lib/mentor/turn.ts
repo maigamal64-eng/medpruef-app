@@ -63,7 +63,7 @@ import {
   type MessageStartInfo,
   type ToolResultBlockParam,
 } from "@/lib/ai/anthropic";
-import { costMicroUsd, oneHourPrefixBytes, reserveCeilingMicro, trimHistoryToFit } from "@/lib/ai/pricing";
+import { costMicroUsd, measureInputBytes, oneHourPrefixBytes, reserveCeilingMicro, trimHistoryToFit } from "@/lib/ai/pricing";
 import { withSystemCacheTtl, withTailBreakpoint } from "@/lib/ai/cache-plan";
 import { creditsExactFromMicro, messageBarMicro, messagesLeft, type MentorConfig } from "./config";
 import type { MentorErrorCode, MentorLang, MentorSseEvent } from "./contract";
@@ -137,6 +137,7 @@ export interface MentorAlert {
     | "validator_error"
     | "house_policy_error"
     | "duplicate_reserve"
+    | "model_rejected"
     | "retry";
   userId: string;
   requestId: string;
@@ -222,6 +223,15 @@ export type PreparedCall =
   | { ok: true; params: CallClaudeParams; messages: MessageParam[]; bytes: number; ceilingMicro: number }
   | { ok: false; error: MentorErrorCode; detail?: string };
 
+/** The same messages without any thinking block: all of them go, a run with a hole in it is refused too. */
+function withoutThinking(messages: MessageParam[]): MessageParam[] {
+  return messages.map((m) =>
+    m.role === "assistant" && Array.isArray(m.content) && m.content.some((b) => b.type === "thinking")
+      ? { ...m, content: m.content.filter((b) => b.type !== "thinking") }
+      : m,
+  );
+}
+
 /**
  * Build the exact request for one API call and its reserve ceiling. History
  * is trimmed (oldest first) to fit MAX_INPUT_BYTES. The last allowed round
@@ -248,8 +258,14 @@ export function prepareCall(
   // next tool round reads history and tool results from cache. Markers only:
   // no prompt byte changes, so answers are unchanged.
   if (deps.config.factsCacheTtl === "1h") system = withSystemCacheTtl(system, "1h");
-  const trimmed = trimHistoryToFit({ system, messages, tools });
+  let trimmed = trimHistoryToFit({ system, messages, tools });
   if (!trimmed) return { ok: false, error: "input_too_large" };
+  // Paid rule: a thinking block is bound to every message in front of it, and the paid model answers a
+  // block with a changed prefix with a 400. After a cut the turn goes on without its earlier thinking.
+  if (deps.config.messageCapMicro !== undefined && trimmed.dropped > 0) {
+    const kept = withoutThinking(trimmed.messages);
+    trimmed = { ...trimmed, messages: kept, bytes: measureInputBytes({ system, messages: kept, tools }) };
+  }
   const params: CallClaudeParams = {
     model: deps.config.modelDefault,
     effort: deps.config.effort,
@@ -674,6 +690,10 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
             result = await callClaude({ ...prep.params, onMessageStart });
           } catch (err) {
             await settleInput;
+            if (config.messageCapMicro !== undefined && err instanceof AiError && err.status !== null && err.status >= 400 && err.status < 500) {
+              // The error text can quote the request: only the status and the model leave here.
+              alert({ kind: "model_rejected", userId, requestId, callIndex: thisCall, detail: `HTTP ${err.status}, model ${prep.params.model}` });
+            }
             if (err instanceof AiError && !err.reachedModel) {
               await release(thisCall);
               if (cutCandidate) {

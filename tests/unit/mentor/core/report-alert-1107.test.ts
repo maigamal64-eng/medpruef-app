@@ -32,7 +32,7 @@ describe("reportMentorAlert", () => {
     expect(m.error).not.toHaveBeenCalled();
   });
 
-  it.each(["overrun", "settle_failed", "release_failed", "unpriced_model", "dropped_block", "tool_error", "brain_error", "validator_error", "house_policy_error", "duplicate_reserve", "turn_failed"] as const)(
+  it.each(["overrun", "settle_failed", "release_failed", "unpriced_model", "dropped_block", "tool_error", "brain_error", "validator_error", "house_policy_error", "duplicate_reserve", "model_rejected", "turn_failed"] as const)(
     "keeps %s an error",
     (kind) => {
       reportMentorAlert(alertOf(kind, "x"));

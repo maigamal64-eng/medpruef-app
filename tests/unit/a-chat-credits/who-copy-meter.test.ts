@@ -7,6 +7,8 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { RpcClient } from "@/lib/ai/limits";
 import { conservativeMessageFloor, messageCostText, offerView, usageView } from "@/components/mentor/view-model";
+import { freeCreditsCopy } from "@/lib/free-credits-copy";
+import { accountCostLine, landingWhatText } from "@/lib/gratis-cost-line";
 import { mentorT, type MentorUiLang } from "@/lib/i18n-mentor";
 import type { CreditPackageRow, MentorPackageId, MentorPackageOffer, MentorUsageResponse } from "@/lib/mentor/contract";
 import { MENTOR_MESSAGE_CAP_MICRO, messageBarMicro, messagesLeft } from "@/lib/mentor/config";
@@ -155,6 +157,40 @@ describe("copy: true for a paying learner while the switch is on, unchanged for 
     const page = readFileSync(resolve("src/components/mentor/PackagesScreen.tsx"), "utf8");
     expect(page).toContain('messageCostText(list[0]?.message_cap_credits, lang) ?? mentorT("pkg_credits_explainer", lang)');
     expect(mentorT("pkg_credits_explainer", "de")).toBe("Ein Credit entspricht etwa einer Nachricht. Kurze Fragen brauchen weniger, lange Antworten mehr.");
+  });
+});
+
+describe("L3: the code page tells a paying learner what a message costs them", () => {
+  const reply = (body: unknown, status = 200) => async () => new Response(JSON.stringify(body), { status });
+
+  it("an account with the message cap reads the mentor's own line, in German and in English", async () => {
+    for (const [lang, line, old] of [
+      ["de", "Eine Nachricht kostet so viel, wie die Antwort verbraucht, höchstens 5 Credits. Zum Start brauchen Sie 5 Credits.", "etwa einen Credit"],
+      ["en", messageCostText(5, "en")!, "about one credit"],
+    ] as const) {
+      const cost = await accountCostLine(lang, reply({ message_cap_credits: 5 }));
+      expect(cost).toBe(line);
+      const text = landingWhatText(lang, cost);
+      expect(text).not.toContain(old);
+      expect(text.endsWith(line)).toBe(true);
+      expect(text).not.toMatch(/[\u2013\u2014]/);
+      // Only the cost sentence changes.
+      expect(text.replace(line, freeCreditsCopy(lang).landingCost)).toBe(freeCreditsCopy(lang).landingWhat);
+    }
+  });
+
+  it("no cap, an error or no answer: today's text, letter for letter", async () => {
+    const reads = [reply({ credits_left: 40 }), reply({ message_cap_credits: 0 }), reply({ message_cap_credits: "5" }), reply(null), reply({ message_cap_credits: 5 }, 503), async () => { throw new Error("offline"); }];
+    for (const read of reads) expect(await accountCostLine("de", read)).toBeNull();
+    expect(landingWhatText("de", null)).toBe("Der KI-Mentor beantwortet Fragen zu Prüfungsterminen, Fristen und Regeln mit Verweis auf die offizielle Quelle und erklärt Übungsfragen, die Sie in MedPrüf beantwortet haben. Eine Frage an den Mentor kostet meist etwa einen Credit.");
+    expect(landingWhatText("en", null)).toBe("The AI Mentor answers questions about exam dates, deadlines and rules with a link to the official source, and explains practice questions you have answered in MedPrüf. One question to the mentor usually costs about one credit.");
+  });
+
+  it("the page asks only for a signed in visitor of a credit code", () => {
+    const page = readFileSync(resolve("src/app/gratis/[code]/GratisClient.tsx"), "utf8");
+    expect(page).toContain("if (!signedIn || !campaign || seat) return;");
+    expect(page).toContain('accountCostLine(lang, () => authFetch("/api/mentor/usage", { skipAuthRedirect: true }))');
+    expect(page).toContain("seat ? sc.what : landingWhatText(lang, costLine)");
   });
 });
 

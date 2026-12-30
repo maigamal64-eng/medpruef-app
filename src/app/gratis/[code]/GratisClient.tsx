@@ -12,6 +12,7 @@ import { getStoredSession } from "@/lib/auth";
 import { announce } from "@/lib/announce";
 import { getUiLang, renderLang } from "@/lib/i18n";
 import { FREE_QUESTIONS_PER_BANK, formatCreditDate, freeCreditsCopy, redeemMessage, redeemMessageKey } from "@/lib/free-credits-copy";
+import { accountCostLine, landingWhatText } from "@/lib/gratis-cost-line";
 import type { GuidanceLang } from "@/lib/guidance/facts";
 import { seatCopy, seatRedeemMessage } from "@/lib/seed-seats/copy";
 
@@ -39,12 +40,21 @@ export default function GratisClient({ campaign: creditCode, seat = null, maxAge
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const [costLine, setCostLine] = useState<string | null>(null);
   const started = useRef(false);
 
   useEffect(() => {
     const s = getStoredSession();
     setSignedIn(!!s?.user && !String(s.user.id ?? "").startsWith("guest_"));
   }, []);
+
+  // A paying learner reads what a message really costs them; everyone else today's sentence.
+  useEffect(() => {
+    if (!signedIn || !campaign || seat) return;
+    let live = true;
+    void accountCostLine(lang, () => authFetch("/api/mentor/usage", { skipAuthRedirect: true })).then((line) => { if (live) setCostLine(line); });
+    return () => { live = false; };
+  }, [signedIn, campaign, seat, lang]);
 
   // Without ?lang a non-German browser reads English (pick-ux-pub-03 A), as on the guidance pages.
   useEffect(() => {
@@ -133,7 +143,7 @@ export default function GratisClient({ campaign: creditCode, seat = null, maxAge
             <h1 id="gratis-title" className="mt-3 break-words text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{seat ? sc.title(seat.proDays) : c.landingTitle(campaign.credits)}</h1>
             <p className="mt-4 text-lg leading-relaxed text-[var(--mp-fg-muted)]">{seat ? sc.lead(seat.proDays, seat.credits) : c.landingLead(campaign.credits)}</p>
             <div className="mp-card mt-8 flex flex-col gap-3 p-5" data-testid={seat ? "gratis-seat" : undefined}>
-              <p className="flex items-start gap-2"><Sparkles aria-hidden size={18} className="mt-1 shrink-0 text-[var(--mp-viridian)]" /><span>{seat ? sc.what : c.landingWhat}</span></p>
+              <p className="flex items-start gap-2"><Sparkles aria-hidden size={18} className="mt-1 shrink-0 text-[var(--mp-viridian)]" /><span>{seat ? sc.what : landingWhatText(lang, costLine)}</span></p>
               <p>{seat ? sc.end(seat.proDays) : c.landingExpiry(campaign.expiryDays)}</p>
               <p>{seat ? sc.rule(maxAgeDays) : c.landingRule(maxAgeDays)}</p>
               <p className="text-[var(--mp-fg-muted)]">{c.landingFreeStart(FREE_QUESTIONS_PER_BANK)}</p>

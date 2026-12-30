@@ -100,16 +100,27 @@ type FromDb = { from(table: string): any }; // eslint-disable-line @typescript-e
  * What the house pays for a message under the paid rule carries its own mark
  * (mentor_over_cap, mentor_paid_house) and stays out: one dear answer costs
  * more than a month of today's refusals and would halve a paying learner's
- * daily limit. The global spend caps still count it in full.
+ * daily limit. A message of the paid rule that crashed is booked by the sweep in
+ * two rows: the hold under mentor_call and the rest as mentor_paid_house with a
+ * source_id ending in :swept. The second row marks the request, so both stay
+ * out. The global spend caps still count it in full.
  * Read by the (user_id, created_at) index. At most 60 turns a day, so 5,000 rows
  * cover a month; a read error throws (the chat route answers 503 reserve_failed).
  */
 export async function readHouseCostThisMonth(db: FromDb, userId: string, now: Date): Promise<number> {
-  const { data, error } = await db.from("ai_usage_ledger").select("cost_micro")
-    .eq("user_id", userId).eq("kind", "house_cost").eq("source", "mentor_call").gte("created_at", utcMonthStart(now).toISOString()).limit(5000);
+  const since = utcMonthStart(now).toISOString();
+  const { data, error } = await db.from("ai_usage_ledger").select("cost_micro, request_id")
+    .eq("user_id", userId).eq("kind", "house_cost").eq("source", "mentor_call").gte("created_at", since).limit(5000);
   if (error) throw new Error(`house cost read failed: ${error.code ?? "unknown"}`);
+  const rows = (data ?? []) as Array<{ cost_micro: number | string | null; request_id?: string | null }>;
+  if (rows.length === 0) return 0;
+  const swept = await db.from("ai_usage_ledger").select("request_id")
+    .eq("user_id", userId).eq("kind", "house_cost").eq("source", "mentor_paid_house").like("source_id", "%:swept").gte("created_at", since).limit(5000);
+  if (swept.error) throw new Error(`house cost read failed: ${swept.error.code ?? "unknown"}`);
+  const crashed = new Set(((swept.data ?? []) as Array<{ request_id?: string | null }>).map((r) => r.request_id).filter(Boolean));
   let sum = 0;
-  for (const r of (data ?? []) as Array<{ cost_micro: number | string | null }>) {
+  for (const r of rows) {
+    if (r.request_id && crashed.has(r.request_id)) continue;
     const n = Number(r.cost_micro);
     if (Number.isFinite(n) && n > 0) sum += n;
   }
