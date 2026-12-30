@@ -19,7 +19,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { RpcClient } from "@/lib/ai/limits";
 import { MENTOR_RPCS, type MentorPackageId } from "./contract";
-import type { MeterUsage, ReserveFailReason, ReserveResult, SettleResult } from "./seam";
+import type { MessageCall, MessageSettleResult, MeterUsage, ReserveFailReason, ReserveResult, SettleResult } from "./seam";
 
 export type { RpcClient };
 
@@ -84,6 +84,21 @@ export function interpretSettle(data: unknown, error: unknown): SettleResult {
   const reason =
     r.reason === "not_found" || r.reason === "invalid_args" || r.reason === "db_error" ? r.reason : ("bad_response" as const);
   return { ok: false, chargedMicro: null, billedTo: null, overrun: false, reason };
+}
+
+/** mentor_settle_message reply -> MessageSettleResult. A closed message returns its recorded split (duplicate). */
+export function interpretSettleMessage(data: unknown, error: unknown): MessageSettleResult {
+  const fail = (reason: MessageSettleResult["reason"]): MessageSettleResult => ({ ok: false, userMicro: null, houseMicro: null, overrun: false, reason });
+  if (error) return fail("db_error");
+  const r = rpcRow(data);
+  if (!r) return fail("bad_response");
+  if (r.ok === true) {
+    const user = intOrNull(r.user_micro);
+    const house = intOrNull(r.house_micro);
+    if (user === null || user < 0 || house === null || house < 0) return fail("bad_response");
+    return { ok: true, userMicro: user, houseMicro: house, overrun: r.overrun === true, ...(r.duplicate === true ? { duplicate: true } : {}) };
+  }
+  return fail(r.reason === "not_found" || r.reason === "invalid_args" || r.reason === "db_error" ? r.reason : "bad_response");
 }
 
 /** Replies that only carry ok (mentor_settle_input, mentor_release). A closed release is ok (idempotent). */
@@ -186,6 +201,26 @@ export function rpcSettle(
     R.settle.fn,
     { p_request: requestId, p_call_index: callIndex, p_actual_micro: actualMicro, p_usage: usageForLedger(usage), p_bill_user: billUser },
     interpretSettle,
+  );
+}
+
+/** a-chat-credits (20270124090000): call 0 holds the message cap, later calls only add their ceiling to the record. */
+export function rpcReserveMessage(client: RpcClient, userId: string, requestId: string, callIndex: number, ceilingMicro: number, capMicro: number): Promise<ReserveResult> {
+  return call(
+    client,
+    "mentor_reserve_message",
+    { p_user: userId, p_request: requestId, p_call_index: callIndex, p_ceiling_micro: ceilingMicro, p_cap_micro: capMicro },
+    interpretReserve,
+  );
+}
+
+/** a-chat-credits: book every call of one message in one transaction. */
+export function rpcSettleMessage(client: RpcClient, requestId: string, calls: readonly MessageCall[]): Promise<MessageSettleResult> {
+  return call(
+    client,
+    "mentor_settle_message",
+    { p_request: requestId, p_calls: calls.map((c) => ({ call_index: c.callIndex, actual_micro: c.actualMicro, bill_user: c.billUser, usage: usageForLedger(c.usage) })) },
+    interpretSettleMessage,
   );
 }
 

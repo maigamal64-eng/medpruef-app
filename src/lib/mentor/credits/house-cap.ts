@@ -96,12 +96,17 @@ type FromDb = { from(table: string): any }; // eslint-disable-line @typescript-e
 
 /**
  * The account's house cost (micro-USD) this UTC month: house_cost ledger rows
- * by (user_id, created_at) index. At most 60 turns a day, so 5,000 rows cover
- * a month; a read error throws (the chat route answers 503 reserve_failed).
+ * of today's model (source mentor_call; before a-chat-credits every such row).
+ * What the house pays for a message under the paid rule carries its own mark
+ * (mentor_over_cap, mentor_paid_house) and stays out: one dear answer costs
+ * more than a month of today's refusals and would halve a paying learner's
+ * daily limit. The global spend caps still count it in full.
+ * Read by the (user_id, created_at) index. At most 60 turns a day, so 5,000 rows
+ * cover a month; a read error throws (the chat route answers 503 reserve_failed).
  */
 export async function readHouseCostThisMonth(db: FromDb, userId: string, now: Date): Promise<number> {
   const { data, error } = await db.from("ai_usage_ledger").select("cost_micro")
-    .eq("user_id", userId).eq("kind", "house_cost").gte("created_at", utcMonthStart(now).toISOString()).limit(5000);
+    .eq("user_id", userId).eq("kind", "house_cost").eq("source", "mentor_call").gte("created_at", utcMonthStart(now).toISOString()).limit(5000);
   if (error) throw new Error(`house cost read failed: ${error.code ?? "unknown"}`);
   let sum = 0;
   for (const r of (data ?? []) as Array<{ cost_micro: number | string | null }>) {

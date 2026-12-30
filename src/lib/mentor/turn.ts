@@ -28,6 +28,11 @@
  * wallet held. A failed settle is retried once; if it still fails the hold
  * stays open and the stale sweep settles it at the ceiling to the house.
  *
+ * a-chat-credits (30 Dec 2026): for a paying learner the config carries a message
+ * cap (paid-model.ts). The first hold is then the cap itself, later calls hold
+ * nothing more, and the turn is booked as one message (meter.settleMessage): the
+ * learner pays min(cap, the calls that are theirs), the house the rest.
+ *
  * Retry (once per turn): a call that stops at the output cap (stop_reason
  * max_tokens, also as AiEmptyText) or hits the per-call timeout is made
  * again with the same messages, when its reserve fits and the turn budget
@@ -60,7 +65,7 @@ import {
 } from "@/lib/ai/anthropic";
 import { costMicroUsd, oneHourPrefixBytes, reserveCeilingMicro, trimHistoryToFit } from "@/lib/ai/pricing";
 import { withSystemCacheTtl, withTailBreakpoint } from "@/lib/ai/cache-plan";
-import { admitMessageMinMicro, canAdmitMessage, creditsExactFromMicro, messagesLeftEstimate } from "./config";
+import { creditsExactFromMicro, messageBarMicro, messagesLeft, type MentorConfig } from "./config";
 import type { MentorErrorCode, MentorLang, MentorSseEvent } from "./contract";
 import { trimTruncatedAnswer } from "./prompt/protocol";
 import { nextActions, planItemsFromTool } from "./actions";
@@ -80,7 +85,7 @@ import { MENTOR_TOOL_NAMES } from "./seam";
 import { glossTermsFromTools, learnerNamedTerms, repairGlossMeta } from "./gloss-terms";
 import { answerLanguageMismatch, effectiveAnswerLang, languageRetryInstruction } from "./answer-language";
 import { citationRepairInstruction, isCitationRepairable } from "./citation-repair";
-import type { MentorDeps, MentorTurnInput, MeterUsage, RunMentorTurn, ToolResult, TurnContext, Wallet } from "./seam";
+import type { MentorDeps, MentorTurnInput, MessageCall, Meter, MeterUsage, RunMentorTurn, ToolResult, TurnContext, Wallet } from "./seam";
 
 /** Per API call; 3 rounds (54 s) plus ledger round trips fit the chat route maxDuration (60 s, a limit every Vercel plan allows). */
 export const MENTOR_CALL_TIMEOUT_MS = 18_000;
@@ -290,21 +295,23 @@ export function firstCallCeiling(deps: Pick<MentorDeps, "brain" | "config" | "cl
 
 /**
  * MUX-23 (option A, [name] 2026-10-12): the one admission bar. A message may
- * start only with admitMessageMinMicro(first-call ceiling, maxToolRounds)
- * available. admitTurn, the 402 body and GET /api/mentor/usage all read this
- * number from here, so the pill, the banner, the 402 and the packages page
- * agree. The bar itself is unchanged.
+ * start only with messageBarMicro(config, first-call ceiling) available: the
+ * ceiling times maxToolRounds, or the message cap under the paid rule.
+ * admitTurn, the 402 body and GET /api/mentor/usage all read this number from
+ * here, so the pill, the banner, the 402 and the packages page agree.
  */
 export function admissionMinMicro(deps: Pick<MentorDeps, "brain" | "config" | "clock">, input: MentorTurnInput): { ok: true; minMicro: number; ceilingMicro: number } | { ok: false; error: MentorErrorCode; detail?: string } {
   const first = firstCallCeiling(deps, input);
   if (!first.ok) return first;
-  return { ok: true, minMicro: admitMessageMinMicro(first.ceilingMicro, deps.config.maxToolRounds), ceilingMicro: first.ceilingMicro };
+  return { ok: true, minMicro: messageBarMicro(deps.config, first.ceilingMicro), ceilingMicro: first.ceilingMicro };
 }
 
 /** The bar for a fresh short facts question with no history: what /usage shows. */
 export const FRESH_MESSAGE_PROBE = "Wann ist die nächste Prüfung?";
 
 export function freshMessageAdmissionMicro(deps: Pick<MentorDeps, "brain" | "config" | "clock">, userId: string, lang: MentorTurnInput["request"]["lang"] = "de"): number | null {
+  // Under the paid rule the bar is the cap, also when the prompt cannot be built.
+  if (deps.config.messageCapMicro !== undefined) return deps.config.messageCapMicro;
   try {
     const r = admissionMinMicro(deps, {
       requestId: "00000000-0000-4000-8000-000000000000",
@@ -325,9 +332,10 @@ export type AdmitResult =
   | { ok: false; error: MentorErrorCode; availableMicro?: number; admitMinMicro?: number; detail?: string };
 
 /**
- * Frozen admission rule (config.ts canAdmitMessage): a message starts only
- * when available >= maxToolRounds x the first call's ceiling. Below it:
- * credits_required (never had a lot) or credits_exhausted.
+ * Frozen admission rule (config.ts messageBarMicro): a message starts only
+ * when available >= maxToolRounds x the first call's ceiling (the message cap
+ * under the paid rule). Below it: credits_required (never had a lot) or
+ * credits_exhausted.
  */
 export async function admitTurn(deps: MentorDeps, input: MentorTurnInput): Promise<AdmitResult> {
   const first = admissionMinMicro(deps, input);
@@ -342,7 +350,7 @@ export async function admitTurn(deps: MentorDeps, input: MentorTurnInput): Promi
     return { ok: false, error: "reserve_failed", detail: `balance: ${String((err as Error)?.message ?? err)}` };
   }
   if (!Number.isFinite(available)) return { ok: false, error: "reserve_failed", detail: "balance not a number" };
-  if (!canAdmitMessage(available, first.ceilingMicro, deps.config.maxToolRounds)) {
+  if (available < first.minMicro) {
     return { ok: false, error: everGranted ? "credits_exhausted" : "credits_required", availableMicro: available, admitMinMicro: first.minMicro };
   }
   return { ok: true, ceilingMicro: first.ceilingMicro, availableMicro: available, everGranted };
@@ -417,7 +425,7 @@ export function withLanguageInstruction(messages: MessageParam[], instruction: s
 
 const TOOL_NAMES: ReadonlySet<string> = new Set(MENTOR_TOOL_NAMES);
 
-async function creditsView(wallet: Wallet, userId: string): Promise<{ credits_left: number; messages_left_estimate: number }> {
+async function creditsView(wallet: Wallet, userId: string, config: MentorConfig): Promise<{ credits_left: number; messages_left_estimate: number }> {
   try {
     const b = await wallet.balance(userId);
     let avg: number | null = null;
@@ -426,7 +434,7 @@ async function creditsView(wallet: Wallet, userId: string): Promise<{ credits_le
     } catch {
       avg = null;
     }
-    return { credits_left: creditsExactFromMicro(b.availableMicro), messages_left_estimate: messagesLeftEstimate(b.availableMicro, avg) };
+    return { credits_left: creditsExactFromMicro(b.availableMicro), messages_left_estimate: messagesLeft(config, b.availableMicro, avg) };
   } catch {
     return { credits_left: 0, messages_left_estimate: 0 };
   }
@@ -488,6 +496,18 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
       }
     };
 
+    /** Paid rule: all calls are booked at once, so the cap holds over the whole message. */
+    const settleWhole = async (book: NonNullable<Meter["settleMessage"]>, calls: MessageCall[]): Promise<void> => {
+      let r = await book(requestId, calls);
+      if (!r.ok && r.reason !== "not_found" && r.reason !== "invalid_args") r = await book(requestId, calls);
+      if (!r.ok) {
+        alert({ kind: "settle_failed", userId, requestId, detail: `message: ${r.reason ?? "unknown"}; stale sweep books the ceilings to the house` });
+        return;
+      }
+      creditsUsedMicro += r.userMicro ?? 0;
+      if (r.overrun) alert({ kind: "overrun", userId, requestId, detail: `message cost ${(r.userMicro ?? 0) + (r.houseMicro ?? 0)} micro-USD, above its ceilings` });
+    };
+
     const release = async (callIndex: number): Promise<void> => {
       let r = await meter.release(requestId, callIndex);
       if (!r.ok) r = await meter.release(requestId, callIndex);
@@ -506,6 +526,10 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
     /** Book every reached call: to the learner only when `delivered`. */
     const flush = async (delivered: boolean): Promise<void> => {
       const items = pending.splice(0, pending.length);
+      if (meter.settleMessage) {
+        if (items.length > 0) await settleWhole(meter.settleMessage, items.map((p) => ({ callIndex: p.callIndex, actualMicro: p.amount, usage: p.usage, billUser: delivered && p.learnerPays })));
+        return;
+      }
       for (const p of items) await settle(p.callIndex, p.amount, p.usage, delivered && p.learnerPays);
     };
     const fail = async (error: MentorErrorCode): Promise<MentorSseEvent> => {
@@ -686,7 +710,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
                 citations: [],
                 refused: "out_of_scope",
                 retries: retriesUsed,
-                ...(await creditsView(wallet, userId)),
+                ...(await creditsView(wallet, userId, config)),
               };
               return;
             }
@@ -876,7 +900,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
             answer_blocks: [{ text, fact_ids: [], replaced: true, official_url: link }],
             citations: [],
             retries: retriesUsed,
-            ...(await creditsView(wallet, userId)),
+            ...(await creditsView(wallet, userId, config)),
           },
         ];
       };
@@ -989,7 +1013,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
       if (fallbackOnly) {
         await flush(false);
         for (const block of blocks) yield { type: "delta", text: block.text };
-        yield { type: "final", result: "notice", reason: "no_source", charged: false, credits_used: 0, conversation_id: input.conversationId, answer_blocks: blocks, citations: [], retries: retriesUsed, ...(await creditsView(wallet, userId)) };
+        yield { type: "final", result: "notice", reason: "no_source", charged: false, credits_used: 0, conversation_id: input.conversationId, answer_blocks: blocks, citations: [], retries: retriesUsed, ...(await creditsView(wallet, userId, config)) };
         return;
       }
       // Gate9 P1: the learner's own exam date and days left reach a study answer only through the
@@ -1017,7 +1041,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
         })() } : {}),
         ...(ctx.mode === "explain" && ctx.answered === false && ctx.explainAction !== "solution" && ctx.explainAction !== "question" && !validated.refused ? { explain_hint: { hints_used: Math.min(2, (ctx.hintCount ?? 0) + 1) as 1 | 2, next_credit_cost: (() => {
           const next = firstCallCeiling(deps, { ...input, request: { ...input.request, explain_action: "solution" } });
-          return next.ok ? creditsExactFromMicro(next.ceilingMicro * config.maxToolRounds) : 0;
+          return next.ok ? creditsExactFromMicro(messageBarMicro(config, next.ceilingMicro)) : 0;
         })() } } : {}),
         conversation_id: input.conversationId,
         answer_blocks: blocks,
@@ -1039,7 +1063,7 @@ export function createRunMentorTurn(opts: TurnOptions = {}): RunMentorTurn {
         ...(practicePointer ? { practice_pointer: true as const } : {}),
         ...(validated.replaced ? { validator_replaced: true, replaced_count: validated.rejected.length } : {}),
         retries: retriesUsed,
-        ...(await creditsView(wallet, userId)),
+        ...(await creditsView(wallet, userId, config)),
       };
     } finally {
       // Any path that left a reached call unbooked (an unexpected throw, a consumer

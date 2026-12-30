@@ -13,13 +13,14 @@ import {
   creditsFromMicro,
   creditsExactFromMicro,
   mentorWhopPlanId,
-  messagesLeftEstimate,
+  messagesLeft,
   type MentorConfig,
   type MentorSoldPackageId,
 } from "@/lib/mentor/config";
 import type { MentorAccessSource, MentorUsageResponse, MentorUsageState } from "@/lib/mentor/contract";
 import { checkMentorAdmission, mentorError, mentorResting, type FlagFn, type MentorServices, type RestingFn } from "@/lib/mentor/guard";
 import type { Clock, WalletLot } from "@/lib/mentor/seam";
+import { configForMessage } from "@/lib/mentor/paid-model";
 import { freshMessageAdmissionMicro } from "@/lib/mentor/turn";
 import { authFailureError, errorResponse, type MentorAuth } from "../chat/handler";
 import { TICKET_HOUSE_GRANT_TIERS, houseGrantsAllowed, ticketOnlyHouseGrants, type MentorScopeReads } from "@/lib/mentor/access";
@@ -147,6 +148,8 @@ export async function handleMentorUsage(req: Request, d: UsageHandlerDeps): Prom
   // an early return never leaves a rejected promise behind.
   // A denied caller starts them only once the balance shows it keeps read-only access.
   const startReads = () => ({
+    // a-chat-credits: the same decision the chat takes, so the numbers here are the ones a message meets.
+    config: configForMessage(d.config, auth, (err) => d.alert(`mentor paid rule not decided: ${String((err as Error)?.message ?? err)}`, { route: "/api/mentor/usage", userId })),
     subscriptions: settle(() => d.subscriptions(userId)),
     packageIds: settle(() => d.activePackageIds()),
     breaker: denied ? Promise.resolve<Settled<boolean | null>>({ ok: true, value: false }) : settle(() => (d.resting ?? mentorResting)(d.rpc, d.config, now)),
@@ -234,7 +237,8 @@ export async function handleMentorUsage(req: Request, d: UsageHandlerDeps): Prom
     ...(trialLot.source === "free_taste" ? { free_taste: true } : {}),
   } : undefined;
   const source: MentorAccessSource = currentLot ? ({subscription:"package",topup:"package",included:"pro_included",unknown:"pro_included",trial:"trial",gift:"gift",referral:"gift",admin:"admin",free:"none"} as const)[currentLot.kind] : trial?.expired ? "trial" : "none";
-  const admitMinMicro = freshMessageAdmissionMicro({ brain: services.brain, config: d.config, clock: d.clock }, userId);
+  const config = await early.config;
+  const admitMinMicro = freshMessageAdmissionMicro({ brain: services.brain, config, clock: d.clock }, userId);
   const response: MentorUsageResponse = {
     source,
     ...(trial ? { trial } : {}),
@@ -252,7 +256,8 @@ export async function handleMentorUsage(req: Request, d: UsageHandlerDeps): Prom
     }),
     credits_left: creditsExactFromMicro(balance.availableMicro),
     admit_min_credits: admitMinMicro === null ? null : creditsExactFromMicro(admitMinMicro),
-    messages_left_estimate: messagesLeftEstimate(balance.availableMicro, avg),
+    messages_left_estimate: messagesLeft(config, balance.availableMicro, avg),
+    ...(config.messageCapMicro !== undefined ? { message_cap_credits: creditsExactFromMicro(config.messageCapMicro) } : {}),
     next_expiry: balance.nextExpiry ?? currentLot?.expiresAt ?? null,
     sources,
     subscriptions,

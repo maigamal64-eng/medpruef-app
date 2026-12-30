@@ -4,13 +4,16 @@
  * SQL semantics of 20261022100000_mentor_ledger.sql (lots spent earliest
  * expiry first, holds, debt, idempotent reserve/settle/grant/clawback, stale
  * settle at the ceiling) so the eval needs no ledger tables, no DB flag row
- * and no production write.
+ * and no production write. a-chat-credits: reserveMessage and settleMessage
+ * mirror 20270124090000_a_chat_credits.sql the same way.
  *
  * Refuses to run when VERCEL_ENV=production.
  */
 
 import type {
   HousePolicy,
+  MessageCall,
+  MessageSettleResult,
   Meter,
   MeterUsage,
   ReserveResult,
@@ -51,6 +54,10 @@ interface Reservation {
   status: "open" | "settled" | "released" | "swept";
   billedTo: "user" | "house" | null;
   createdAt: number;
+  /** a-chat-credits: only on a message row, the maximum cost of all its calls so far (`ceiling` is then the hold). */
+  full?: number;
+  /** a-chat-credits: the split of a closed message row. */
+  split?: { user: number; house: number };
 }
 
 export interface TestLedgerEntry {
@@ -61,6 +68,8 @@ export interface TestLedgerEntry {
   cost: number | null;
   key: string;
   usage?: MeterUsage;
+  /** a-chat-credits: the house's mark (ai_usage_ledger.source); absent = mentor_call. */
+  source?: "mentor_over_cap" | "mentor_paid_house";
 }
 
 export interface GrantInput {
@@ -243,6 +252,9 @@ export class InMemoryLedger {
     for (const [rk, r] of this.reservations) {
       if (r.userId === userId && r.status === "open" && r.createdAt < cutoff) {
         this.settleCore(rk, r, r.ceiling, false, "swept");
+        if (r.full !== undefined && r.full > r.ceiling) {
+          this.log({ userId, kind: "house_cost", delta: 0, hold: 0, cost: r.full - r.ceiling, key: `mentor_paid_house:${rk}:swept`, source: "mentor_paid_house" });
+        }
         n++;
       }
     }
@@ -301,6 +313,55 @@ export class InMemoryLedger {
       return { ok: true, duplicate: true, chargedMicro: r.actual, billedTo: r.billedTo, overrun: false };
     }
     return this.settleCore(rk, r, actual, billUser, "settled", usage);
+  }
+
+  /** Mirror of mentor_reserve_message: call 0 holds the cap, later calls only add their ceiling to the record. */
+  reserveMessage(userId: string, requestId: string, callIndex: number, ceiling: number, cap: number): ReserveResult {
+    if (callIndex === 0) {
+      const held = this.reserve(userId, requestId, 0, cap);
+      const row = this.reservations.get(this.rkey(requestId, 0));
+      if (held.ok && !held.duplicate && row) row.full = ceiling;
+      return held;
+    }
+    if (this.takeFailure()) return { ok: false, remainingMicro: null, reason: "db_error" };
+    const row = this.reservations.get(this.rkey(requestId, 0));
+    if (!row || row.userId !== userId || row.full === undefined || !Number.isInteger(ceiling) || ceiling <= 0) return { ok: false, remainingMicro: null, reason: "invalid_args" };
+    if (row.status !== "open") return { ok: false, duplicate: true, reason: "already_closed", remainingMicro: null };
+    const isNew = this.log({ userId, kind: "reserve", delta: 0, hold: 0, cost: null, key: `mentor_call:${this.rkey(requestId, callIndex)}:reserve` });
+    if (isNew) row.full += ceiling;
+    return { ok: true, remainingMicro: this.available(userId), ...(isNew ? {} : { duplicate: true }) };
+  }
+
+  /** Mirror of mentor_settle_message: one booking, the learner pays min(hold, their calls), never into debt. */
+  settleMessage(requestId: string, calls: readonly MessageCall[]): MessageSettleResult {
+    const fail = (reason: MessageSettleResult["reason"]): MessageSettleResult => ({ ok: false, userMicro: null, houseMicro: null, overrun: false, reason });
+    if (this.takeFailure()) return fail("db_error");
+    if (calls.length === 0 || new Set(calls.map((c) => c.callIndex)).size !== calls.length || calls.some((c) => !Number.isInteger(c.actualMicro) || c.actualMicro < 0)) return fail("invalid_args");
+    const row = this.reservations.get(this.rkey(requestId, 0));
+    if (!row) return fail("not_found");
+    if (row.full === undefined) return fail("invalid_args");
+    if (row.status !== "open") return { ok: true, duplicate: true, userMicro: row.split?.user ?? 0, houseMicro: row.split?.house ?? 0, overrun: false };
+    const total = calls.reduce((s, c) => s + c.actualMicro, 0);
+    const due = Math.min(row.ceiling, calls.reduce((s, c) => s + (c.billUser ? c.actualMicro : 0), 0));
+    const paid = due - this.consume(row.userId, due, row.createdAt);
+    this.reserved.set(row.userId, Math.max(0, (this.reserved.get(row.userId) ?? 0) - row.ceiling));
+    row.status = "settled";
+    row.actual = total;
+    row.billedTo = paid > 0 ? "user" : "house";
+    row.split = { user: paid, house: total - paid };
+    let left = paid;
+    for (const c of [...calls].sort((a, b) => a.callIndex - b.callIndex)) {
+      const share = c.billUser ? Math.min(c.actualMicro, left) : 0;
+      left -= share;
+      const rk = this.rkey(requestId, c.callIndex);
+      if (share > 0 || (c.billUser && c.actualMicro === 0)) this.log({ userId: row.userId, kind: "settle", delta: -share, hold: -share, cost: share, key: `mentor_call:${rk}:settle`, usage: c.usage });
+      if (c.actualMicro > share || !c.billUser) {
+        const source = c.billUser ? ("mentor_over_cap" as const) : ("mentor_paid_house" as const);
+        this.log({ userId: row.userId, kind: "house_cost", delta: 0, hold: 0, cost: c.actualMicro - share, key: `${source}:${rk}:settle`, usage: c.usage, source });
+      }
+    }
+    if (row.ceiling > paid) this.log({ userId: row.userId, kind: "release", delta: 0, hold: paid - row.ceiling, cost: null, key: `mentor_call:${this.rkey(requestId, 0)}:release` });
+    return { ok: true, userMicro: paid, houseMicro: total - paid, overrun: total > row.full };
   }
 
   release(requestId: string, callIndex: number): { ok: boolean } {
@@ -369,6 +430,22 @@ export function createTestMeter(ledger: InMemoryLedger, userId: string): Meter {
     },
     async release(requestId, callIndex) {
       return ledger.release(requestId, callIndex);
+    },
+  };
+}
+
+/** a-chat-credits: the twin of createMessageMeter (meter.ts) over the in-memory ledger. */
+export function createTestMessageMeter(ledger: InMemoryLedger, userId: string, capMicro: number): Meter {
+  const base = createTestMeter(ledger, userId);
+  return {
+    async reserve(requestId, callIndex, ceilingMicro) {
+      return ledger.reserveMessage(userId, requestId, callIndex, ceilingMicro, capMicro);
+    },
+    settleInput: async (requestId, callIndex, inputMicro) => (callIndex === 0 ? base.settleInput(requestId, callIndex, inputMicro) : { ok: false }),
+    settle: async () => ({ ok: false, chargedMicro: null, billedTo: null, overrun: false, reason: "invalid_args" }),
+    release: async (requestId, callIndex) => (callIndex === 0 ? base.release(requestId, callIndex) : { ok: true }),
+    async settleMessage(requestId, calls) {
+      return ledger.settleMessage(requestId, calls);
     },
   };
 }

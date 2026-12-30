@@ -81,6 +81,26 @@ export interface SettleResult {
 /** Usage as recorded in the ledger (the wrapper's usage plus the model id). */
 export type MeterUsage = ClaudeUsage & { model?: string };
 
+/** a-chat-credits: one call of a message that is booked as a whole. */
+export interface MessageCall {
+  callIndex: number;
+  actualMicro: number;
+  usage: MeterUsage;
+  /** false: the house's in full (a refusal, a failure, a retried attempt); it never counts toward the cap. */
+  billUser: boolean;
+}
+
+export interface MessageSettleResult {
+  ok: boolean;
+  /** What the learner paid for the whole message (never above the cap) and what the house paid. */
+  userMicro: number | null;
+  houseMicro: number | null;
+  /** The message cost more than the ceilings of its calls: the caller alerts [name]. */
+  overrun: boolean;
+  duplicate?: boolean;
+  reason?: SettleResult["reason"];
+}
+
 /**
  * C17 Meter, bound to one user at construction (createMeter(userId)).
  * requestId is a uuid per user message; callIndex counts API calls within
@@ -94,6 +114,11 @@ export interface Meter {
   settle(requestId: string, callIndex: number, actualMicro: number, usage: MeterUsage, billUser: boolean): Promise<SettleResult>;
   /** Only for an upstream 5xx/429 that never reached the model (AiUpstream.reachedModel === false). */
   release(requestId: string, callIndex: number): Promise<{ ok: boolean }>;
+  /**
+   * a-chat-credits: present only on the message meter (createMessageMeter). The first reserve holds the
+   * message cap, later ones add no hold, and the turn books all its calls here at once instead of settle().
+   */
+  settleMessage?(requestId: string, calls: readonly MessageCall[]): Promise<MessageSettleResult>;
 }
 
 // ─── Facts (C6 record shape, mirrored from content/mentor-facts/SCHEMA.json

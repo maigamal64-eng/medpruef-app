@@ -230,6 +230,8 @@ export interface MentorUsageResponse {
    */
   admit_min_credits?: number | null;
   messages_left_estimate: number;
+  /** a-chat-credits: the most one message costs this learner, in credits. Present only under the paid rule; the UI then says so. */
+  message_cap_credits?: number;
   /** ISO time the soonest live lot expires, or null. */
   next_expiry: string | null;
   /** Where the user's current credits come from (for copy, never dollars). */
@@ -322,6 +324,8 @@ export interface MentorPackageOffer {
   period_days: number | null;
   /** Days a top-up's credits stay valid; for subscriptions the period plus grace. */
   valid_days: number;
+  /** a-chat-credits: as in MentorUsageResponse; the offer then counts messages at this cost. */
+  message_cap_credits?: number;
 }
 
 export interface MentorPackagesResponse {

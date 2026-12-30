@@ -9,6 +9,7 @@ import { mentorScopeReads } from "@/lib/mentor/access";
 import { buildOffers, loadPackageCatalogue } from "@/lib/mentor/credits/packages";
 import { rpcBalance } from "@/lib/mentor/credits/db";
 import { createWallet } from "@/lib/mentor/credits/wallet";
+import { configForMessage, readTrialOnlyAccess } from "@/lib/mentor/paid-model";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -39,7 +40,9 @@ export async function GET(req: NextRequest) {
   try {
     const catalogue = await loadPackageCatalogue(sb);
     const avg = await createWallet(sb, { freeEnabled: config.freeEnabled }).avgMessageCostMicro(userId);
-    const body: MentorPackagesResponse = { packages: buildOffers(catalogue, config, avg) };
+    // a-chat-credits: a paying learner's messages cost up to the cap, so the offers count them that way.
+    const forMessage = await configForMessage(config, { userId, paidAccess: isPaidAccess(guard), trialOnly: () => readTrialOnlyAccess(sb, guard) }, (err) => Sentry.captureException(err, { tags: { route: "mentor/packages" } }));
+    const body: MentorPackagesResponse = { packages: buildOffers(catalogue, forMessage, avg) };
     return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     Sentry.captureException(err, { tags: { route: "mentor/packages" } });

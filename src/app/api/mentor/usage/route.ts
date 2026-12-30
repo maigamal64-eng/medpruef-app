@@ -3,6 +3,7 @@ import { flag } from "@/lib/admin/flags";
 import { isPaidAccess, requireUser } from "@/lib/auth-guard";
 import { readMentorConfig } from "@/lib/mentor/config";
 import { createRestingCache, resolveMentorServices } from "@/lib/mentor/guard";
+import { readTrialOnlyAccess } from "@/lib/mentor/paid-model";
 import { readActiveMentorSubscriptions, readActivePackageIds } from "@/lib/mentor/ledger";
 import { checkRateLimit, rateKey } from "@/lib/rate-limit";
 import { captureServerError } from "@/lib/sentry-capture";
@@ -48,7 +49,7 @@ export async function GET(req: NextRequest) {
       const guard = await requireUser(request as NextRequest);
       if ("error" in guard) return mentorAuthFailure(guard.error.status);
       referralsEnabled = guard.profile?.referralsEnabled === true;
-      return { ok: true, userId: guard.userId, paidAccess: isPaidAccess(guard) };
+      return { ok: true, userId: guard.userId, paidAccess: isPaidAccess(guard), trialOnly: () => readTrialOnlyAccess(db, guard) };
     },
     // R5: the 60 s flag cache on this read-only poll; chat keeps the fresh read.
     flag: (key, userId) => flag(key, userId),

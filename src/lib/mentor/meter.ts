@@ -8,7 +8,7 @@
  */
 
 import type { RpcClient } from "@/lib/ai/limits";
-import { rpcHouseFailTake, rpcRelease, rpcReserve, rpcSettle, rpcSettleInput } from "./ledger";
+import { rpcHouseFailTake, rpcRelease, rpcReserve, rpcReserveMessage, rpcSettle, rpcSettleInput, rpcSettleMessage } from "./ledger";
 import type { HousePolicy, Meter } from "./seam";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -40,6 +40,36 @@ export function createMeter(client: RpcClient, userId: string): Meter {
     async release(requestId, callIndex) {
       if (!validCall(requestId, callIndex)) return { ok: false };
       return rpcRelease(client, requestId, callIndex);
+    },
+  };
+}
+
+/**
+ * a-chat-credits: the Meter of one message under the paid rule. Its first reserve holds the message cap
+ * (whatever the call's own ceiling is), so the wallet can never go below zero for it; later calls are
+ * recorded before they run but hold nothing more; settleMessage books all calls at once.
+ */
+export function createMessageMeter(client: RpcClient, userId: string, capMicro: number): Meter {
+  if (!Number.isSafeInteger(capMicro) || capMicro <= 0) throw new RangeError("createMessageMeter: invalid cap");
+  const base = createMeter(client, userId);
+  return {
+    async reserve(requestId, callIndex, ceilingMicro) {
+      if (!validCall(requestId, callIndex) || !Number.isSafeInteger(ceilingMicro) || ceilingMicro <= 0) {
+        return { ok: false, remainingMicro: null, reason: "invalid_args" };
+      }
+      return rpcReserveMessage(client, userId, requestId, callIndex, ceilingMicro, capMicro);
+    },
+    // Crash evidence of the first call only: the later calls have no reservation row of their own.
+    settleInput: async (requestId, callIndex, inputMicro) => (callIndex === 0 ? base.settleInput(requestId, callIndex, inputMicro) : { ok: false }),
+    // One call alone is never booked: the cap holds over the whole message.
+    settle: async () => ({ ok: false, chargedMicro: null, billedTo: null, overrun: false, reason: "invalid_args" }),
+    // A later call that never reached the model holds nothing; the message stays open for its other calls.
+    release: async (requestId, callIndex) => (callIndex === 0 ? base.release(requestId, callIndex) : { ok: validCall(requestId, callIndex) }),
+    async settleMessage(requestId, calls) {
+      if (calls.length === 0 || !calls.every((c) => validCall(requestId, c.callIndex) && Number.isSafeInteger(c.actualMicro) && c.actualMicro >= 0)) {
+        return { ok: false, userMicro: null, houseMicro: null, overrun: false, reason: "invalid_args" };
+      }
+      return rpcSettleMessage(client, requestId, calls);
     },
   };
 }

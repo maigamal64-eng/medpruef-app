@@ -6,7 +6,8 @@ import { canFreeUserReadQuestion } from "@/lib/free-access";
 import { readMentorConfig } from "@/lib/mentor/config";
 import { createConversationStore } from "@/lib/mentor/conversation";
 import { resolveMentorServices } from "@/lib/mentor/guard";
-import { createHousePolicy, createMeter } from "@/lib/mentor/meter";
+import { createHousePolicy, createMessageMeter, createMeter } from "@/lib/mentor/meter";
+import { readTrialOnlyAccess } from "@/lib/mentor/paid-model";
 import { createRunMentorTurn } from "@/lib/mentor/turn";
 import { buildV2TurnContext } from "@/lib/mentor/v2/learner-context";
 import { captureServerError } from "@/lib/sentry-capture";
@@ -55,6 +56,7 @@ export async function POST(req: NextRequest) {
         ok: true,
         userId: guard.userId,
         paidAccess,
+        trialOnly: () => readTrialOnlyAccess(db, guard),
         // a-seed-seats: one read, asked only at the 95 % stop while seats are on.
         ...(paidAccess ? { seatFunded: async () => (await seatOnlyAccess(db, guard.userId, { createdAt: guard.profile?.createdAt ?? null, role: guard.role, tier: guard.tier, tierExpiresAt: guard.tierExpiresAt })) !== null } : {}),
       };
@@ -67,7 +69,7 @@ export async function POST(req: NextRequest) {
     rpc: db,
     services: () => resolveMentorServices(db, { v2: config.v2Enabled === true }),
     v2Context: (userId, request, now) => buildV2TurnContext(db, userId, request, now),
-    meterFor: (userId) => createMeter(db, userId),
+    meterFor: (userId, capMicro) => (capMicro === undefined ? createMeter(db, userId) : createMessageMeter(db, userId, capMicro)),
     house: createHousePolicy(db, config.houseFreeFailsPerDay),
     conversations: createConversationStore(db),
     canReadQuestion: (userId, questionId) => canFreeUserReadQuestion(db, userId, questionId),

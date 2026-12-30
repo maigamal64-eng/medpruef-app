@@ -32,6 +32,9 @@ type Env = Record<string, string | undefined>;
 /** 1 credit = 5,000 micro-USD (USD 0.005) of true API cost. Display only. */
 export const CREDIT_MICRO_USD = 5_000;
 
+/** a-chat-credits ([name], 30 Dec 2026): what one message of a paying learner takes at most, and needs to start: 5 credits. */
+export const MENTOR_MESSAGE_CAP_MICRO = 5 * CREDIT_MICRO_USD;
+
 /** The DB flag key read through src/lib/admin/flags.ts (60 s cache). */
 export const MENTOR_DB_FLAG_KEY = "mentor";
 
@@ -121,6 +124,21 @@ export interface MentorConfig {
    * Optional so older test configs stay valid; absent reads as off.
    */
   v2Enabled?: boolean;
+  /**
+   * MENTOR_PAID_MODEL_ENABLED (a-chat-credits), default off: paying learners get modelPaid and the
+   * message cap (paid-model.ts decides who, once per message). Only the literal "true" is on; off is
+   * today's Mentor byte for byte. The three are optional so older test configs stay valid.
+   */
+  paidModelEnabled?: boolean;
+  /** MENTOR_MODEL_PAID. Without a price row the paid rule stays off: never an unmetered call. */
+  modelPaid?: string;
+  /** MENTOR_PAID_MODEL_USER_IDS: null = no list. A set list admits only its ids, one without a valid id nobody. */
+  paidModelUserIds?: readonly string[] | null;
+  /**
+   * Set only by configForMessage, for one message under the paid rule, never from env: all calls of
+   * that message together take at most this from the learner, and this much available starts it.
+   */
+  messageCapMicro?: number;
 }
 
 export const MENTOR_CONFIG_DEFAULTS: Readonly<MentorConfig> = Object.freeze({
@@ -169,6 +187,9 @@ export const MENTOR_CONFIG_DEFAULTS: Readonly<MentorConfig> = Object.freeze({
   tailCache: false,
   rulingsNotices: false,
   v2Enabled: false,
+  paidModelEnabled: false,
+  modelPaid: MODEL_IDS.SONNET_5_6,
+  paidModelUserIds: null,
 });
 
 export const MENTOR_ENV = Object.freeze({
@@ -196,6 +217,9 @@ export const MENTOR_ENV = Object.freeze({
   tailCache: "MENTOR_TAIL_CACHE",
   rulingsNotices: "MENTOR_RULINGS_NOTICES",
   v2Enabled: "MENTOR_V2_ENABLED",
+  paidModelEnabled: "MENTOR_PAID_MODEL_ENABLED",
+  modelPaid: "MENTOR_MODEL_PAID",
+  paidModelUserIds: "MENTOR_PAID_MODEL_USER_IDS",
 } as const);
 
 /** Strict boolean: only the literal "true" is on. */
@@ -257,6 +281,9 @@ export function readMentorConfig(env: Env = process.env): MentorConfig {
     tailCache: envFlag(env[MENTOR_ENV.tailCache]),
     rulingsNotices: envFlag(env[MENTOR_ENV.rulingsNotices]),
     v2Enabled: envFlag(env[MENTOR_ENV.v2Enabled]),
+    paidModelEnabled: envFlag(env[MENTOR_ENV.paidModelEnabled]),
+    modelPaid: envModel(env[MENTOR_ENV.modelPaid], MODEL_IDS.SONNET_5_6),
+    paidModelUserIds: (env[MENTOR_ENV.paidModelUserIds] ?? "").trim() === "" ? null : Object.freeze(parseBetaUserIds(env[MENTOR_ENV.paidModelUserIds])),
   };
 }
 
@@ -311,6 +338,20 @@ export function admitMessageMinMicro(firstCallCeilingMicro: number, maxToolRound
   if (!Number.isInteger(firstCallCeilingMicro) || firstCallCeilingMicro <= 0) throw new RangeError("invalid ceiling");
   if (!Number.isInteger(maxToolRounds) || maxToolRounds < 1) throw new RangeError("invalid rounds");
   return firstCallCeilingMicro * maxToolRounds;
+}
+
+/**
+ * The one number of a message (a-chat-credits rule 4): what must be available before it starts, and the
+ * most it can take from the learner. The admission, the 402 body, /usage and the hint cost all read it.
+ * Under the paid rule it is the cap, whatever the ceiling or the number of rounds is.
+ */
+export function messageBarMicro(config: Pick<MentorConfig, "maxToolRounds" | "messageCapMicro">, firstCallCeilingMicro: number): number {
+  return config.messageCapMicro ?? admitMessageMinMicro(firstCallCeilingMicro, config.maxToolRounds);
+}
+
+/** Messages left for a learner: under the paid rule each counts at the cap, so the number is never too high. */
+export function messagesLeft(config: Pick<MentorConfig, "messageCapMicro">, availableMicro: number, avgMessageCostMicro: number | null): number {
+  return messagesLeftEstimate(availableMicro, config.messageCapMicro ?? avgMessageCostMicro);
 }
 
 export function canAdmitMessage(availableMicro: number, firstCallCeilingMicro: number, maxToolRounds: number): boolean {

@@ -14,7 +14,7 @@
 
 import type { CallClaudeFn, Clock, HousePolicy, Meter, MentorDeps, MentorTurnInput, RunMentorTurn } from "@/lib/mentor/seam";
 import type { RpcClient } from "@/lib/ai/limits";
-import { creditsExactFromMicro, messagesLeftEstimate, type MentorConfig } from "@/lib/mentor/config";
+import { creditsExactFromMicro, messageBarMicro, messagesLeft, type MentorConfig } from "@/lib/mentor/config";
 import type { MentorChatRequest, MentorFinalEvent, MentorLang, MentorSseEvent } from "@/lib/mentor/contract";
 import type { ConversationStore } from "@/lib/mentor/conversation";
 import { effectiveAnswerLang } from "@/lib/mentor/answer-language";
@@ -34,6 +34,7 @@ import {
 import type { MentorRequestStore } from "@/lib/mentor/requests";
 import { checkRateLimit, rateKey } from "@/lib/rate-limit";
 import { makeTurnRow, type MentorTurnRow } from "@/lib/mentor/outcomes";
+import { configForMessage } from "@/lib/mentor/paid-model";
 import { admitTurn } from "@/lib/mentor/turn";
 import { TICKET_HOUSE_GRANT_TIERS, houseGrantsAllowed, ticketOnlyHouseGrants, type MentorScopeReads } from "@/lib/mentor/access";
 import type { SpendMeter } from "@/lib/ai/workspace-spend";
@@ -56,6 +57,11 @@ export type MentorAuth =
        * payment)? Asked lazily, only at the 95 % stop while seats are on.
        */
       seatFunded?: () => Promise<boolean>;
+      /**
+       * a-chat-credits: does this account's Pro come only from a trial or a seat (nothing paid)? Asked
+       * lazily, only while MENTOR_PAID_MODEL_ENABLED is on. Missing: today's model.
+       */
+      trialOnly?: () => Promise<boolean>;
     }
   | { ok: false; reason: MentorAuthFailureReason };
 
@@ -92,7 +98,8 @@ export interface ChatHandlerDeps {
    * config.v2Enabled is on; never throws (a failed read gives the moment without the snapshot).
    */
   v2Context?(userId: string, request: import("@/lib/mentor/contract").MentorChatRequest, now: Date): Promise<import("@/lib/mentor/v2/learner-context").MentorV2TurnContext>;
-  meterFor(userId: string): Meter;
+  /** messageCapMicro: set for a message under the paid rule (a-chat-credits), the message meter then. */
+  meterFor(userId: string, messageCapMicro?: number): Meter;
   house: HousePolicy;
   conversations: ConversationStore;
   /** Free-access rule for non-paid callers (src/lib/free-access.ts). Throws on DB error. */
@@ -180,7 +187,7 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
   if (parsed.ok && !telegram) {
     const asked = { ...parsed.request, lang: effectiveAnswerLang(parsed.request.message, parsed.request.lang) };
     const crisis = crisisReply(asked.message, asked.lang);
-    if (crisis) return crisisResponse(d, userId, asked, crisis);
+    if (crisis) return crisisResponse(d, auth, asked, crisis);
   }
 
   // 2 + 3. switches (AI master, mentor master, DB flag, admission)
@@ -234,6 +241,8 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
   } catch {
     return errorResponse(mentorError("reserve_failed"));
   }
+  // a-chat-credits: model and message cap of this message, decided here once; everything below reads `config`.
+  const config = await messageConfig(d, auth);
   const startedMs = Date.now();
   const recordedSettles = new Set<number>();
   const stats = { calls: 0, retries: 0, chargedMicro: 0, houseMicro: 0, coldCache: false };
@@ -263,7 +272,7 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
     const final: MentorFinalEvent = {
       type: "final", request_id: requestId, result: "answer", charged: false, credits_used: 0, conversation_id: conversationId,
       answer_blocks: [{ text: reply.text, fact_ids: [] }], citations: [], retries: 0,
-      credits_left: creditsExactFromMicro(availableMicro), messages_left_estimate: messagesLeftEstimate(availableMicro, null),
+      credits_left: creditsExactFromMicro(availableMicro), messages_left_estimate: messagesLeft(config, availableMicro, null),
     };
     const saved = await d.conversations.append({ conversationId, userId, requestId, lang: reply.lang, mode: request.mode, userText: request.message, assistantText: reply.text, factIds: [] }).catch(() => false);
     if (!saved) d.alert("mentor history write failed", { route: "/api/mentor/chat", userId, requestId });
@@ -346,7 +355,8 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
   const brain = fixes ? withAnswerFixes(services.brain) : services.brain;
   const deps: MentorDeps = {
     meter: (() => {
-      const meter = d.meterFor(userId);
+      const meter = d.meterFor(userId, config.messageCapMicro);
+      const book = meter.settleMessage;
       return {
         ...meter,
         async reserve(...args: Parameters<Meter["reserve"]>) {
@@ -364,6 +374,16 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
           }
           return r;
         },
+        ...(book ? { async settleMessage(...args: Parameters<typeof book>) {
+          const r = await book(...args);
+          if (r.ok) {
+            // The whole message in one booking: a repeated reply names the same split, so it is set, not added.
+            stats.chargedMicro = r.userMicro ?? 0;
+            stats.houseMicro = r.houseMicro ?? 0;
+            if (args[1].some((c) => (c.usage.cache_read_input_tokens ?? 0) === 0)) stats.coldCache = true;
+          }
+          return r;
+        } } : {}),
       };
     })(),
     brain: {
@@ -383,7 +403,7 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
     clock: d.clock,
     wallet: services.wallet,
     house: d.house,
-    config: d.config,
+    config,
   };
   // a-mentor-better-1106: flag off, no read happens and the input is today's. The context is built before
   // admission on purpose: the first credit hold is reused only when the turn's first ceiling equals the
@@ -421,8 +441,10 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
   const firstReserve = await deps.meter.reserve(requestId, 0, admit.ceilingMicro);
   if (!firstReserve.ok || firstReserve.duplicate) {
     if (firstReserve.reason !== "insufficient") return blocked(mentorError("reserve_failed"));
-    // A balance that moved between admission and reserve: the same bar (MUX-23).
-    return blocked(mentorError("credits_exhausted", { admit_min_credits: creditsExactFromMicro(admit.ceilingMicro * d.config.maxToolRounds), credits_left: creditsExactFromMicro(admit.availableMicro) }));
+    // A balance that moved between admission and reserve: the same bar (MUX-23). Under the paid rule the
+    // balance is the one the hold met (a second message at the same moment), so the text never says "5 needed, you have 5".
+    const left = config.messageCapMicro !== undefined ? firstReserve.remainingMicro ?? admit.availableMicro : admit.availableMicro;
+    return blocked(mentorError("credits_exhausted", { admit_min_credits: creditsExactFromMicro(messageBarMicro(config, admit.ceilingMicro)), credits_left: creditsExactFromMicro(left) }));
   }
   // G0 (d): a scope-admitted account over its monthly house cost gets a smaller daily limit.
   let rateConfig = d.config;
@@ -539,8 +561,14 @@ export async function handleMentorChat(req: Request, d: ChatHandlerDeps): Promis
   return new Response(stream, { status: 200, headers: { ...SSE_HEADERS } });
 }
 
+/** a-chat-credits: the config of this one message. Never throws; an unreadable answer keeps today's model and rule. */
+function messageConfig(d: ChatHandlerDeps, auth: Extract<MentorAuth, { ok: true }>): Promise<MentorConfig> {
+  return configForMessage(d.config, auth, (err) => d.alert(`mentor paid rule not decided: ${String((err as Error)?.message ?? err)}`, { route: "/api/mentor/chat", userId: auth.userId }));
+}
+
 /** The fixed crisis reply. No model call, nothing reserved, nothing charged. A slow read is dropped, every write runs after the reply. */
-async function crisisResponse(d: ChatHandlerDeps, userId: string, request: MentorChatRequest, reply: { lang: MentorLang; text: string }): Promise<Response> {
+async function crisisResponse(d: ChatHandlerDeps, auth: Extract<MentorAuth, { ok: true }>, request: MentorChatRequest, reply: { lang: MentorLang; text: string }): Promise<Response> {
+  const { userId } = auth;
   const startedAt = d.clock.now();
   const newId = d.newRequestId();
   const soon = async <T,>(read: () => Promise<T> | undefined): Promise<T | null> => {
@@ -548,10 +576,11 @@ async function crisisResponse(d: ChatHandlerDeps, userId: string, request: Mento
     try { return (await Promise.race([read(), new Promise<null>((r) => { timer = setTimeout(() => r(null), 1_500); })])) ?? null; }
     catch { return null; } finally { clearTimeout(timer); }
   };
-  const [claim, thread, balance] = await Promise.all([
+  const [claim, thread, balance, config] = await Promise.all([
     soon(() => d.requests.claim(userId, request, newId)),
     soon(() => d.conversations.resolve(userId, request.conversation_id)),
     soon(() => d.services()?.wallet.balance(userId)),
+    soon(() => messageConfig(d, auth)),
   ]);
   const claimed = claim?.claimed === true;
   const requestId = claim?.claimed ? claim.requestId : newId;
@@ -560,7 +589,7 @@ async function crisisResponse(d: ChatHandlerDeps, userId: string, request: Mento
   const final: MentorFinalEvent = {
     type: "final", request_id: requestId, result: "answer", charged: false, credits_used: 0, conversation_id: conversationId,
     answer_blocks: [{ text: reply.text, fact_ids: [] }], citations: [], retries: 0,
-    credits_left: creditsExactFromMicro(availableMicro), messages_left_estimate: messagesLeftEstimate(availableMicro, null),
+    credits_left: creditsExactFromMicro(availableMicro), messages_left_estimate: messagesLeft(config ?? d.config, availableMicro, null),
   };
   if (claimed) {
     const alert = (what: string) => d.alert(what, { route: "/api/mentor/chat", userId, requestId });

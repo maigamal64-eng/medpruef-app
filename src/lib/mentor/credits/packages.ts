@@ -13,7 +13,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   creditsFromMicro,
   mentorWhopPlanId,
-  messagesLeftEstimate,
+  messagesLeft,
   type MentorConfig,
   type MentorSoldPackageId,
 } from "../config";
@@ -114,7 +114,7 @@ export function isBuyable(
 /** The buyable offers, sorted by the catalogue `sort`. Never dollars: credits and an estimate. */
 export function buildOffers(
   catalogue: Map<MentorPackageId, CreditPackageRow>,
-  config: Pick<MentorConfig, "packagesEnabled" | "topupsEnabled">,
+  config: Pick<MentorConfig, "packagesEnabled" | "topupsEnabled" | "messageCapMicro">,
   avgMessageCostMicro: number | null,
   env: Env = process.env,
 ): MentorPackageOffer[] {
@@ -126,7 +126,7 @@ export function buildOffers(
       package_id: id,
       kind: id === "mentor_topup" ? "topup" : "subscription",
       credits: creditsFromMicro(row.grant_micro),
-      messages_estimate: messagesLeftEstimate(row.grant_micro, avgMessageCostMicro),
+      messages_estimate: messagesLeft(config, row.grant_micro, avgMessageCostMicro),
       price_eur_cents: row.price_eur_cents as number,
       period_days: id === "mentor_topup" ? null : row.period_days,
       valid_days: row.expiry_days,
@@ -142,5 +142,6 @@ export function buildOffers(
     price_eur_cents: o.price_eur_cents,
     period_days: o.period_days,
     valid_days: o.valid_days,
+    ...(config.messageCapMicro !== undefined ? { message_cap_credits: creditsFromMicro(config.messageCapMicro) } : {}),
   }));
 }
