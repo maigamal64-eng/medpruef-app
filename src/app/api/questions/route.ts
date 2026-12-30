@@ -6,7 +6,8 @@ import { generateWrongOptions, buildMCQOptions, buildMCQFromStored, buildMCQFrom
 import type { StoredChoice } from '@/lib/mcq'
 import { VIENNA_EXAM_PARTS, DEFAULT_EXAM_SOURCE, EXAM_SOURCE_IDS } from '@/lib/topics'
 import { FLASHCARD_HEADERS, splitFlashcards } from '@/lib/flashcard-eligibility'
-import { isMissingRuleError, readOldestOpenMistakes, OPEN_MISTAKE_CHUNK } from '@/lib/mistakes'
+import { isMissingRuleError, readOldestOpenMistakes, MISTAKES_NEXT_AT_HEADER, MISTAKES_WAITING_HEADER, OPEN_MISTAKE_CHUNK } from '@/lib/mistakes'
+import { readRecentRight, waitingUntil, type RecentRight } from '@/lib/mistakes-waiting'
 import { captureServerError } from '@/lib/sentry-capture'
 import { dueBefore } from '@/lib/due-rows-server'
 import {
@@ -577,20 +578,45 @@ async function handleGET(req: NextRequest) {
     // (?open=1), from the same rule as /mistakes. Before the a23 changeset
     // is applied the all-time wrong pool below answers instead.
     if (filters.practiceMode === 'wrong' && sp.get('open') === '1' && !listMode) {
-      // Oldest miss first (a promise to learners, 10 Dec).
+      // Oldest miss first (a promise to learners, 10 Dec). A question whose next right
+      // answer does not count yet waits and stays out, or every new round would start
+      // with the ones answered right today. If that read fails, the round is served
+      // with them: never an empty or broken one.
       const excluded = new Set(filters.excludeIds)
       const filtered = hasRowFilter(filters) || mcqOnly
+      const now = Date.now()
+      const recentRead = readRecentRight(sb, userId, now)
+      let right: RecentRight = new Map()
+      const waiting = new Map<number, number>()
       const { rows: openRows, error: openError, capped } = await readOldestOpenMistakes(
-        (offset, pageLimit) => sb.rpc('get_mistake_rows', {
-          p_user_id: userId,
-          p_exam_types: examTypes,
-          p_topics: topics,
-          p_state: 'open',
-          p_offset: offset,
-          p_limit: pageLimit,
-        }),
-        { wanted: Math.min(limit, 200), everything: filtered, usable: (row) => row.is_active === true && !excluded.has(Number(row.question_id)) },
+        async (offset, pageLimit) => {
+          const [page, recent] = await Promise.all([
+            sb.rpc('get_mistake_rows', {
+              p_user_id: userId,
+              p_exam_types: examTypes,
+              p_topics: topics,
+              p_state: 'open',
+              p_offset: offset,
+              p_limit: pageLimit,
+            }),
+            recentRead,
+          ])
+          right = recent.right
+          return page
+        },
+        {
+          wanted: Math.min(limit, 200),
+          everything: filtered,
+          usable: (row) => {
+            if (row.is_active !== true || excluded.has(Number(row.question_id))) return false
+            const until = waitingUntil(row, right, now)
+            if (until !== null) waiting.set(Number(row.question_id), until)
+            return until === null
+          },
+        },
       )
+      const { error: recentError } = await recentRead
+      if (recentError) captureServerError(recentError, { route: '/api/questions', phase: 'open-mistakes-waiting' })
       if (capped) captureServerError(new Error('open mistakes cap reached'), { route: '/api/questions', phase: 'open-mistakes-cap' })
       if (openError && !isMissingRuleError(openError)) {
         captureServerError(openError, { route: '/api/questions', phase: 'open-mistakes' })
@@ -598,7 +624,32 @@ async function handleGET(req: NextRequest) {
       }
       if (!openError) {
         const openIds = openRows.map((row) => Number(row.question_id))
-        if (openIds.length === 0) return NextResponse.json([])
+        const passFilter = async (ids: number[]) => {
+          const { data, error } = await withMcq(applyFilters(sb.from('questions').select('id').in('id', ids).eq('is_active', true), filters))
+          return { kept: new Set(((data || []) as { id: number }[]).map((row) => Number(row.id))), error }
+        }
+        // Nothing left to serve: when that is only because questions wait, the
+        // answer says how many and when the next one counts.
+        const nothingReady = async () => {
+          let ids = [...waiting.keys()]
+          if (filtered) {
+            const matching: number[] = []
+            for (let from = 0; from < ids.length; from += OPEN_MISTAKE_CHUNK) {
+              const { kept, error } = await passFilter(ids.slice(from, from + OPEN_MISTAKE_CHUNK))
+              if (error) captureServerError(error, { route: '/api/questions', phase: 'open-mistakes-waiting' })
+              matching.push(...kept)
+            }
+            ids = matching
+          }
+          if (ids.length === 0) return NextResponse.json([])
+          return NextResponse.json([], {
+            headers: {
+              [MISTAKES_WAITING_HEADER]: String(ids.length),
+              [MISTAKES_NEXT_AT_HEADER]: new Date(Math.min(...ids.map((id) => waiting.get(id)!))).toISOString(),
+            },
+          })
+        }
+        if (openIds.length === 0) return nothingReady()
         // The rule above already applied the bank, the topics and the active state,
         // so a round takes its first ids. Only a tag, date, search or MCQ filter can
         // still drop a question: then ids (never full rows) are read in chunks of
@@ -611,14 +662,14 @@ async function handleGET(req: NextRequest) {
           roundIds = []
           for (let from = 0; from < openIds.length && roundIds.length < wanted; from += OPEN_MISTAKE_CHUNK) {
             const chunk = openIds.slice(from, from + OPEN_MISTAKE_CHUNK)
-            const { data, error } = await withMcq(applyFilters(sb.from('questions').select('id').in('id', chunk).eq('is_active', true), filters))
+            const { kept, error } = await passFilter(chunk)
             if (error) {
               captureServerError(error, { route: '/api/questions', phase: 'open-mistakes-select' })
               return NextResponse.json({ error: 'Could not load your mistakes. Please retry.' }, { status: 503 })
             }
-            const kept = new Set(((data || []) as { id: number }[]).map((row) => Number(row.id)))
             roundIds.push(...chunk.filter((id) => kept.has(id)))
           }
+          if (roundIds.length === 0) return nothingReady()
         }
         const { data: ordered, error: roundError } = await rowsInOrder(sb, roundIds.slice(0, wanted))
         if (roundError) {

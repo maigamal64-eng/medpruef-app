@@ -12,9 +12,10 @@ import { ResultCard } from "@/components/ui/ResultCard";
 import ActivationFirstWin from "@/components/activation/ActivationFirstWin";
 import RoundEndFeedbackAsk from "@/components/feedback/RoundEndFeedbackAsk";
 import RoundEndReview from "./_parts/RoundEndReview";
+import MistakesDoneForNow from "./_parts/MistakesDoneForNow";
 import { roundEndReviewEnabled, showRoundEndReview } from "./_parts/round-end-review-rule";
 import { buildQueryParams } from "./_parts/query-params";
-import { emptyMistakesKey, poolRoundOver, roundCountLine } from "./_parts/mistakes-round";
+import { emptyMistakesKey, poolRoundOver, readMistakesWaiting, roundCountLine, type MistakesWaiting } from "./_parts/mistakes-round";
 import { offlinePick, useReloadWhenOnline, type PackPick } from "./_parts/offline-round";
 import { revealQuestion } from "./_parts/reveal-question";
 import { roundQualifies } from "@/lib/feedback-ask/rules";
@@ -57,7 +58,8 @@ import { SkeletonCard } from "@/components/Skeleton";
 import { Alert } from "@/components/ui";
 import PaywallUpgradeModal from "@/components/PaywallUpgradeModal";
 import Onboarding from "@/components/Onboarding";
-import { planMistakeSession } from "@/lib/mistake-session";
+import { mistakeRoundTotal, planMistakeSession } from "@/lib/mistake-session";
+import type { MistakeRound } from "@/lib/mistakes";
 import MockDoorLine from "@/components/quiz/MockDoorLine";
 import { mockDoorLang } from "@/lib/mock-door/copy";
 import { doorVisible } from "@/lib/mock-door/rules";
@@ -245,8 +247,11 @@ function QuizContent() {
   // Mistake review without a known count runs until the pool is empty; with a
   // known count the session is exactly that many mistakes (mistake-session.ts).
   const [mistakeOpenEnded, setMistakeOpenEnded] = useState(false);
-  // True only for a session sized from the server's open-mistake count.
+  // True only for a session sized from the server's count of ready mistakes.
   const [mistakeCountKnown, setMistakeCountKnown] = useState(false);
+  const mistakeRoundRef = useRef<MistakeRound | null>(null);
+  // Every open mistake of the selection waits for its second day: a calm end, not an empty quiz.
+  const [mistakesWaiting, setMistakesWaiting] = useState<MistakesWaiting | null>(null);
   const pendingAnswer = useRef<{ correct: boolean; selected: number[]; requestId: string } | null>(null);
   const saveInFlight = useRef(false);
   const effectiveMode: PracticeMode = config?.filter === "unused" ? "unseen" : config?.filter === "incorrect" ? "wrong" : config?.filter === "all" || config?.filter === "flagged" ? "all" : practiceMode;
@@ -471,7 +476,7 @@ function QuizContent() {
         ...(handedIds.length > 0 ? { filter: "flagged" as const, flaggedIds: handedIds } : {}),
       });
     };
-    // Mistake review: the session is the learner's open mistakes, not the
+    // Mistake review: the session is the learner's ready mistakes, not the
     // daily goal (a learner with 7 saw "of 20", one with 45 stopped at 20).
     const mistakeReview = practiceMode === "wrong" && handedIds.length === 0 && !searchParams.has("limit");
     if (!mistakeReview) { start(targetCount, false); return; }
@@ -481,17 +486,19 @@ function QuizContent() {
     if (initialTopic && initialTopic !== "random" && !urlExamMismatch) mp.set("topic", initialTopic);
     fetch(`/api/user/mistakes?${mp}`)
       .then(async (res) => {
-        const body = res.ok ? await res.json().catch(() => null) as { totals?: { open?: number } | null } | null : null;
-        return typeof body?.totals?.open === "number" ? body.totals.open : null;
+        const body = res.ok ? await res.json().catch(() => null) as { round?: MistakeRound | null } | null : null;
+        return body?.round ?? null;
       })
       .catch(() => null)
-      .then((open) => {
+      .then((round) => {
         if (cancelled) return;
-        const plan = planMistakeSession(open);
+        mistakeRoundRef.current = round;
+        // A question opened from the list is one more when it is not a ready one.
+        const plan = planMistakeSession(mistakeRoundTotal(round, initialQuestionId ? [Number(initialQuestionId)] : []));
         start(plan.target || targetCount, !plan.target, Boolean(plan.target));
       });
     return () => { cancelled = true; };
-  }, [wantsSetup, initialTopic, config, examSource, searchParams, modeReady, userId, examPreferenceReady, urlExamMismatch, practiceMode]);
+  }, [wantsSetup, initialTopic, config, examSource, searchParams, modeReady, userId, examPreferenceReady, urlExamMismatch, practiceMode, initialQuestionId]);
 
   useEffect(() => {
     // question_shown measures from the first quiz_start of this page load.
@@ -588,6 +595,7 @@ function QuizContent() {
     setLoadError(false);
     setLoadErrorReason(null);
     setFreeEmpty(null);
+    setMistakesWaiting(null);
     // The round this load belongs to; once it is closed the load changes nothing any more.
     const round = roundRef.current;
     const closed = () => round !== roundRef.current;
@@ -788,6 +796,7 @@ function QuizContent() {
       }
       if (Array.isArray(data)) {
         poolEmptyRef.current = true;
+        setMistakesWaiting(readMistakesWaiting(res.headers));
         trackEvent("quiz_empty", { ...diag, reason: quizEmptyReason(effectiveMode, config) });
         if (config.tags.length === 0 && !config.examYear && config.filter !== "flagged") setServerEmpty(true);
       }
@@ -839,8 +848,13 @@ function QuizContent() {
     setCorrectCount(resumedStats.correct);
     setAttemptCount(resumedStats.attempts);
     setSessionHistory(resumeOffer.answered.filter((a) => !a.revealed).map((a) => ({ correct: a.correct })));
-    const target = resumeOffer.targetCount ?? config.targetCount;
+    // A mistakes round goes on with what is ready now, which may be more or fewer than when it was saved.
+    const readyNow = mistakeCountKnown ? planMistakeSession(mistakeRoundTotal(mistakeRoundRef.current, resumeOffer.answered.map((a) => a.id))).target : null;
+    const target = readyNow ?? resumeOffer.targetCount ?? config.targetCount;
+    // The trail goes on under the new length: the copy under the old one would be offered again.
+    if (readyNow !== null && target !== config.targetCount) clearStudySession(scope);
     if (!continuousPractice && resumeOffer.answered.length >= target) {
+      if (readyNow !== null) setConfig({ ...config, targetCount: target });
       // The saved session already reached its goal — show the terminal card.
       clearStudySession(scope, target);
       setResumeOffer(null);
@@ -853,7 +867,7 @@ function QuizContent() {
     setResumeGate("cleared");
     // The initial-load effect now fires with seeded excludeIds and serves
     // the next FRESH question — the learner continues, not restarts.
-  }, [resumeOffer, config, scope, continuousPractice]);
+  }, [resumeOffer, config, scope, continuousPractice, mistakeCountKnown]);
 
   const startFresh = useCallback(() => {
     resumeDecidedRef.current = true;
@@ -1415,6 +1429,7 @@ function QuizContent() {
     setAutoStarted(false);
     setMistakeOpenEnded(false);
     setMistakeCountKnown(false);
+    setMistakesWaiting(null);
     offlineServedRef.current = new Set();
     setLoading(false);
     setLoadError(false);
@@ -1628,7 +1643,7 @@ function QuizContent() {
                 onChange={(event) => {
                   const mode = event.target.value as PracticeMode;
                   try { localStorage.setItem(`medpruef-study-mode:${userId}:${examSource}`, mode); } catch {}
-                  // A count sized from open mistakes is not a goal for another mode.
+                  // A count sized from ready mistakes is not a goal for another mode.
                   const goal = Math.min(Math.max(getStoredSession()?.user?.daily_goal || 20, 1), 200);
                   const carriedCount = mistakeCountKnown ? goal : config.targetCount;
                   const nextConfig = { ...config, filter: undefined, flaggedIds: undefined, targetCount: carriedCount };
@@ -1636,7 +1651,7 @@ function QuizContent() {
                   const params = new URLSearchParams({ examSource: config.examSource, practiceMode: mode });
                   if (config.topics.length === 1) params.set("topic", config.topics[0]);
                   if (mode === "wrong") {
-                    // Counted from the learner's open mistakes on arrival, no fixed limit.
+                    // Counted from the learner's ready mistakes on arrival, no fixed limit.
                     params.set("open", "1");
                   } else {
                     params.set("configured", "1");
@@ -1811,6 +1826,8 @@ function QuizContent() {
                   homeHref="/"
                   onPricingClick={() => trackEvent("paywall_click", { target: "free_done_card", gate: "full_bank" })}
                 />
+              ) : !question && mistakesWaiting && !loadError && seenIdsRef.current.length === 0 ? (
+                <MistakesDoneForNow lang={lang} nextAt={mistakesWaiting.nextAt} examSource={config.examSource} topics={config.topics} />
               ) : !question ? (
                 <div className="text-center py-12">
                   <Inbox className="w-12 h-12 text-[var(--mp-fg-subtle)] mx-auto mb-4" />

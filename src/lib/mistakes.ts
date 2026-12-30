@@ -24,6 +24,19 @@ export function sortOldestFirst<T extends OpenMistakeRow>(rows: T[]): T[] {
   return [...rows].sort((a, b) => at(a) - at(b) || Number(a.question_id) - Number(b.question_id));
 }
 
+/** Most questions of one mistakes round. */
+export const MISTAKE_SESSION_CAP = 200;
+
+/**
+ * What a round over the open mistakes holds: the ready ids (all of them, or at least MISTAKE_SESSION_CAP on a long
+ * list), how many questions wait for their second day and when the next one counts.
+ */
+export interface MistakeRound { ready: number[]; waiting: number; nextAt: string | null }
+
+/** An empty open=1 answer whose questions only wait: how many, and when the next one counts (ISO time). */
+export const MISTAKES_WAITING_HEADER = "x-mistakes-waiting";
+export const MISTAKES_NEXT_AT_HEADER = "x-mistakes-next-at";
+
 type Page = { data: OpenMistakeRow[] | null; error: { code?: string; message?: string } | null };
 
 /**

@@ -23,6 +23,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2027-01-02",
+    tag: "fix",
+    title: { de: "Meine Fehler: Richtig beantwortete Fragen kommen nicht sofort wieder", en: "My mistakes: questions you answered correctly do not come back right away" },
+    description: {
+      de: "Nach einer Pause begann die Runde „Offene Fehler wiederholen“ wieder mit denselben Fragen, auch wenn Sie sie kurz davor richtig beantwortet hatten. Ihre Antworten waren gespeichert. Jetzt bleibt eine Frage nach der ersten richtigen Antwort 24 Stunden aus der Runde, weil eine zweite erst danach zählt. Unter „Meine Fehler“ sehen Sie, wie viele Sie schon richtig beantwortet haben und ab wann eine zweite richtige Antwort zählt. Die Regel bleibt gleich: Korrigiert ist eine Frage nach zwei richtigen Antworten mit mindestens einem Tag Abstand.",
+      en: "After a break, the “Review open mistakes” round started with the same questions again, even if you had answered them correctly shortly before. Your answers were saved. Now a question stays out of the round for 24 hours after the first correct answer, because a second one only counts after that. “My mistakes” shows how many you have already answered correctly and from when a second correct answer counts. The rule stays the same: a question is corrected after two correct answers at least one day apart.",
+    },
+  },
+  {
     date: "2026-12-31",
     tag: "fix",
     title: { de: "Prüfungssimulation: Die Seite bleibt stehen", en: "Exam simulation: the page stays in place" },

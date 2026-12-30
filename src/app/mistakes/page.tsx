@@ -23,7 +23,8 @@ import Sidebar from '@/components/Sidebar';
 import BottomNav from '@/components/BottomNav';
 import { getStoredSession } from '@/lib/auth';
 import { useSignedInRoute } from '@/lib/hooks/useSignedInRoute';
-import { type MistakeState } from '@/lib/mistakes';
+import { type MistakeRound, type MistakeState } from '@/lib/mistakes';
+import { countsAgainAt } from '@/lib/mistake-session';
 import { safeNext } from '@/lib/auth-entry';
 
 interface MistakeRow {
@@ -62,6 +63,8 @@ function MistakeList() {
   const [state, setState] = useState<MistakeState>('open');
   const [rows, setRows] = useState<MistakeRow[]>([]);
   const [totals, setTotals] = useState<Totals | null>(null);
+  // What a round would hold now; null while unknown (then the round is offered as before).
+  const [round, setRound] = useState<MistakeRound | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -83,10 +86,11 @@ function MistakeList() {
       if (body?.code === 'MISTAKE_RULE_UNAVAILABLE') { setLegacy(true); return; }
     }
     if (!res.ok) throw new Error('Could not load mistakes');
-    const data = await res.json() as { rows?: MistakeRow[]; totals?: Totals | null; hasMore?: boolean };
+    const data = await res.json() as { rows?: MistakeRow[]; totals?: Totals | null; round?: MistakeRound | null; hasMore?: boolean };
     if (!Array.isArray(data.rows)) throw new Error('Malformed mistakes');
     setRows((prev) => (append ? [...prev, ...data.rows!] : data.rows!));
     if (data.totals) setTotals(data.totals);
+    if (data.round !== undefined) setRound(data.round);
     setHasMore(Boolean(data.hasMore));
     if (append) {
       focusIndex.current = offset;
@@ -124,6 +128,15 @@ function MistakeList() {
     if (focusIndex.current !== null && firstNewRef.current) { firstNewRef.current.focus(); focusIndex.current = null; }
   }, [rows]);
 
+  // A page left open (an installed app keeps it for days) is read again once the next question counts.
+  useEffect(() => {
+    if (!round?.nextAt) return;
+    const due = Date.parse(round.nextAt);
+    const onVisible = () => { if (document.visibilityState === 'visible' && Date.now() >= due) setRetry((v) => v + 1); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [round]);
+
   const more = async () => {
     if (loadingMore) return;
     setLoadingMore(true);
@@ -135,6 +148,7 @@ function MistakeList() {
   const quiz = new URLSearchParams({ examSource, practiceMode: 'wrong' });
   if (topic) quiz.set('topic', topic);
   if (!legacy) quiz.set('open', '1');
+  const waitingFrom = state === 'open' && round && round.waiting > 0 ? countsAgainAt(round.nextAt, lang) : null;
   const tabs: ContextTab<MistakeState>[] = [
     { id: 'open', label: totals ? t('a23_mis_tab_open', lang).replace('{n}', String(totals.open)) : t('a23_mis_tab_open_plain', lang) },
     { id: 'corrected', label: totals ? t('a23_mis_tab_corrected', lang).replace('{n}', String(totals.corrected)) : t('a23_mis_tab_corrected_plain', lang) },
@@ -146,6 +160,9 @@ function MistakeList() {
     <h1 className="text-2xl font-semibold">{t('mistakes_title', lang)}{topic ? <>: <span lang="de" dir="ltr">{topic}</span></> : ''}</h1>
     {!legacy && totals && (
       <p className="text-[var(--mp-fg-muted)]"><span className="font-display text-3xl font-bold text-[var(--mp-fg)] mr-2 tabular-nums">{totals.open}</span>{t('a23_mis_open_count', lang)}</p>
+    )}
+    {!legacy && round && waitingFrom && (
+      <p data-testid="mistakes-waiting">{t('a23_mis_waiting', lang).replace('{n}', String(round.waiting)).replace('{when}', waitingFrom)}</p>
     )}
     <p className="text-sm text-[var(--mp-fg-muted)]">{legacy ? t('mistakes_intro', lang) : t('a23_mis_rule', lang)}</p>
     {paywall ? (
@@ -160,7 +177,7 @@ function MistakeList() {
         {loading ? <div role="status" aria-label={t('a23_mis_loading', lang)}><BrandedLoader /></div>
           : error ? <div role="alert" className="mp-card p-5 rounded-xl space-y-3"><p>{t('mistakes_load_error', lang)}</p><button type="button" className="mp-btn mp-btn--secondary min-h-11" onClick={() => setRetry((v) => v + 1)}>{t('mistakes_retry', lang)}</button></div>
           : <>
-            {(state === 'open' || legacy) && rows.length > 0 && <Link className="mp-btn mp-btn--primary min-h-11" href={`/quiz?${quiz}`}>{legacy ? t('mistakes_review_all', lang) : t('a23_mis_review_open', lang)}</Link>}
+            {(legacy || (state === 'open' && round?.ready.length !== 0)) && rows.length > 0 && <Link className="mp-btn mp-btn--primary min-h-11" href={`/quiz?${quiz}`}>{legacy ? t('mistakes_review_all', lang) : t('a23_mis_review_open', lang)}</Link>}
             {rows.length > 0 && <MentorEntryLink surface="mistakes" from="question" mode="explain" questionId={rows[0].id} answered label={entryT('mistakes', lang)} />}
             {rows.length === 0 && (
               state === 'open' && totals && totals.corrected > 0

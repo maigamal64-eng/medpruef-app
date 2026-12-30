@@ -95,6 +95,7 @@ export function createFakeSupabase(handler: FakeHandler) {
       },
       order: () => b,
       range: () => b,
+      abortSignal: () => b,
       limit(n: number) {
         call.limit = n;
         return b;

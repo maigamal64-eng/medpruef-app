@@ -1,15 +1,18 @@
 // UX-PRA-55/56: the learner's mistakes from one server rule (get_mistake_rows,
 // a23 changeset 20261222090000): open, corrected or all, 20 at a time, with
-// both totals. Pro only (pick-free-features A). Before the changeset is
-// applied the route answers 503 MISTAKE_RULE_UNAVAILABLE and /mistakes falls
-// back to the all-time list.
+// both totals. The first page of the open tab also says what a round holds
+// (`round`: ready ids, how many wait for their second day, when the next one
+// counts; null when that could not be read). Pro only (pick-free-features A).
+// Before the changeset is applied the route answers 503
+// MISTAKE_RULE_UNAVAILABLE and /mistakes falls back to the all-time list.
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth-guard";
 import { getServiceClient } from "@/lib/supabase";
 import { audienceOf, canUse, FEATURE_GATE } from "@/lib/entitlements";
 import { EXAM_SOURCE_IDS } from "@/lib/topics";
 import { captureServerError } from "@/lib/sentry-capture";
-import { isMissingRuleError, MISTAKE_STATES as STATES, MISTAKES_PAGE, type MistakeState } from "@/lib/mistakes";
+import { isMissingRuleError, MISTAKE_STATES as STATES, MISTAKES_PAGE, OPEN_MISTAKE_PAGE, type MistakeRound, type MistakeState } from "@/lib/mistakes";
+import { readMistakeRound, readRecentRight } from "@/lib/mistakes-waiting";
 import { withDbUnavailable } from "@/lib/db-unavailable-route";
 
 export const dynamic = "force-dynamic";
@@ -43,14 +46,18 @@ async function handleGET(req: NextRequest) {
   const offset = Math.max(0, Number.parseInt(sp.get("offset") || "0", 10) || 0);
 
   const sb = getServiceClient();
-  const { data, error } = await sb.rpc("get_mistake_rows", {
+  const readRows = (from: number, limit: number) => sb.rpc("get_mistake_rows", {
     p_user_id: guard.userId,
     p_exam_types: examTypes,
     p_topics: topic ? [topic] : null,
     p_state: state,
-    p_offset: offset,
-    p_limit: MISTAKES_PAGE + 1,
+    p_offset: from,
+    p_limit: limit,
   });
+  const withRound = state === "open" && offset === 0;
+  const now = Date.now();
+  const recentRead = withRound ? readRecentRight(sb, guard.userId, now) : null;
+  const { data, error } = await readRows(offset, withRound ? OPEN_MISTAKE_PAGE : MISTAKES_PAGE + 1);
   if (error) {
     if (isMissingRuleError(error)) {
       return NextResponse.json({ error: "Mistake rule not available yet", code: "MISTAKE_RULE_UNAVAILABLE" }, { status: 503 });
@@ -70,6 +77,15 @@ async function handleGET(req: NextRequest) {
     }
     for (const q of (questions ?? []) as { id: number; question: string | null }[]) text.set(q.id, q.question ?? "");
   }
+  let round: MistakeRound | null = null;
+  if (recentRead) {
+    // Without the recent answers nothing is known to wait: the round serves every open mistake then.
+    const recent = await recentRead;
+    const next = await readMistakeRound(sb, { userId: guard.userId, examTypes, topic, right: recent.right, now }, list, readRows);
+    const roundError = recent.error ?? next.error;
+    if (roundError) captureServerError(roundError, { route: "/api/user/mistakes", phase: "round", userId: guard.userId });
+    round = next.round;
+  }
   const first = list[0];
   return NextResponse.json(
     {
@@ -77,6 +93,7 @@ async function handleGET(req: NextRequest) {
       offset,
       hasMore: list.length > MISTAKES_PAGE,
       totals: first ? { open: Number(first.open_total), corrected: Number(first.corrected_total) } : (offset === 0 ? await emptyTotals(sb, guard.userId, examTypes, topic, state) : null),
+      ...(withRound ? { round } : {}),
       rows: page.map((row) => ({
         id: row.question_id,
         topic: row.topic ?? "",

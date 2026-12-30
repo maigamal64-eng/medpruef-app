@@ -39,7 +39,7 @@ describe("/api/user/mistakes", () => {
     expect(body.totals).toEqual({ open: 3, corrected: 1 });
     expect(body.rows[0]).toMatchObject({ id: 21, question: "Synthetic stem one.", open: true, wrongCount: 2, active: true });
     expect(body.rows[1]).toMatchObject({ id: 25, question: "", active: false });
-    expect(h.calls[0].payload).toMatchObject({ p_state: "open", p_exam_types: ["kenntnispruefung"], p_limit: 21 });
+    expect(h.calls[0].payload).toMatchObject({ p_state: "open", p_exam_types: ["kenntnispruefung"], p_limit: 200 });
   });
   it("an unknown state reads as open and pages report hasMore", async () => {
     h.rpc = Array.from({ length: 21 }, (_, i) => row(100 + i, true));
