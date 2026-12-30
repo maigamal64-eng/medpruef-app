@@ -378,7 +378,7 @@ describe("Rez/GM pointer for the Stichprobentest bank (U2)", () => {
     expect(de.text).toBe(describeDeadlineGroup(g, "de", MID_WINDOW));
     expect(de.sources).toEqual(officialSourceStamps(g.rows, "de"));
     expect(de.sources.length).toBeGreaterThan(0);
-    expect(de.link.href).toBe("/wien-route/rez-gm-anmeldung?lang=de");
+    expect(de.link.href).toBe("/wien-route/rez-gm-anmeldung");
     expect(de.link.label).toBe("Rezeptierkunde und Gerichtsmedizin anmelden");
     expect(de.scope).toBe("Nur falls Ihr Nostrifizierungsantrag an der MedUni Wien läuft:");
     const en = buildDeadlinePointer("kmp_innsbruck", MID_WINDOW, "en")!;

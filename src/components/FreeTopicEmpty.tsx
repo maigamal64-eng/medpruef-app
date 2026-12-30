@@ -10,6 +10,10 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { buildQuizHref } from "@/lib/quiz-links";
+import { trackEvent } from "@/lib/tracker";
+import { isGmTopic } from "@/lib/gm-practice";
+import { gmCopy } from "@/lib/gm-practice/copy";
+import { gmSamplesHref } from "@/lib/gm-practice/samples";
 import { freeEmptyText, freeLeftLine, freeSetCopy, type FreeEmptyKind } from "@/lib/i18n-free-set";
 
 export interface FreeTopicLeftItem {
@@ -89,6 +93,11 @@ export default function FreeTopicEmpty({ lang, reason, topic, topics, examSource
             ))}
           </ul>
         </div>
+      )}
+      {reason === "no_free_in_topic" && isGmTopic(topic) && (
+        <Link href={gmSamplesHref(lang)} className="mp-btn mp-btn--secondary mt-4 min-h-11" data-testid="free-topic-empty-gm-samples" onClick={() => trackEvent("cta_click", { surface: "quiz_empty", cta: "gm_samples" })}>
+          {gmCopy(lang).sampleLink}
+        </Link>
       )}
       <div className="mt-4 flex flex-wrap gap-2">
         <Link href={pricingHref ?? "/pricing?gate=full_bank"} className="mp-btn mp-btn--primary" onClick={onCtaClick ? () => onCtaClick("pro") : undefined}>

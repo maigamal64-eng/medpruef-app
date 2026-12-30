@@ -12,6 +12,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { langQuery } from "@/lib/guidance/lang-query";
 import Link from "next/link";
 import { Clock, Mic, Square, Volume2 } from "lucide-react";
 import { authFetch as fetch } from "@/lib/authFetch";
@@ -133,7 +134,7 @@ export default function GmDrill() {
                 <p className="text-xs leading-relaxed text-[var(--mp-fg-muted)]">{c.scoreNote}</p>
                 <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
                   <Link href={GM_QUIZ_HREF} className="underline underline-offset-4">{c.mcq}</Link>
-                  <Link href={`/gerichtsmedizin?lang=${gmLang(lang)}`} className="underline underline-offset-4">{c.backToPage}</Link>
+                  <Link href={`/gerichtsmedizin${langQuery(gmLang(lang))}`} className="underline underline-offset-4">{c.backToPage}</Link>
                 </div>
                 <p className="text-xs leading-relaxed text-[var(--mp-fg-muted)]">{c.mcqNote}</p>
               </section>

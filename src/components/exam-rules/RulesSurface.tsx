@@ -1,4 +1,5 @@
 import React from "react";
+import { langQuery } from "@/lib/guidance/lang-query";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, CalendarDays, ClipboardCheck } from "lucide-react";
 import { EXAM_FORMAT_DATA, formatDisplayDate, isFormatWindowConfirmed, type ExamRule, type FactStatus, type FormatCard, type FormatLanguage, type FormatSource } from "@/lib/exam-formats";
@@ -58,7 +59,7 @@ export function SittingCard({ card, lang, now = new Date() }: { card: FormatCard
       </div>)}
     </div>
     <SourceStamp source={source} lang={lang} />
-    <Link href={`/exam-formats/${sitting.exam_key}?lang=${lang}`} className="mt-5 inline-flex items-center gap-2 self-start text-sm font-semibold underline underline-offset-4">{t.rules}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>
+    <Link href={`/exam-formats/${sitting.exam_key}${langQuery(lang)}`} className="mt-5 inline-flex items-center gap-2 self-start text-sm font-semibold underline underline-offset-4">{t.rules}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>
   </article>;
 }
 export function RuleCard({ rule, lang }: { rule: ExamRule; lang: FormatLanguage }) {

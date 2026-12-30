@@ -1,4 +1,6 @@
+import KeepGerman from "@/components/guidance/KeepGerman";
 import Link from "next/link";
+import { langQuery } from "@/lib/guidance/lang-query";
 import { correctionsLog, correctionsCopy } from "@/lib/corrections-log";
 import { guidanceLang } from "@/lib/guidance/facts";
 import type { Bank } from "@/lib/bank-coverage";
@@ -12,10 +14,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
   const lang = guidanceLang((await searchParams).lang);
   const c = correctionsCopy[lang];
   return <main lang={lang} className="min-h-screen bg-[#f5f4ef] px-5 py-10 text-[#182d2c] sm:px-10 sm:py-16">
+    <KeepGerman lang={lang} />
     <div className="mx-auto max-w-4xl">
       <nav aria-label={c.nav} className="mb-12 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
         <Link href="/landing" className="underline underline-offset-4">{c.home}</Link>
-        <Link href={`/wien-route?lang=${lang}`} className="underline underline-offset-4">{c.guide}</Link>
+        <Link href={`/wien-route${langQuery(lang)}`} className="underline underline-offset-4">{c.guide}</Link>
         <Link href={`/korrekturen?lang=${c.otherLang}`} hrefLang={c.otherLang} className="ml-auto underline underline-offset-4">{c.language}</Link>
       </nav>
       <p className="mb-4 text-sm font-semibold uppercase tracking-widest">MedPrüf</p>

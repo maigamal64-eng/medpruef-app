@@ -170,7 +170,7 @@ export const GUIDANCE_ROUTES: readonly GuidanceRoute[] = [
   },
   {
     path: "/gerichtsmedizin",
-    label: {"de": "Gerichtsmedizin (in Vorbereitung)", "en": "Legal medicine (in preparation)"},
+    label: {"de": "Gerichtsmedizin", "en": "Forensic medicine"},
     package: "b17",
     status: "live",
   },

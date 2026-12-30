@@ -1,4 +1,5 @@
 import React from "react";
+import { langQuery } from "@/lib/guidance/lang-query";
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, ClipboardCheck } from "lucide-react";
 import FormatLanguageSync from "@/components/exam-rules/FormatLanguageSync";
@@ -72,7 +73,7 @@ export default async function ExtrasSurface({ page, lang, explicit }: { page: Ex
   return <main lang={lang} className="mx-auto min-w-0 max-w-6xl px-5 pb-24 pt-8 text-[var(--mp-fg)] sm:px-8" data-extras-surface>
     <FormatLanguageSync lang={lang} explicit={explicit} />
     <nav className="mb-10 flex flex-wrap items-center justify-between gap-4" aria-label={t.back}>
-      <Link href={`/exam-formats?lang=${lang}`} className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4"><BookOpen className="size-5" aria-hidden="true" />{t.back}</Link>
+      <Link href={`/exam-formats${langQuery(lang)}`} className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4"><BookOpen className="size-5" aria-hidden="true" />{t.back}</Link>
       <div className="flex gap-2" aria-label={t.language}>{(["de", "en"] as const).map((language) => <Link key={language} href={`${path}?lang=${language}`} hrefLang={language} lang={language} aria-current={lang === language ? "true" : undefined} className={`mp-btn mp-btn--sm ${lang === language ? "mp-btn--primary" : "mp-btn--secondary"}`}>{language.toUpperCase()}</Link>)}</div>
     </nav>
     <header className="mb-8 max-w-3xl"><p className="mb-4 font-mono text-xs font-semibold tracking-widest text-[var(--mp-fg-muted)]">{t.eyebrow}</p><h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{EXAM_EXTRAS.pages[page].title[lang]}</h1><p className="mt-5 leading-relaxed text-[var(--mp-fg-muted)]">{t.intro}</p></header>
@@ -81,6 +82,6 @@ export default async function ExtrasSurface({ page, lang, explicit }: { page: Ex
     <div className="grid items-start gap-5 md:grid-cols-2">{extraFacts(page).map((fact) => <FactCard key={fact.id} fact={fact} lang={lang} />)}</div>
     {page === "aenderungen" && UNCONFIRMED_WINDOWS.length > 0 && <section className="mt-8 rounded-xl border border-[var(--mp-border)] p-5"><h2 className="text-lg font-bold">{t.unconfirmed}</h2><ul className="mt-4 space-y-4 text-sm">{UNCONFIRMED_WINDOWS.map((window) => <li key={window.exam_key}><strong>{window.exam_key.toUpperCase()}</strong>: <time dateTime={window.date}>{formatDisplayDate(window.date, lang)}</time>. {t.windowUnknown}. <a className="underline underline-offset-4" href={window.source_url}>{t.source}</a>: {t.checked} {formatDisplayDate(window.read_on, lang)}.</li>)}</ul></section>}
     {inventory && <Inventory inventory={inventory} lang={lang} subjects={page === "faecher"} />}
-    <nav aria-label={t.navigation} className="mt-12 border-t border-[var(--mp-border)] pt-6"><h2 className="mb-4 text-lg font-bold">{t.navigation}</h2><ul className="grid gap-3 sm:grid-cols-2">{EXTRA_PAGES.filter((key) => key !== page).map((key) => <li key={key}><Link href={`/exam-formats/${key}?lang=${lang}`} className="inline-block py-2 text-sm font-semibold underline underline-offset-4">{EXAM_EXTRAS.pages[key].title[lang]}</Link></li>)}</ul></nav>
+    <nav aria-label={t.navigation} className="mt-12 border-t border-[var(--mp-border)] pt-6"><h2 className="mb-4 text-lg font-bold">{t.navigation}</h2><ul className="grid gap-3 sm:grid-cols-2">{EXTRA_PAGES.filter((key) => key !== page).map((key) => <li key={key}><Link href={`/exam-formats/${key}${langQuery(lang)}`} className="inline-block py-2 text-sm font-semibold underline underline-offset-4">{EXAM_EXTRAS.pages[key].title[lang]}</Link></li>)}</ul></nav>
   </main>;
 }

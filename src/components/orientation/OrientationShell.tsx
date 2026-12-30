@@ -1,6 +1,7 @@
 "use client";
 
 import EnglishVersionNotice from "@/components/guidance/EnglishVersionNotice";
+import { langQuery } from "@/lib/guidance/lang-query";
 import React, { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -30,7 +31,7 @@ export default function OrientationShell({ pageId, lang, children }: {
   return <div lang={lang} className="min-h-screen bg-[var(--mp-surface)] text-[var(--mp-fg)]">
     <header className="border-b border-[var(--mp-border)]">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-5 py-4">
-        <Link className="min-w-0 text-sm font-semibold underline underline-offset-4" href={`/wien-route?lang=${lang}`}>{c.back}</Link>
+        <Link className="min-w-0 text-sm font-semibold underline underline-offset-4" href={`/wien-route${langQuery(lang)}`}>{c.back}</Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <LanguageToggle lang={lang} onChange={(next) => {

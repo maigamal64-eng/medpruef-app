@@ -1,4 +1,5 @@
 import React from "react";
+import { langQuery } from "@/lib/guidance/lang-query";
 import Link from "next/link";
 import type { Metadata } from "next";
 import CalendarLanguageSync from "@/components/exam-calendar/CalendarLanguageSync";
@@ -25,7 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
   return <main lang={lang} data-coverage-surface className="mx-auto min-w-0 max-w-6xl px-5 pb-24 pt-8 text-[var(--mp-fg)] sm:px-8">
     <CalendarLanguageSync lang={lang} explicit={params.lang !== undefined} />
     <nav aria-label={t.language} className="mb-10 flex flex-wrap items-center justify-between gap-4">
-      <Link href={`/graz-innsbruck?lang=${lang}`} className="font-semibold underline underline-offset-4">{t.back}</Link>
+      <Link href={`/graz-innsbruck${langQuery(lang)}`} className="font-semibold underline underline-offset-4">{t.back}</Link>
       <div className="flex gap-4">{(["de", "en"] as const).map((language) => <Link key={language} href={`?lang=${language}`} hrefLang={language} lang={language} aria-current={lang === language ? "page" : undefined} className="mp-btn mp-btn--secondary mp-btn--sm">{language.toUpperCase()}</Link>)}</div>
     </nav>
     <header className="max-w-3xl"><p className="mb-4 font-mono text-xs tracking-widest">{t.eyebrow}</p><h1 className="text-3xl font-bold leading-tight sm:text-5xl">{t.title}</h1><p className="mt-5 leading-relaxed">{t.intro}</p></header>
@@ -57,6 +58,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
         </li>;
       })}</ul>
     </section>)}
-    <nav className="mt-10 border-t border-[var(--mp-border)] pt-6"><Link href={`/stichprobentest?lang=${lang}`} className="font-semibold underline underline-offset-4">{t.practice}</Link></nav>
+    <nav className="mt-10 border-t border-[var(--mp-border)] pt-6"><Link href={`/stichprobentest${langQuery(lang)}`} className="font-semibold underline underline-offset-4">{t.practice}</Link></nav>
   </main>;
 }

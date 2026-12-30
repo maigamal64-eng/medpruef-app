@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { langQuery } from "@/lib/guidance/lang-query";
 import GuidanceShell from "@/components/guidance/GuidanceShell";
 import { type GuidanceFact, type GuidanceLang } from "@/lib/guidance/facts";
 import data from "@/lib/guidance-data/wien-route.data.json";
@@ -17,7 +18,7 @@ export default function WienRoutePage({ pageId, lang, initialNow }: { pageId: Wi
       <h2 className="mb-4 text-lg font-semibold">{copy.navigation}</h2>
       <ul className="grid gap-3 sm:grid-cols-2">
         {(Object.keys(copy.pages) as WienRoutePageId[]).filter((id) => id !== pageId).map((id) => <li key={id} className="min-w-0">
-          <Link href={`/wien-route/${id}?lang=${lang}`} className="block rounded-xl border border-[var(--mp-border)] p-4 font-semibold underline-offset-4 hover:underline">{copy.pages[id].title}</Link>
+          <Link href={`/wien-route/${id}${langQuery(lang)}`} className="block rounded-xl border border-[var(--mp-border)] p-4 font-semibold underline-offset-4 hover:underline">{copy.pages[id].title}</Link>
         </li>)}
       </ul>
     </nav>

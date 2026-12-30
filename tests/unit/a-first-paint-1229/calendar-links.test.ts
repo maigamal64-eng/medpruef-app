@@ -22,7 +22,7 @@ describe("/pruefungskalender: a dated entry leads to its own page", () => {
     let linked = 0;
     for (const entry of entries) {
       const html = await card(entry, lang);
-      expect(html).toContain(`href="/exam-formats/${entry.sitting.exam_key}?lang=${lang}"`);
+      expect(html).toContain(`href="/exam-formats/${entry.sitting.exam_key}${lang === "en" ? "?lang=en" : ""}"`);
       const m = target(html);
       const page = sittings.sittingPages().find((p) => p.examKey === entry.sitting.exam_key && p.slug === sittings.sittingSlug(entry.sitting));
       expect(!!m).toBe(!!page);

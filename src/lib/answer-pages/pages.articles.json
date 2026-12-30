@@ -1158,6 +1158,15 @@
               "en": "MedPrüf has a question bank of curated practice questions for the Stichprobentest. They are not official exam questions. You practise multiple-choice questions against the clock; MedPrüf does not reproduce matching, gap-text or free-text tasks."
             }
           ],
+          "links": [
+            {
+              "href": "/stichprobentest",
+              "label": {
+                "de": "Mit MedPrüf für den Stichprobentest üben",
+                "en": "Practise for the Stichprobentest with MedPrüf"
+              }
+            }
+          ],
           "claims": [
             "p.stp-bank",
             "p.stp-fidelity"

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { langQuery } from "@/lib/guidance/lang-query";
 import { CalendarDays, ArrowUpRight } from "lucide-react";
 import { formatDisplayDate, type FormatLanguage, type FormatSource, type FactStatus } from "@/lib/exam-formats";
 import { CALENDAR_COPY } from "@/lib/i18n-lb-calendar";
@@ -16,7 +17,8 @@ export function CalendarShell({ lang, path, title, children }: { lang: FormatLan
     <header className="mb-10 max-w-3xl"><p className="mb-4 font-mono text-xs tracking-widest text-[var(--mp-fg-muted)]">{t.eyebrow}</p><h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{title}</h1><p className="mt-5 leading-relaxed text-[var(--mp-fg-muted)]">{t.intro}</p></header>
     {children}
     <nav aria-label={t.calendarLink} className="mt-12 flex flex-wrap gap-5 border-t border-[var(--mp-border)] pt-6 text-sm font-semibold">
-      {[["/pruefungskalender", t.calendarLink], ["/graz-innsbruck", t.guide], ["/gerichtsmedizin", t.gmLink]].map(([href, label]) => <Link key={href} href={`${href}?lang=${lang}`} className="underline underline-offset-4">{label}</Link>)}
+      {[["/pruefungskalender", t.calendarLink], ["/graz-innsbruck", t.guide], ["/gerichtsmedizin", t.gmLink]].map(([href, label]) => <Link key={href} href={`${href}${langQuery(lang)}`} className="underline underline-offset-4">{label}</Link>)}
+      <Link href="/stichprobentest" className="underline underline-offset-4">{t.stpLink}</Link>
     </nav>
   </main>;
 }
@@ -43,7 +45,7 @@ export function CalendarCard({ entry, lang, now }: { entry: CalendarEntry; lang:
       {row.windowConfirmed ? <><p>{row.sitting.deadline_type === "filing_cutoff" ? t.filing : t.registration}</p>{row.registrationOpens && <p>{t.opens}: {formatDisplayDate(row.registrationOpens, lang)}</p>}<p>{t.closes}: {formatDisplayDate(row.registrationCloses!, lang)}{row.closesAtTime && <> {row.closesAtTime} ({t.vienna})</>}</p>{row.sitting.registration_condition && <p className="mt-2" data-registration-condition>{registrationCondition([row.sitting], lang)}</p>}</> : <p className="font-semibold">{t.windowUnknown}</p>}
       <FactStatusBadge status={row.windowConfirmed ? "official" : "not_confirmed"} lang={lang} /><CalendarSourceStamp source={row.source} lang={lang} />
     </div>)}
-    <Link href={`/exam-formats/${entry.sitting.exam_key}?lang=${lang}`} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t.rules}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>
+    <Link href={`/exam-formats/${entry.sitting.exam_key}${langQuery(lang)}`} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">{t.rules}<ArrowUpRight className="size-4" aria-hidden="true" /></Link>
   </article>;
 }
 export function GuidanceFacts({ facts, lang }: { facts: readonly GuidanceFact[]; lang: FormatLanguage }) {

@@ -8,6 +8,8 @@ import { answerPath, visibleAnswerPages } from "@/lib/answer-pages/registry";
 import { sittingSitemapPaths } from "@/lib/sitting-pages";
 import { PARTNER_PATH, partnerKitEnabled } from "@/lib/partner-kit";
 import { deKpEnabled, DE_KP_ANSWER_SITEMAP } from "@/lib/de-kp";
+import { newestDay, pageChangedOn } from "@/lib/seo/page-dates";
+import { CHANGELOG } from "@/lib/changelog";
 import { HUB_READ_ON } from "@/lib/seo/kenntnispruefung-oesterreich-copy";
 
 /**
@@ -36,10 +38,6 @@ import { HUB_READ_ON } from "@/lib/seo/kenntnispruefung-oesterreich-copy";
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://medpruf.com";
   const now = new Date();
-  // Apr-24 SEO sprint landed the new landing pages + blog — lock the
-  // lastModified for those routes to that date so the signal reflects
-  // the real launch, not the daily sitemap regen.
-  const seoSprintDate = new Date("2026-04-24T00:00:00Z");
   const guidanceDate = new Date("2026-10-12T00:00:00Z");
 
   const blogPostEntries: MetadataRoute.Sitemap = BLOG_POSTS.map((p) => ({
@@ -69,20 +67,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${base}/`,
-      lastModified: now,
+      lastModified: pageChangedOn("/"),
       changeFrequency: "weekly",
       priority: 1.0,
     },
     {
       url: `${base}/pricing`,
-      lastModified: now,
+      lastModified: pageChangedOn("/pricing"),
       changeFrequency: "weekly",
       priority: 0.9,
     },
     // Exam-specific SEO landing pages (Apr-24 sprint)
     {
       url: `${base}/kenntnispruefung-wien`,
-      lastModified: seoSprintDate,
+      lastModified: pageChangedOn("/kenntnispruefung-wien"),
       changeFrequency: "weekly",
       priority: 0.8,
     },
@@ -95,13 +93,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${base}/stichprobentest`,
-      lastModified: seoSprintDate,
+      lastModified: pageChangedOn("/stichprobentest"),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${base}/pharmakologie-pruefung-wien`,
-      lastModified: seoSprintDate,
+      lastModified: pageChangedOn("/pharmakologie-pruefung-wien"),
       changeFrequency: "weekly",
       priority: 0.8,
     },
@@ -118,16 +116,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ),
     // a-study-plan-magnet (M8): the public plan page, listed only while its flag is on.
     ...(publicPlanEnabled()
-      ? [{ url: `${base}${PUBLIC_PLAN_PATH}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 }]
+      ? [{ url: `${base}${PUBLIC_PLAN_PATH}`, lastModified: pageChangedOn("/lernplan"), changeFrequency: "weekly" as const, priority: 0.7 }]
       : []),
     // a-public-selftest: listed only while the self-check is on (built at deploy).
     ...(publicSelftestEnabled()
-      ? [{ url: `${base}${SELFTEST_PATH}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.7 }]
+      ? [{ url: `${base}${SELFTEST_PATH}`, lastModified: pageChangedOn("/selbsttest"), changeFrequency: "monthly" as const, priority: 0.7 }]
       : []),
     // a-partner-kit: /kooperation (indexable) only while PARTNER_KIT_ENABLED is on (built at deploy;
     // the organiser report /kooperation/bericht is noindex and never listed).
     ...(partnerKitEnabled()
-      ? [{ url: `${base}${PARTNER_PATH}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.5 }]
+      ? [{ url: `${base}${PARTNER_PATH}`, lastModified: pageChangedOn("/kooperation"), changeFrequency: "monthly" as const, priority: 0.5 }]
       : []),
     // a-sitting-pages: one page per upcoming official sitting, only while SITTING_PAGES_ENABLED is on.
     ...sittingSitemapPaths(now).map((path) => ({
@@ -139,13 +137,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     {
       url: `${base}/about`,
-      lastModified: now,
+      lastModified: pageChangedOn("/about"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${base}/materials`,
-      lastModified: now,
+      lastModified: pageChangedOn("/materials"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
@@ -153,20 +151,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       // Added 2026-09-05: /find-your-path drew 5 Search Console impressions
       // while being absent from our own sitemap.
       url: `${base}/find-your-path`,
-      lastModified: seoSprintDate,
+      lastModified: pageChangedOn("/find-your-path"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${base}/faq`,
-      lastModified: now,
+      lastModified: pageChangedOn("/faq"),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     // Blog index + posts
     {
       url: `${base}/blog`,
-      lastModified: seoSprintDate,
+      lastModified: newestDay([...BLOG_POSTS.map((p) => p.updatedAt ?? p.publishedAt), ...visibleAnswerPages().map((p) => p.checked_on)], now),
       changeFrequency: "weekly",
       priority: 0.6,
     },
@@ -178,25 +176,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(deKpEnabled() ? DE_KP_ANSWER_SITEMAP.map((e) => ({ url: `${base}${e.path}`, lastModified: new Date(`${e.checked_on}T00:00:00Z`), changeFrequency: "monthly" as const, priority: 0.5 })) : []),
     {
       url: `${base}/changelog`,
-      lastModified: now,
+      lastModified: newestDay(CHANGELOG.map((e) => e.date), now),
       changeFrequency: "weekly",
       priority: 0.5,
     },
     {
       url: `${base}/privacy`,
-      lastModified: now,
+      lastModified: pageChangedOn("/privacy"),
       changeFrequency: "yearly",
       priority: 0.5,
     },
     {
       url: `${base}/terms`,
-      lastModified: now,
+      lastModified: pageChangedOn("/terms"),
       changeFrequency: "yearly",
       priority: 0.5,
     },
     {
       url: `${base}/impressum`,
-      lastModified: now,
+      lastModified: pageChangedOn("/impressum"),
       changeFrequency: "yearly",
       priority: 0.5,
     },

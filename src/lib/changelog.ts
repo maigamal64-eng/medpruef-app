@@ -23,6 +23,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-30",
+    tag: "improvement",
+    title: { de: "Gerichtsmedizin: drei Fragen ohne Konto", en: "Forensic medicine: three questions without an account" },
+    description: {
+      de: "Auf der Seite Gerichtsmedizin können Sie jetzt drei Fragen kostenlos und ohne Konto beantworten, mit Erklärung und Quelle.",
+      en: "On the forensic medicine page you can now answer three questions for free and without an account, with explanation and source. The questions are in German.",
+    },
+  },
+  {
+    date: "2026-12-30",
+    tag: "fix",
+    title: { de: "Seite Gerichtsmedizin: Titel und Hinweis auf Pro", en: "Forensic medicine page: title and note about Pro" },
+    description: {
+      de: "Im Titel der Seite stand noch „Gerichtsmedizin (in Vorbereitung)“, obwohl es die Übungsfragen seit Dezember gibt. Das ist korrigiert. Der Hinweis, dass diese Fragen Teil von Pro sind, steht jetzt über den beiden Übungsknöpfen und nicht mehr darunter.",
+      en: "The page title still said forensic medicine was in preparation, although the practice questions have been available since December. This is corrected. The note that these questions are part of Pro now appears above the two practice buttons instead of below them.",
+    },
+  },
+  {
     date: "2026-12-29",
     tag: "fix",
     title: { de: "Support-Chat in Safari und abgebrochene Mentor-Antworten", en: "Support chat in Safari and mentor answers that stop early" },

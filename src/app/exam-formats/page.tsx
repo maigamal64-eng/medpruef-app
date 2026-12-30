@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { langQuery } from "@/lib/guidance/lang-query";
 import { EXAM_FORMAT_DATA, formatLanguage, upcomingFormatCards } from "@/lib/exam-formats";
 import { FORMAT_COPY } from "@/lib/i18n-lb-formats";
 import { RulesShell, SittingCard } from "@/components/exam-rules/RulesSurface";
@@ -19,7 +20,7 @@ export default async function ExamFormatsPage({ searchParams }: { searchParams: 
     <FormatLanguageSync lang={lang} explicit={query.lang === "de" || query.lang === "en"} />
     <section aria-labelledby="exam-navigation" className="mb-10">
       <h2 id="exam-navigation" className="mb-4 text-xl font-bold">{t.overview}</h2>
-      <div className="flex flex-wrap gap-3">{EXAM_FORMAT_DATA.exams.map((exam) => <Link key={exam.key} href={`/exam-formats/${exam.key}?lang=${lang}`} className="mp-btn mp-btn--secondary">{exam.label[lang]}</Link>)}</div>
+      <div className="flex flex-wrap gap-3">{EXAM_FORMAT_DATA.exams.map((exam) => <Link key={exam.key} href={`/exam-formats/${exam.key}${langQuery(lang)}`} className="mp-btn mp-btn--secondary">{exam.label[lang]}</Link>)}</div>
       <p className="mt-5 text-sm leading-relaxed text-[var(--mp-fg-muted)]">{t.fsp}</p>
     </section>
     <section aria-labelledby="upcoming-sittings">

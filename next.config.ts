@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { HEAD_FIRST_BOTS } from "./src/lib/seo/head-first-bots";
 import { MENTOR_FACT_TRACE } from "./src/lib/mentor/deployment-manifest";
 import { cardTrialBuildGateError, cardTrialBuildMirror } from "./src/lib/card-trial-gate";
 import { withSentryConfig } from "@sentry/nextjs";
@@ -135,6 +136,9 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+
+  // a-canonical-head-1231: search readers get the canonical tag inside <head>; see head-first-bots.ts.
+  htmlLimitedBots: HEAD_FIRST_BOTS,
 
   // a-n2-build-oom-1023: on Vercel (VERCEL=1 at build time) `next build` skips
   // its own ESLint and type check. Those two workers (about 2 GB and 1.6 GB)

@@ -1,4 +1,5 @@
 import { GUIDANCE_ROUTES } from "./routes";
+import { langQuery } from "@/lib/guidance/lang-query";
 
 export interface PublicLink { href: string; label: { de: string; en: string } }
 
@@ -35,5 +36,5 @@ export function orientationLinks(extra: readonly string[] = []): PublicLink[] {
 /** Append the reader's language so guidance pages open in the same language. */
 export function withLang(href: string, lang: "de" | "en"): string {
   const guidance = GUIDANCE_ROUTES.some((r) => r.path === href);
-  return guidance && !href.includes("?") ? `${href}?lang=${lang}` : href;
+  return guidance && !href.includes("?") ? `${href}${langQuery(lang)}` : href;
 }

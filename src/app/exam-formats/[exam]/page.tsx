@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { langQuery } from "@/lib/guidance/lang-query";
 import { notFound } from "next/navigation";
 import { EXAM_FORMAT_KEYS, formatLanguage, getExamFormatProfile, rulesForExam, upcomingFormatCards } from "@/lib/exam-formats";
 import { FORMAT_COPY } from "@/lib/i18n-lb-formats";
@@ -34,7 +35,7 @@ export default async function ExamRulesPage({ params, searchParams }: { params: 
   const cards = upcomingFormatCards(now, exam);
   return <RulesShell lang={lang} path={`/exam-formats/${exam}`} title={profile.label[lang]} top={isSipKey(exam) && <SipStart lang={lang} now={now} exam={exam} />}>
     <FormatLanguageSync lang={lang} explicit={query.lang === "de" || query.lang === "en"} />
-    <Link href={`/exam-formats?lang=${lang}`} className="mb-8 inline-block text-sm font-semibold underline underline-offset-4">{t.back}</Link>
+    <Link href={`/exam-formats${langQuery(lang)}`} className="mb-8 inline-block text-sm font-semibold underline underline-offset-4">{t.back}</Link>
     <section aria-labelledby="exam-rules">
       <h2 id="exam-rules" className="mb-5 text-xl font-bold">{t.details}</h2>
       <div className="grid gap-5 md:grid-cols-2">{rulesForExam(exam).map((rule) => <RuleCard key={rule.id} rule={rule} lang={lang} />)}</div>

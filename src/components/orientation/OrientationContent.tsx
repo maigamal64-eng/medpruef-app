@@ -1,4 +1,5 @@
 import React from "react";
+import { langQuery } from "@/lib/guidance/lang-query";
 import Link from "next/link";
 import PublicStudyLink from "@/components/PublicStudyLink";
 import data from "@/lib/guidance-data/orientation.data.json";
@@ -37,10 +38,10 @@ export default function OrientationContent({ pageId, lang, now }: {
       <h2 className="text-2xl font-semibold tracking-tight" id="orientation-next">{c.next}</h2>
       <p className="mt-4 leading-relaxed">{c.nextText}</p>
       <div className="not-prose mt-5 flex flex-wrap gap-3">
-        <Link className="rounded-xl border border-[var(--mp-border)] p-3 font-semibold underline underline-offset-4" href={`${pageId === "decoder" ? "/umfang" : "/was-ist-was"}?lang=${lang}`}>
+        <Link className="rounded-xl border border-[var(--mp-border)] p-3 font-semibold underline underline-offset-4" href={`${pageId === "decoder" ? "/umfang" : "/was-ist-was"}${langQuery(lang)}`}>
           {pageId === "decoder" ? c.scopeLink : c.decoderLink}
         </Link>
-        <Link className="rounded-xl border border-[var(--mp-border)] p-3 underline underline-offset-4" href={`/wien-route?lang=${lang}`}>{c.viennaLink}</Link>
+        <Link className="rounded-xl border border-[var(--mp-border)] p-3 underline underline-offset-4" href={`/wien-route${langQuery(lang)}`}>{c.viennaLink}</Link>
         <PublicStudyLink className="rounded-xl border border-[var(--mp-border)] p-3 underline underline-offset-4" href="/quiz?free=1">{c.sampleLink}</PublicStudyLink>
       </div>
     </section>

@@ -178,8 +178,8 @@ describe("shadow (default)", () => {
     expect(quizRpc()).toHaveLength(1);
     expect((quizRpc()[0].payload as { p_is_correct: boolean }).p_is_correct).toBe(true);
     expect(console.warn).toHaveBeenCalledWith("[answer] key_mismatch", { questionId: 7, mode: "shadow" });
-    await new Promise((r) => setTimeout(r, 10));
-    expect(h.sentry).toEqual(["[answer] key_mismatch"]);
+    // The report loads Sentry with a dynamic import, which can take longer than a fixed wait on a busy machine.
+    await vi.waitFor(() => expect(h.sentry).toEqual(["[answer] key_mismatch"]), { timeout: 4000 });
     // Rate limited per question per instance.
     await post({ questionId: 7, isCorrect: true, requestId: "00000000-0000-4000-8000-000000000002", keyFingerprint: stale() });
     await new Promise((r) => setTimeout(r, 10));

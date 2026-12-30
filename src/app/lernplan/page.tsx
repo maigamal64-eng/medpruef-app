@@ -9,6 +9,7 @@
  * call on this page.
  */
 import type { Metadata } from "next";
+import { langQuery } from "@/lib/guidance/lang-query";
 import Link from "next/link";
 import SelftestEntryLink from "@/components/selftest/SelftestEntryLink";
 import { asSelftestBank } from "@/lib/public-selftest";
@@ -240,7 +241,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
             <p className="mt-2">{pc("disclaimer_scope", lang)}</p>
             <p className="mt-2">{pc("disclaimer_questions", lang)}</p>
             {readOn && <p className="mt-2">{pc("disclaimer_dates", lang, { date: studyDate(readOn, lang) })}</p>}
-            <Link href={`/pruefungskalender?lang=${lang}`} className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{pc("calendar_link", lang)}</Link>
+            <Link href={`/pruefungskalender${langQuery(lang)}`} className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{pc("calendar_link", lang)}</Link>
             {/* a-channel-inflow: the owned Fristen channel (FRISTEN_CHANNEL_LINK_ENABLED, default off). */}
             {fristenChannelLinkEnabled() && <FristenChannelLine lang={lang} surface="lernplan" className="mt-2" />}
           </aside>

@@ -42,7 +42,21 @@ export function guidanceMetadata(path: string, env: Env = process.env, lang: "de
     // a-answers-b4-1116: a page with its own search copy gets title and description; the rest keep the registry label.
     const own = GUIDANCE_SEO_COPY[path]?.[lang];
     meta.title = own ? `${own.title} | MedPrüf` : `${route.label[lang]} | MedPrüf`;
-    if (own) meta.description = own.description;
+    if (own) {
+      meta.description = own.description;
+      // Shared links: without these the page inherits the root card (SIP and the free questions, in German on the English page too).
+      const image = { url: "/brand/og-image.png", width: 1200, height: 630, alt: "MedPrüf" };
+      meta.openGraph = {
+        type: "website",
+        locale: lang === "en" ? "en_GB" : "de_AT",
+        url: lang === "en" ? en : de,
+        siteName: "MedPrüf",
+        title: own.title,
+        description: own.description,
+        images: [image],
+      };
+      meta.twitter = { card: "summary_large_image", title: own.title, description: own.description, images: [image.url] };
+    }
   }
   return meta;
 }

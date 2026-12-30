@@ -1,6 +1,7 @@
 "use client";
 
 import EnglishVersionNotice from "@/components/guidance/EnglishVersionNotice";
+import { langQuery } from "@/lib/guidance/lang-query";
 import React, { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -107,12 +108,12 @@ export default function GuidanceShell({ pageId, lang, initialNow, title, lede, f
     if (next === lang || (stored !== null && next !== stored)) return;
     const params = new URLSearchParams(search.toString()); params.set("lang", next);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }} title={heading} kicker={c.kicker} lede={lede ?? c.lede} backHref={pageId === "index" ? "/" : `/wien-route?lang=${lang}`}>
+  }} title={heading} kicker={c.kicker} lede={lede ?? c.lede} backHref={pageId === "index" ? "/" : `/wien-route${langQuery(lang)}`}>
     <div lang={lang} className="break-words">
       <EnglishVersionNotice lang={lang} />
       <StaleBanner facts={facts} lang={lang} now={now} />
       {pageId === "index" && <section><h2>{c.routeSteps}</h2><div className="not-prose grid gap-3">
-        {liveGuidanceRoutes().filter((route) => route.path !== "/wien-route").map((route) => <Link key={route.path} href={`${route.path}?lang=${lang}`} className="rounded-xl border border-[var(--mp-border)] p-4 font-semibold transition-colors hover:bg-[var(--mp-surface-raised)]">{route.label[lang]}{" →"}</Link>)}
+        {liveGuidanceRoutes().filter((route) => route.path !== "/wien-route").map((route) => <Link key={route.path} href={`${route.path}${langQuery(lang)}`} className="rounded-xl border border-[var(--mp-border)] p-4 font-semibold transition-colors hover:bg-[var(--mp-surface-raised)]">{route.label[lang]}{" →"}</Link>)}
       </div></section>}
       {(pageId === "index" || pageId === "sip-anmeldung") && <DeadlinePanel exams={["sip4a", "sip5a"]} lang={lang} now={now} />}
       {(pageId === "index" || pageId === "rez-gm-anmeldung") && <DeadlinePanel exams={["rezeptierkunde", "gerichtsmedizin"]} lang={lang} now={now} />}

@@ -1,5 +1,6 @@
 "use client";
 
+import KeepGerman from "@/components/guidance/KeepGerman";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -45,6 +46,7 @@ export default function AnswerShell({ lang, title, kicker, backHref, fixedUrl = 
     const params = new URLSearchParams(search.toString()); params.set("lang", next);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }}>
+    <KeepGerman lang={lang} />
     {children}
   </GuidanceDocLayout>
   </div>;

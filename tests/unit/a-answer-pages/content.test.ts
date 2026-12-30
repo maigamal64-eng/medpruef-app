@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ANSWER_DATA, ANSWER_PAGES, fillPlaceholders } from "@/lib/answer-pages/registry";
 import { ANSWER_PLACEHOLDERS } from "@/lib/answer-pages/schema";
@@ -99,6 +100,7 @@ describe("answer page content (Lektor guards in code)", () => {
     expect(page.answer_claims.length).toBeGreaterThan(0);
     for (const s of page.sections) for (const l of s.links ?? []) {
       if (l.href.startsWith("/blog/")) expect(ANSWER_PAGES.some((p) => `/blog/${p.slug}` === l.href || `/blog/${p.en_slug}` === l.href), l.href).toBe(true);
+      else if (l.href === "/stichprobentest") expect(existsSync("src/app/stichprobentest/page.tsx")).toBe(true); // the question bank page, no guidance route
       else if (l.href.startsWith("/")) expect(guidanceLink(l.href), l.href).toBeTruthy();
       else expect(l.href).toMatch(/^https:\/\//);
     }

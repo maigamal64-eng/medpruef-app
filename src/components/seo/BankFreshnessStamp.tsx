@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { langQuery } from "@/lib/guidance/lang-query";
 import { useEffect, useState } from "react";
 import { viennaToday } from "@/lib/exam-dates";
 
@@ -93,8 +94,8 @@ export default function BankFreshnessStamp({ bank, lang }: { bank: Bank; lang: L
             <li className="text-xs">{c.basis} <time dateTime={state.data!.checked_at}>{day(state.data!.checked_at, lang)}</time></li>
           </ul>
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-            <Link href={`/korrekturen?lang=${lang}`} className="inline-flex min-h-11 items-center underline underline-offset-4 text-[var(--mp-fg)]">{c.corrections}</Link>
-            <Link href={`/umfang?lang=${lang}`} className="inline-flex min-h-11 items-center underline underline-offset-4 text-[var(--mp-fg)]">{c.scope}</Link>
+            <Link href={`/korrekturen${langQuery(lang)}`} className="inline-flex min-h-11 items-center underline underline-offset-4 text-[var(--mp-fg)]">{c.corrections}</Link>
+            <Link href={`/umfang${langQuery(lang)}`} className="inline-flex min-h-11 items-center underline underline-offset-4 text-[var(--mp-fg)]">{c.scope}</Link>
           </p>
         </>
       )}

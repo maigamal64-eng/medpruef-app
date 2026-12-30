@@ -25,6 +25,16 @@ export const GUIDANCE_SEO_COPY: Record<string, { de: { title: string; descriptio
       description: "Register, check deadlines, know the next step: registration windows for SIP4a, SIP5a, Rezeptierkunde and Gerichtsmedizin at MedUni Vienna, with sources.",
     },
   },
+  "/gerichtsmedizin": {
+    de: {
+      title: "Nostrifizierung Gerichtsmedizin: Format und Übung",
+      description: "Gerichtsmedizin nach dem Stichprobentest: was Wien und Innsbruck zum Prüfungsformat sagen, Anmeldung in Wien und Übungsfragen. Mit Quellen.",
+    },
+    en: {
+      title: "Forensic medicine: exam format and practice",
+      description: "Forensic medicine after the Stichprobentest: what Vienna and Innsbruck say about the format, registration in Vienna, practice questions. With sources.",
+    },
+  },
   "/wien-route/sip-regeln": {
     de: {
       title: "SIP-Prüfung Wien: Regeln, Bestehen, Wiederholung",
