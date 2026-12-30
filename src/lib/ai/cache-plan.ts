@@ -7,8 +7,8 @@
  * same way. Callers keep stable content first and per-learner content after
  * the last stable breakpoint.
  *
- * Minimum cacheable prefix (Anthropic docs, read 2026-10-14): 512 tokens on
- * Claude Haiku 5.5, Sonnet 5.5 and Opus 5.x; 1,024 on Sonnet 5 and 4.6;
+ * Minimum cacheable prefix (Anthropic docs, read 2026-10-14, Sonnet 5.6 on
+ * 2026-12-30): 512 tokens on Claude Haiku 5.5, Sonnet 5.5, Sonnet 5.6 and Opus 5.x; 1,024 on Sonnet 5 and 4.6;
  * 4,096 on Haiku 4.5. Shorter prefixes are silently not cached (no error,
  * no write premium), so a marker on a short prefix is harmless but useless.
  */

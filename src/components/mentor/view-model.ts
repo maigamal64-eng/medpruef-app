@@ -135,6 +135,11 @@ export function creditBalanceText(creditsLeft: number, lang: MentorUiLang): stri
   return mentorT("credits_count", lang, { n: displayCredits }).replace(String(displayCredits), formatCreditBalance(credits, lang));
 }
 
+/** a-chat-credits: what a message costs a paying learner on the paid model; null = today's lines are true. */
+export function messageCostText(capCredits: number | undefined, lang: MentorUiLang): string | null {
+  return typeof capCredits === "number" && capCredits > 0 ? shellT("cost_capped", lang, { n: capCredits }) : null;
+}
+
 export function usageView(u: MentorUsageResponse, lang: MentorUiLang, now: Date = new Date()): UsageView {
   const credits = Math.max(0, Number.isFinite(u.credits_left) ? u.credits_left : 0);
   const balanceText = creditBalanceText(credits, lang);
@@ -164,7 +169,7 @@ export function usageView(u: MentorUsageResponse, lang: MentorUiLang, now: Date 
     hideCostDetails: u.state === "exhausted",
     // The pilot has not measured its cold-cache share. A fixed cost explanation
     // avoids silently rebasing an individual learner's message estimate.
-    messagesText: shellT("cost", lang),
+    messagesText: messageCostText(u.message_cap_credits, lang) ?? shellT("cost", lang),
     meterFill: Math.min(1, credits / METER_REFERENCE_CREDITS),
     expiryText,
   };
@@ -343,9 +348,10 @@ export interface OfferView {
   buyText: string;
 }
 
-/** A conservative minimum, consistently derived from the granted package row. */
-export function conservativeMessageFloor(o: Pick<MentorPackageOffer, "credits">): number {
-  return Number.isFinite(o.credits) ? Math.max(0, Math.floor(o.credits)) : 0;
+/** A conservative minimum, consistently derived from the granted package row (one credit a message, or the message cap). */
+export function conservativeMessageFloor(o: Pick<MentorPackageOffer, "credits" | "message_cap_credits">): number {
+  const perMessage = typeof o.message_cap_credits === "number" && o.message_cap_credits > 0 ? o.message_cap_credits : 1;
+  return Number.isFinite(o.credits) ? Math.max(0, Math.floor(o.credits / perMessage)) : 0;
 }
 
 export function offerView(o: MentorPackageOffer, lang: MentorUiLang): OfferView {

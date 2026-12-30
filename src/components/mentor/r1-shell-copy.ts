@@ -2,6 +2,8 @@ import type { MentorUiLang } from "@/lib/i18n-mentor";
 
 const COPY = {
   cost: ["Eine kurze Frage kostet meist weniger als einen Credit, lange Antworten mehr.", "A short question usually costs less than one credit, long answers more.", "Короткий вопрос обычно стоит меньше одного кредита, длинные ответы больше.", "Коротке запитання зазвичай коштує менше одного кредиту, довгі відповіді більше.", "Kısa bir soru genellikle bir krediden az, uzun yanıtlar daha fazla tutar."],
+  // a-chat-credits: only while the server says message_cap_credits (a paying learner on the paid model).
+  cost_capped: ["Eine Nachricht kostet so viel, wie die Antwort verbraucht, höchstens {n} Credits. Zum Start brauchen Sie {n} Credits.", "A message costs what its answer uses, at most {n} credits. You need {n} credits to start one.", "Сообщение стоит столько, сколько расходует ответ, но не больше {n} кредитов. Чтобы его отправить, нужно {n} кредитов.", "Повідомлення коштує стільки, скільки витрачає відповідь, але не більше {n} кредитів. Щоб його надіслати, потрібно {n} кредитів.", "Bir mesaj, yanıtın harcadığı kadar tutar, en fazla {n} kredi. Göndermek için {n} kredi gerekir."],
   floor: ["mindestens etwa {n} Nachrichten", "at least about {n} messages", "не менее примерно {n} сообщений", "щонайменше приблизно {n} повідомлень", "en az yaklaşık {n} mesaj"],
   low: ["Noch {x} Credits. Neue Credits am {date}.", "{x} credits left. New credits on {date}.", "Осталось {x} кредитов. Новые кредиты {date}.", "Залишилося {x} кредитів. Нові кредити {date}.", "{x} kredi kaldı. Yeni krediler {date}."],
   low_no_date: ["Noch {x} Credits.", "{x} credits left.", "Осталось {x} кредитов.", "Залишилося {x} кредитів.", "{x} kredi kaldı."],

@@ -18,7 +18,7 @@ import { mentorT } from "@/lib/i18n-mentor";
 import type { MentorPackageOffer, MentorUsageResponse } from "@/lib/mentor/contract";
 import { loadMentorApi } from "./client";
 import MentorFrame, { useMentorSession } from "./MentorFrame";
-import { offerView, sanitizeOffers, usageView, packagePurchaseState, subscriptionText, safeExternalUrl } from "./view-model";
+import { messageCostText, offerView, sanitizeOffers, usageView, packagePurchaseState, subscriptionText, safeExternalUrl } from "./view-model";
 import { errorView } from "./view-model";
 import type { MentorClientError } from "./api";
 import { writeUsageCache } from "./usage-load";
@@ -332,7 +332,7 @@ export default function PackagesScreen() {
                   <div className="mt-4"><MentorLadder lang={deOrEn(lang)} basis={list.find((o) => o.package_id === "mentor_basis")} /></div>
 
                   <section aria-label={mentorT("pkg_your_balance", lang)} className="mt-4 text-[13px] text-[var(--mp-fg-muted)]">
-                    <p>{mentorT("pkg_credits_explainer", lang)}</p>
+                    <p>{messageCostText(list[0]?.message_cap_credits, lang) ?? mentorT("pkg_credits_explainer", lang)}</p>
                     {uView?.expiryText && uView.tone !== "trial" && <p className="mt-2 text-[12px]">{uView.expiryText}</p>}
                     {included && (
                       <div className="mt-3 text-[13px] text-[var(--mp-fg-muted)]">
