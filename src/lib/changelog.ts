@@ -43,6 +43,43 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-30",
     tag: "improvement",
+    title: { de: "54 weitere Übungsfragen haben eine neue Erklärung auf Deutsch", en: "54 more practice questions have a new explanation in German" },
+    description: {
+      de: "Bei 54 Übungsfragen zur Kenntnisprüfung Wien steht jetzt, warum die richtige Antwort stimmt, warum die anderen Antworten nicht passen und aus welchen Quellen das stammt. Bei 41 davon haben wir auch die Frage oder die Antwortoptionen präzisiert. In einigen Fragen hat sich die richtige Antwort inhaltlich geändert, zum Beispiel: Nach einer Reanimation wird Fieber aktiv verhindert statt routinemäßig gekühlt, und beim zufällig entdeckten, vollständig entfernten Gallenblasenkarzinom im Stadium T1a ist nur noch eine Antwort richtig, nämlich keine Nachresektion.",
+      en: "For 54 questions from the Kenntnisprüfung Wien bank you can now read why the correct answer is right, why the other answers do not fit and which sources this is based on. In 41 of them we also made the question or the answer options more precise. In some questions the content of the correct answer has changed, for example: after resuscitation, fever is actively prevented instead of routine cooling, and for a gallbladder carcinoma at stage T1a that was found by chance and completely removed, only one answer is now correct, namely no further resection.",
+    },
+  },
+  {
+    date: "2026-12-30",
+    tag: "fix",
+    title: { de: "Stichprobentest (Innsbruck): 4 Übungsfragen zur Inneren Medizin überarbeitet", en: "Stichprobentest (Innsbruck): 4 internal medicine practice questions revised" },
+    description: {
+      de: "40 Übungsfragen aus Notfallmedizin, Intensivmedizin und Innerer Medizin wurden in zwei unabhängigen Prüfdurchgängen gegen aktuelle Leitlinien kontrolliert; 36 blieben unverändert. Die Frage zur Vorsorge beim Bruder eines Patienten, der mit 38 Jahren an Darmkrebs erkrankt ist, nennt jetzt das Koloskopie-Intervall der aktuellen S3-Leitlinie (alle 3 bis 5 Jahre), und die Erklärung beschreibt die Abklärung eines Lynch-Syndroms. Bei Calprotectin im Stuhl, bei der Zöliakie und bei der Früherkennung des Zervixkarzinoms in Österreich sind die Erklärungen jetzt genauer.",
+      en: "40 practice questions from emergency medicine, intensive care and internal medicine were checked in two independent review passes against current guidelines; 36 stayed unchanged. The question on screening for the brother of a patient diagnosed with colorectal cancer at 38 now names the colonoscopy interval of the current S3 guideline (every 3 to 5 years), and the explanation describes the work-up for Lynch syndrome. The explanations on faecal calprotectin, coeliac disease and cervical cancer screening in Austria are now more precise.",
+    },
+  },
+  {
+    date: "2026-12-30",
+    tag: "fix",
+    title: { de: "92 Fragen: Lösungsbild erst nach der Antwort", en: "92 questions: solution picture now after your answer" },
+    description: {
+      de: "Bei 92 Übungsfragen stand die Lösung im Bild, das schon vor der Antwort zu sehen war. Im Quiz erscheinen diese Bilder jetzt erst nach der Antwort. Bilder, die nicht zur Frage passten oder nicht geladen wurden, haben wir entfernt.",
+      en: "In 92 practice questions, the picture shown before you answered gave away the solution. In the quiz these pictures now appear only after your answer. We removed pictures that did not belong to the question or did not load.",
+    },
+  },
+  {
+    // a-optin-live-0102: the box, the card and the question stay dark until NEXT_PUBLIC_MARKETING_CONSENT_ENABLED.
+    date: "2026-12-30",
+    tag: "admin",
+    title: { de: "Neuigkeiten per E-Mail: Nein zählt, Ja hebt eine Abmeldung auf", en: "News by email: a no counts, a yes lifts an unsubscribe" },
+    description: {
+      de: "Vorbereitet, noch aus: Ein Nein wird wie ein Ja mit Zeit und Textfassung gespeichert. Ein Ja in der App hebt nur die Abmeldung auf, die vorher über Intercom kam, nie ein Stopp per E-Mail, eine Beschwerde oder eine unzustellbare Adresse. Wer sich noch nie entschieden hat und mindestens 10 Fragen beantwortet hat, wird auf der Startseite höchstens zweimal gefragt. Schon jetzt gilt: Die Frage nach dem Prüfungstermin am ersten Tag, der Hinweis zum Ende des Testzugangs, die Nachricht nach dem Ende eines Zugangs und die Lernerinnerungen gehen nur noch an Lernende mit gespeicherter Zustimmung.",
+      en: "Prepared, still off: a no is stored like a yes, with time and text version. A yes in the app lifts only the unsubscribe that came through Intercom before it, never a Stopp by email, a complaint or an address that bounced. A learner who never decided and has answered at least 10 questions is asked on Home, at most twice. In force already: the day-1 question about the exam date, the notice before a trial ends, the message after access ended and the study reminders go only to learners with a recorded consent.",
+    },
+  },
+  {
+    date: "2026-12-30",
+    tag: "improvement",
     title: { de: "Gerichtsmedizin: drei Fragen ohne Konto", en: "Forensic medicine: three questions without an account" },
     description: {
       de: "Auf der Seite Gerichtsmedizin können Sie jetzt drei Fragen kostenlos und ohne Konto beantworten, mit Erklärung und Quelle.",

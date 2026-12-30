@@ -10,7 +10,7 @@ import { useEffect, useId, useState } from "react";
 import { Megaphone } from "lucide-react";
 import { authFetch } from "@/lib/authFetch";
 import { announce } from "@/lib/announce";
-import { marketingConsentCopy, type ConsentOutcome } from "@/lib/marketing-consent/copy";
+import { consentLang, marketingConsentCopy, type ConsentOutcome } from "@/lib/marketing-consent/copy";
 
 interface ConsentView {
   canOptIn: boolean;
@@ -71,7 +71,7 @@ export default function MarketingConsentCard({ lang, email }: { lang: string; em
   const bad = outcome === "failed" || outcome === "rate_limited";
 
   return (
-    <section id="neuigkeiten-mail" data-testid="settings-marketing-consent" aria-labelledby={`${ids}-title`} className="scroll-mt-24">
+    <section id="neuigkeiten-mail" data-testid="settings-marketing-consent" aria-labelledby={`${ids}-title`} lang={consentLang(lang)} dir="ltr" className="scroll-mt-24">
       <h2 id={`${ids}-title`} className="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--mp-fg-subtle)] px-1 pb-2">{c.title}</h2>
       <div className="rounded-[var(--mp-r-card)] border border-[var(--mp-border)] bg-[var(--mp-surface-raised)] px-4 py-3 flex flex-col gap-3">
         <div className="flex items-start gap-3">

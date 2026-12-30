@@ -96,9 +96,21 @@ describe.skipIf(!databaseEnabled)("20270114090000_a_marketing_consent on isolate
     expect(rows(`SELECT marketing_opt_in FROM public.users WHERE id = '${id(2)}';`)).toBe("f");
   });
 
-  it("up is idempotent", () => {
+  it("stores a first no with its time and version, once (a-optin-live-0102: the app's own write)", () => {
+    const no = `UPDATE public.users SET marketing_opt_in = false, marketing_consent_at = '2027-01-04 10:00+00', marketing_consent_version = 'mc-2026-10-17.1'
+      WHERE id = '${id(1)}' AND marketing_opt_in = false AND marketing_consent_at IS NULL RETURNING 1;`;
+    expect(rows(no)).toBe("1");
+    expect(rows(no.replace("2027-01-04", "2027-02-04"))).toBe("");
+    expect(rows(`SELECT marketing_opt_in, marketing_consent_at AT TIME ZONE 'UTC', marketing_consent_version FROM public.users WHERE id = '${id(1)}';`)).toBe("f|2027-01-04 10:00:00|mc-2026-10-17.1");
+  });
+
+  it("up is idempotent and keeps every stored decision", () => {
+    const decisions = () => rows("SELECT string_agg(concat_ws(':', id, marketing_opt_in, marketing_consent_at, marketing_consent_version), ',' ORDER BY id) FROM public.users;");
+    const before = decisions();
+    expect(before).toContain("mc-2026-10-17.1");
     sql(up);
     expect(rows("SELECT count(*) FROM pg_constraint WHERE conname = 'users_marketing_consent_recorded';")).toBe("1");
+    expect(decisions()).toBe(before);
   });
 
   it("down drops exactly the consent columns and constraint; up re-applies", () => {

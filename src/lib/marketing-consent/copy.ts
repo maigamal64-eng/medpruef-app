@@ -4,7 +4,9 @@
  * native review (Arabic drafts go to [name], never here). Lektor APPROVE WITH
  * EDITS 17 Oct 2026, edits applied verbatim; second pass (privacy 3.3 item,
  * purposeNoChat, onUnconfirmed) APPROVE (track-b handover
- * a-intercom-marketing-consent/lektor.md).
+ * a-intercom-marketing-consent/lektor.md). a-optin-live-0102: the Home answers
+ * and the two privacy sentences on where and what we store, Lektor APPROVE WITH
+ * EDITS 30 Dec 2026, edits applied verbatim.
  *
  * MARKETING_CONSENT_VERSION names the consent text a learner saw. Change the
  * checkbox or the card description and the version together: the unit test
@@ -47,6 +49,7 @@ const CARD = {
       failed: "Nicht gespeichert. Ihre bisherige Einstellung gilt weiter. Bitte versuchen Sie es erneut.",
       rate_limited: "Zu viele Änderungen. Bitte versuchen Sie es in einigen Minuten erneut.",
     },
+    ask: { yes: "Ja", no: "Nein, danke", close: "Schließen" },
   },
   en: {
     title: "News by email",
@@ -61,6 +64,7 @@ const CARD = {
       failed: "Not saved. Your previous setting still applies. Please try again.",
       rate_limited: "Too many changes. Please try again in a few minutes.",
     },
+    ask: { yes: "Yes", no: "No, thanks", close: "Close" },
   },
 } as const;
 
@@ -76,8 +80,8 @@ export const PRIVACY_CONSENT = {
   heading: { de: "3.3 Einwilligung in E-Mails mit Neuigkeiten und Angeboten", en: "3.3 Consent to emails with news and offers" },
   items: [
     {
-      de: "E-Mails mit Neuigkeiten, Lerntipps und Angeboten senden wir nur, wenn Sie bei der Registrierung oder in den Einstellungen zugestimmt haben (Art. 6 Abs. 1 lit. a DSGVO), und nur an eine von Ihnen bestätigte E-Mail-Adresse. Diese E-Mails versenden wir über Intercom, Inc., USA, oder über Zoho Mail. Wir speichern, ob Sie zugestimmt haben, den Zeitpunkt Ihrer letzten Entscheidung und die Fassung des Zustimmungstextes.",
-      en: "We send emails with news, study tips and offers only if you agreed at sign-up or in Settings (Art. 6(1)(a) GDPR), and only to an email address you have confirmed. We send these emails through Intercom, Inc., USA, or Zoho Mail. We store whether you agreed, the time of your latest decision and the version of the consent text.",
+      de: "E-Mails mit Neuigkeiten, Lerntipps und Angeboten senden wir nur, wenn Sie bei der Registrierung oder später in Ihrem Konto zugestimmt haben (Art. 6 Abs. 1 lit. a DSGVO), und nur an eine von Ihnen bestätigte E-Mail-Adresse. Diese E-Mails versenden wir über Intercom, Inc., USA, oder über Zoho Mail. Wir speichern jede Ihrer Entscheidungen (Zustimmung, Ablehnung oder Widerruf) mit dem Zeitpunkt, der Stelle, an der Sie sie getroffen haben (zum Beispiel Registrierung, Startseite, Einstellungen oder Abmeldelink), und der Fassung des Zustimmungstextes.",
+      en: "We send emails with news, study tips and offers only if you agreed at sign-up or later in your account (Art. 6(1)(a) GDPR), and only to an email address you have confirmed. We send these emails through Intercom, Inc., USA, or Zoho Mail. We store each of your decisions (consent, refusal or withdrawal) with the time, the place where you made it (for example sign-up, Home, Settings or an unsubscribe link) and the version of the consent text.",
     },
     {
       de: "Sie können die Zustimmung jederzeit in den Einstellungen widerrufen. Der Widerruf gilt ab diesem Zeitpunkt und berührt nicht die Rechtmäßigkeit der Verarbeitung bis dahin. E-Mails zu Ihrem Konto, Ihrem Zugang und Zahlungen sowie Antworten auf Ihre Anfragen senden wir unabhängig davon.",

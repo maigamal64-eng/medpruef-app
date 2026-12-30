@@ -73,6 +73,7 @@ import TrialEndHomeCard from "@/components/trial-end/TrialEndHomeCard";
 import ReferralHomeCard from "@/components/referrals/ReferralHomeCard";
 import ReferralPromptCard from "@/components/referrals/ReferralPromptCard";
 import HomeWinbackNote from "@/components/HomeWinbackNote";
+import HomeNewsConsentCard from "@/components/HomeNewsConsentCard";
 import ExamSelector from "@/components/ExamSelector";
 import ExamSwitcherInline from "@/components/ExamSwitcherInline";
 import Onboarding from "@/components/Onboarding";
@@ -950,6 +951,14 @@ export default function Home() {
           <ReferralPromptCard userId={user.id} lang={uiLang} className="mb-6" />
           <ReferralHomeCard userId={user.id} lang={uiLang} className="mb-6" />
           <HomeWinbackNote userId={user.id} lang={uiLang} className="mb-6" />
+          <HomeNewsConsentCard
+            userId={user.id}
+            lang={uiLang}
+            email={user.email ?? null}
+            totalAnswered={snap ? snap.totalAnswered : null}
+            suppressed={!(progressReady || topicProgressError) || freeWallHome || Boolean(reverseTrialEndsAt)}
+            className="mb-6"
+          />
 
           {/* "Weitermachen": the heading exists only together with the card (UX-HOME-20). */}
           {!user.id.startsWith("guest_") && (

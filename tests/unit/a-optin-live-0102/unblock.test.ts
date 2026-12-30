@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { isMailSuppressed } from "@/lib/mail-suppression";
+import { isMailSuppressed, recordSuppression } from "@/lib/mail-suppression";
 import { liftIntercomUnsubscribe } from "@/lib/marketing-consent/unblock";
 import { emailKey, memoryDb, type Row } from "./memory-db";
 
@@ -80,5 +80,32 @@ describe("never lifted", () => {
       expect(await liftIntercomUnsubscribe(db.sb, "u-1")).toBe("failed");
       expect(db.tables.mail_suppression[0].lifted_at).toBeNull();
     }
+  });
+});
+
+describe("a Stopp recorded while an Intercom unsubscribe is active", () => {
+  // suppress_mail keeps one active opt_out row per address and returns the older
+  // one, so without this step the Stopp would hide behind a row a yes may lift.
+  const stopp = { email: MAIL, cause: "opt_out" as const, scope: "marketing" as const, source: "comms-log", actor: "track-a" };
+  it("gets a row of its own, so a later yes lifts only the Intercom one", async () => {
+    setup([row()]);
+    const id = await recordSuppression(db.sb, stopp, { mirror: "skip" });
+    expect(db.tables.mail_suppression.map((r) => [r.id, r.cause, r.source, r.scope])).toEqual([
+      ["s-1", "opt_out", "intercom:contact.unsubscribed", "marketing"], [id, "manual", "comms-log", "marketing"],
+    ]);
+    db.tables.users[0].marketing_consent_at = "2099-01-01T00:00:00.000Z";
+    expect(await liftIntercomUnsubscribe(db.sb, "u-1")).toBe("lifted");
+    expect(await blocked()).toBe(true);
+  });
+  it("the other way round nothing moves: the Stopp stays, Intercom's echo adds nothing", async () => {
+    setup([row({ source: "comms-log" })]);
+    expect(await recordSuppression(db.sb, { ...stopp, source: "intercom:contact.unsubscribed" }, { mirror: "skip" })).toBe("s-1");
+    expect(db.tables.mail_suppression).toHaveLength(1);
+    expect(db.tables.mail_suppression[0].source).toBe("comms-log");
+  });
+  it("a list that cannot be read back fails loudly and leaves the address blocked", async () => {
+    setup([row()], user(), { failTable: "mail_suppression" });
+    await expect(recordSuppression(db.sb, stopp, { mirror: "skip" })).rejects.toThrow("Mail suppression write failed");
+    expect(db.tables.mail_suppression[0].lifted_at).toBeNull();
   });
 });

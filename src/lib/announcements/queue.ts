@@ -56,14 +56,16 @@ export type SurfaceId =
   // a-c1-stp-card-1119 (C1): the Home Stichprobentest deadline card.
   | "stp_deadline_card"
   // a-home-lines-1224: the one approved Home line of a learner with a February sitting.
-  | "home_line";
+  | "home_line"
+  // a-optin-live-0102: the one question about news by email, for a learner who never decided.
+  | "news_consent";
 
 const DAY = 86_400_000;
 
 export interface SurfaceSpec {
   kind: SurfaceKind;
-  /** 1 access and renewal, 2 checkout follow-up, 3 growth or help. */
-  priority: 1 | 2 | 3;
+  /** 1 access and renewal, 2 checkout follow-up, 3 growth or help, 4 only when nothing else wants the slot. */
+  priority: 1 | 2 | 3 | 4;
   /**
    * Promotion: paused in the learner's own sitting week (journey M5,
    * a-journey-engine). Access and renewal surfaces and the learner's own
@@ -137,6 +139,10 @@ export const SURFACES: Record<SurfaceId, SurfaceSpec> = {
   // equal priorities sort by id, so checkout follow-up, first_steps and home_cram come first. It can link
   // /pricing, so it is promotion and waits in the sitting week. "Ausblenden" is kept per line by the card.
   home_line: { kind: "inline", priority: 2, laterMs: 7 * DAY, noInterestMs: 7 * DAY, marketing: true },
+  // a-optin-live-0102: the quietest card on Home, so it never takes the slot from another one, and it
+  // waits in the sitting week. Closing it rests 30 days here; the server keeps the same 30 days and the
+  // limit of two showings on every device (marketing-consent/ask.ts).
+  news_consent: { kind: "inline", priority: 4, laterMs: 30 * DAY, noInterestMs: 3650 * DAY, marketing: true },
 };
 
 export const POINTER_QUIET_MS = 800;

@@ -38,7 +38,7 @@ import { goBack } from "@/lib/go-back";
 import { announce } from "@/lib/announce";
 import { FREE_TIER } from "@/lib/content-truth";
 import { marketingConsentEnabled } from "@/lib/marketing-consent";
-import { marketingConsentCopy } from "@/lib/marketing-consent/copy";
+import { consentLang, marketingConsentCopy } from "@/lib/marketing-consent/copy";
 import {
   classifyAuthFailure, classifyAuthResponse, FIELD_ORDER, LOGIN_ERROR_KEY, validateLogin,
   type FieldErrors, type FieldName, type LoginError,
@@ -577,7 +577,7 @@ export default function LoginPage() {
                     onChange={(e) => setMarketingOptIn(e.target.checked)}
                     className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--mp-cta-blue)] mp-focusable"
                   />
-                  <span>{settled ? marketingConsentCopy(uiLang).checkbox : both((l) => marketingConsentCopy(l).checkbox)}</span>
+                  {settled ? <span lang={consentLang(uiLang)} dir="ltr">{marketingConsentCopy(uiLang).checkbox}</span> : <span>{both((l) => marketingConsentCopy(l).checkbox)}</span>}
                 </label>
               )}
 

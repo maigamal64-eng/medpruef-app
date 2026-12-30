@@ -32,6 +32,9 @@ function fakeDb(rows: Row[], opts: { failRead?: boolean; rpc?: (fn: string, args
       const q = {
         select: () => q,
         in: (col: string, values: string[]) => { expect(col).toBe("email_key"); keys = values; calls.keys.push(values); return q; },
+        // recordSuppression reads the row back by id (a-optin-live-0102).
+        eq: (col: string) => { expect(col).toBe("id"); return q; },
+        maybeSingle: async () => ({ data: rows[0] ?? null, error: null }),
         is: (col: string, value: null) => { expect(col).toBe("lifted_at"); expect(value).toBeNull(); liftedNull = true; return q; },
         then: (resolve: (v: unknown) => unknown) => {
           if (opts.failRead) return Promise.resolve({ data: null, error: { message: "boom secret@x.y" } }).then(resolve);

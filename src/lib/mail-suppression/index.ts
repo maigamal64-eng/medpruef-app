@@ -258,16 +258,29 @@ export async function recordSuppression(db: SupabaseClient, input: SuppressInput
   const actor = input.actor.trim();
   if (actor.length === 0 || actor.length > 128) throw new Error("Invalid suppression actor");
   const scope: SuppressionScope = input.cause === "hard_bounce" || input.cause === "complaint" ? "all" : (input.scope ?? "all");
-  const { data, error } = await db.rpc("suppress_mail", {
-    p_email: input.email,
-    p_cause: input.cause,
-    p_source: input.source,
-    p_actor: actor,
-    p_scope: scope,
-    p_user_id: input.userId ?? null,
-    p_note: input.note ?? null,
-  });
-  if (error || typeof data !== "string") throw new Error("Mail suppression write failed");
+  const suppress = async (cause: SuppressionCause): Promise<string> => {
+    const { data, error } = await db.rpc("suppress_mail", {
+      p_email: input.email,
+      p_cause: cause,
+      p_source: input.source,
+      p_actor: actor,
+      p_scope: scope,
+      p_user_id: input.userId ?? null,
+      p_note: input.note ?? null,
+    });
+    if (error || typeof data !== "string") throw new Error("Mail suppression write failed");
+    return data;
+  };
+  let data = await suppress(input.cause);
+  // a-optin-live-0102: suppress_mail keeps one active opt_out row per address
+  // and returns the older one. A Stopp that lands on an Intercom unsubscribe
+  // would leave no trace, and a later yes in the app lifts Intercom rows, so
+  // it gets a row of its own under the cause "manual", which nothing lifts.
+  if (input.cause === "opt_out" && !input.source.startsWith("intercom:")) {
+    const active = await db.from(SUPPRESSION_TABLE).select("source").eq("id", data).maybeSingle();
+    if (active.error) throw new Error("Mail suppression write failed");
+    if (String(active.data?.source ?? "").startsWith("intercom:")) data = await suppress("manual");
+  }
   const mode = opts.mirror ?? "after";
   if (mode !== "skip" && process.env.MEDPRUF_INTERCOM_WEBHOOK_ENABLED === "true") {
     const mirror = async () => {

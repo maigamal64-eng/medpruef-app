@@ -84,6 +84,8 @@ for (const v of VARIANTS) {
     await card.waitFor({ state: "visible", timeout: 25_000 });
     const sw = page.getByTestId("marketing-consent-switch");
     await expect(sw).toHaveAttribute("aria-checked", "false");
+    await card.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${evidence}/consent-settings-off-${tag(v)}.png` });
     await sw.click();
     await expect(sw).toHaveAttribute("aria-checked", "true");
     await expect(page.getByTestId("marketing-consent-outcome")).toHaveText(COPY[v.lang].saved);
