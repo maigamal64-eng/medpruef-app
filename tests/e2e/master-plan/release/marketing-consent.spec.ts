@@ -94,7 +94,7 @@ for (const v of VARIANTS) {
         patches.push(body);
         optIn = body.optIn;
       }
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ available: true, canOptIn: true, optIn, consentAt: null, hasEmail: true, addressProven: true }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ available: true, canOptIn: true, optIn, consentAt: null, hasEmail: true, addressProven: true, blocked: false, reminderPaused: false }) });
     });
     await page.goto("/settings", { waitUntil: "domcontentloaded" });
     const card = page.getByTestId("settings-marketing-consent");
