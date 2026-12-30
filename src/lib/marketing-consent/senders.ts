@@ -5,7 +5,8 @@
  * column is missing nobody has agreed, and nobody is written to.
  *
  * Not here: service mail (the access-ending reminder, billing, account,
- * replies) and the exam reminders, which have their own confirmed consent.
+ * replies) and the exam and study reminders, which have their own confirmed
+ * consent.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isMissingConsentColumn } from "@/lib/intercom/contact-payload";
@@ -36,7 +37,7 @@ export async function marketingAllowedNow(sb: SupabaseClient, id: string): Promi
 
 /**
  * May a service mail to this learner also name plans and prices? The mail goes
- * out either way. While the switch is on (the learner reads that offers come
+ * out either way (without them it gets one neutral link, EXTEND_LINE). While the switch is on (the learner reads that offers come
  * only with consent): only with the opt-in. Before that: as today, except to a
  * learner with a stored no. An unreadable answer drops the offer.
  */

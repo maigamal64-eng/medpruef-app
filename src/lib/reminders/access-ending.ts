@@ -26,7 +26,8 @@
  *     An unreadable list fails closed.
  *   - Service mail (ruling of 6 Nov): it needs no marketing opt-in. Plans and
  *     prices in it do, once the consent switch is on, and never go to a
- *     learner who said no (offersInServiceMail, a-optin-live-0102).
+ *     learner who said no (offersInServiceMail, a-optin-live-0102): one plain
+ *     link to where the access can be extended stands in their place.
  *   - At most one mail per learner and end date: a claim row
  *     (processed_webhook_events, provider "mail_reminder") is written before
  *     the provider call and released only when the mail certainly did not go

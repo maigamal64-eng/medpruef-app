@@ -52,7 +52,7 @@ async function home(context: BrowserContext, page: Page, v: Variant, w: World = 
     seen.patches.push(body);
     if (fails-- > 0) return r.fulfill(json({ error: "synthetic" }, 503));
     over = true;
-    return r.fulfill(json({ available: true, canOptIn: true, optIn: body.optIn, consentAt: "2027-01-04T10:00:00Z", changed: true, blocked: false, reminderPaused: false }));
+    return r.fulfill(json({ available: true, canOptIn: true, optIn: body.optIn, consentAt: "2027-01-04T10:00:00Z", changed: true, blocked: false }));
   });
   await page.goto(w.path ?? "/", { waitUntil: "domcontentloaded" });
   return seen;

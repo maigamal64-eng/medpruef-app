@@ -56,7 +56,7 @@ export interface AccessEndingMailArgs {
   /**
    * a-optin-live-0102: false for a learner offers by email may not reach
    * (offersInServiceMail). The mail stays (it is about their own access) without the plan list, prices,
-   * cancellation line, button and win-back line; nothing is reworded.
+   * cancellation line, button and win-back line; EXTEND_LINE stands in their place, nothing else is reworded.
    */
   offers?: boolean;
 }
@@ -65,6 +65,16 @@ export interface AccessEndingMailArgs {
 export const RENEW_EARLY_LINE = {
   de: (end: string) => `<p>Wenn Sie weitermachen möchten, können Sie schon jetzt einen Tarif buchen. Die neue Laufzeit beginnt erst, wenn Ihr jetziger Zugang am <strong>${end}</strong> endet, also ohne Lücke und ohne verlorene Tage.</p>`,
   en: (end: string) => `<p>If you want to continue, you can book a plan now. The new period only starts when your current access ends on <strong>${end}</strong>, so there is no gap and no days are lost.</p>`,
+} as const;
+
+/**
+ * a-optin-live-0102 (ruling of 30 Dec 2026): what a learner without a yes to
+ * offers reads instead of the plans. One plain link, no price, plan name,
+ * discount or gift. The paragraph before it says from when booking is possible.
+ */
+export const EXTEND_LINE = {
+  de: `<p>Auf dieser Seite können Sie Ihren Zugang verlängern: <a href="https://medpruf.com/pricing">medpruf.com/pricing</a></p>`,
+  en: `<p>You can extend your access on this page: <a href="https://medpruf.com/pricing">medpruf.com/pricing</a></p>`,
 } as const;
 
 /**
@@ -221,7 +231,7 @@ ${statsLine ? `<p><strong>Was Sie in dieser Zeit aufgebaut haben:</strong> ${sta
 <p>${nextReply}</p>
 
 ${args.canRenewEarly ? RENEW_EARLY_LINE.de(endFmt) : `<p>Wenn Sie danach weitermachen möchten: Sobald Ihr Zugang am <strong>${endFmt}</strong> endet, können Sie jederzeit selbst einen Tarif buchen. Vorher ist eine Buchung hier noch nicht möglich.</p>`}
-${!offers ? "" : `${v2 ? V2_PLAN_LIST.de : `<ul>
+${!offers ? EXTEND_LINE.de : `${v2 ? V2_PLAN_LIST.de : `<ul>
   <li><strong>3 Monate</strong> (empfohlen): ${threeMonth} für 3 Monate, danach alle 90 Tage wieder ${threeMonth}.</li>
   <li><strong>Monatsabo</strong>: ${singleMonth} pro Monat, abgebucht alle 30 Tage.</li>
   <li><strong>Prüfungs-Kohorte</strong>: ${cohort} einmalig für 6 Monate, mit Pass-Until-You-Pass-Garantie. Einmalzahlung, kein Abo.</li>
@@ -255,7 +265,7 @@ ${statsLine ? `<p><strong>What you've built so far:</strong> ${statsLine}.<br>Al
 <p>${nextReply}</p>
 
 ${args.canRenewEarly ? RENEW_EARLY_LINE.en(endFmt) : `<p>If you want to continue afterwards: once your access ends on <strong>${endFmt}</strong>, you can book a plan yourself at any time. Booking is not possible here before then.</p>`}
-${!offers ? "" : `${v2 ? V2_PLAN_LIST.en : `<ul>
+${!offers ? EXTEND_LINE.en : `${v2 ? V2_PLAN_LIST.en : `<ul>
   <li><strong>3 months</strong> (recommended): ${threeMonth} for 3 months, then ${threeMonth} again every 90 days.</li>
   <li><strong>Monthly plan</strong>: ${singleMonth} per month, charged every 30 days.</li>
   <li><strong>Exam Cohort</strong>: ${cohort} once for 6 months, with the Pass-Until-You-Pass guarantee. One-time payment, no subscription.</li>

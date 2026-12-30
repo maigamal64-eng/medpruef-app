@@ -1,24 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NextRequest } from "next/server";
 import { memoryDb, type Row } from "./memory-db";
 
 // a-optin-live-0102, ruling of 6 Nov (marketing-senders-split-1106): the day-1
-// sitting ask, the trial-end notice, the access-ended mail and the study nudge
-// go only to a learner with a recorded opt-in on a proven address. Missing
-// column (production before the migration) = nobody. A learner without the
-// opt-in costs no claim, no event and no holdout slot, so a yes given later
-// inside the window still counts.
-const h = vi.hoisted(() => ({ db: null as unknown, send: vi.fn(), fetch: vi.fn() }));
-vi.mock("@/lib/supabase", () => ({ getServiceClient: () => h.db }));
+// sitting ask, the trial-end notice and the access-ended mail go only to a
+// learner with a recorded opt-in on a proven address. Missing column
+// (production before the migration) = nobody. A learner without the opt-in
+// costs no claim, no event and no holdout slot, so a yes given later inside
+// the window still counts. The study reminder (ruling of 30 Dec) has its own
+// consent: study-reminder.test.ts.
+const h = vi.hoisted(() => ({ send: vi.fn(), fetch: vi.fn() }));
 vi.mock("@/lib/email/zoho", () => ({ sendZohoEmail: h.send }));
-vi.mock("@/lib/auth-guard", () => ({ requireUser: async () => ({ userId: LEARNER }) }));
 import { loadMarketingAllowed } from "@/lib/marketing-consent/senders";
 import { isHoldout, runDay1SittingAsk } from "@/lib/day1-ask/run";
 import { inHoldout } from "@/lib/trial-end-notice/rules";
 import { runTrialEndNotices } from "@/lib/trial-end-notice/run";
 import { runAccessEndedMails } from "@/lib/access-ended/run";
-import { runStudyNudges } from "@/lib/reminders/study";
-import { GET as nudgeGet, POST as nudgePost } from "@/app/api/nudge/route";
 
 const LEARNER = "00000000-0000-4000-8000-0000000000e5";
 const pick = (rule: (id: string) => boolean, want: boolean) => {
@@ -176,57 +172,5 @@ describe("the second read right before the claim", () => {
     }));
     expect((await runTrialEndNotices(db.sb, { now: new Date("2026-11-01T10:00:00Z"), dryRun: false, recordEvent, send: h.send })).skipped).toEqual({ no_opt_in: 1 });
     nothingHappened(db);
-  });
-});
-
-describe("study nudge", () => {
-  // 18:00 UTC on 12 Oct 2026 = 20:00 Vienna.
-  const now = new Date("2026-10-12T18:00:00Z");
-  const learner = (over: Row = {}): Row => ({ id: LEARNER, email: "user-b18e711d@example.com", email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid", language_code: "de", active_exam: "kenntnispruefung", is_banned: false, role: "user", tier: "free", tier_expires_at: null, telegram_id: 4242, telegram_chat_id_confirmed: "2026-09-01T00:00:00Z", ...over });
-  const pref = (channel: "email" | "telegram"): Row => ({ id: "pref-1", user_id: LEARNER, channel, hour: 20, unsub_token: "00000000-0000-4000-8000-000000000001", last_sent: null, consent_email: channel === "email" ? "user-b18e711d@example.com" : null, consent_telegram_id: channel === "telegram" ? 4242 : null, consent_confirmed_at: "2026-10-11T07:00:00Z", consent_version: 1, opt_in: true });
-  const world = (channel: "email" | "telegram", over: Row, opts = {}) => memoryDb({
-    users: [learner(over)], study_nudge_prefs: [pref(channel)], study_nudge_sends: [], user_gamification: [{ user_id: LEARNER, current_streak: 4, last_study_date: "2026-10-11" }],
-  }, opts);
-  const run = (db: ReturnType<typeof memoryDb>, dry = false) => runStudyNudges(db.sb, now, dry, { telegram: true });
-  for (const channel of ["email", "telegram"] as const) {
-    it(`${channel}, with the opt-in: one message`, async () => {
-      expect((await run(world(channel, YES))).sent).toBe(1);
-    });
-    for (const [name, over, opts] of NOT_ALLOWED) it(`${channel}, ${name}: nothing`, async () => {
-      const db = world(channel, over, opts);
-      expect((await run(db)).sent).toBe(0);
-      nothingHappened(db);
-      expect(db.tables.study_nudge_sends).toEqual([]);
-    });
-  }
-  it("a withdrawal between the reservation and the send stops the message and drops the reservation", async () => {
-    const db = world("email", YES);
-    const from = db.sb.from;
-    db.sb.from = (table: string) => {
-      const q = from(table);
-      if (table === "study_nudge_sends") { const insert = q.insert; q.insert = (row: Row) => { db.tables.users[0].marketing_opt_in = false; return insert(row); }; }
-      return q;
-    };
-    expect((await run(db)).sent).toBe(0);
-    expect(h.send).not.toHaveBeenCalled();
-    expect(db.tables.study_nudge_sends).toEqual([]);
-  });
-
-  describe("no reminder is promised that would never be sent", () => {
-    const get = async (db: ReturnType<typeof memoryDb>) => { h.db = db.sb; return (await nudgeGet(new NextRequest("https://medpruf.com/api/nudge"))).json(); };
-    const post = (db: ReturnType<typeof memoryDb>, body: object) => { h.db = db.sb; return nudgePost(new NextRequest("https://medpruf.com/api/nudge", { method: "POST", body: JSON.stringify(body) })); };
-    beforeEach(() => { vi.stubEnv("STUDY_NUDGE_ENABLED", "true"); vi.stubEnv("STUDY_NUDGE_TELEGRAM_ENABLED", "true"); });
-    it("with the opt-in the card shows as before", async () => {
-      expect(await get(world("email", YES))).toMatchObject({ enabled: true, opt_in: true, channel: "email", hour: 20 });
-    });
-    for (const [name, over, opts] of NOT_ALLOWED) it(`${name}: the card stays away and nothing new is accepted; switching off still works`, async () => {
-      expect(await get(world("email", over, opts))).toMatchObject({ enabled: false, opt_in: null });
-      const db = world("email", over, opts);
-      expect((await post(db, { opt_in: true, channel: "telegram", hour: 8 })).status).toBe(409);
-      expect(db.tables.study_nudge_prefs[0]).toMatchObject({ channel: "email", hour: 20 });
-      expect((await post(db, { opt_in: false })).status).toBe(200);
-      expect(db.tables.study_nudge_prefs[0].opt_in).toBe(false);
-      expect(h.send).not.toHaveBeenCalled();
-    });
   });
 });

@@ -20,20 +20,83 @@ const COPY = {
 };
 
 /** a-optin-live-0102: Settings never promises mail that will not come. */
-for (const [name, state, wants] of [
-  ["an address that stays blocked", { optIn: true, addressProven: true, blocked: true, reminderPaused: false }, ["noch auf unserer Sperrliste"]],
-  ["a paused study reminder", { optIn: false, addressProven: true, blocked: false, reminderPaused: true }, ["Sie erhalten keine E-Mails mit Neuigkeiten und Angeboten.", "Ihre Lernerinnerungen sind pausiert."]],
-] as const) {
-  test(`settings names ${name}`, async ({ page, context }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
-    await prepare(context, page, VARIANTS[0], { signedIn: true });
-    await page.route("**/api/user/marketing-consent", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ available: true, canOptIn: true, consentAt: null, hasEmail: true, ...state }) }));
+test("settings names an address that stays blocked", async ({ page, context }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await prepare(context, page, VARIANTS[0], { signedIn: true });
+  await page.route("**/api/user/marketing-consent", (r) => r.fulfill(json({ available: true, canOptIn: true, consentAt: null, hasEmail: true, optIn: true, addressProven: true, blocked: true })));
+  await page.goto("/settings", { waitUntil: "domcontentloaded" });
+  const status = page.getByTestId("marketing-consent-status");
+  await expect(status).toContainText("noch auf unserer Sperrliste", { timeout: 25_000 });
+  await expect(status).not.toContainText("release@example.invalid");
+  await noOverflow(page);
+});
+
+/** a-optin-live-0102, ruling of 30 Dec: the study reminder has its own consent, so the switch for news never moves it. */
+const REMINDER = {
+  de: { newsOff: "Sie erhalten keine E-Mails mit Neuigkeiten und Angeboten.", on: (h: string) => `Eingeschaltet: E-Mail, täglich um ${h}.`, off: "Ausgeschaltet.", pending: "Bitte bestätigen Sie den Link in Ihrem Postfach.", toggle: "Lernerinnerungen senden" },
+  en: { newsOff: "You get no emails with news and offers.", on: (h: string) => `On: Email, daily at ${h}.`, off: "Off.", pending: "Please confirm the link in your inbox.", toggle: "Send study reminders" },
+};
+for (const v of VARIANTS) {
+  test(`the study reminder does not follow the news switch (${tag(v)})`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: v.width, height: v.height }, serviceWorkers: "block" });
+    const page = await context.newPage();
+    const errors = trackErrors(page);
+    await prepare(context, page, v, { signedIn: true });
+    let optIn = false;
+    let reminder = { enabled: true, opt_in: true, channel: "email", hour: 20, confirmation_pending: false, email_available: true, telegram_available: false, telegram_handle: null, last_sent: null };
+    const posts: unknown[] = [];
+    await page.route("**/api/user/marketing-consent", (r) => {
+      if (r.request().method() === "PATCH") optIn = (JSON.parse(r.request().postData() ?? "{}") as { optIn: boolean }).optIn;
+      return r.fulfill(json({ available: true, canOptIn: true, optIn, consentAt: "2027-01-04T10:00:00Z", hasEmail: true, addressProven: true, blocked: false }));
+    });
+    await page.route("**/api/nudge", (r) => {
+      if (r.request().method() !== "POST") return r.fulfill(json(reminder));
+      const body = JSON.parse(r.request().postData() ?? "{}") as { opt_in: boolean; hour: number };
+      posts.push(body);
+      // As the route answers: an hour change stays on, a new opt-in waits for the link in the mail.
+      const on = body.opt_in && reminder.opt_in;
+      reminder = { ...reminder, opt_in: on, hour: body.hour, confirmation_pending: body.opt_in && !on };
+      return r.fulfill(json({ ok: true, opt_in: on, channel: "email", hour: body.hour, ...(reminder.confirmation_pending ? { confirmation_pending: true } : {}) }));
+    });
     await page.goto("/settings", { waitUntil: "domcontentloaded" });
-    const status = page.getByTestId("marketing-consent-status");
-    for (const text of wants) await expect(status).toContainText(text, { timeout: 25_000 });
-    await expect(status).not.toContainText("release@example.invalid");
+    const t = REMINDER[v.lang];
+    const news = page.getByTestId("marketing-consent-status");
+    const newsSwitch = page.getByTestId("marketing-consent-switch");
+    const card = page.getByTestId("settings-study-nudge");
+    const status = page.getByTestId("study-nudge-status");
+    const shot = async (name: string) => {
+      await page.getByTestId("settings-marketing-consent").evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await page.screenshot({ path: `${evidence}/${name}-${tag(v)}.png` });
+    };
+    await expect(status).toHaveText(t.on("20:00"), { timeout: 25_000 });
+    await expect(news).toHaveText(new RegExp(`^${t.newsOff}`));
+    await expect(page.getByText(/pausiert|paused/i)).toHaveCount(0);
+    await shot("settings-reminder-on");
+    for (const want of ["true", "false"]) {
+      await newsSwitch.click();
+      await expect(newsSwitch).toHaveAttribute("aria-checked", want);
+      await expect(status).toHaveText(t.on("20:00"));
+    }
+    await card.getByRole("combobox").selectOption("8");
+    await expect(status).toHaveText(t.on("08:00"));
+    const toggle = card.getByRole("switch", { name: t.toggle });
+    await toggle.click();
+    await expect(status).toHaveText(t.off);
+    await expect(news).toHaveText(new RegExp(`^${t.newsOff}`));
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(status).toHaveText(t.off, { timeout: 25_000 });
     await noOverflow(page);
+    await shot("settings-reminder-off");
+    await toggle.click();
+    await expect(status).toContainText(t.pending);
+    expect(posts).toEqual([{ opt_in: true, channel: "email", hour: 8 }, { opt_in: false, channel: "email", hour: 8 }, { opt_in: true, channel: "email", hour: 8 }]);
+    expect(errors).toEqual([]);
+    await context.close();
   });
+}
+
+function json(body: unknown) {
+  return { status: 200, contentType: "application/json", body: JSON.stringify(body) };
 }
 
 async function noOverflow(page: Page) {
@@ -94,7 +157,7 @@ for (const v of VARIANTS) {
         patches.push(body);
         optIn = body.optIn;
       }
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ available: true, canOptIn: true, optIn, consentAt: null, hasEmail: true, addressProven: true, blocked: false, reminderPaused: false }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ available: true, canOptIn: true, optIn, consentAt: null, hasEmail: true, addressProven: true, blocked: false }) });
     });
     await page.goto("/settings", { waitUntil: "domcontentloaded" });
     const card = page.getByTestId("settings-marketing-consent");

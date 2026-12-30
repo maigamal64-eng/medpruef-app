@@ -20,7 +20,6 @@ const REGISTER: Record<string, [Rule, string]> = {
   "src/lib/day1-ask/run.ts": ["gated", "asks a new learner for the exam date a day after sign-up"],
   "src/lib/trial-end-notice/run.ts": ["gated", "points to a plan before a trial ends (mail and Telegram)"],
   "src/lib/access-ended/run.ts": ["gated", "points to the plans the day after a paid pass ended"],
-  "src/lib/reminders/study.ts": ["gated", "nudges to practise today (mail and Telegram), on top of its own consent"],
   "scripts/mail/send-one.ts": ["gated", "one hand-sent mail; the marketing category reads the opt-in"],
 
   "src/lib/reminders/access-ending.ts": ["service", "tells a learner when their own access ends (ruling of 6 Nov)"],
@@ -41,6 +40,9 @@ const REGISTER: Record<string, [Rule, string]> = {
   "src/lib/intercom/telegram-bridge.ts": ["service", "carries a support answer to the chat it was asked in"],
 
   "src/lib/reminders/exam.ts": ["own", "registration deadlines, confirmed by a link of its own"],
+  // Ruling of 30 Dec 2026: the learner asked for this reminder, confirmed it and picked the hour, so tying
+  // it to a yes for offers would make that yes less free (GDPR Art. 7(4)); it carries no offer, plan or price.
+  "src/lib/reminders/study.ts": ["own", "the study reminder the learner switched on and confirmed (mail and Telegram)"],
 
   "src/lib/telegram-frage.ts": ["reply", "answers /frage"],
   "src/app/api/telegram/webhook/route.ts": ["reply", "answers /start, sign-in and link messages; forwards free text to us"],
@@ -84,6 +86,13 @@ describe("every sender is ruled", () => {
     for (const [file, [rule]] of Object.entries(REGISTER)) {
       if (rule === "gated") expect(code(read(file)), file).toMatch(/loadMarketingAllowed\)?\(/);
     }
+  });
+  it("a reminder with its own consent never asks for the opt-in, and still goes through the do-not-email list", () => {
+    const own = Object.keys(REGISTER).filter((f) => REGISTER[f][0] === "own");
+    expect(own).toEqual(["src/lib/reminders/exam.ts", "src/lib/reminders/study.ts"]);
+    for (const f of own) expect(code(read(f)), f).toMatch(/\bdeliverBatch\(/);
+    const readers = ["src", "scripts"].flatMap(files).filter((f) => /marketing-consent\/senders["']/.test(code(read(f)))).sort();
+    expect(readers).toEqual(["scripts/mail/send-one.ts", "src/lib/access-ended/run.ts", "src/lib/day1-ask/run.ts", "src/lib/reminders/access-ending.ts", "src/lib/trial-end-notice/run.ts"]);
   });
   it("no sender outside the gated ones uses the marketing category, except the ruled access-ending mail", () => {
     const marketing = Object.keys(REGISTER).filter((f) => /sendUnlessSuppressed\([\s\S]{0,60}?["']marketing["']/.test(code(read(f))));

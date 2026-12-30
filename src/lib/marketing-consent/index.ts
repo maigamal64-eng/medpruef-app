@@ -6,7 +6,7 @@
  * false (migration 20270114090000). Only the learner changes it: the unticked
  * register checkbox, the Settings switch or the one Home question (ask.ts).
  * Service mail never reads it. a-optin-live-0102: the day-1 sitting ask, the
- * trial-end notice, the access-ended mail, the study nudge and send-one read
+ * trial-end notice, the access-ended mail and send-one read
  * the rule through senders.ts; tests/unit/a-optin-live-0102/senders-register
  * lists every place that can send and why it needs the opt-in or not.
  *

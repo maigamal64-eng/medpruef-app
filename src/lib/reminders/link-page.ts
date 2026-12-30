@@ -11,8 +11,6 @@ export function linkLang(value: string | null | undefined): LinkLang {
   return value === "de" ? "de" : "en";
 }
 
-import { marketingConsentCopy } from "@/lib/marketing-consent/copy";
-
 type Kind = "exam" | "study";
 const COPY = {
   de: {
@@ -48,9 +46,9 @@ export function confirmFormPage(lang: LinkLang, kind: Kind, action: string, toke
   const t = COPY[lang];
   return page(lang, kind, `<p>${e(t.confirmLead[kind])}</p><form method="post" action="${e(action)}"><input type="hidden" name="confirm" value="${e(token)}"><input type="hidden" name="lang" value="${lang}"><button type="submit">${e(t.confirmButton)}</button></form>`, 200);
 }
-export function resultPage(lang: LinkLang, kind: Kind, outcome: "confirmed" | "unsubscribed" | "invalid" | "retry" | "paused") {
+export function resultPage(lang: LinkLang, kind: Kind, outcome: "confirmed" | "unsubscribed" | "invalid" | "retry") {
   const t = COPY[lang];
-  const text = outcome === "confirmed" ? t.confirmed[kind] : outcome === "unsubscribed" ? t.unsubscribed[kind] : outcome === "invalid" ? t.invalid : outcome === "paused" ? marketingConsentCopy(lang).reminderPaused : t.retry;
+  const text = outcome === "confirmed" ? t.confirmed[kind] : outcome === "unsubscribed" ? t.unsubscribed[kind] : outcome === "invalid" ? t.invalid : t.retry;
   return page(lang, kind, `<p role="status">${e(text)}</p>`, outcome === "invalid" ? 400 : outcome === "retry" ? 503 : 200);
 }
 /** Reads the confirm token and language from a form POST, or null when the body is not a form. */

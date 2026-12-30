@@ -6,7 +6,6 @@ import { loadDueRows } from "@/lib/due-rows-server";
 import { renderStudyNudge, renderStudyNudgeTelegram, studyNudgeHref, type NudgeLang } from "@/lib/email/study-nudge-template";
 import { sendCustomerBotMessage } from "@/lib/telegram";
 import { assertDb, deliverBatch, enabled, loadSubscriptions, SITE, unsubscribeUrl, type Delivery, type ReminderDb } from "./common";
-import { loadMarketingAllowed } from "@/lib/marketing-consent/senders";
 import { deliverableDestination } from "./study-consent";
 import { normalizeEmail } from "./tokens";
 import { isStudyNudgeHour, viennaHour } from "./schedule";
@@ -47,9 +46,9 @@ export const EMPTY_STUDY_COUNTS = { eligible: 0, pending: 0, sent: 0, failed: 0,
  * practised today and either reviews are due (Pro cells, the same N as Home's
  * "Heute fällig") or their streak is open today (studied yesterday). Email
  * goes through the do-not-email list; Telegram only with
- * STUDY_NUDGE_TELEGRAM_ENABLED, through the customer bot. Both need the
- * recorded marketing opt-in on top of the reminder's own consent (ruling of
- * 6 Nov, a-optin-live-0102), read again right before the send.
+ * STUDY_NUDGE_TELEGRAM_ENABLED, through the customer bot. The learner's own
+ * confirmed consent is the one it needs, not the opt-in to news and offers
+ * (ruling of 30 Dec, a-optin-live-0102); so it may never carry an offer.
  */
 export async function runStudyNudges(db: ReminderDb, now: Date, dryRun: boolean, opts: { telegram?: boolean } = {}) {
   const hour = viennaHour(now);
@@ -58,10 +57,8 @@ export async function runStudyNudges(db: ReminderDb, now: Date, dryRun: boolean,
   const rows = await loadSubscriptions(db, "study_nudge_prefs", "id,user_id,channel,hour,unsub_token,last_sent,consent_email,consent_telegram_id,consent_confirmed_at,consent_version", "study", hour);
   const day = viennaToday(now);
   const yesterday = previousDay(day);
-  const allowed = await loadMarketingAllowed(db, rows.map((row) => String(row.user_id)));
   const deliveries: Delivery[] = [];
   for (const row of rows) {
-    if (!allowed.has(String(row.user_id))) continue;
     const channel = row.channel === "telegram" ? "telegram" : row.channel === "email" ? "email" : null;
     if (!channel || typeof row.unsub_token !== "string") continue;
     if (channel === "telegram" && !telegramOn) continue;
@@ -110,7 +107,7 @@ export async function runStudyNudges(db: ReminderDb, now: Date, dryRun: boolean,
         if (!pref.data) return false;
         const fresh = await db.from("users").select(OWNER_COLUMNS).eq("id", row.user_id).maybeSingle();
         assertDb(fresh.error);
-        return consentMatches(pref.data, fresh.data as Owner | null) && (await loadMarketingAllowed(db, [String(row.user_id)])).size === 1;
+        return consentMatches(pref.data, fresh.data as Owner | null);
       },
       onSent: async () => {
         const { error: stampError } = await db.from("study_nudge_prefs").update({ last_sent: now.toISOString() }).eq("id", row.id);

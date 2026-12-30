@@ -47,7 +47,7 @@ describe("GET", () => {
   });
   it("flag on: the state, never the address", async () => {
     const body = await (await GET(req("GET"))).json();
-    expect(body).toEqual({ available: true, canOptIn: true, optIn: false, consentAt: null, hasEmail: true, addressProven: false, blocked: false, reminderPaused: false });
+    expect(body).toEqual({ available: true, canOptIn: true, optIn: false, consentAt: null, hasEmail: true, addressProven: false, blocked: false });
     state.row = { ...state.row, email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid" };
     expect((await (await GET(req("GET"))).json()).addressProven).toBe(true);
     expect(JSON.stringify(body)).not.toContain("@");

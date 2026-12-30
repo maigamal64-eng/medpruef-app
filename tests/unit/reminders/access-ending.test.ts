@@ -9,6 +9,7 @@ import {
   previewAccessEndingAudience,
   runAccessEndingReminders,
 } from "@/lib/reminders/access-ending";
+import { EXTEND_LINE } from "@/lib/email/access-ending-template";
 import { suppressionKey } from "@/lib/mail-suppression";
 import { createMemoryDb, emptyTables, type MemoryTables, type Row } from "./memory-db";
 
@@ -194,20 +195,23 @@ describe("preview: the exact current audience, no writes", () => {
 });
 
 describe("sending run", () => {
-  it("the mail goes to everyone due; plans and prices follow the opt-in (a-optin-live-0102)", async () => {
-    const bodies = async (over: Row) => {
+  it("the mail goes to everyone due; plans and prices follow the opt-in, the neutral line takes their place (a-optin-live-0102)", async () => {
+    const offers = async (over: Row) => {
       const t = seed([DRY_RUN[0]]);
       Object.assign(t.users[0], over);
       sent.length = 0;
       await runAccessEndingReminders(db(t), { now: NOW, recordEvent: recordInto(t), send });
       expect(sent).toHaveLength(1);
-      return sent[0].htmlBody.includes("/pricing");
+      const html = sent[0].htmlBody;
+      expect(html).toContain('href="https://medpruf.com/pricing"');
+      expect(html.includes(EXTEND_LINE.de)).toBe(!html.includes("€"));
+      return html.includes("€");
     };
     const no = { marketing_opt_in: false, marketing_consent_at: "2026-10-01T00:00:00Z" };
     const yes = { marketing_opt_in: true, marketing_consent_at: "2026-10-01T00:00:00Z", email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid" };
-    expect([await bodies({}), await bodies(no), await bodies(yes)]).toEqual([true, false, true]);
+    expect([await offers({}), await offers(no), await offers(yes)]).toEqual([true, false, true]);
     vi.stubEnv("NEXT_PUBLIC_MARKETING_CONSENT_ENABLED", "true");
-    try { expect([await bodies({}), await bodies(no), await bodies(yes)]).toEqual([false, false, true]); } finally { vi.unstubAllEnvs(); }
+    try { expect([await offers({}), await offers(no), await offers(yes)]).toEqual([false, false, true]); } finally { vi.unstubAllEnvs(); }
   });
   it("mails exactly the clear recipients, withholds listed and unusable addresses, and runs once", async () => {
     const t = seed([...DRY_RUN, ...EDGE], { mail_suppression: SUPPRESSIONS });

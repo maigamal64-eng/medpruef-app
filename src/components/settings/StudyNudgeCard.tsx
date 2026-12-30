@@ -13,7 +13,6 @@ import { BellRing } from "lucide-react";
 import { authFetch } from "@/lib/authFetch";
 import { announce } from "@/lib/announce";
 import { Switch } from "@/components/ui";
-import { NEWS_CONSENT_CHANGED } from "./MarketingConsentCard";
 import { studyNudgeCopy } from "./study-nudge-copy";
 import { parseNudgeState, type Channel, type NudgeState } from "./study-nudge-state";
 
@@ -30,17 +29,14 @@ export default function StudyNudgeCard({ lang }: { lang: string }) {
 
   useEffect(() => {
     let alive = true;
-    const load = async () => {
+    (async () => {
       try {
         const res = await authFetch("/api/nudge", { skipAuthRedirect: true });
         const next = res.ok ? parseNudgeState(await res.json()) : null;
         if (alive) setState(next);
       } catch { /* unreadable: render nothing */ }
-    };
-    void load();
-    // The reminder needs the opt-in to news: a change on the card above shows here at once.
-    window.addEventListener(NEWS_CONSENT_CHANGED, load);
-    return () => { alive = false; window.removeEventListener(NEWS_CONSENT_CHANGED, load); };
+    })();
+    return () => { alive = false; };
   }, []);
 
   const save = useCallback(async (optIn: boolean, channel: Channel, hour: number) => {

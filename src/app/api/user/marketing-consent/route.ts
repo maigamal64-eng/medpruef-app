@@ -4,7 +4,6 @@ import { getServiceClient } from "@/lib/supabase";
 import { checkRateLimit, rateKey } from "@/lib/rate-limit";
 import { afterResponse } from "@/lib/after-response";
 import { marketingConsentEnabled, parseOptIn, readMarketingConsent, setMarketingConsent } from "@/lib/marketing-consent";
-import { marketingAllowedNow } from "@/lib/marketing-consent/senders";
 import { liftIntercomUnsubscribe, newsBlocked, restoreIntercomUnsubscribe } from "@/lib/marketing-consent/unblock";
 import { mirrorMarketingConsent } from "@/lib/intercom/marketing-subscription";
 
@@ -15,9 +14,8 @@ import { mirrorMarketingConsent } from "@/lib/intercom/marketing-subscription";
 // one exists. Before the migration every read fails and the card stays away.
 // a-optin-live-0102: source "home" names the Home question (default
 // "settings"), a yes lifts the block an earlier Intercom unsubscribe left and a
-// no puts it back. Both answers say what the learner should know: blocked (the
-// do-not-email list holds the address despite the yes; null = unreadable) and reminderPaused (a
-// study reminder is on, but goes out only with the opt-in on a confirmed address).
+// no puts it back. Both answers say blocked: the do-not-email list holds the
+// address despite the yes (null = unreadable).
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -26,13 +24,6 @@ const noStore = { "Cache-Control": "no-store" };
 const json = (body: object, status = 200) => NextResponse.json(body, { status, headers: noStore });
 const unavailable = () => json({ available: false });
 const failed = () => NextResponse.json({ error: "Could not save; please retry" }, { status: 503, headers: { ...noStore, "Retry-After": "15" } });
-
-async function consequences(sb: ReturnType<typeof getServiceClient>, userId: string, optIn: boolean): Promise<{ blocked: boolean | null; reminderPaused: boolean }> {
-  const blocked = optIn && (await newsBlocked(sb, userId));
-  if (process.env.STUDY_NUDGE_ENABLED !== "true") return { blocked, reminderPaused: false };
-  const { data } = await sb.from("study_nudge_prefs").select("opt_in").eq("user_id", userId).maybeSingle();
-  return { blocked, reminderPaused: data?.opt_in === true && (await marketingAllowedNow(sb, userId)) === false };
-}
 
 export async function GET(req: NextRequest) {
   const guard = await requireUser(req);
@@ -46,7 +37,7 @@ export async function GET(req: NextRequest) {
     return unavailable();
   }
   if (!state || (!enabled && !state.optIn)) return unavailable();
-  return json({ available: true, canOptIn: enabled, optIn: state.optIn, consentAt: state.consentAt, hasEmail: state.hasEmail, addressProven: state.addressProven, ...(await consequences(sb, guard.userId, state.optIn)) });
+  return json({ available: true, canOptIn: enabled, optIn: state.optIn, consentAt: state.consentAt, hasEmail: state.hasEmail, addressProven: state.addressProven, blocked: state.optIn && (await newsBlocked(sb, guard.userId)) });
 }
 
 export async function PATCH(req: NextRequest) {
@@ -84,5 +75,5 @@ export async function PATCH(req: NextRequest) {
       await mirrorMarketingConsent(getServiceClient(), userId);
     });
   }
-  return json({ available: true, canOptIn: marketingConsentEnabled(), optIn: result.state.optIn, consentAt: result.state.consentAt, changed: result.changed, ...(await consequences(sb, guard.userId, result.state.optIn)) });
+  return json({ available: true, canOptIn: marketingConsentEnabled(), optIn: result.state.optIn, consentAt: result.state.consentAt, changed: result.changed, blocked: result.state.optIn && (await newsBlocked(sb, guard.userId)) });
 }

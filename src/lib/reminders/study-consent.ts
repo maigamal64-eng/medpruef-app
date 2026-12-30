@@ -4,7 +4,6 @@ import { renderReminderConfirmation } from "@/lib/email/reminder-confirm-templat
 import { isUiLanguage, renderLang } from "@/lib/language-model";
 import { normalizeEmail, signReminderToken, verifyReminderToken } from "./tokens";
 import { sendUnlessSuppressed } from "@/lib/mail-suppression";
-import { loadMarketingAllowed } from "@/lib/marketing-consent/senders";
 
 type EmailOwner = { email?: string | null; email_status?: string | null };
 // The emailed study-confirm link is the destination proof for the study nudge, so
@@ -74,15 +73,12 @@ export async function grantTelegramConsent(db: ReminderDb, userId: string, hour:
   assertDb(saved.error);
   return true;
 }
-/** "paused": the link is good, but the learner has no opt-in to news, so the reminder would not be sent and stays off. */
-export async function confirmStudyConsent(db: ReminderDb, signed: string, now = new Date()): Promise<boolean | "paused"> {
+export async function confirmStudyConsent(db: ReminderDb, signed: string, now = new Date()) {
   const token = verifyReminderToken(signed, "study-confirm", now);
   if (!token) return false;
   const pref = await db.from("study_nudge_prefs").select("id,user_id,pending_email").eq("confirmation_token", token).eq("channel", "email").maybeSingle();
   assertDb(pref.error);
   if (!pref.data?.pending_email) return false;
-  // a-optin-live-0102: the page never says a reminder is on that the sender would skip. A failed read throws (retry page).
-  if (!(await loadMarketingAllowed(db, [String(pref.data.user_id)])).size) return "paused";
   const owner = await db.from("users").select("email,email_status").eq("id", pref.data.user_id).maybeSingle();
   assertDb(owner.error);
   if (deliverableDestination(owner.data) !== pref.data.pending_email) return false;

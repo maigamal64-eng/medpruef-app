@@ -11,16 +11,14 @@ vi.mock("@/lib/intercom/marketing-subscription", () => ({ mirrorMarketingConsent
 vi.mock("@/lib/pricing-v2/reverse-trial-server", () => ({ ensureReverseTrial: async () => ({ active: false }), forgetReverseTrialNo: () => {} }));
 import { GET, PATCH } from "@/app/api/user/marketing-consent/route";
 import { isMailSuppressed } from "@/lib/mail-suppression";
-import { renderAccessEndingReminder } from "@/lib/email/access-ending-template";
+import { EXTEND_LINE, renderAccessEndingReminder } from "@/lib/email/access-ending-template";
+import { planName } from "@/lib/pricing-v2/price-facts";
 import { marketingAllowedNow, offersInServiceMail } from "@/lib/marketing-consent/senders";
 import { isHoldout, runDay1SittingAsk } from "@/lib/day1-ask/run";
 import { confirmEmail, sendConfirmMail } from "@/lib/email-confirm/server";
 import { EMAIL_CONFIRM_COPY } from "@/lib/email-confirm/copy";
 import { confirmResultPage } from "@/lib/email-confirm/page-html";
 import { signConfirmToken } from "@/lib/email-confirm/token";
-import { confirmStudyConsent } from "@/lib/reminders/study-consent";
-import { resultPage } from "@/lib/reminders/link-page";
-import { signReminderToken } from "@/lib/reminders/tokens";
 
 const MAIL = "learner@example.org";
 const user = (over: Row = {}): Row => ({ id: h.id, email: MAIL, email_verified_at: "2026-12-01T00:00:00Z", email_status: "valid", marketing_opt_in: false, marketing_consent_at: null, marketing_consent_version: null, ...over });
@@ -44,15 +42,39 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-describe("H1: after a no, the access-ending mail carries no offer", () => {
-  const mail = (lang: "de" | "en", offers?: boolean) => renderAccessEndingReminder({ firstName: "Mira", lang, accessEndsAtIso: "2027-01-20T00:00:00Z", qsAnswered: 4, accuracyPct: 70, streakDays: 1, now: new Date("2027-01-10T00:00:00Z"), winback: { credits: 50, days: 30 }, returningPrices: true, offers });
-  for (const lang of ["de", "en"] as const) it(`${lang}: end date and saved progress stay; prices, plans, button and gift go`, () => {
-    const short = mail(lang, false);
-    expect(short.subject).toBe(mail(lang).subject);
-    expect(short.htmlBody).toContain("2027");
-    expect(short.htmlBody).not.toMatch(/€|EUR|<ul>|\/pricing|Credits|credits|Whop/);
-    expect(mail(lang, true).htmlBody).toBe(mail(lang).htmlBody);
-    expect(mail(lang).htmlBody).toMatch(/€/);
+describe("H1: without a yes, the access-ending mail carries no offer, only one neutral link", () => {
+  type Over = Partial<Parameters<typeof renderAccessEndingReminder>[0]>;
+  const mail = (lang: "de" | "en", over: Over = {}) => renderAccessEndingReminder({ firstName: "Mira", lang, accessEndsAtIso: "2027-01-20T00:00:00Z", qsAnswered: 4, accuracyPct: 70, streakDays: 1, now: new Date("2027-01-10T00:00:00Z"), winback: { credits: 50, days: 30 }, returningPrices: true, ...over });
+  const links = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  for (const lang of ["de", "en"] as const) for (const v2 of ["false", "true"]) for (const canRenewEarly of [false, true]) {
+    it(`${lang}, v2 ${v2}, early renewal ${canRenewEarly}: end date and saved progress stay; prices, plans, button and gift go`, () => {
+      vi.stubEnv("PRICING_V2_ENABLED", v2);
+      const full = mail(lang, { canRenewEarly });
+      const short = mail(lang, { canRenewEarly, offers: false });
+      expect(short.subject).toBe(full.subject);
+      expect(short.htmlBody).toContain("2027");
+      expect(short.htmlBody.split(EXTEND_LINE[lang])).toHaveLength(2);
+      expect(links(short.htmlBody)).toEqual(["https://medpruf.com/pricing"]);
+      const rest = short.htmlBody.replace(EXTEND_LINE[lang], "");
+      expect(rest).not.toMatch(/€|EUR|<ul>|\/pricing|Credits|credits|Whop|Rabatt|discount|Geschenk|gift/);
+      for (const tier of ["sitting_pass", "flex_month", "half_year", "guarantee_ticket", "first_month_19", "first_3mo_27"] as const) expect(short.htmlBody).not.toContain(planName(tier, lang));
+      expect(short.htmlBody).not.toMatch(/Prüfungs-Kohorte|Exam Cohort/);
+      expect(full.htmlBody).toMatch(/€/);
+    });
+    it(`${lang}, v2 ${v2}, early renewal ${canRenewEarly}: with a yes it is the mail as it was, without the new line`, () => {
+      vi.stubEnv("PRICING_V2_ENABLED", v2);
+      const today = mail(lang, { canRenewEarly });
+      expect(mail(lang, { canRenewEarly, offers: true })).toEqual(today);
+      expect(today.htmlBody).not.toContain(EXTEND_LINE[lang]);
+    });
+  }
+  it("the line itself: one plain link, no price, plan, discount, gift, deadline, dash or exclamation mark", () => {
+    for (const line of Object.values(EXTEND_LINE)) {
+      const words = line.replace(/<[^>]+>/g, "").replace("medpruf.com/pricing", "");
+      expect(words).not.toMatch(/\d|€|EUR|tarif|\bplans?\b|price|preis|abo\b|rabatt|discount|angebot|offer|geschenk|gift|gratis|kostenlos|\bfree\b|jetzt|\bnow\b|nur noch|only|letzte|last|[!–—]| - /i);
+      expect(line).not.toContain("style=");
+      expect(links(line)).toEqual(["https://medpruf.com/pricing"]);
+    }
   });
   const offers = async (over: Row, opts = {}) => { setup(user(over), {}, opts); return offersInServiceMail(db.sb, h.id); };
   it("switch on: an offer only with the opt-in on a confirmed address", async () => {
@@ -147,28 +169,5 @@ describe("M5: the owner of the mailbox learns about the yes", () => {
     expect(db.tables.mail_suppression[0].lifted_at).toBeNull();
     expect(await confirmResultPage("de", "confirmed", false, true).text()).toContain(EMAIL_CONFIRM_COPY.de.page.news);
     expect(await confirmResultPage("de", "confirmed", false).text()).not.toContain(EMAIL_CONFIRM_COPY.de.page.news);
-  });
-});
-
-describe("M6: a paused study reminder is named", () => {
-  const pref = (over: Row = {}): Row => ({ id: "p-1", user_id: h.id, channel: "email", opt_in: true, pending_email: null, confirmation_token: null, ...over });
-  it("the route says it only for a reminder that is on, without the opt-in, while the sender runs", async () => {
-    vi.stubEnv("STUDY_NUDGE_ENABLED", "true");
-    setup(user(), { study_nudge_prefs: [pref()] }); expect(await get()).toMatchObject({ reminderPaused: true });
-    setup(user(YES), { study_nudge_prefs: [pref()] }); expect(await get()).toMatchObject({ reminderPaused: false });
-    expect(await patch(false)).toMatchObject({ reminderPaused: true });
-    setup(user({ ...YES, email_verified_at: null, email_status: "unverified" }), { study_nudge_prefs: [pref()] }); expect(await get()).toMatchObject({ optIn: true, reminderPaused: true });
-    setup(user(), { study_nudge_prefs: [pref({ opt_in: false })] }); expect(await get()).toMatchObject({ reminderPaused: false });
-    vi.stubEnv("STUDY_NUDGE_ENABLED", "false");
-    setup(user(), { study_nudge_prefs: [pref()] }); expect(await get()).toMatchObject({ reminderPaused: false });
-  });
-  it("a confirmation link without the opt-in switches nothing on", async () => {
-    const token = "[secret]";
-    for (const [over, want, on] of [[{}, "paused", false], [YES, true, true]] as Array<[Row, boolean | "paused", boolean]>) {
-      setup(user(over), { study_nudge_prefs: [pref({ opt_in: false, pending_email: MAIL, confirmation_token: token })] });
-      expect(await confirmStudyConsent(db.sb, signReminderToken("study-confirm", token))).toBe(want);
-      expect(db.tables.study_nudge_prefs[0].opt_in).toBe(on);
-    }
-    expect(await resultPage("de", "study", "paused").text()).toContain("Ihre Lernerinnerungen sind pausiert.");
   });
 });

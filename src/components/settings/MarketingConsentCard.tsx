@@ -19,12 +19,7 @@ interface ConsentView {
   addressProven: boolean;
   /** The do-not-email list holds this address despite the yes; null = the server could not read it. */
   blocked: boolean | null;
-  /** A study reminder is on, but goes out only with this opt-in. */
-  reminderPaused: boolean;
 }
-
-/** Fired after a saved change, so the study reminder card on the same page reads its state again. */
-export const NEWS_CONSENT_CHANGED = "medpruef:newsConsentChanged";
 
 export default function MarketingConsentCard({ lang, email }: { lang: string; email: string | null }) {
   const c = marketingConsentCopy(lang);
@@ -40,7 +35,7 @@ export default function MarketingConsentCard({ lang, email }: { lang: string; em
         const res = await authFetch("/api/user/marketing-consent", { cache: "no-store", skipAuthRedirect: true });
         const data = res.ok ? await res.json().catch(() => null) : null;
         if (!live || !data?.available) return;
-        setView({ canOptIn: data.canOptIn === true, optIn: data.optIn === true, hasEmail: data.hasEmail === true, addressProven: data.addressProven === true, blocked: data.blocked ?? null, reminderPaused: data.reminderPaused === true });
+        setView({ canOptIn: data.canOptIn === true, optIn: data.optIn === true, hasEmail: data.hasEmail === true, addressProven: data.addressProven === true, blocked: data.blocked ?? null });
       } catch { /* the card stays hidden */ }
     })();
     return () => { live = false; };
@@ -65,9 +60,8 @@ export default function MarketingConsentCard({ lang, email }: { lang: string; em
       const data = await res.json().catch(() => null);
       if (res.status === 429) result = "rate_limited";
       else if (res.ok && typeof data?.optIn === "boolean") {
-        setView((v) => (v ? { ...v, optIn: data.optIn, canOptIn: data.canOptIn === true, blocked: data.blocked ?? null, reminderPaused: data.reminderPaused === true } : v));
+        setView((v) => (v ? { ...v, optIn: data.optIn, canOptIn: data.canOptIn === true, blocked: data.blocked ?? null } : v));
         result = data.optIn ? "saved_on" : "saved_off";
-        window.dispatchEvent(new Event(NEWS_CONSENT_CHANGED));
       }
     } catch { /* failed */ }
     setOutcome(result);
@@ -75,10 +69,9 @@ export default function MarketingConsentCard({ lang, email }: { lang: string; em
     setBusy(false);
   };
 
-  const said = view.optIn
+  const status = view.optIn
     ? view.blocked ? c.onBlocked : view.blocked === null ? c.outcome.saved_on : view.addressProven && email ? c.on(email) : c.onUnconfirmed
     : view.hasEmail ? c.off : c.noEmail;
-  const status = view.reminderPaused ? `${said} ${c.reminderPaused}` : said;
   const bad = outcome === "failed" || outcome === "rate_limited";
 
   return (
