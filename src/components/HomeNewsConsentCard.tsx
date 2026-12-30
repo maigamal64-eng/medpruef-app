@@ -105,7 +105,7 @@ export default function HomeNewsConsentCard({ userId, lang, email, totalAnswered
       const data = await res.json().catch(() => null);
       if (res.ok && data?.optIn === optIn) {
         safeSessionStorage.setItem(checkedKey, "1");
-        setAnswer(!optIn ? c.off : data.blocked === true ? c.onBlocked : email ? c.on(email) : c.outcome.saved_on);
+        setAnswer(!optIn ? c.off : data.blocked === true ? c.onBlocked : data.blocked === false && email ? c.on(email) : c.outcome.saved_on);
         setBusy(false);
         return;
       }

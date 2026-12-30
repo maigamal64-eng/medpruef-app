@@ -81,13 +81,14 @@ export async function restoreIntercomUnsubscribe(sb: SupabaseClient, userId: str
   }
 }
 
-/** Does the do-not-email list hold news to this learner's address although they said yes? An unreadable list reads as no. */
-export async function newsBlocked(sb: SupabaseClient, userId: string): Promise<boolean> {
+/** Does the do-not-email list hold news to this learner's address although they said yes? Null when that cannot be read. */
+export async function newsBlocked(sb: SupabaseClient, userId: string): Promise<boolean | null> {
   try {
     const { data, error } = await sb.from("users").select("email").eq("id", userId).maybeSingle();
-    if (error || !data?.email) return false;
+    if (error) return null;
+    if (!data?.email) return false;
     return (await checkSuppression(sb, data.email as string, "marketing")) === "suppressed";
   } catch {
-    return false;
+    return null;
   }
 }

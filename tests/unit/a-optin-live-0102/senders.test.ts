@@ -146,6 +146,39 @@ describe("access-ended mail", () => {
   });
 });
 
+describe("the second read right before the claim", () => {
+  /** The first answer about the opt-in says yes; before the second one the learner has withdrawn. */
+  const withdrawsAfterFirstRead = (db: ReturnType<typeof memoryDb>) => {
+    const from = db.sb.from;
+    let reads = 0;
+    db.sb.from = (table: string) => {
+      const q = from(table);
+      const select = q.select;
+      q.select = (c: string) => { if (table === "users" && /marketing_opt_in/.test(c) && ++reads === 2) db.tables.users[0].marketing_opt_in = false; return select(c); };
+      return q;
+    };
+    return db;
+  };
+  it("access-ended mail", async () => {
+    const db = withdrawsAfterFirstRead(memoryDb({
+      users: [{ id: LEARNER, email: "user-b18e711d@example.com", email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck", ...YES }],
+      subscriptions: [{ id: "p1", user_id: LEARNER, tier: "first_month_19", status: "expired", payment_provider: "whop", provider_payment_id: "pay_1", amount_cents: 1900, expires_at: "2026-10-21T06:58:04.250Z", created_at: "2026-09-21T06:58:04Z" }],
+      payment_events: [{ payment_id: "pay_1", plan_id: "plan_redacted07253e20" }],
+    }));
+    expect((await runAccessEndedMails(db.sb, { now: new Date("2026-10-22T07:05:00Z"), dryRun: false, recordEvent, send: h.send })).skipped).toEqual({ no_opt_in: 1 });
+    nothingHappened(db);
+  });
+  it("trial-end notice", async () => {
+    const id = pick(inHoldout, false);
+    const db = withdrawsAfterFirstRead(memoryDb({
+      users: [{ id, email: "user-b18e711d@example.com", email_verified_at: "2026-10-30T00:00:00Z", email_status: "valid", role: "user", tier: "pro", tier_expires_at: "2026-11-02T04:00:00Z", is_banned: false, exam_date: null, active_exam: "kenntnispruefung", telegram_id: null, telegram_chat_id_confirmed: null, ...YES }],
+      trials: [{ user_id: id, kind: "reverse", started_at: "2026-10-30T04:00:00Z", expires_at: "2026-11-02T04:00:00Z" }],
+    }));
+    expect((await runTrialEndNotices(db.sb, { now: new Date("2026-11-01T10:00:00Z"), dryRun: false, recordEvent, send: h.send })).skipped).toEqual({ no_opt_in: 1 });
+    nothingHappened(db);
+  });
+});
+
 describe("study nudge", () => {
   // 18:00 UTC on 12 Oct 2026 = 20:00 Vienna.
   const now = new Date("2026-10-12T18:00:00Z");

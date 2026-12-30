@@ -16,7 +16,7 @@ import { mirrorMarketingConsent } from "@/lib/intercom/marketing-subscription";
 // a-optin-live-0102: source "home" names the Home question (default
 // "settings"), a yes lifts the block an earlier Intercom unsubscribe left and a
 // no puts it back. Both answers say what the learner should know: blocked (the
-// do-not-email list holds the address despite the yes) and reminderPaused (a
+// do-not-email list holds the address despite the yes; null = unreadable) and reminderPaused (a
 // study reminder is on, but goes out only with the opt-in on a confirmed address).
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -27,11 +27,11 @@ const json = (body: object, status = 200) => NextResponse.json(body, { status, h
 const unavailable = () => json({ available: false });
 const failed = () => NextResponse.json({ error: "Could not save; please retry" }, { status: 503, headers: { ...noStore, "Retry-After": "15" } });
 
-async function consequences(sb: ReturnType<typeof getServiceClient>, userId: string, optIn: boolean): Promise<{ blocked: boolean; reminderPaused: boolean }> {
+async function consequences(sb: ReturnType<typeof getServiceClient>, userId: string, optIn: boolean): Promise<{ blocked: boolean | null; reminderPaused: boolean }> {
   const blocked = optIn && (await newsBlocked(sb, userId));
   if (process.env.STUDY_NUDGE_ENABLED !== "true") return { blocked, reminderPaused: false };
   const { data } = await sb.from("study_nudge_prefs").select("opt_in").eq("user_id", userId).maybeSingle();
-  return { blocked, reminderPaused: data?.opt_in === true && !(await marketingAllowedNow(sb, userId)) };
+  return { blocked, reminderPaused: data?.opt_in === true && (await marketingAllowedNow(sb, userId)) === false };
 }
 
 export async function GET(req: NextRequest) {
@@ -77,7 +77,7 @@ export async function PATCH(req: NextRequest) {
   if (!result.ok) return result.reason === "not_found" ? json({ error: "not_found" }, 404) : failed();
   // Before the answer: "saved" is only true for a learner this yes unblocked. Never fails the save.
   if (optIn) await liftIntercomUnsubscribe(sb, guard.userId);
-  else if (result.changed) await restoreIntercomUnsubscribe(sb, guard.userId);
+  else await restoreIntercomUnsubscribe(sb, guard.userId);
   if (result.changed) {
     const userId = guard.userId;
     await afterResponse("marketing-consent-mirror", async () => {

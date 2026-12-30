@@ -178,7 +178,9 @@ export async function runTrialEndNotices(
     }
 
     // A withdrawal since the run began counts; an unreadable answer sends nothing and claims nothing.
-    if (!(await loadAllowed([id]).catch(() => new Set<string>())).has(id)) { bump(res.skipped, "no_opt_in"); continue; }
+    const still = await loadAllowed([id]).catch(() => null);
+    if (!still) { res.errors.push(`consent:${id.slice(0, 8)}`); continue; }
+    if (!still.has(id)) { bump(res.skipped, "no_opt_in"); continue; }
 
     // 3. Claim first: the account is decided for good from here on.
     const claimBase = { reason: "trial_end_notice", user_id: id, outcome: decision.act === "send" ? decision.channel : decision.reason, claimed_at: now.toISOString() };

@@ -12,13 +12,14 @@ vi.mock("@/lib/pricing-v2/reverse-trial-server", () => ({ ensureReverseTrial: as
 import { GET, PATCH } from "@/app/api/user/marketing-consent/route";
 import { isMailSuppressed } from "@/lib/mail-suppression";
 import { renderAccessEndingReminder } from "@/lib/email/access-ending-template";
-import { hasDeclinedNews, marketingAllowedNow } from "@/lib/marketing-consent/senders";
+import { marketingAllowedNow, offersInServiceMail } from "@/lib/marketing-consent/senders";
 import { isHoldout, runDay1SittingAsk } from "@/lib/day1-ask/run";
 import { confirmEmail, sendConfirmMail } from "@/lib/email-confirm/server";
 import { EMAIL_CONFIRM_COPY } from "@/lib/email-confirm/copy";
 import { confirmResultPage } from "@/lib/email-confirm/page-html";
 import { signConfirmToken } from "@/lib/email-confirm/token";
 import { confirmStudyConsent } from "@/lib/reminders/study-consent";
+import { resultPage } from "@/lib/reminders/link-page";
 import { signReminderToken } from "@/lib/reminders/tokens";
 
 const MAIL = "learner@example.org";
@@ -53,12 +54,15 @@ describe("H1: after a no, the access-ending mail carries no offer", () => {
     expect(mail(lang, true).htmlBody).toBe(mail(lang).htmlBody);
     expect(mail(lang).htmlBody).toMatch(/€/);
   });
-  it("only a stored no counts; before the migration nobody has declined; an unreadable answer drops the offer", async () => {
-    for (const [over, want] of [[NO, true], [YES, false], [{}, false]] as Array<[Row, boolean]>) { setup(user(over)); expect(await hasDeclinedNews(db.sb, h.id)).toBe(want); }
-    setup(user(NO), {}, { missingConsentColumns: true });
-    expect(await hasDeclinedNews(db.sb, h.id)).toBe(false);
-    setup(user(), {}, { failTable: "users" });
-    expect(await hasDeclinedNews(db.sb, h.id)).toBe(true);
+  const offers = async (over: Row, opts = {}) => { setup(user(over), {}, opts); return offersInServiceMail(db.sb, h.id); };
+  it("switch on: an offer only with the opt-in on a confirmed address", async () => {
+    expect([await offers(YES), await offers(NO), await offers({}), await offers({ ...YES, email_verified_at: null })]).toEqual([true, false, false, false]);
+    expect([await offers(YES, { missingConsentColumns: true }), await offers(YES, { failTable: "users" })]).toEqual([false, false]);
+  });
+  it("switch off: the mail as it is today, except after a stored no", async () => {
+    vi.stubEnv("NEXT_PUBLIC_MARKETING_CONSENT_ENABLED", "false");
+    expect([await offers(YES), await offers(NO), await offers({})]).toEqual([true, false, true]);
+    expect([await offers(NO, { missingConsentColumns: true }), await offers({}, { failTable: "users" })]).toEqual([true, false]);
   });
 });
 
@@ -72,6 +76,17 @@ describe("H2: yes, then no, puts the Intercom block back", () => {
     expect(db.tables.mail_suppression.at(-1)).toMatchObject({ cause: "opt_out", scope: "marketing", source: "intercom:granular.unsubscribe", created_by: "learner:app" });
     await wait(); await patch(true);
     expect(await isMailSuppressed(db.sb, MAIL, "marketing")).toBe(false);
+  });
+  it("a second no repairs a restore that failed the first time", async () => {
+    setup(user(), { mail_suppression: [block()] });
+    await patch(true); await wait();
+    const rpc = db.sb.rpc;
+    db.sb.rpc = async () => ({ data: null, error: { message: "boom" } });
+    await patch(false);
+    expect(await isMailSuppressed(db.sb, MAIL, "marketing")).toBe(false);
+    db.sb.rpc = rpc;
+    await patch(false);
+    expect(await isMailSuppressed(db.sb, MAIL, "marketing")).toBe(true);
   });
   it("a no without an earlier Intercom block writes no block", async () => {
     setup(user(YES));
@@ -93,7 +108,7 @@ describe("M1: the opt-in is read again right before each claim", () => {
   });
   it("unreadable means no", async () => {
     setup(user(YES)); expect(await marketingAllowedNow(db.sb, h.id)).toBe(true);
-    setup(user(YES), {}, { failTable: "users" }); expect(await marketingAllowedNow(db.sb, h.id)).toBe(false);
+    setup(user(YES), {}, { failTable: "users" }); expect(await marketingAllowedNow(db.sb, h.id)).toBeNull();
   });
 });
 
@@ -106,6 +121,8 @@ describe("M3: Settings says when an address stays blocked", () => {
     expect(await patch(true)).toMatchObject({ optIn: true, blocked: true });
     setup(user(), { mail_suppression: [block()] });
     expect(await patch(true)).toMatchObject({ optIn: true, blocked: false });
+    setup(user(YES), {}, { failTable: "mail_suppression" });
+    expect(await get()).toMatchObject({ optIn: true, blocked: null });
   });
 });
 
@@ -147,10 +164,11 @@ describe("M6: a paused study reminder is named", () => {
   });
   it("a confirmation link without the opt-in switches nothing on", async () => {
     const token = "[secret]";
-    for (const [over, want] of [[{}, false], [YES, true]] as Array<[Row, boolean]>) {
+    for (const [over, want, on] of [[{}, "paused", false], [YES, true, true]] as Array<[Row, boolean | "paused", boolean]>) {
       setup(user(over), { study_nudge_prefs: [pref({ opt_in: false, pending_email: MAIL, confirmation_token: token })] });
       expect(await confirmStudyConsent(db.sb, signReminderToken("study-confirm", token))).toBe(want);
-      expect(db.tables.study_nudge_prefs[0].opt_in).toBe(want);
+      expect(db.tables.study_nudge_prefs[0].opt_in).toBe(on);
     }
+    expect(await resultPage("de", "study", "paused").text()).toContain("Ihre Lernerinnerungen sind pausiert.");
   });
 });

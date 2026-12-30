@@ -24,9 +24,9 @@
  *     including addresses that match no account (the list is keyed by the
  *     address hash), and an address that cannot be keyed is withheld too.
  *     An unreadable list fails closed.
- *   - Service mail (ruling of 6 Nov): it needs no marketing opt-in. To a
- *     learner who said no to offers it goes without plans and prices
- *     (a-optin-live-0102).
+ *   - Service mail (ruling of 6 Nov): it needs no marketing opt-in. Plans and
+ *     prices in it do, once the consent switch is on, and never go to a
+ *     learner who said no (offersInServiceMail, a-optin-live-0102).
  *   - At most one mail per learner and end date: a claim row
  *     (processed_webhook_events, provider "mail_reminder") is written before
  *     the provider call and released only when the mail certainly did not go
@@ -41,7 +41,7 @@ import { isReturningPayer, returningPricesEnabled } from "@/lib/pricing-v2/retur
 import { extensionAvailability, whopExtensionsEnabled } from "@/lib/whop-extension";
 import { loadRenewalState } from "@/lib/renewal-state";
 import { checkSuppression, sendUnlessSuppressed, type GuardedSendResult } from "@/lib/mail-suppression";
-import { hasDeclinedNews } from "@/lib/marketing-consent/senders";
+import { offersInServiceMail } from "@/lib/marketing-consent/senders";
 import type { SendZohoEmailArgs, SendZohoEmailResult } from "@/lib/email/zoho";
 
 export const ACCESS_ENDING_TIERS: readonly string[] = ["first_month_19", "first_3mo_27"];
@@ -522,7 +522,7 @@ export async function runAccessEndingReminders(
       streakDays: (gam?.current_streak as number | null) ?? 0,
       now,
       winback,
-      offers: !(await hasDeclinedNews(sb, entry.userId)),
+      offers: await offersInServiceMail(sb, entry.userId),
     });
 
     const sendResult: GuardedSendResult = await sendUnlessSuppressed(

@@ -54,8 +54,8 @@ export interface AccessEndingMailArgs {
    */
   canRenewEarly?: boolean;
   /**
-   * a-optin-live-0102: false for a learner who said no to offers by email. The
-   * mail stays (it is about their own access) without the plan list, prices,
+   * a-optin-live-0102: false for a learner offers by email may not reach
+   * (offersInServiceMail). The mail stays (it is about their own access) without the plan list, prices,
    * cancellation line, button and win-back line; nothing is reworded.
    */
   offers?: boolean;

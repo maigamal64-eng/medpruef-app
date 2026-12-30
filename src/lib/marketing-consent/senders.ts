@@ -9,7 +9,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isMissingConsentColumn } from "@/lib/intercom/contact-payload";
-import { marketingAllowed } from "./index";
+import { marketingAllowed, marketingConsentEnabled } from "./index";
 
 const CHUNK = 100;
 
@@ -29,18 +29,20 @@ export async function loadMarketingAllowed(sb: SupabaseClient, ids: readonly str
   return allowed;
 }
 
-/** The same rule for one learner right before the claim and the send: a withdrawal during the run counts. Unreadable = no. */
-export async function marketingAllowedNow(sb: SupabaseClient, id: string): Promise<boolean> {
-  try { return (await loadMarketingAllowed(sb, [id])).has(id); } catch { return false; }
+/** The same rule for one learner right before the claim and the send: a withdrawal during the run counts. Null = unreadable, never a yes. */
+export async function marketingAllowedNow(sb: SupabaseClient, id: string): Promise<boolean | null> {
+  try { return (await loadMarketingAllowed(sb, [id])).has(id); } catch { return null; }
 }
 
 /**
- * True when the learner decided against news and offers. Service mail still
- * goes to them, but carries no offer. Before the migration nobody has decided;
- * an unreadable answer drops the offer, never the mail.
+ * May a service mail to this learner also name plans and prices? The mail goes
+ * out either way. While the switch is on (the learner reads that offers come
+ * only with consent): only with the opt-in. Before that: as today, except to a
+ * learner with a stored no. An unreadable answer drops the offer.
  */
-export async function hasDeclinedNews(sb: SupabaseClient, id: string): Promise<boolean> {
+export async function offersInServiceMail(sb: SupabaseClient, id: string): Promise<boolean> {
+  if (marketingConsentEnabled()) return (await marketingAllowedNow(sb, id)) === true;
   const { data, error } = await sb.from("users").select("marketing_opt_in, marketing_consent_at").eq("id", id).maybeSingle();
-  if (error) return !isMissingConsentColumn(error);
-  return data?.marketing_opt_in === false && !!data.marketing_consent_at;
+  if (error) return isMissingConsentColumn(error);
+  return !(data?.marketing_opt_in === false && data.marketing_consent_at);
 }

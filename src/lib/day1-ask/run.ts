@@ -315,7 +315,8 @@ export async function runDay1SittingAsk(sb: SupabaseClient, opts: Day1RunOptions
     if (!inHours) { bump(result.counts, "wait_send_hours"); continue; }
     if (!linksReady) { bump(result.counts, "links_not_configured"); continue; }
     if (attempted >= maxPerRun) { bump(result.counts, "wait_run_cap"); continue; }
-    if (!(await marketingAllowedNow(sb, u.id))) { bump(result.counts, "skip_no_opt_in"); continue; }
+    const still = await marketingAllowedNow(sb, u.id);
+    if (!still) { if (still === null) result.errors.push(`consent:${uid8}`); else bump(result.counts, "skip_no_opt_in"); continue; }
     attempted += 1;
 
     const claimKey = day1ClaimKey(u.id);

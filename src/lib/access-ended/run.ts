@@ -188,9 +188,11 @@ export async function runAccessEndedMails(
       continue;
     }
 
-    if (!(await marketingAllowedNow(sb, userId))) {
-      result.skipped.no_opt_in = (result.skipped.no_opt_in ?? 0) + 1;
-      result.rows.push({ ...base, lang, decision: "no_opt_in" });
+    const still = await marketingAllowedNow(sb, userId);
+    if (!still) {
+      if (still === null) result.errors.push(`consent:${base.user}`);
+      else result.skipped.no_opt_in = (result.skipped.no_opt_in ?? 0) + 1;
+      result.rows.push({ ...base, lang, decision: still === null ? "consent_unreadable" : "no_opt_in" });
       continue;
     }
 

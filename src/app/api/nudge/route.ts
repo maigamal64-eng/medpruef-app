@@ -78,7 +78,8 @@ export async function POST(req: NextRequest) {
   if (form) {
     try {
       if (!verifyReminderToken(form.token, "study-confirm")) return resultPage(form.lang, "study", "invalid");
-      return resultPage(form.lang, "study", await confirmStudyConsent(getServiceClient(), form.token) ? "confirmed" : "invalid");
+      const done = await confirmStudyConsent(getServiceClient(), form.token);
+      return resultPage(form.lang, "study", done === "paused" ? "paused" : done ? "confirmed" : "invalid");
     } catch { return resultPage(form.lang, "study", "retry"); }
   }
 
