@@ -23,12 +23,13 @@ export const db = {
   fail: "",
   /** Fails only from this offset on. */
   failFrom: 0,
-  /** Milliseconds each read of the answers to chosen questions takes; a request given up on ends at once. */
-  slowAnswers: 0,
+  /** The reads of the waiting count that take `slowMs` each: the answers to chosen questions, or which of those are active. A request given up on ends at once. */
+  slow: "" as "" | "answer_history" | "questions",
+  slowMs: 60,
 };
 
 export function reset() {
-  Object.assign(db, { answers: [], questions: [], urls: [], bodies: [], fail: "", failFrom: 0, slowAnswers: 0 });
+  Object.assign(db, { answers: [], questions: [], urls: [], bodies: [], fail: "", failFrom: 0, slow: "" });
 }
 export function addQuestion(id: number, extra: Partial<Question> = {}) {
   db.questions.push({ id, topic: "Chirurgie", exam_type: "kenntnispruefung", is_active: true, question: `Frage ${id}`, answer: "A", tags: [], choices: [{ text: "A", correct: true }, { text: "B", correct: false }], ...extra });
@@ -80,20 +81,21 @@ function matches(row: Record<string, unknown>, column: string, condition: string
 }
 
 const answerAfter = (ms: number, signal?: AbortSignal | null) => new Promise<void>((done, stop) => {
-  if (signal?.aborted) return stop(signal.reason);
   const timer = setTimeout(done, ms);
   signal?.addEventListener("abort", () => { clearTimeout(timer); stop(signal.reason); });
 });
 
 async function rest(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = new URL(String(input));
+  // Given up on already: the client tries again at once, but nothing leaves it.
+  if (init?.signal?.aborted) throw init.signal.reason;
   db.urls.push(url);
   const table = url.pathname.split("/").pop()!;
   const body = init?.body ? JSON.parse(String(init.body)) as Record<string, unknown> : {};
   const offset = Number(body.p_offset ?? url.searchParams.get("offset") ?? 0);
   if (table === db.fail && offset >= db.failFrom) return Response.json({ message: "canceling statement due to statement timeout", code: "57014" }, { status: 500 });
   if (db.fail === "questions-in-scope" && table === "questions" && url.searchParams.has("is_active")) return Response.json({ message: "canceling statement due to statement timeout", code: "57014" }, { status: 500 });
-  if (db.slowAnswers && table === "answer_history" && url.searchParams.has("question_id")) await answerAfter(db.slowAnswers, init?.signal);
+  if (table === db.slow && url.searchParams.has(table === "questions" ? "is_active" : "question_id")) await answerAfter(db.slowMs, init?.signal);
   if (table === "get_mistake_rows") {
     db.bodies.push(body);
     return Response.json(ruleRows(body as Parameters<typeof ruleRows>[0]));

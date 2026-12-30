@@ -105,10 +105,10 @@ describe("/api/user/mistakes round", () => {
       expect(body.rows).toHaveLength(20);
       expect(h.captured.map((c) => c.phase)).toEqual(["round"]);
     }, 20_000);
-    it("one time limit for all its reads: a slow database never holds the list back longer", async () => {
+    for (const slow of ["answer_history", "questions"] as const) it(`one time limit for all its reads, ${slow} slow: the list is never held back longer`, async () => {
       longList(250, 5);
-      // Three chunks of 100 questions: each read alone stays inside the limit, all of them together do not.
-      db.slowAnswers = 60;
+      // Three groups of 100 questions: each read alone stays inside the limit, all of them together do not.
+      db.slow = slow;
       const limits: number[] = [];
       const timeout = AbortSignal.timeout.bind(AbortSignal);
       const spy = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => { limits.push(ms); return timeout(limits.length === 2 ? 100 : ms); });
@@ -120,7 +120,7 @@ describe("/api/user/mistakes round", () => {
       expect(body.round).toMatchObject({ waiting: 0, nextAt: null });
       expect(body.round!.ready).toHaveLength(200);
       expect(h.captured.map((c) => c.phase)).toEqual(["round"]);
-      expect(answerReads().length).toBeLessThan(6);
+      expect(answerReads().length).toBeLessThan(3);
     });
   });
 
