@@ -4,6 +4,12 @@
 import { CONTACT } from "@/lib/content-truth";
 import type { ExamReminderBank, ExamReminderOutcome } from "@/lib/hooks/useExamReminder";
 
+/** a-optin-live-0102, shown by the exam and the study reminder card instead of "on" or "pending". */
+export const REMINDER_HELD = {
+  de: `An Ihre E-Mail-Adresse senden wir derzeit keine Erinnerungen, weil sie auf unserer Sperrliste steht. Wenn Sie das ändern möchten, schreiben Sie uns bitte an ${CONTACT.email}.`,
+  en: `We are not sending reminders to your email address at the moment, because it is on our do-not-email list. If you want to change that, please write to ${CONTACT.email}.`,
+} as const;
+
 const COPY = {
   de: {
     title: "Prüfungsfristen per E-Mail",
@@ -13,6 +19,7 @@ const COPY = {
     off: "Ausgeschaltet.",
     pending: (email: string) => `Bitte bestätigen Sie über den Link, den wir an ${email} gesendet haben. Er ist 24 Stunden gültig. Erst danach senden wir Erinnerungen.`,
     on: (email: string) => `Eingeschaltet. Die Erinnerungen gehen an ${email}.`,
+    held: REMINDER_HELD.de,
     resend: "Link erneut senden",
     cancel: "Anfrage zurückziehen",
     turnOff: "Erinnerungen abbestellen",
@@ -41,6 +48,7 @@ const COPY = {
     off: "Off.",
     pending: (email: string) => `Please confirm using the link we sent to ${email}. It is valid for 24 hours. We only send reminders after that.`,
     on: (email: string) => `On. Reminders go to ${email}.`,
+    held: REMINDER_HELD.en,
     resend: "Send the link again",
     cancel: "Withdraw request",
     turnOff: "Unsubscribe from reminders",

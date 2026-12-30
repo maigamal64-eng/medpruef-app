@@ -38,6 +38,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { intercomRequest, intercomRestBase, uid8, type IntercomConfig, type RequestOptions } from "./api";
 import { marketingAllowed, marketingConsentEnabled, setMarketingConsent } from "@/lib/marketing-consent";
+import { restoreIntercomUnsubscribe } from "@/lib/marketing-consent/unblock";
 
 const US_BASE = "https://api.intercom.io";
 const MAX_ROUNDS = 3;
@@ -183,6 +184,8 @@ export async function mirrorMarketingConsent(sb: SupabaseClient, userId: string,
       }
       if (typeOptOut) {
         const set = await setMarketingConsent(sb, userId, false, "intercom");
+        // As a no in the app: a block that an earlier yes lifted comes back (never throws).
+        if (set.ok) await restoreIntercomUnsubscribe(sb, userId);
         console.warn(`[intercom-consent] ${tag} withdrawn at Intercom${set.ok ? "" : "; database write failed"}`);
         return set.ok ? "withdrawn_at_intercom" : "failed";
       }

@@ -53,6 +53,9 @@ const REGISTER: Record<string, [Rule, string]> = {
   "src/app/api/cron/db-health-watch/route.ts": ["team", "database alarm"],
   "src/app/api/cron/admin-action-alert/route.ts": ["team", "admin alarm"],
 
+  "scripts/whop/amount-hold-notify.py": ["team", "a payment the amount guard held, to [name]"],
+  "scripts/whop/membership-denied-notify.py": ["team", "a payment that gave no access, to [name]"],
+
   "scripts/broadcast-telegram.mjs": ["refused", "news over Telegram has no consent to read"],
 
   "src/app/api/cron/trial-reminder/route.ts": ["door", "the daily run; calls the ruled senders and sends nothing itself"],
@@ -62,7 +65,7 @@ const REGISTER: Record<string, [Rule, string]> = {
   "src/lib/telegram.ts": ["door", "the customer bot"],
 };
 
-const SENDS = /import \{[^}]*\bsendZohoEmail\b[^}]*\} from|\b(sendZohoEmail|sendUnlessSuppressed|sendCustomerBotMessage|deliverBatch)\s*\(|api\.telegram\.org\/bot[^"'`]*\/sendMessage|["']sendMessage["']|accounts\/\$\{accountId\}\/messages/;
+const SENDS = /import \{[^}]*\bsendZohoEmail\b[^}]*\} from|\b(sendZohoEmail|sendUnlessSuppressed|sendCustomerBotMessage|deliverBatch)\s*\(|api\.telegram\.org\/bot[^"'`]*\/sendMessage|["']sendMessage["']|accounts\/\$\{accountId\}\/messages|\bsend(Photo|Document|Video|Animation|MediaGroup)\b|intercomRequest\([^)]{0,80}["'`]POST["'`],\s*["'`]\/(messages|conversations)|notify\.py/;
 const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*(\/\/|#).*$/gm, "");
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -81,6 +84,10 @@ describe("every sender is ruled", () => {
   it("the pattern also sees a sender that only passes the function on", () => {
     expect(SENDS.test('import { sendZohoEmail } from "@/lib/email/zoho";\nconst post = sendZohoEmail;')).toBe(true);
     expect(SENDS.test('import type { SendZohoEmailArgs } from "@/lib/email/zoho";')).toBe(false);
+  });
+  it("the pattern also sees a new Intercom message or reply, and a picture sent by the bot", () => {
+    for (const line of ['intercomRequest(cfg, "POST", "/messages", {})', 'intercomRequest("POST", `/conversations/${id}/reply`, {})', "fetch(`${BOT}/sendPhoto`)"]) expect(SENDS.test(line), line).toBe(true);
+    expect(SENDS.test('intercomRequest(cfg, "POST", "/contacts/search", {})')).toBe(false);
   });
   it("every gated sender reads the opt-in", () => {
     for (const [file, [rule]] of Object.entries(REGISTER)) {

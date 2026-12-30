@@ -70,11 +70,12 @@ export const RENEW_EARLY_LINE = {
 /**
  * a-optin-live-0102 (ruling of 30 Dec 2026): what a learner without a yes to
  * offers reads instead of the plans. One plain link, no price, plan name,
- * discount or gift. The paragraph before it says from when booking is possible.
+ * discount or gift. It names the page and not when: the paragraph before it says
+ * from when booking is possible (Lektor APPROVE WITH EDITS, 30 Dec 2026).
  */
 export const EXTEND_LINE = {
-  de: `<p>Auf dieser Seite können Sie Ihren Zugang verlängern: <a href="https://medpruf.com/pricing">medpruf.com/pricing</a></p>`,
-  en: `<p>You can extend your access on this page: <a href="https://medpruf.com/pricing">medpruf.com/pricing</a></p>`,
+  de: `<p>Die Seite für die Verlängerung Ihres Zugangs: <a href="https://medpruf.com/pricing">medpruf.com/pricing</a></p>`,
+  en: `<p>The page for extending your access: <a href="https://medpruf.com/pricing">medpruf.com/pricing</a></p>`,
 } as const;
 
 /**

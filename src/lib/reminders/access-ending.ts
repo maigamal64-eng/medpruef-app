@@ -511,6 +511,7 @@ export async function runAccessEndingReminders(
           && (await extensionAvailability(sb, entry.userId, endIso)) === "available";
       } catch { canRenewEarly = false; }
     }
+    const offers = await offersInServiceMail(sb, entry.userId);
     const tpl = renderAccessEndingReminder({
       firstName: user.first_name,
       lang,
@@ -523,7 +524,7 @@ export async function runAccessEndingReminders(
       streakDays: (gam?.current_streak as number | null) ?? 0,
       now,
       winback,
-      offers: await offersInServiceMail(sb, entry.userId),
+      offers,
     });
 
     const sendResult: GuardedSendResult = await sendUnlessSuppressed(
@@ -538,7 +539,7 @@ export async function runAccessEndingReminders(
       access_ends_at: endIso,
       language_code: user.language_code ?? null,
       reason: "access_ending_reminder",
-      ...(winback ? { winback_line: true } : {}),
+      ...(winback && offers ? { winback_line: true } : {}),
     };
 
     if (sendResult.ok) {

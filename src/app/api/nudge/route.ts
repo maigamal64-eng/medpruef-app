@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth-guard";
 import { getServiceClient } from "@/lib/supabase";
-import { assertDb, enabled, noStore } from "@/lib/reminders/common";
+import { assertDb, enabled, mailHeld, noStore } from "@/lib/reminders/common";
 import { checkRateLimit, rateKey } from "@/lib/rate-limit";
 import { confirmFormPage, linkLang, readConfirmForm, resultPage } from "@/lib/reminders/link-page";
 import { isStudyNudgeHour, STUDY_NUDGE_HOURS } from "@/lib/reminders/schedule";
@@ -65,6 +65,8 @@ export async function GET(req: NextRequest) {
       // The learner's own linked Telegram account, shown before they pick it (reviewer P2).
       telegram_handle: telegramAvailable ? handle : null,
       last_sent: data?.last_sent ?? null,
+      // a-optin-live-0102: the do-not-email list holds the mail even though the reminder is on; a yes or a no to news can move an Intercom row.
+      mail_held: !!destination && await mailHeld(db, destination),
     });
   } catch { return json({ error: "Could not load preference" }, 503); }
 }

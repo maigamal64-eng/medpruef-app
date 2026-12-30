@@ -213,6 +213,20 @@ describe("sending run", () => {
     vi.stubEnv("NEXT_PUBLIC_MARKETING_CONSENT_ENABLED", "true");
     try { expect([await offers({}), await offers(no), await offers(yes)]).toEqual([false, false, true]); } finally { vi.unstubAllEnvs(); }
   });
+  it("the event names the win-back line only when the mail carried it (a-optin-live-0102)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_MARKETING_CONSENT_ENABLED", "true");
+    try {
+      const line = async (over: Row) => {
+        const t = seed([DRY_RUN[0]]);
+        Object.assign(t.users[0], over);
+        sent.length = 0;
+        await runAccessEndingReminders(db(t), { now: NOW, recordEvent: recordInto(t), send, winbackFor: async () => ({ credits: 50, days: 30 }) });
+        return [/50 Credits/.test(sent[0].htmlBody), (t.user_events[0].event_data as Row).winback_line === true];
+      };
+      expect(await line({ marketing_opt_in: true, marketing_consent_at: "2026-10-01T00:00:00Z", email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid" })).toEqual([true, true]);
+      expect(await line({ marketing_opt_in: false })).toEqual([false, false]);
+    } finally { vi.unstubAllEnvs(); }
+  });
   it("mails exactly the clear recipients, withholds listed and unusable addresses, and runs once", async () => {
     const t = seed([...DRY_RUN, ...EDGE], { mail_suppression: SUPPRESSIONS });
     const r1 = await runAccessEndingReminders(db(t), { now: NOW, recordEvent: recordInto(t), send });

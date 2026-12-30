@@ -12,7 +12,8 @@
  * widened to every mail, or an unsubscribe made after the yes. An address
  * nobody confirmed lifts nothing (someone else may own it), also not when it
  * is confirmed later: the learner sees in Settings that it is blocked and can
- * say yes again. A no after such a yes puts the block back.
+ * say yes again. A no after such a yes puts the block back, whether it was given
+ * in the app or pulled back from Intercom by the consent mirror.
  *
  * The row is never deleted: the audited lift RPC records who and why. Intercom
  * keeps its own unsubscribed flag; clearing it belongs to the consent mirror,
@@ -73,7 +74,7 @@ export async function restoreIntercomUnsubscribe(sb: SupabaseClient, userId: str
     if (error) throw new Error("lifted rows unreadable");
     const source = (data ?? [])[0]?.source as string | undefined;
     if (!source || !INTERCOM_SOURCES.has(source)) return "none";
-    await recordSuppression(sb, { email, cause: "opt_out", scope: "marketing", source, actor: LIFT_ACTOR, userId, note: "no in the app after a lifted Intercom unsubscribe" }, { mirror: "skip" });
+    await recordSuppression(sb, { email, cause: "opt_out", scope: "marketing", source, actor: LIFT_ACTOR, userId, note: "a no after a lifted Intercom unsubscribe" }, { mirror: "skip" });
     return "restored";
   } catch (err) {
     captureServerError(err, { route: "marketing-consent", phase: "restore_intercom_unsubscribe", userId });

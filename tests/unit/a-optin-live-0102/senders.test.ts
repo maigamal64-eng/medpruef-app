@@ -143,6 +143,40 @@ describe("access-ended mail", () => {
 });
 
 describe("the second read right before the claim", () => {
+  /** The first answer about the opt-in is read; the second one fails. */
+  const failsAtSecondRead = (db: ReturnType<typeof memoryDb>) => {
+    const from = db.sb.from;
+    let reads = 0;
+    db.sb.from = (table: string) => {
+      const q = from(table);
+      const select = q.select;
+      q.select = (c: string) => { if (table === "users" && /marketing_opt_in/.test(c) && ++reads === 2) { const bad = { data: null, error: { code: "57014" } }; q.then = (ok: (v: unknown) => unknown) => Promise.resolve(bad).then(ok); } return select(c); };
+      return q;
+    };
+    return db;
+  };
+  it("unreadable: day-1 ask, trial-end notice and access-ended mail send nothing, claim nothing and report it", async () => {
+    const day1 = failsAtSecondRead(memoryDb({ users: [{ id: pick(isHoldout, false), email: "user-b18e711d@example.com", password_hash: "x", language_code: "de", created_at: "2026-11-02T04:00:00Z", exam_date: null, active_exam: "kenntnispruefung", role: "user", tier: "free", is_banned: false, email_status: "valid", email_verified_at: "2026-11-02T05:00:00Z", ...YES }] }));
+    const a = await runDay1SittingAsk(day1.sb, { now: new Date("2026-11-03T10:00:00Z"), dryRun: false, recordEvent, send: h.send });
+    expect([a.sent, a.errors.length]).toEqual([0, 1]);
+    nothingHappened(day1);
+    const id = pick(inHoldout, false);
+    const trial = failsAtSecondRead(memoryDb({
+      users: [{ id, email: "user-b18e711d@example.com", email_verified_at: "2026-10-30T00:00:00Z", email_status: "valid", role: "user", tier: "pro", tier_expires_at: "2026-11-02T04:00:00Z", is_banned: false, exam_date: null, active_exam: "kenntnispruefung", telegram_id: null, telegram_chat_id_confirmed: null, ...YES }],
+      trials: [{ user_id: id, kind: "reverse", started_at: "2026-10-30T04:00:00Z", expires_at: "2026-11-02T04:00:00Z" }],
+    }));
+    const b = await runTrialEndNotices(trial.sb, { now: new Date("2026-11-01T10:00:00Z"), dryRun: false, recordEvent, send: h.send });
+    expect([b.sent.email, b.errors.length]).toEqual([0, 1]);
+    nothingHappened(trial);
+    const ended = failsAtSecondRead(memoryDb({
+      users: [{ id: LEARNER, email: "user-b18e711d@example.com", email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck", ...YES }],
+      subscriptions: [{ id: "p1", user_id: LEARNER, tier: "first_month_19", status: "expired", payment_provider: "whop", provider_payment_id: "pay_1", amount_cents: 1900, expires_at: "2026-10-21T06:58:04.250Z", created_at: "2026-09-21T06:58:04Z" }],
+      payment_events: [{ payment_id: "pay_1", plan_id: "plan_redacted07253e20" }],
+    }));
+    const c = await runAccessEndedMails(ended.sb, { now: new Date("2026-10-22T07:05:00Z"), dryRun: false, recordEvent, send: h.send });
+    expect([c.sent, c.errors.length]).toEqual([0, 1]);
+    nothingHappened(ended);
+  });
   /** The first answer about the opt-in says yes; before the second one the learner has withdrawn. */
   const withdrawsAfterFirstRead = (db: ReturnType<typeof memoryDb>) => {
     const from = db.sb.from;

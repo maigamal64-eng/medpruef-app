@@ -5,7 +5,7 @@
  * EDITS 17 Oct 2026, edits applied verbatim; second pass (privacy 3.3 item,
  * purposeNoChat, onUnconfirmed) APPROVE (track-b handover
  * a-intercom-marketing-consent/lektor.md). a-optin-live-0102: the Home answers,
- * onBlocked and the two privacy sentences on where and what we store, Lektor
+ * onBlocked, the reminder sentence in off and the two privacy sentences on where and what we store, Lektor
  * APPROVE WITH EDITS 30 Dec 2026, edits applied verbatim.
  *
  * MARKETING_CONSENT_VERSION names the consent text a learner saw. Change the
@@ -42,7 +42,7 @@ const CARD = {
     on: (email: string) => `Ihre Zustimmung ist gespeichert. Wenn wir Neuigkeiten senden, gehen sie an ${email}.`,
     onUnconfirmed: "Ihre Zustimmung ist gespeichert. Neuigkeiten senden wir erst, wenn Ihre E-Mail-Adresse bestätigt ist.",
     onBlocked: "Ihre Zustimmung ist gespeichert. Diese E-Mail-Adresse steht aber noch auf unserer Sperrliste, deshalb senden wir keine Neuigkeiten dorthin. Wenn Sie das ändern möchten, schreiben Sie uns bitte an user-b7e46e80@example.com.",
-    off: "Sie erhalten keine E-Mails mit Neuigkeiten und Angeboten. E-Mails zu Ihrem Konto, Ihrem Zugang und Zahlungen sowie Antworten auf Ihre Anfragen bekommen Sie weiterhin.",
+    off: "Sie erhalten keine E-Mails mit Neuigkeiten und Angeboten. E-Mails zu Ihrem Konto, Ihrem Zugang und Zahlungen sowie Antworten auf Ihre Anfragen bekommen Sie weiterhin. Erinnerungen, die Sie selbst eingeschaltet haben, können Sie getrennt davon ausschalten.",
     noEmail: "Hinterlegen Sie zuerst eine E-Mail-Adresse, um Neuigkeiten zu erhalten.",
     outcome: {
       saved_on: "Gespeichert. Sie haben E-Mails mit Neuigkeiten und Angeboten zugestimmt.",
@@ -58,7 +58,7 @@ const CARD = {
     on: (email: string) => `Your consent is saved. When we send news, it goes to ${email}.`,
     onUnconfirmed: "Your consent is saved. We send news only once your email address is confirmed.",
     onBlocked: "Your consent is saved. This email address is still on our do-not-email list, so we send no news to it. If you want to change that, please write to user-b7e46e80@example.com.",
-    off: "You get no emails with news and offers. Emails about your account, your access and payments, and replies to your requests still reach you.",
+    off: "You get no emails with news and offers. Emails about your account, your access and payments, and replies to your requests still reach you. Reminders you switched on yourself can be turned off separately.",
     noEmail: "Add an email address first to get news.",
     outcome: {
       saved_on: "Saved. You agreed to emails with news and offers.",

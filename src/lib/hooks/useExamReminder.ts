@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { authFetch } from "@/lib/authFetch";
 import { getSessionToken } from "@/lib/auth";
+import { NEWS_CONSENT_CHANGED } from "@/lib/marketing-consent/changed";
 
 export type ExamReminderState = "off" | "pending" | "confirmed";
 export type ExamReminderBank = "kenntnispruefung" | "kmp_innsbruck" | "pharma";
@@ -17,6 +18,8 @@ export interface ExamReminderView {
   email: string | null;
   exam: ExamReminderBank | null;
   state: ExamReminderState;
+  /** The do-not-email list holds reminders to this address. */
+  held?: true;
 }
 /** Outcome of the last action, for the status line. */
 export type ExamReminderOutcome = "sent" | "cooldown" | "withheld" | "already_on" | "turned_off" | "no_email" | "unsupported" | "managed_elsewhere" | "rate_limited" | "failed";
@@ -33,6 +36,7 @@ export function parseExamReminderView(body: unknown): ExamReminderView | null {
     email: typeof b.email === "string" && b.email ? b.email : null,
     exam: typeof b.exam === "string" && BANKS.has(b.exam) ? (b.exam as ExamReminderBank) : null,
     state: b.state as ExamReminderState,
+    ...(b.held === true ? { held: true as const } : {}),
   };
 }
 
@@ -100,8 +104,11 @@ export function useExamReminder() {
     if (!token) return;
     const listener = (next: ExamReminderView | null) => { if (alive) setView(next); };
     listeners.add(listener);
-    void load(token).then((next) => { if (alive) setView(next); });
-    return () => { alive = false; listeners.delete(listener); };
+    const read = () => void load(token).then((next) => { if (alive) setView(next); });
+    const again = () => { cache = null; read(); };
+    read();
+    window.addEventListener(NEWS_CONSENT_CHANGED, again);
+    return () => { alive = false; listeners.delete(listener); window.removeEventListener(NEWS_CONSENT_CHANGED, again); };
   }, []);
 
   const act = useCallback(async (method: "POST" | "DELETE") => {

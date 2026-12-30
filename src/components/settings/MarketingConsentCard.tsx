@@ -10,6 +10,7 @@ import { useEffect, useId, useState } from "react";
 import { Megaphone } from "lucide-react";
 import { authFetch } from "@/lib/authFetch";
 import { announce } from "@/lib/announce";
+import { NEWS_CONSENT_CHANGED } from "@/lib/marketing-consent/changed";
 import { consentLang, marketingConsentCopy, type ConsentOutcome } from "@/lib/marketing-consent/copy";
 
 interface ConsentView {
@@ -62,6 +63,7 @@ export default function MarketingConsentCard({ lang, email }: { lang: string; em
       else if (res.ok && typeof data?.optIn === "boolean") {
         setView((v) => (v ? { ...v, optIn: data.optIn, canOptIn: data.canOptIn === true, blocked: data.blocked ?? null } : v));
         result = data.optIn ? "saved_on" : "saved_off";
+        window.dispatchEvent(new Event(NEWS_CONSENT_CHANGED));
       }
     } catch { /* failed */ }
     setOutcome(result);

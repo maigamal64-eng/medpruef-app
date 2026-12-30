@@ -24,7 +24,8 @@ export default function ExamReminderCard({ lang }: { lang: string }) {
     const next = await action();
     if (next) announce(c.outcome[next as keyof typeof c.outcome], next === "failed" || next === "rate_limited" ? "assertive" : "polite");
   };
-  const status = view.state === "confirmed" && view.email ? c.on(view.email)
+  const status = view.held && view.state !== "off" ? c.held
+    : view.state === "confirmed" && view.email ? c.on(view.email)
     : view.state === "pending" && view.email ? c.pending(view.email)
     : view.email ? c.off : c.noEmail;
   const message = outcome ? c.outcome[outcome] : null;

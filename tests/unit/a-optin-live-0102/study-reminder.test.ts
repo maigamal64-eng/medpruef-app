@@ -11,11 +11,16 @@ const LEARNER = "00000000-0000-4000-8000-0000000000e5";
 const h = vi.hoisted(() => ({ db: null as unknown, send: vi.fn(), fetch: vi.fn() }));
 vi.mock("@/lib/supabase", () => ({ getServiceClient: () => h.db }));
 vi.mock("@/lib/email/zoho", () => ({ sendZohoEmail: h.send }));
-vi.mock("@/lib/auth-guard", () => ({ requireUser: async () => ({ userId: LEARNER }) }));
+vi.mock("@/lib/auth-guard", () => ({ requireUser: async () => ({ userId: LEARNER }), forgetGuardUser: () => {} }));
+vi.mock("@/lib/intercom/marketing-subscription", () => ({ mirrorMarketingConsent: async () => "off" }));
 import { runStudyNudges } from "@/lib/reminders/study";
 import { confirmStudyConsent } from "@/lib/reminders/study-consent";
+import { readExamOptIn, startExamOptIn } from "@/lib/reminders/exam-optin";
 import { signReminderToken } from "@/lib/reminders/tokens";
 import { GET, POST } from "@/app/api/nudge/route";
+import { PATCH } from "@/app/api/user/marketing-consent/route";
+import { parseNudgeState } from "@/components/settings/study-nudge-state";
+import { parseExamReminderView } from "@/lib/hooks/useExamReminder";
 import { renderAccessEndingReminder } from "@/lib/email/access-ending-template";
 import { renderReminderConfirmation } from "@/lib/email/reminder-confirm-template";
 import { renderStudyNudge, renderStudyNudgeTelegram, studyNudgeHref } from "@/lib/email/study-nudge-template";
@@ -119,6 +124,45 @@ describe("what still stops it, also after a yes to news", () => {
       expect((await run(db)).sent).toBe(0);
       nothingWent(db);
     }
+  });
+});
+
+describe("Settings never says a reminder is on while the do-not-email list holds it", () => {
+  const get = async (db: World) => { h.db = db.sb; return (await GET(new NextRequest("https://medpruf.com/api/nudge"))).json(); };
+  it("the route says it for the account's address, whatever holds it, and stays quiet when nothing does", async () => {
+    expect(await get(world("email"))).toMatchObject({ opt_in: true, mail_held: false });
+    for (const row of [listed("manual", "marketing", "comms-log"), listed("opt_out", "marketing", "intercom:contact.unsubscribed"), listed("complaint", "all", "comms-log")]) {
+      expect(await get(world("email", { list: [row] }))).toMatchObject({ opt_in: true, mail_held: true });
+    }
+    // Lifted rows hold nothing; an unreadable list hides neither the card nor its switch.
+    expect(await get(world("email", { list: [{ ...listed("opt_out", "marketing", "intercom:contact.unsubscribed"), lifted_at: "2026-10-01T00:00:00Z" }] }))).toMatchObject({ mail_held: false });
+    expect(await get(world("email", { opts: { failTable: "mail_suppression" } }))).toMatchObject({ enabled: true, opt_in: true, mail_held: false });
+  });
+  it("yes, then no to news with an older Intercom unsubscribe: what Settings says is what the sender does", async () => {
+    vi.stubEnv("NEXT_PUBLIC_MARKETING_CONSENT_ENABLED", "true");
+    const db = world("email", { user: { marketing_opt_in: false, marketing_consent_at: null }, list: [listed("opt_out", "marketing", "intercom:contact.unsubscribed")] });
+    const news = (optIn: boolean) => { h.db = db.sb; return PATCH(new NextRequest("https://medpruf.com/api/user/marketing-consent", { method: "PATCH", body: JSON.stringify({ optIn }) })); };
+    const both = async () => { db.tables.study_nudge_sends = []; db.tables.study_nudge_prefs[0].last_sent = null; return [(await get(db)).mail_held, (await run(db)).sent]; };
+    expect(await both()).toEqual([true, 0]);
+    expect((await news(true)).status).toBe(200);
+    expect(await both()).toEqual([false, 1]);
+    await new Promise((r) => setTimeout(r, 5));
+    expect((await news(false)).status).toBe(200);
+    expect(await both()).toEqual([true, 0]);
+  });
+  it("the card reads it strictly", () => {
+    const body = { enabled: true, opt_in: true, channel: "email", hour: 9 };
+    expect(parseNudgeState({ ...body, mail_held: true })?.mail_held).toBe(true);
+    expect([parseNudgeState(body)?.mail_held, parseNudgeState({ ...body, mail_held: "true" })?.mail_held]).toEqual([false, false]);
+  });
+  it("the exam deadline card too: its view names the hold in every answer, only while it holds", async () => {
+    const seed = (list: Row[]) => memoryDb({ users: [learner()], mail_suppression: list, exam_reminders: [{ id: 1, user_id: LEARNER, email: MAIL, exam_type: "kenntnispruefung", confirmed: true, unsubscribed_at: null, consent_version: 1, consent_email: MAIL, confirmation_sent_at: null }] });
+    expect(await readExamOptIn(seed([]).sb, LEARNER)).toEqual({ available: true, email: MAIL, exam: "kenntnispruefung", state: "confirmed" });
+    const held = seed([listed("opt_out", "marketing", "intercom:contact.unsubscribed")]);
+    expect(await readExamOptIn(held.sb, LEARNER)).toEqual({ available: true, email: MAIL, exam: "kenntnispruefung", state: "confirmed", held: true });
+    expect(await startExamOptIn(held.sb, LEARNER)).toMatchObject({ ok: true, view: { state: "confirmed", held: true } });
+    expect(parseExamReminderView({ available: true, email: MAIL, exam: "kenntnispruefung", state: "confirmed", held: true })).toMatchObject({ held: true });
+    expect(parseExamReminderView({ available: true, email: MAIL, exam: "kenntnispruefung", state: "confirmed" })).toEqual({ email: MAIL, exam: "kenntnispruefung", state: "confirmed" });
   });
 });
 

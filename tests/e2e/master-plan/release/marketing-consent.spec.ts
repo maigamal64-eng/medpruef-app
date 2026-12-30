@@ -33,8 +33,8 @@ test("settings names an address that stays blocked", async ({ page, context }) =
 
 /** a-optin-live-0102, ruling of 30 Dec: the study reminder has its own consent, so the switch for news never moves it. */
 const REMINDER = {
-  de: { newsOff: "Sie erhalten keine E-Mails mit Neuigkeiten und Angeboten.", on: (h: string) => `Eingeschaltet: E-Mail, täglich um ${h}.`, off: "Ausgeschaltet.", pending: "Bitte bestätigen Sie den Link in Ihrem Postfach.", toggle: "Lernerinnerungen senden" },
-  en: { newsOff: "You get no emails with news and offers.", on: (h: string) => `On: Email, daily at ${h}.`, off: "Off.", pending: "Please confirm the link in your inbox.", toggle: "Send study reminders" },
+  de: { newsOff: "Sie erhalten keine E-Mails mit Neuigkeiten und Angeboten.", on: (h: string) => `Eingeschaltet: E-Mail, täglich um ${h}.`, off: "Ausgeschaltet.", pending: "Bitte bestätigen Sie den Link in Ihrem Postfach.", held: "An Ihre E-Mail-Adresse senden wir derzeit keine Erinnerungen", toggle: "Lernerinnerungen senden" },
+  en: { newsOff: "You get no emails with news and offers.", on: (h: string) => `On: Email, daily at ${h}.`, off: "Off.", pending: "Please confirm the link in your inbox.", held: "We are not sending reminders to your email address at the moment", toggle: "Send study reminders" },
 };
 for (const v of VARIANTS) {
   test(`the study reminder does not follow the news switch (${tag(v)})`, async ({ browser }) => {
@@ -43,7 +43,7 @@ for (const v of VARIANTS) {
     const errors = trackErrors(page);
     await prepare(context, page, v, { signedIn: true });
     let optIn = false;
-    let reminder = { enabled: true, opt_in: true, channel: "email", hour: 20, confirmation_pending: false, email_available: true, telegram_available: false, telegram_handle: null, last_sent: null };
+    let reminder = { enabled: true, opt_in: true, channel: "email", hour: 20, confirmation_pending: false, email_available: true, telegram_available: false, telegram_handle: null, last_sent: null, mail_held: false };
     const posts: unknown[] = [];
     await page.route("**/api/user/marketing-consent", (r) => {
       if (r.request().method() === "PATCH") optIn = (JSON.parse(r.request().postData() ?? "{}") as { optIn: boolean }).optIn;
@@ -58,12 +58,15 @@ for (const v of VARIANTS) {
       reminder = { ...reminder, opt_in: on, hour: body.hour, confirmation_pending: body.opt_in && !on };
       return r.fulfill(json({ ok: true, opt_in: on, channel: "email", hour: body.hour, ...(reminder.confirmation_pending ? { confirmation_pending: true } : {}) }));
     });
+    // The exam deadline card on the same page, on from the start.
+    await page.route("**/api/reminders/me", (r) => r.fulfill(json({ available: true, email: "release@example.invalid", exam: "kenntnispruefung", state: "confirmed", ...(reminder.mail_held ? { held: true } : {}) })));
     await page.goto("/settings", { waitUntil: "domcontentloaded" });
     const t = REMINDER[v.lang];
     const news = page.getByTestId("marketing-consent-status");
     const newsSwitch = page.getByTestId("marketing-consent-switch");
     const card = page.getByTestId("settings-study-nudge");
     const status = page.getByTestId("study-nudge-status");
+    const exam = page.getByTestId("exam-reminder-status");
     const shot = async (name: string) => {
       await page.getByTestId("settings-marketing-consent").evaluate((el) => el.scrollIntoView({ block: "start" }));
       await page.screenshot({ path: `${evidence}/${name}-${tag(v)}.png` });
@@ -71,6 +74,7 @@ for (const v of VARIANTS) {
     await expect(status).toHaveText(t.on("20:00"), { timeout: 25_000 });
     await expect(news).toHaveText(new RegExp(`^${t.newsOff}`));
     await expect(page.getByText(/pausiert|paused/i)).toHaveCount(0);
+    await expect(exam).toContainText("release@example.invalid");
     await shot("settings-reminder-on");
     for (const want of ["true", "false"]) {
       await newsSwitch.click();
@@ -89,6 +93,13 @@ for (const v of VARIANTS) {
     await shot("settings-reminder-off");
     await toggle.click();
     await expect(status).toContainText(t.pending);
+    // The do-not-email list holds reminder mail too: the card reads it again after a change on the news card.
+    reminder = { ...reminder, opt_in: true, confirmation_pending: false, mail_held: true };
+    await newsSwitch.click();
+    await expect(status).toContainText(t.held);
+    await expect(exam).toContainText(t.held);
+    await noOverflow(page);
+    await shot("settings-reminder-held");
     expect(posts).toEqual([{ opt_in: true, channel: "email", hour: 8 }, { opt_in: false, channel: "email", hour: 8 }, { opt_in: true, channel: "email", hour: 8 }]);
     expect(errors).toEqual([]);
     await context.close();

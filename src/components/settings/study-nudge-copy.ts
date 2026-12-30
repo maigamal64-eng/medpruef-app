@@ -1,5 +1,7 @@
 // LX-11 study reminder card (a30). Sie, no loss wording. Reviewed languages
 // only (de, en); every other preference renders English (REVIEWED_LANGS).
+import { REMINDER_HELD } from "@/components/reminders/exam-reminder-copy";
+
 const COPY = {
   de: {
     title: "Lernerinnerungen",
@@ -12,6 +14,7 @@ const COPY = {
     on: (channel: string, hour: string) => `Eingeschaltet: ${channel}, täglich um ${hour}.`,
     off: "Ausgeschaltet.",
     pending: "Bitte bestätigen Sie den Link in Ihrem Postfach. Erst danach senden wir Erinnerungen.",
+    held: REMINDER_HELD.de,
     noDestination: "Für E-Mail-Erinnerungen braucht Ihr Konto eine erreichbare E-Mail-Adresse.",
     telegramStart: "Telegram-Erinnerungen kommen vom MedPrüf-Bot, den Sie bereits gestartet haben.",
     saving: "Wird gespeichert …",
@@ -31,6 +34,7 @@ const COPY = {
     on: (channel: string, hour: string) => `On: ${channel}, daily at ${hour}.`,
     off: "Off.",
     pending: "Please confirm the link in your inbox. We send reminders only after that.",
+    held: REMINDER_HELD.en,
     noDestination: "Email reminders need a reachable email address on your account.",
     telegramStart: "Telegram reminders come from the MedPrüf bot you already started.",
     saving: "Saving …",

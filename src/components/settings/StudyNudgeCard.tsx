@@ -12,6 +12,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { BellRing } from "lucide-react";
 import { authFetch } from "@/lib/authFetch";
 import { announce } from "@/lib/announce";
+import { NEWS_CONSENT_CHANGED } from "@/lib/marketing-consent/changed";
 import { Switch } from "@/components/ui";
 import { studyNudgeCopy } from "./study-nudge-copy";
 import { parseNudgeState, type Channel, type NudgeState } from "./study-nudge-state";
@@ -29,14 +30,16 @@ export default function StudyNudgeCard({ lang }: { lang: string }) {
 
   useEffect(() => {
     let alive = true;
-    (async () => {
+    const load = async () => {
       try {
         const res = await authFetch("/api/nudge", { skipAuthRedirect: true });
         const next = res.ok ? parseNudgeState(await res.json()) : null;
         if (alive) setState(next);
       } catch { /* unreadable: render nothing */ }
-    })();
-    return () => { alive = false; };
+    };
+    void load();
+    window.addEventListener(NEWS_CONSENT_CHANGED, load);
+    return () => { alive = false; window.removeEventListener(NEWS_CONSENT_CHANGED, load); };
   }, []);
 
   const save = useCallback(async (optIn: boolean, channel: Channel, hour: number) => {
@@ -54,7 +57,7 @@ export default function StudyNudgeCard({ lang }: { lang: string }) {
       if (res.ok && body) {
         const pending = body.confirmation_pending === true;
         setState({ ...state, opt_in: body.opt_in === true, channel, hour, confirmation_pending: pending });
-        next = { ok: true, text: pending ? c.pending : c.saved };
+        next = { ok: true, text: !pending ? c.saved : state.mail_held ? c.held : c.pending };
       } else {
         setState(previous);
         next = { ok: false, text: res.status === 429 ? c.rateLimited : c.failed };
@@ -71,7 +74,7 @@ export default function StudyNudgeCard({ lang }: { lang: string }) {
   const noDestination = !state.email_available && !state.telegram_available;
   const activeOrPending = state.opt_in || state.confirmation_pending;
   const channelName = state.channel === "telegram" ? c.telegram : c.email;
-  const status = state.opt_in ? c.on(channelName, hh(state.hour)) : state.confirmation_pending ? c.pending : c.off;
+  const status = activeOrPending && state.channel === "email" && state.mail_held ? c.held : state.opt_in ? c.on(channelName, hh(state.hour)) : state.confirmation_pending ? c.pending : c.off;
 
   return (
     <section id="lernerinnerungen" data-testid="settings-study-nudge" aria-labelledby={`${ids}-title`}>

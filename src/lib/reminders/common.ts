@@ -52,6 +52,10 @@ export interface Delivery {
 async function suppressed(db: ReminderDb, delivery: Delivery): Promise<boolean> {
   return !!delivery.mail && await checkSuppression(db, delivery.mail.to, "marketing") !== "clear";
 }
+/** Does the list hold reminders to this address? For Settings, so no card says "on" while nothing arrives. Unreadable = not said. */
+export async function mailHeld(db: ReminderDb, address: string): Promise<boolean> {
+  try { return await checkSuppression(db, address, "marketing") !== "clear"; } catch { return false; }
+}
 export async function deliverBatch(db: ReminderDb, table: string, deliveries: Delivery[], dryRun: boolean, now: Date) {
   const counts = { eligible: deliveries.length, pending: 0, sent: 0, failed: 0, skipped: 0 };
   for (const delivery of deliveries) {

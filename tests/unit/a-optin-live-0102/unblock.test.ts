@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { isMailSuppressed, recordSuppression } from "@/lib/mail-suppression";
+import { mirrorMarketingConsent } from "@/lib/intercom/marketing-subscription";
 import { liftIntercomUnsubscribe } from "@/lib/marketing-consent/unblock";
 import { emailKey, memoryDb, type Row } from "./memory-db";
 
@@ -107,5 +108,31 @@ describe("a Stopp recorded while an Intercom unsubscribe is active", () => {
     setup([row()], user(), { failTable: "mail_suppression" });
     await expect(recordSuppression(db.sb, stopp, { mirror: "skip" })).rejects.toThrow("Mail suppression write failed");
     expect(db.tables.mail_suppression[0].lifted_at).toBeNull();
+  });
+});
+
+describe("a no made at Intercom and pulled back by the consent mirror", () => {
+  const config = { base: "https://api.intercom.io", token: "tok-test", subscriptionId: "4242", attachAllowed: true };
+  /** Intercom stand-in: the contact is subscribed, but opted out of our news type. Any other call fails the test. */
+  const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const call = `${init?.method ?? "GET"} ${new URL(String(input)).pathname}`;
+    if (call === "GET /contacts/find_by_external_id/u-1") return Response.json({ id: "c-9", external_id: "u-1", role: "user", unsubscribed_from_emails: false });
+    if (call === "GET /contacts/c-9/subscriptions") return Response.json({ data: [{ id: "4242", consent_type: "opt_out" }] });
+    throw new Error(`unscripted ${call}`);
+  }) as typeof fetch;
+  const reconcile = () => mirrorMarketingConsent(db.sb, "u-1", { config, fetchImpl, trigger: "reconcile" });
+  it("puts the block back that the yes had lifted, with its own source", async () => {
+    setup([row()]);
+    expect(await liftIntercomUnsubscribe(db.sb, "u-1")).toBe("lifted");
+    expect(await blocked()).toBe(false);
+    expect(await reconcile()).toBe("withdrawn_at_intercom");
+    expect(db.tables.users[0].marketing_opt_in).toBe(false);
+    expect(await blocked()).toBe(true);
+    expect(db.tables.mail_suppression.at(-1)).toMatchObject({ cause: "opt_out", scope: "marketing", source: "intercom:contact.unsubscribed", lifted_at: null });
+  });
+  it("without an earlier block it writes none", async () => {
+    expect(await reconcile()).toBe("withdrawn_at_intercom");
+    expect(db.tables.users[0].marketing_opt_in).toBe(false);
+    expect(db.tables.mail_suppression).toEqual([]);
   });
 });

@@ -11,7 +11,7 @@
 import { randomUUID } from "node:crypto";
 import { OFFICIAL_KEYS_BY_BANK, asPuypExamType, type PuypExamType } from "@/lib/exam-dates";
 import { isUiLanguage, renderLang } from "@/lib/language-model";
-import { assertDb, type ReminderDb } from "./common";
+import { assertDb, mailHeld, type ReminderDb } from "./common";
 import { examConsentActive, subscribeExamAddress, type ConfirmationMail } from "./exam-consent";
 import { deliverableDestination, provenDestination } from "./study-consent";
 
@@ -26,7 +26,10 @@ export interface ExamOptInView {
   /** The bank whose deadlines are mailed, or null when the bank has none the sender serves. */
   exam: PuypExamType | null;
   state: ExamOptInState;
+  /** Only while the do-not-email list holds reminders to this address (a-optin-live-0102). */
+  held?: true;
 }
+const heldPart = async (db: ReminderDb, email: string): Promise<{ held?: true }> => (await mailHeld(db, email)) ? { held: true } : {};
 
 /**
  * The bank to subscribe, only when the sender can actually mail its deadlines.
@@ -84,7 +87,7 @@ export async function readExamOptIn(db: ReminderDb, userId: string, now = Date.n
   const email = deliverableDestination(owner);
   const exam = reminderBankFor(owner?.active_exam);
   if (!email) return { available: true, email: null, exam, state: "off" };
-  return { available: true, email, exam, state: await stateFor(db, userId, email, exam, now) };
+  return { available: true, email, exam, state: await stateFor(db, userId, email, exam, now), ...(await heldPart(db, email)) };
 }
 
 export type StartResult =
@@ -98,7 +101,7 @@ export async function startExamOptIn(db: ReminderDb, userId: string, now = Date.
   if (!email) return { ok: false, reason: "no_email" };
   const exam = reminderBankFor(owner?.active_exam);
   if (!exam) return { ok: false, reason: "unsupported_exam" };
-  const view = async (): Promise<ExamOptInView> => ({ available: true, email, exam, state: await stateFor(db, userId, email, exam, now) });
+  const view = async (): Promise<ExamOptInView> => ({ available: true, email, exam, state: await stateFor(db, userId, email, exam, now), ...(await heldPart(db, email)) });
   // Already on (for this bank or for every exam): nothing to send.
   if (await stateFor(db, userId, email, exam, now) === "confirmed") return { ok: true, view: await view(), mail: "skipped" };
   const existing = await db.from("exam_reminders").select("id,user_id,confirmed,unsubscribed_at,consent_version,consent_email").eq("email", email).eq("exam_type", exam).maybeSingle();
