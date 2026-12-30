@@ -1,0 +1,3736 @@
+{
+ "free: one answer": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Online über das Portal."
+    },
+    {
+     "type": "final",
+     "result": "answer",
+     "charged": true,
+     "credits_used": 0.106,
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Online über das Portal.",
+       "fact_ids": []
+      }
+     ],
+     "citations": [],
+     "next_actions": [],
+     "plan_items": [],
+     "retries": 0,
+     "credits_left": 99.894,
+     "messages_left_estimate": 99,
+     "request_id": "44444444-4444-4444-8444-444444444444"
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle",
+    "delta": -530,
+    "hold": -864,
+    "cost": 530,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 2100,
+     "output_tokens": 400,
+     "cache_read_input_tokens": 12000,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "answered",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 1,
+    "retries": 0,
+    "charged": true,
+    "charged_micro": 530,
+    "house_micro": 0,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": false
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "free: tool round, cut off, retried": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "status",
+     "phase": "checking_sources"
+    },
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Online über das Portal."
+    },
+    {
+     "type": "final",
+     "result": "answer",
+     "charged": true,
+     "credits_used": 0.616,
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Online über das Portal.",
+       "fact_ids": [
+        "fx.one"
+       ]
+      }
+     ],
+     "citations": [
+      {
+       "fact_id": "fx.one",
+       "source_label": "Fixture",
+       "source_url": "https://example.org/fx.one",
+       "read_on": "2026-10-10"
+      }
+     ],
+     "next_actions": [
+      {
+       "kind": "open_exam_dates"
+      }
+     ],
+     "plan_items": [],
+     "retries": 1,
+     "credits_left": 99.384,
+     "messages_left_estimate": 99,
+     "request_id": "44444444-4444-4444-8444-444444444444"
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "thinking",
+        "thinking": "synthetic thinking",
+        "signature": "sig"
+       },
+       {
+        "type": "tool_use",
+        "id": "t1",
+        "name": "get_dates",
+        "input": {}
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "t1",
+        "content": "result for get_dates"
+       }
+      ]
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "thinking",
+        "thinking": "synthetic thinking",
+        "signature": "sig"
+       },
+       {
+        "type": "tool_use",
+        "id": "t1",
+        "name": "get_dates",
+        "input": {}
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "t1",
+        "content": "result for get_dates"
+       },
+       {
+        "type": "text",
+        "text": "Your previous attempt ran into the length limit and was not delivered. Answer the same question again now: think only briefly, give the direct answer first and use at most 90 words. Keep every rule: language, sources, fact ids, what to leave out and when to refuse."
+       }
+      ]
+     }
+    ],
+    "max_tokens": 2500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 897,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 1434,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:2:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:2:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle",
+    "delta": -2550,
+    "hold": -864,
+    "cost": 2550,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 9000,
+     "output_tokens": 300,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 12000,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -897,
+    "cost": 1070,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:settle",
+    "usage": {
+     "input_tokens": 2000,
+     "output_tokens": 1500,
+     "cache_read_input_tokens": 12000,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle",
+    "delta": -530,
+    "hold": -1434,
+    "cost": 530,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:2:settle",
+    "usage": {
+     "input_tokens": 2100,
+     "output_tokens": 400,
+     "cache_read_input_tokens": 12000,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "answered",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 3,
+    "retries": 1,
+    "charged": true,
+    "charged_micro": 3080,
+    "house_micro": 1070,
+    "fact_ids": [
+     "fx.one"
+    ],
+    "next_actions_shown": [
+     "open_exam_dates"
+    ],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "free: partly replaced answer": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Bitte auf der offiziellen Seite prüfen."
+    },
+    {
+     "type": "final",
+     "result": "answer",
+     "charged": false,
+     "credits_used": 0,
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Bitte auf der offiziellen Seite prüfen.",
+       "fact_ids": []
+      }
+     ],
+     "citations": [],
+     "next_actions": [],
+     "plan_items": [],
+     "validator_replaced": true,
+     "replaced_count": 1,
+     "retries": 1,
+     "credits_left": 100,
+     "messages_left_estimate": 100,
+     "request_id": "44444444-4444-4444-8444-444444444444"
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "Wie melde ich mich an?"
+       },
+       {
+        "type": "text",
+        "text": "CHECKER FEEDBACK (from the app's code, not from the learner). Your draft answer was not shown. The checker removed these sentences because a value in them is not stated by a fact cited in the same @@BLOCK:\n- (a value without a cited fact)\nWrite the whole answer again, in the same language and output format, and follow these rules:\n1. Every date, month, year, number, percentage, amount and count stands in a block whose facts= lists the fact that states it. If a sentence needs another fact, start a new @@BLOCK that cites that fact. Cite a fact only for what it states.\n2. Never count items yourself, neither your own list nor a list in another block: write \"the subscription plans\" or \"the other antidotes\", never \"the two ...\".\n3. A sentence that repeats a value from an earlier block cites that fact again in its own block, or leaves the value out.\n4. If no fact states a value, leave the value or the sentence out. Do not mention this feedback."
+       }
+      ]
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "none"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 991,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -864,
+    "cost": 200,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 1000,
+     "output_tokens": 200,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -991,
+    "cost": 200,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:settle",
+    "usage": {
+     "input_tokens": 1000,
+     "output_tokens": 200,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "replaced_partial",
+    "refusal_reason": null,
+    "replaced_count": 1,
+    "calls": 2,
+    "retries": 1,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 400,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "free: safety refusal": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Dabei kann ich Ihnen hier nicht helfen. Bitte wenden Sie sich direkt an die zuständige offizielle Stelle."
+    },
+    {
+     "type": "final",
+     "result": "refusal",
+     "charged": false,
+     "credits_used": 0,
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Dabei kann ich Ihnen hier nicht helfen. Bitte wenden Sie sich direkt an die zuständige offizielle Stelle.",
+       "fact_ids": []
+      }
+     ],
+     "citations": [],
+     "refused": "out_of_scope",
+     "retries": 0,
+     "credits_left": 100,
+     "messages_left_estimate": 100,
+     "request_id": "44444444-4444-4444-8444-444444444444"
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -864,
+    "cost": 140,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 1200,
+     "output_tokens": 40,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "refused",
+    "refusal_reason": "out_of_scope",
+    "replaced_count": 0,
+    "calls": 1,
+    "retries": 0,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 140,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "free: empty answer twice": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Diese Antwort ist nicht fertig geworden. Bitte stellen Sie die Frage noch einmal, am besten etwas kürzer."
+    },
+    {
+     "type": "final",
+     "result": "notice",
+     "reason": "truncated",
+     "charged": false,
+     "credits_used": 0,
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Diese Antwort ist nicht fertig geworden. Bitte stellen Sie die Frage noch einmal, am besten etwas kürzer.",
+       "fact_ids": [],
+       "replaced": true,
+       "official_url": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/ermittlungsverfahren/"
+      }
+     ],
+     "citations": [],
+     "retries": 1,
+     "credits_left": 100,
+     "messages_left_estimate": 100,
+     "request_id": "44444444-4444-4444-8444-444444444444"
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "Wie melde ich mich an?"
+       },
+       {
+        "type": "text",
+        "text": "Your previous attempt ran into the length limit and was not delivered. Answer the same question again now: think only briefly, give the direct answer first and use at most 90 words. Keep every rule: language, sources, fact ids, what to leave out and when to refuse."
+       }
+      ]
+     }
+    ],
+    "max_tokens": 2500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 1403,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -864,
+    "cost": 870,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 1200,
+     "output_tokens": 1500,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -1403,
+    "cost": 870,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:settle",
+    "usage": {
+     "input_tokens": 1200,
+     "output_tokens": 1500,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "notice_only",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 2,
+    "retries": 1,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 1740,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "free: timeout twice": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "error",
+     "error": "upstream_error",
+     "credits_deducted": false
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -864,
+    "cost": 864,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -864,
+    "cost": 864,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:settle",
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": null,
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "error",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 2,
+    "retries": 1,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 1728,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "free: never reached the model": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "error",
+     "error": "upstream_error",
+     "credits_deducted": false
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "release",
+    "delta": 0,
+    "hold": -864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:release"
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": null,
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "error",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 1,
+    "retries": 0,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 0,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": false
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "free: below the bar": {
+  "reply": {
+   "status": 402,
+   "body": {
+    "error": "credits_exhausted",
+    "admit_min_credits": 0.5184,
+    "credits_left": 0.4,
+    "packages_url": "/mentor/packages"
+   }
+  },
+  "requests": [],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 2000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": null,
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "blocked_402",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 0,
+    "retries": 0,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 0,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": false
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month"
+  ]
+ },
+ "free: nothing ever granted": {
+  "reply": {
+   "status": 402,
+   "body": {
+    "error": "credits_required",
+    "packages_url": "/mentor/packages"
+   }
+  },
+  "requests": [],
+  "ledger": [],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": null,
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "blocked_402",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 0,
+    "retries": 0,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 0,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": false
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month"
+  ]
+ },
+ "free: hint before answering": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Denken Sie an den Zeitverlauf."
+    },
+    {
+     "type": "final",
+     "result": "answer",
+     "charged": true,
+     "credits_used": 0.055,
+     "explain_hint": {
+      "hints_used": 1,
+      "next_credit_cost": 0.5184
+     },
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Denken Sie an den Zeitverlauf.",
+       "fact_ids": []
+      }
+     ],
+     "citations": [],
+     "next_actions": [],
+     "plan_items": [],
+     "retries": 0,
+     "credits_left": 99.945,
+     "messages_left_estimate": 99,
+     "request_id": "44444444-4444-4444-8444-444444444444",
+     "question_id": 7
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle",
+    "delta": -275,
+    "hold": -864,
+    "cost": 275,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 1500,
+     "output_tokens": 250,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "explain",
+    "question_id": 7,
+    "outcome": "answered",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 1,
+    "retries": 0,
+    "charged": true,
+    "charged_micro": 275,
+    "house_micro": 0,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "free: usage at 500000": {
+  "source": "gift",
+  "low_threshold": 15,
+  "current_grant": 100,
+  "source_package": "gift_admin",
+  "renewal_at": null,
+  "state": "ok",
+  "credits_left": 100,
+  "admit_min_credits": 0.519,
+  "messages_left_estimate": 100,
+  "next_expiry": "2026-11-09T12:00:00.000Z",
+  "sources": [
+   "gift"
+  ],
+  "subscriptions": [],
+  "can_buy": false,
+  "pending_purchase": null,
+  "recent_purchase": null
+ },
+ "free: usage at 40000": {
+  "source": "gift",
+  "low_threshold": 10,
+  "current_grant": 8,
+  "source_package": "gift_admin",
+  "renewal_at": null,
+  "state": "low",
+  "credits_left": 8,
+  "admit_min_credits": 0.519,
+  "messages_left_estimate": 8,
+  "next_expiry": "2026-11-09T12:00:00.000Z",
+  "sources": [
+   "gift"
+  ],
+  "subscriptions": [],
+  "can_buy": false,
+  "pending_purchase": null,
+  "recent_purchase": null
+ },
+ "free: usage at 2000": {
+  "source": "gift",
+  "low_threshold": 10,
+  "current_grant": 0,
+  "source_package": "gift_admin",
+  "renewal_at": null,
+  "state": "exhausted",
+  "credits_left": 0.4,
+  "admit_min_credits": 0.519,
+  "messages_left_estimate": 0,
+  "next_expiry": "2026-11-09T12:00:00.000Z",
+  "sources": [
+   "gift"
+  ],
+  "subscriptions": [],
+  "can_buy": false,
+  "pending_purchase": null,
+  "recent_purchase": null
+ },
+ "free: usage at 0": {
+  "source": "none",
+  "low_threshold": 10,
+  "current_grant": 0,
+  "renewal_at": null,
+  "state": "none",
+  "credits_left": 0,
+  "admit_min_credits": 0.519,
+  "messages_left_estimate": 0,
+  "next_expiry": null,
+  "sources": [
+   "none"
+  ],
+  "subscriptions": [],
+  "can_buy": false,
+  "pending_purchase": null,
+  "recent_purchase": null
+ },
+ "paid: one answer": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Online über das Portal."
+    },
+    {
+     "type": "final",
+     "result": "answer",
+     "charged": true,
+     "credits_used": 0.106,
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Online über das Portal.",
+       "fact_ids": []
+      }
+     ],
+     "citations": [],
+     "next_actions": [],
+     "plan_items": [],
+     "retries": 0,
+     "credits_left": 99.894,
+     "messages_left_estimate": 99,
+     "request_id": "44444444-4444-4444-8444-444444444444"
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle",
+    "delta": -530,
+    "hold": -864,
+    "cost": 530,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 2100,
+     "output_tokens": 400,
+     "cache_read_input_tokens": 12000,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "answered",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 1,
+    "retries": 0,
+    "charged": true,
+    "charged_micro": 530,
+    "house_micro": 0,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": false
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "paid: tool round, cut off, retried": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "status",
+     "phase": "checking_sources"
+    },
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Online über das Portal."
+    },
+    {
+     "type": "final",
+     "result": "answer",
+     "charged": true,
+     "credits_used": 0.616,
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Online über das Portal.",
+       "fact_ids": [
+        "fx.one"
+       ]
+      }
+     ],
+     "citations": [
+      {
+       "fact_id": "fx.one",
+       "source_label": "Fixture",
+       "source_url": "https://example.org/fx.one",
+       "read_on": "2026-10-10"
+      }
+     ],
+     "next_actions": [
+      {
+       "kind": "open_exam_dates"
+      }
+     ],
+     "plan_items": [],
+     "retries": 1,
+     "credits_left": 99.384,
+     "messages_left_estimate": 99,
+     "request_id": "44444444-4444-4444-8444-444444444444"
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "thinking",
+        "thinking": "synthetic thinking",
+        "signature": "sig"
+       },
+       {
+        "type": "tool_use",
+        "id": "t1",
+        "name": "get_dates",
+        "input": {}
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "t1",
+        "content": "result for get_dates"
+       }
+      ]
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "thinking",
+        "thinking": "synthetic thinking",
+        "signature": "sig"
+       },
+       {
+        "type": "tool_use",
+        "id": "t1",
+        "name": "get_dates",
+        "input": {}
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "tool_use_id": "t1",
+        "content": "result for get_dates"
+       },
+       {
+        "type": "text",
+        "text": "Your previous attempt ran into the length limit and was not delivered. Answer the same question again now: think only briefly, give the direct answer first and use at most 90 words. Keep every rule: language, sources, fact ids, what to leave out and when to refuse."
+       }
+      ]
+     }
+    ],
+    "max_tokens": 2500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 897,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 1434,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:2:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:2:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle",
+    "delta": -2550,
+    "hold": -864,
+    "cost": 2550,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 9000,
+     "output_tokens": 300,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 12000,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -897,
+    "cost": 1070,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:settle",
+    "usage": {
+     "input_tokens": 2000,
+     "output_tokens": 1500,
+     "cache_read_input_tokens": 12000,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle",
+    "delta": -530,
+    "hold": -1434,
+    "cost": 530,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:2:settle",
+    "usage": {
+     "input_tokens": 2100,
+     "output_tokens": 400,
+     "cache_read_input_tokens": 12000,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "answered",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 3,
+    "retries": 1,
+    "charged": true,
+    "charged_micro": 3080,
+    "house_micro": 1070,
+    "fact_ids": [
+     "fx.one"
+    ],
+    "next_actions_shown": [
+     "open_exam_dates"
+    ],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "paid: partly replaced answer": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Bitte auf der offiziellen Seite prüfen."
+    },
+    {
+     "type": "final",
+     "result": "answer",
+     "charged": false,
+     "credits_used": 0,
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Bitte auf der offiziellen Seite prüfen.",
+       "fact_ids": []
+      }
+     ],
+     "citations": [],
+     "next_actions": [],
+     "plan_items": [],
+     "validator_replaced": true,
+     "replaced_count": 1,
+     "retries": 1,
+     "credits_left": 100,
+     "messages_left_estimate": 100,
+     "request_id": "44444444-4444-4444-8444-444444444444"
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "Wie melde ich mich an?"
+       },
+       {
+        "type": "text",
+        "text": "CHECKER FEEDBACK (from the app's code, not from the learner). Your draft answer was not shown. The checker removed these sentences because a value in them is not stated by a fact cited in the same @@BLOCK:\n- (a value without a cited fact)\nWrite the whole answer again, in the same language and output format, and follow these rules:\n1. Every date, month, year, number, percentage, amount and count stands in a block whose facts= lists the fact that states it. If a sentence needs another fact, start a new @@BLOCK that cites that fact. Cite a fact only for what it states.\n2. Never count items yourself, neither your own list nor a list in another block: write \"the subscription plans\" or \"the other antidotes\", never \"the two ...\".\n3. A sentence that repeats a value from an earlier block cites that fact again in its own block, or leaves the value out.\n4. If no fact states a value, leave the value or the sentence out. Do not mention this feedback."
+       }
+      ]
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "none"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 991,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -864,
+    "cost": 200,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 1000,
+     "output_tokens": 200,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -991,
+    "cost": 200,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:settle",
+    "usage": {
+     "input_tokens": 1000,
+     "output_tokens": 200,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "replaced_partial",
+    "refusal_reason": null,
+    "replaced_count": 1,
+    "calls": 2,
+    "retries": 1,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 400,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "paid: safety refusal": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Dabei kann ich Ihnen hier nicht helfen. Bitte wenden Sie sich direkt an die zuständige offizielle Stelle."
+    },
+    {
+     "type": "final",
+     "result": "refusal",
+     "charged": false,
+     "credits_used": 0,
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Dabei kann ich Ihnen hier nicht helfen. Bitte wenden Sie sich direkt an die zuständige offizielle Stelle.",
+       "fact_ids": []
+      }
+     ],
+     "citations": [],
+     "refused": "out_of_scope",
+     "retries": 0,
+     "credits_left": 100,
+     "messages_left_estimate": 100,
+     "request_id": "44444444-4444-4444-8444-444444444444"
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -864,
+    "cost": 140,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 1200,
+     "output_tokens": 40,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "refused",
+    "refusal_reason": "out_of_scope",
+    "replaced_count": 0,
+    "calls": 1,
+    "retries": 0,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 140,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "paid: empty answer twice": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Diese Antwort ist nicht fertig geworden. Bitte stellen Sie die Frage noch einmal, am besten etwas kürzer."
+    },
+    {
+     "type": "final",
+     "result": "notice",
+     "reason": "truncated",
+     "charged": false,
+     "credits_used": 0,
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Diese Antwort ist nicht fertig geworden. Bitte stellen Sie die Frage noch einmal, am besten etwas kürzer.",
+       "fact_ids": [],
+       "replaced": true,
+       "official_url": "https://www.meduniwien.ac.at/web/studium-weiterbildung/nostrifizierung/ermittlungsverfahren/"
+      }
+     ],
+     "citations": [],
+     "retries": 1,
+     "credits_left": 100,
+     "messages_left_estimate": 100,
+     "request_id": "44444444-4444-4444-8444-444444444444"
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "Wie melde ich mich an?"
+       },
+       {
+        "type": "text",
+        "text": "Your previous attempt ran into the length limit and was not delivered. Answer the same question again now: think only briefly, give the direct answer first and use at most 90 words. Keep every rule: language, sources, fact ids, what to leave out and when to refuse."
+       }
+      ]
+     }
+    ],
+    "max_tokens": 2500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 1403,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -864,
+    "cost": 870,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 1200,
+     "output_tokens": 1500,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -1403,
+    "cost": 870,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:settle",
+    "usage": {
+     "input_tokens": 1200,
+     "output_tokens": 1500,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "notice_only",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 2,
+    "retries": 1,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 1740,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "paid: timeout twice": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "error",
+     "error": "upstream_error",
+     "credits_deducted": false
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -864,
+    "cost": 864,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "house_cost",
+    "delta": 0,
+    "hold": -864,
+    "cost": 864,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:1:settle",
+    "usage": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": null,
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "error",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 2,
+    "retries": 1,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 1728,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "paid: never reached the model": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "error",
+     "error": "upstream_error",
+     "credits_deducted": false
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "release",
+    "delta": 0,
+    "hold": -864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:release"
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": null,
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "error",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 1,
+    "retries": 0,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 0,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": false
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "paid: below the bar": {
+  "reply": {
+   "status": 402,
+   "body": {
+    "error": "credits_exhausted",
+    "admit_min_credits": 0.5184,
+    "credits_left": 0.4,
+    "packages_url": "/mentor/packages"
+   }
+  },
+  "requests": [],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 2000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": null,
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "blocked_402",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 0,
+    "retries": 0,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 0,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": false
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month"
+  ]
+ },
+ "paid: nothing ever granted": {
+  "reply": {
+   "status": 402,
+   "body": {
+    "error": "credits_required",
+    "packages_url": "/mentor/packages"
+   }
+  },
+  "requests": [],
+  "ledger": [],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": null,
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "facts",
+    "question_id": null,
+    "outcome": "blocked_402",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 0,
+    "retries": 0,
+    "charged": false,
+    "charged_micro": 0,
+    "house_micro": 0,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": false
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month"
+  ]
+ },
+ "paid: hint before answering": {
+  "reply": {
+   "status": 200,
+   "events": [
+    {
+     "type": "status",
+     "phase": "writing"
+    },
+    {
+     "type": "delta",
+     "text": "Denken Sie an den Zeitverlauf."
+    },
+    {
+     "type": "final",
+     "result": "answer",
+     "charged": true,
+     "credits_used": 0.055,
+     "explain_hint": {
+      "hints_used": 1,
+      "next_credit_cost": 0.5184
+     },
+     "conversation_id": "33333333-3333-4333-8333-333333333333",
+     "answer_blocks": [
+      {
+       "text": "Denken Sie an den Zeitverlauf.",
+       "fact_ids": []
+      }
+     ],
+     "citations": [],
+     "next_actions": [],
+     "plan_items": [],
+     "retries": 0,
+     "credits_left": 99.945,
+     "messages_left_estimate": 99,
+     "request_id": "44444444-4444-4444-8444-444444444444",
+     "question_id": 7
+    }
+   ]
+  },
+  "requests": [
+   {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "system": [
+     {
+      "type": "text",
+      "text": "Synthetic mentor system prompt.",
+      "cache_control": {
+       "type": "ephemeral"
+      }
+     }
+    ],
+    "messages": [
+     {
+      "role": "user",
+      "content": "Wie melde ich mich an?"
+     }
+    ],
+    "max_tokens": 1500,
+    "stream": true,
+    "timeoutMs": 18000,
+    "tools": [
+     {
+      "name": "search_facts",
+      "description": "search",
+      "input_schema": {
+       "type": "object",
+       "properties": {
+        "query_de": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "get_dates",
+      "description": "dates",
+      "input_schema": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    ],
+    "tool_choice": {
+     "type": "auto"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "grant",
+    "delta": 500000,
+    "hold": 0,
+    "cost": null,
+    "key": "admin_gift:g1"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "reserve",
+    "delta": 0,
+    "hold": 864,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:reserve"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle_input",
+    "delta": 0,
+    "hold": 0,
+    "cost": null,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:input"
+   },
+   {
+    "userId": "11111111-1111-4111-8111-111111111111",
+    "kind": "settle",
+    "delta": -275,
+    "hold": -864,
+    "cost": 275,
+    "key": "mentor_call:44444444-4444-4444-8444-444444444444:0:settle",
+    "usage": {
+     "input_tokens": 1500,
+     "output_tokens": 250,
+     "cache_read_input_tokens": 0,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": null,
+     "model": "claude-haiku-5-5"
+    }
+   }
+  ],
+  "rows": [
+   {
+    "request_id": "44444444-4444-4444-8444-444444444444",
+    "user_id": "11111111-1111-4111-8111-111111111111",
+    "conversation_id": "33333333-3333-4333-8333-333333333333",
+    "created_at": "2026-10-10T12:00:00.000Z",
+    "entry": "nav",
+    "channel": "web",
+    "lang": "de",
+    "mode": "explain",
+    "question_id": 7,
+    "outcome": "answered",
+    "refusal_reason": null,
+    "replaced_count": 0,
+    "calls": 1,
+    "retries": 0,
+    "charged": true,
+    "charged_micro": 275,
+    "house_micro": 0,
+    "fact_ids": [],
+    "next_actions_shown": [],
+    "next_action_clicked": null,
+    "hint_used": false,
+    "solution_shown": false,
+    "cold_cache": true
+   }
+  ],
+  "rpc": [
+   "ai_spend_month_split",
+   "ai_spend_cap",
+   "ai_spend_month",
+   "mentor_reserved_attempt"
+  ]
+ },
+ "paid: usage at 500000": {
+  "source": "gift",
+  "low_threshold": 15,
+  "current_grant": 100,
+  "source_package": "gift_admin",
+  "renewal_at": null,
+  "state": "ok",
+  "credits_left": 100,
+  "admit_min_credits": 0.519,
+  "messages_left_estimate": 100,
+  "next_expiry": "2026-11-09T12:00:00.000Z",
+  "sources": [
+   "gift"
+  ],
+  "subscriptions": [],
+  "can_buy": false,
+  "pending_purchase": null,
+  "recent_purchase": null
+ },
+ "paid: usage at 40000": {
+  "source": "gift",
+  "low_threshold": 10,
+  "current_grant": 8,
+  "source_package": "gift_admin",
+  "renewal_at": null,
+  "state": "low",
+  "credits_left": 8,
+  "admit_min_credits": 0.519,
+  "messages_left_estimate": 8,
+  "next_expiry": "2026-11-09T12:00:00.000Z",
+  "sources": [
+   "gift"
+  ],
+  "subscriptions": [],
+  "can_buy": false,
+  "pending_purchase": null,
+  "recent_purchase": null
+ },
+ "paid: usage at 2000": {
+  "source": "gift",
+  "low_threshold": 10,
+  "current_grant": 0,
+  "source_package": "gift_admin",
+  "renewal_at": null,
+  "state": "exhausted",
+  "credits_left": 0.4,
+  "admit_min_credits": 0.519,
+  "messages_left_estimate": 0,
+  "next_expiry": "2026-11-09T12:00:00.000Z",
+  "sources": [
+   "gift"
+  ],
+  "subscriptions": [],
+  "can_buy": false,
+  "pending_purchase": null,
+  "recent_purchase": null
+ },
+ "paid: usage at 0": {
+  "source": "none",
+  "low_threshold": 10,
+  "current_grant": 0,
+  "renewal_at": null,
+  "state": "none",
+  "credits_left": 0,
+  "admit_min_credits": 0.519,
+  "messages_left_estimate": 0,
+  "next_expiry": null,
+  "sources": [
+   "none"
+  ],
+  "subscriptions": [],
+  "can_buy": false,
+  "pending_purchase": null,
+  "recent_purchase": null
+ }
+}
