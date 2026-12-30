@@ -11,6 +11,7 @@
 import { randomUUID } from "node:crypto";
 import { OFFICIAL_KEYS_BY_BANK, asPuypExamType, type PuypExamType } from "@/lib/exam-dates";
 import { isUiLanguage, renderLang } from "@/lib/language-model";
+import { suppressionKey } from "@/lib/mail-suppression";
 import { assertDb, mailHeld, type ReminderDb } from "./common";
 import { examConsentActive, subscribeExamAddress, type ConfirmationMail } from "./exam-consent";
 import { deliverableDestination, provenDestination } from "./study-consent";
@@ -26,12 +27,9 @@ export interface ExamOptInView {
   /** The bank whose deadlines are mailed, or null when the bank has none the sender serves. */
   exam: PuypExamType | null;
   state: ExamOptInState;
-  /** Only for reminders that are on or pending while the do-not-email list holds this address (a-optin-live-0102). */
+  /** Only for reminders that are on or pending while the do-not-email list holds this address, and only when the learner has proven it (a-optin-live-0102). */
   held?: true;
 }
-/** Home reads this view too: with reminders off there is nothing to hold, so the list costs no read. */
-const withHold = async (db: ReminderDb, view: ExamOptInView): Promise<ExamOptInView> =>
-  view.state !== "off" && view.email && (await mailHeld(db, view.email)) ? { ...view, held: true } : view;
 
 /**
  * The bank to subscribe, only when the sender can actually mail its deadlines.
@@ -73,7 +71,7 @@ export function examOptInStateFromRows(rows: Row[], email: string, now = Date.no
  * set), so the address alone never reveals, links or revokes a subscription
  * someone else made through the emailed link.
  */
-async function stateFor(db: ReminderDb, userId: string, email: string, exam: PuypExamType | null, now: number): Promise<ExamOptInState> {
+async function ownState(db: ReminderDb, userId: string, email: string, exam: PuypExamType | null, now: number): Promise<{ state: ExamOptInState; provenByLink: boolean }> {
   const rows = await db.from("exam_reminders")
     .select("exam_type,confirmed,unsubscribed_at,consent_version,consent_email,confirmation_sent_at")
     .eq("user_id", userId)
@@ -81,7 +79,21 @@ async function stateFor(db: ReminderDb, userId: string, email: string, exam: Puy
     .in("exam_type", exam ? [exam, "all"] : ["all"])
     .limit(10);
   assertDb(rows.error);
-  return examOptInStateFromRows((rows.data ?? []) as Row[], email, now);
+  const own = (rows.data ?? []) as Row[];
+  // A row from before the confirmation links reads as on but carries no consent_version: nobody proved its address.
+  return { state: examOptInStateFromRows(own, email, now), provenByLink: own.some((row) => row.consent_version != null && examConsentActive(row, email)) };
+}
+
+/**
+ * a-rel-0102-fix: that the do-not-email list holds an address is said only to a
+ * learner who has proven it, by the account's confirmation link or by the link
+ * of one of these reminders. Home reads this view too: with reminders off there
+ * is nothing to hold, so the list costs no read.
+ */
+async function viewFor(db: ReminderDb, userId: string, owner: Owner | null, email: string, exam: PuypExamType | null, now: number): Promise<ExamOptInView> {
+  const { state, provenByLink } = await ownState(db, userId, email, exam, now);
+  const held = state !== "off" && (provenByLink || provenDestination(owner) !== null) && (await mailHeld(db, email));
+  return { available: true, email, exam, state, ...(held ? { held: true as const } : {}) };
 }
 
 export async function readExamOptIn(db: ReminderDb, userId: string, now = Date.now()): Promise<ExamOptInView> {
@@ -89,7 +101,7 @@ export async function readExamOptIn(db: ReminderDb, userId: string, now = Date.n
   const email = deliverableDestination(owner);
   const exam = reminderBankFor(owner?.active_exam);
   if (!email) return { available: true, email: null, exam, state: "off" };
-  return withHold(db, { available: true, email, exam, state: await stateFor(db, userId, email, exam, now) });
+  return viewFor(db, userId, owner, email, exam, now);
 }
 
 export type StartResult =
@@ -103,9 +115,9 @@ export async function startExamOptIn(db: ReminderDb, userId: string, now = Date.
   if (!email) return { ok: false, reason: "no_email" };
   const exam = reminderBankFor(owner?.active_exam);
   if (!exam) return { ok: false, reason: "unsupported_exam" };
-  const view = async (): Promise<ExamOptInView> => withHold(db, { available: true, email, exam, state: await stateFor(db, userId, email, exam, now) });
+  const view = () => viewFor(db, userId, owner, email, exam, now);
   // Already on (for this bank or for every exam): nothing to send.
-  if (await stateFor(db, userId, email, exam, now) === "confirmed") return { ok: true, view: await view(), mail: "skipped" };
+  if ((await ownState(db, userId, email, exam, now)).state === "confirmed") return { ok: true, view: await view(), mail: "skipped" };
   const existing = await db.from("exam_reminders").select("id,user_id,confirmed,unsubscribed_at,consent_version,consent_email").eq("email", email).eq("exam_type", exam).maybeSingle();
   assertDb(existing.error);
   const row = existing.data as { id: number; user_id: string | null; confirmed: unknown; unsubscribed_at: unknown; consent_version: unknown; consent_email: unknown } | null;
@@ -127,6 +139,11 @@ export async function startExamOptIn(db: ReminderDb, userId: string, now = Date.
   const locale = isUiLanguage(owner?.language_code) ? renderLang(owner.language_code) : "en";
   const result = await subscribeExamAddress(db, { email, exam, locale, source: "app-optin", userId }, true);
   if (result.mail === "failed") return { ok: false, reason: "send_failed" };
+  // a-rel-0102-fix: nobody proved this address, so a listed one answers like a
+  // sent one, as on the open form. The slot stays taken: the next read and the
+  // next tap answer the same too. (An address that cannot be keyed is withheld
+  // for its spelling, not by the list, and still says so.)
+  if (result.mail === "withheld" && provenDestination(owner) === null && suppressionKey(email) !== null) return { ok: true, view: await view(), mail: "sent" };
   // Nothing went out: free the slot so the card never shows a link as pending.
   if (result.mail === "withheld" && result.rowId != null) assertDb((await db.from("exam_reminders").update({ confirmation_sent_at: null }).eq("id", result.rowId)).error);
   return { ok: true, view: await view(), mail: result.mail };

@@ -8,7 +8,7 @@ import { confirmFormPage, linkLang, readConfirmForm, resultPage } from "@/lib/re
 import { isStudyNudgeHour, STUDY_NUDGE_HOURS } from "@/lib/reminders/schedule";
 import { consentMatches, telegramDestination } from "@/lib/reminders/study";
 import { unsubscribeCredential, verifyReminderToken } from "@/lib/reminders/tokens";
-import { confirmStudyConsent, grantTelegramConsent, requestStudyConsent, deliverableDestination } from "@/lib/reminders/study-consent";
+import { confirmStudyConsent, grantTelegramConsent, provenDestination, requestStudyConsent, deliverableDestination } from "@/lib/reminders/study-consent";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -45,12 +45,14 @@ export async function GET(req: NextRequest) {
     const db = getServiceClient();
     const { data, error } = await db.from("study_nudge_prefs").select("opt_in,channel,hour,last_sent,pending_email,consent_email,consent_telegram_id,consent_confirmed_at,consent_version").eq("user_id", guard.userId).maybeSingle();
     assertDb(error);
-    const owner = await db.from("users").select("email,email_status,is_banned,telegram_id,telegram_chat_id_confirmed,telegram_username").eq("id", guard.userId).maybeSingle();
+    const owner = await db.from("users").select("email,email_status,email_verified_at,is_banned,telegram_id,telegram_chat_id_confirmed,telegram_username").eq("id", guard.userId).maybeSingle();
     assertDb(owner.error);
     const channel = data?.channel === "telegram" ? "telegram" : "email";
     // A Telegram preference sends nothing while its flag is off, so it never reads as on.
     const active = !!data?.opt_in && consentMatches(data, owner.data) && (channel === "email" || telegramOn());
     const destination = deliverableDestination(owner.data);
+    // a-rel-0102-fix: proven by the account's confirmation link, or by the link that switched this reminder on.
+    const proven = provenDestination(owner.data) !== null || (active && channel === "email");
     const telegramAvailable = telegramOn() && telegramDestination(owner.data) != null;
     const handle = typeof owner.data?.telegram_username === "string" && /^[A-Za-z0-9_]{1,64}$/.test(owner.data.telegram_username) ? `@${owner.data.telegram_username}` : null;
     return json({
@@ -66,7 +68,8 @@ export async function GET(req: NextRequest) {
       telegram_handle: telegramAvailable ? handle : null,
       last_sent: data?.last_sent ?? null,
       // a-optin-live-0102: the do-not-email list holds the mail even though the reminder is on; a yes or a no to news can move an Intercom row.
-      mail_held: !!destination && await mailHeld(db, destination),
+      // Never said for an address the learner has not proven: anyone can type someone else's.
+      mail_held: !!destination && proven && await mailHeld(db, destination),
     });
   } catch { return json({ error: "Could not load preference" }, 503); }
 }

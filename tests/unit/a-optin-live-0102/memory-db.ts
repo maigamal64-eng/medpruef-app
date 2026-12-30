@@ -21,8 +21,9 @@ export function memoryDb(seed: Record<string, Row[]>, opts: { missingConsentColu
 
   const from = (table: string) => {
     const filters: Array<(r: Row) => boolean> = [];
-    let op: "select" | "update" | "insert" | "delete" = "select";
+    let op: "select" | "update" | "insert" | "upsert" | "delete" = "select";
     let patch: Row = {};
+    let conflict = "id";
     let columns = "";
     let head = false;
     let sort: { c: string; asc: boolean } | null = null;
@@ -42,6 +43,12 @@ export function memoryDb(seed: Record<string, Row[]>, opts: { missingConsentColu
         rows.push(row);
         return { data: [row], error: null, count: null };
       }
+      if (op === "upsert") {
+        const old = rows.find((r) => r[conflict] === patch[conflict]);
+        if (old) Object.assign(old, patch);
+        else rows.push({ id: `row-${++seq}`, created_at: nowIso(), ...patch });
+        return { data: null, error: null, count: null };
+      }
       let hit = rows.filter((r) => filters.every((f) => f(r)));
       if (op === "update") hit.forEach((r) => Object.assign(r, patch));
       if (op === "delete") tables[table] = rows.filter((r) => !hit.includes(r));
@@ -53,6 +60,7 @@ export function memoryDb(seed: Record<string, Row[]>, opts: { missingConsentColu
       select: (c?: string, o?: { head?: boolean }) => { columns += c ?? ""; head = o?.head === true; return q; },
       update: (p: Row) => { op = "update"; patch = p; return q; },
       insert: (p: Row) => { op = "insert"; patch = p; return q; },
+      upsert: (p: Row, o: { onConflict: string }) => { op = "upsert"; patch = p; conflict = o.onConflict; return q; },
       delete: () => { op = "delete"; return q; },
       eq: (c: string, v: unknown) => { filters.push((r) => r[c] === v); return q; },
       in: (c: string, v: unknown[]) => { filters.push((r) => v.includes(r[c])); return q; },
@@ -65,7 +73,7 @@ export function memoryDb(seed: Record<string, Row[]>, opts: { missingConsentColu
       range: (a: number, b: number) => { skip = a; max = b - a + 1; return q; },
       or: (expr: string) => {
         const parts = expr.split(",").map((p) => p.split("."));
-        filters.push((r) => parts.some(([c, , ...v]) => String(r[c]) === v.join(".")));
+        filters.push((r) => parts.some(([c, op, ...v]) => op === "lt" ? r[c] != null && String(r[c]) < v.join(".").replaceAll("\"", "") : String(r[c] ?? null) === v.join(".")));
         return q;
       },
       order: (c: string, o?: { ascending?: boolean }) => { sort = { c, asc: o?.ascending !== false }; return q; },

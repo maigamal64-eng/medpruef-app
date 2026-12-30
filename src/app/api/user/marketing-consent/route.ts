@@ -15,7 +15,8 @@ import { mirrorMarketingConsent } from "@/lib/intercom/marketing-subscription";
 // a-optin-live-0102: source "home" names the Home question (default
 // "settings"), a yes lifts the block an earlier Intercom unsubscribe left and a
 // no puts it back. Both answers say blocked: the do-not-email list holds the
-// address despite the yes (null = unreadable).
+// address despite the yes (null = unreadable; always false while the address is
+// not proven, so nobody learns it about someone else's).
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 30;

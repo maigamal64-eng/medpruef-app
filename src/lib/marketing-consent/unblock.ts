@@ -25,7 +25,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { HANDLED_TOPICS, suppressionSourceFor } from "@/lib/intercom/webhook";
 import { SUPPRESSION_TABLE, checkSuppression, liftSuppression, loadActiveSuppressions, recordSuppression, suppressionKey, type SuppressionHit } from "@/lib/mail-suppression";
 import { captureServerError } from "@/lib/sentry-capture";
-import { marketingAllowed } from "./index";
+import { addressProven, marketingAllowed } from "./index";
 
 export const LIFT_ACTOR = "learner:app";
 export const LIFT_REASON = "yes in the app after an Intercom unsubscribe";
@@ -87,12 +87,17 @@ export async function restoreIntercomUnsubscribe(sb: SupabaseClient, userId: str
   }
 }
 
-/** Does the do-not-email list hold news to this learner's address although they said yes? Null when that cannot be read. */
+/**
+ * Does the do-not-email list hold news to this learner's address although they
+ * said yes? Null when that cannot be read. An address the learner has not proven
+ * is never looked up: anyone can type someone else's, and the card then asks for
+ * the confirmation anyway.
+ */
 export async function newsBlocked(sb: SupabaseClient, userId: string): Promise<boolean | null> {
   try {
-    const { data, error } = await sb.from("users").select("email").eq("id", userId).maybeSingle();
+    const { data, error } = await sb.from("users").select("email, email_verified_at, email_status").eq("id", userId).maybeSingle();
     if (error) return null;
-    if (!data?.email) return false;
+    if (!data?.email || !addressProven(data)) return false;
     return (await checkSuppression(sb, data.email as string, "marketing")) === "suppressed";
   } catch {
     return null;

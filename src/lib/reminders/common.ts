@@ -52,7 +52,7 @@ export interface Delivery {
 async function suppressed(db: ReminderDb, delivery: Delivery): Promise<boolean> {
   return !!delivery.mail && await checkSuppression(db, delivery.mail.to, "marketing") !== "clear";
 }
-/** Does the list hold reminders to this address? For Settings, so no card says "on" while nothing arrives. Unreadable = not said. */
+/** Does the list hold reminders to this address? For Settings, so no card says "on" while nothing arrives. Unreadable = not said. Ask only for an address the learner has proven: the answer is about its owner. */
 export async function mailHeld(db: ReminderDb, address: string): Promise<boolean> {
   try { return await checkSuppression(db, address, "marketing") !== "clear"; } catch { return false; }
 }
