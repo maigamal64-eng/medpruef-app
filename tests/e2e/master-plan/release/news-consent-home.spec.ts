@@ -15,8 +15,8 @@ const VARIANTS: Variant[] = [375, 1280].flatMap((width) =>
 );
 const evidence = process.env.A35_EVIDENCE_DIR ?? "../../.artifacts/a35";
 const COPY = {
-  de: { title: "Neuigkeiten und Angebote per E-Mail erhalten", body: "Neue Funktionen, Lerntipps und Angebote von MedPrüf per E-Mail. Freiwillig und jederzeit abbestellbar.", yes: "Ja", no: "Nein, danke", close: "Schließen", on: "Ihre Zustimmung ist gespeichert. Wenn wir Neuigkeiten senden, gehen sie an release@example.invalid.", off: "Sie erhalten keine E-Mails mit Neuigkeiten und Angeboten.", failed: "Nicht gespeichert." },
-  en: { title: "Get news and offers by email", body: "New features, study tips and offers from MedPrüf by email. Optional, unsubscribe any time.", yes: "Yes", no: "No, thanks", close: "Close", on: "Your consent is saved. When we send news, it goes to release@example.invalid.", off: "You get no emails with news and offers.", failed: "Not saved." },
+  de: { title: "Neuigkeiten und Angebote per E-Mail erhalten", body: "Neue Funktionen, Lerntipps und Angebote von MedPrüf per E-Mail. Freiwillig und jederzeit abbestellbar.", yes: "Ja", no: "Nein, danke", close: "Schließen", on: "Ihre Zustimmung ist gespeichert. Wenn wir Neuigkeiten senden, gehen sie an release@example.org.", off: "Sie erhalten keine E-Mails mit Neuigkeiten und Angeboten.", failed: "Nicht gespeichert." },
+  en: { title: "Get news and offers by email", body: "New features, study tips and offers from MedPrüf by email. Optional, unsubscribe any time.", yes: "Yes", no: "No, thanks", close: "Close", on: "Your consent is saved. When we send news, it goes to release@example.org.", off: "You get no emails with news and offers.", failed: "Not saved." },
 };
 const json = (body: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
 
@@ -33,7 +33,7 @@ async function home(context: BrowserContext, page: Page, v: Variant, w: World = 
   await prepare(context, page, v, { signedIn: true, tier });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vienna" }).format(new Date());
   await page.route("**/api/auth/me**", (r) => r.fulfill(json({
-    user: { id: USER_ID, first_name: "Fixture", tier, tier_expires_at: tier === "pro" ? "2027-12-31T00:00:00Z" : null, role: "user", referrals_enabled: false, active_exam: "kenntnispruefung", email: "release@example.invalid", ...(w.trialEndsAt ? { reverse_trial: { ends_at: w.trialEndsAt } } : {}) },
+    user: { id: USER_ID, first_name: "Fixture", tier, tier_expires_at: tier === "pro" ? "2027-12-31T00:00:00Z" : null, role: "user", referrals_enabled: false, active_exam: "kenntnispruefung", email: "release@example.org", ...(w.trialEndsAt ? { reverse_trial: { ends_at: w.trialEndsAt } } : {}) },
     study: { day: today, streak: 2, answersToday: 5, dailyGoal: 20, activeDays7: 3, totalAnswered: w.answered ?? 40, lastStudyDate: today, daysSinceStudy: 0, phase: "active", activeExam: "kenntnispruefung", examDate: null, hitRate: 70 },
   })));
   if (w.wall) await page.route("**/api/user/topic-progress**", (r) => r.fulfill(json([

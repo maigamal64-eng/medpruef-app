@@ -3,6 +3,10 @@ import { runTrialEndNotices } from "@/lib/trial-end-notice/run";
 import { inHoldout } from "@/lib/trial-end-notice/rules";
 import { suppressionKey } from "@/lib/mail-suppression";
 
+type NoticeOpts = Parameters<typeof runTrialEndNotices>[1];
+type MailResult = Awaited<ReturnType<NonNullable<NoticeOpts["send"]>>>;
+type BotResult = Awaited<ReturnType<NonNullable<NoticeOpts["sendBot"]>>>;
+
 const now = new Date("2026-11-01T10:00:00Z");
 const ids = Array.from({ length: 60 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
 const live = ids.filter((i) => !inHoldout(i));
@@ -15,7 +19,7 @@ function fakeSb(t: Tables, opts: { failTable?: string; claims?: Set<string> } = 
   const deleted: string[] = [];
   const from = (table: string) => {
     const state: { filters: Array<(r: Record<string, unknown>) => boolean> } = { filters: [] };
-    const q: any = {
+    const q: Record<string, unknown> = {
       select: () => q,
       eq: (c: string, v: unknown) => { state.filters.push((r) => r[c] === v); return q; },
       in: (c: string, v: unknown[]) => { state.filters.push((r) => v.includes(r[c])); return q; },
@@ -27,7 +31,7 @@ function fakeSb(t: Tables, opts: { failTable?: string; claims?: Set<string> } = 
       limit: () => q,
       maybeSingle: async () => ({ data: (t[table] ?? []).find((r) => state.filters.every((f) => f(r))) ?? null, error: null }),
       insert: (row: Record<string, unknown>) => {
-        const c2: any = {
+        const c2: Record<string, unknown> = {
           select: () => c2,
           maybeSingle: async () => {
             if (table !== "processed_webhook_events") return { data: null, error: { code: "x" } };
@@ -48,7 +52,7 @@ function fakeSb(t: Tables, opts: { failTable?: string; claims?: Set<string> } = 
     };
     return q;
   };
-  return { sb: { from } as any, claims, inserted, deleted };
+  return { sb: { from } as unknown as Parameters<typeof runTrialEndNotices>[0], claims, inserted, deleted };
 }
 
 const trialFor = (id: string, endsAt = "2026-11-02T04:00:00Z") => ({ user_id: id, kind: "reverse", started_at: "2026-10-30T04:00:00Z", expires_at: endsAt });
@@ -71,7 +75,7 @@ describe("runTrialEndNotices", () => {
   });
   it("live: claims, sends once, records the event; a second run is a no-op", async () => {
     const f = fakeSb({ trials: [trialFor(live[0])], users: [userFor(live[0])] });
-    const events: string[] = []; const send = vi.fn(async () => ({ ok: true } as any));
+    const events: string[] = []; const send = vi.fn(async () => ({ ok: true } as MailResult));
     const run = () => runTrialEndNotices(f.sb, { now, dryRun: false, recordEvent: async (_u, e) => { events.push(e); }, send });
     const a = await run();
     expect(a.sent.email).toBe(1); expect(events).toEqual(["trial_end_notice_sent"]);
@@ -83,7 +87,7 @@ describe("runTrialEndNotices", () => {
     const events: Array<[string, unknown]> = []; const send = vi.fn();
     const r = await runTrialEndNotices(f.sb, { now, dryRun: false, recordEvent: async (_u, e, d) => { events.push([e, d]); }, send });
     expect(send).not.toHaveBeenCalled(); expect(r.held.holdout).toBe(1);
-    expect(events[0][0]).toBe("trial_end_notice_held"); expect((events[0][1] as any).reason).toBe("holdout"); expect(f.claims.size).toBe(1);
+    expect(events[0][0]).toBe("trial_end_notice_held"); expect((events[0][1] as { reason?: string }).reason).toBe("holdout"); expect(f.claims.size).toBe(1);
   });
   it("mail cap holds; payer and checkout opener are skipped", async () => {
     const [a, b, c] = live;
@@ -124,20 +128,20 @@ describe("runTrialEndNotices", () => {
   it("send_failed without a status keeps the claim", async () => {
     const f = fakeSb({ trials: [trialFor(live[0])], users: [userFor(live[0])] });
     const events: string[] = [];
-    const r = await runTrialEndNotices(f.sb, { now, dryRun: false, recordEvent: async (_u, e) => { events.push(e); }, send: async () => ({ ok: false, reason: "send_failed" } as any) });
+    const r = await runTrialEndNotices(f.sb, { now, dryRun: false, recordEvent: async (_u, e) => { events.push(e); }, send: async () => ({ ok: false, reason: "send_failed" } as MailResult) });
     // send_failed without status keeps the claim (may have been delivered)
     expect(r.errors[0]).toMatch(/send_failed/); expect(f.claims.size).toBe(1);
     expect(events).toEqual([]);
   });
   it("certainly undelivered releases the claim", async () => {
     const f = fakeSb({ trials: [trialFor(live[0])], users: [userFor(live[0])] });
-    await runTrialEndNotices(f.sb, { now, dryRun: false, recordEvent: async () => {}, send: async () => ({ ok: false, reason: "not_configured" } as any) });
+    await runTrialEndNotices(f.sb, { now, dryRun: false, recordEvent: async () => {}, send: async () => ({ ok: false, reason: "not_configured" } as MailResult) });
     expect(f.claims.size).toBe(0);
   });
   it("telegram: own flag, bot message, blocked is held", async () => {
     const id = live[0];
     const tgUser = userFor(id, { email: null, email_verified_at: null, telegram_id: 12345, telegram_chat_id_confirmed: "12345" });
-    const sendBot = vi.fn(async () => ({ ok: true } as any));
+    const sendBot = vi.fn(async () => ({ ok: true } as BotResult));
     const off = await runTrialEndNotices(fakeSb({ trials: [trialFor(id)], users: [tgUser] }).sb, { now, dryRun: false, telegramEnabled: false, loadAllowed, recordEvent: async () => {}, sendBot });
     expect(sendBot).not.toHaveBeenCalled(); expect(off.held.no_channel).toBe(1);
     const f = fakeSb({ trials: [trialFor(id)], users: [tgUser] });
@@ -149,7 +153,7 @@ describe("runTrialEndNotices", () => {
   });
   it("clearable holds (cap) record an event but keep the account undecided", async () => {
     const f = fakeSb({ trials: [trialFor(live[0])], users: [userFor(live[0])], study_nudge_prefs: [{ user_id: live[0], last_sent: "2026-10-31T10:00:00Z" }] });
-    const ev: Array<[string, any]> = [];
+    const ev: Array<[string, unknown]> = [];
     const r = await runTrialEndNotices(f.sb, { now, dryRun: false, recordEvent: async (_u, e, d) => { ev.push([e, d]); }, send: vi.fn() });
     expect(r.held.mail_cap).toBe(1); expect(f.claims.size).toBe(0); expect(ev[0][1]).toMatchObject({ reason: "mail_cap", claimed: false });
   });

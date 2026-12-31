@@ -27,7 +27,7 @@ test("settings names an address that stays blocked", async ({ page, context }) =
   await page.goto("/settings", { waitUntil: "domcontentloaded" });
   const status = page.getByTestId("marketing-consent-status");
   await expect(status).toContainText("noch auf unserer Sperrliste", { timeout: 25_000 });
-  await expect(status).not.toContainText("release@example.invalid");
+  await expect(status).not.toContainText("release@example.org");
   await noOverflow(page);
 });
 
@@ -59,7 +59,7 @@ for (const v of VARIANTS) {
       return r.fulfill(json({ ok: true, opt_in: on, channel: "email", hour: body.hour, ...(reminder.confirmation_pending ? { confirmation_pending: true } : {}) }));
     });
     // The exam deadline card on the same page, on from the start.
-    await page.route("**/api/reminders/me", (r) => r.fulfill(json({ available: true, email: "release@example.invalid", exam: "kenntnispruefung", state: "confirmed", ...(reminder.mail_held ? { held: true } : {}) })));
+    await page.route("**/api/reminders/me", (r) => r.fulfill(json({ available: true, email: "release@example.org", exam: "kenntnispruefung", state: "confirmed", ...(reminder.mail_held ? { held: true } : {}) })));
     await page.goto("/settings", { waitUntil: "domcontentloaded" });
     const t = REMINDER[v.lang];
     const news = page.getByTestId("marketing-consent-status");
@@ -74,7 +74,7 @@ for (const v of VARIANTS) {
     await expect(status).toHaveText(t.on("20:00"), { timeout: 25_000 });
     await expect(news).toHaveText(new RegExp(`^${t.newsOff}`));
     await expect(page.getByText(/pausiert|paused/i)).toHaveCount(0);
-    await expect(exam).toContainText("release@example.invalid");
+    await expect(exam).toContainText("release@example.org");
     await shot("settings-reminder-on");
     for (const want of ["true", "false"]) {
       await newsSwitch.click();
@@ -122,17 +122,17 @@ for (const v of VARIANTS.filter((x) => !x.dark)) {
     });
     // Works until the news answer is saved, then only errors.
     await page.route("**/api/nudge", (r) => { reads.study++; return optIn ? r.fulfill(json({ error: "synthetic" }, 503)) : r.fulfill(json({ enabled: true, opt_in: true, channel: "email", hour: 20, confirmation_pending: false, email_available: true, telegram_available: false, telegram_handle: null, last_sent: null, mail_held: false })); });
-    await page.route("**/api/reminders/me", (r) => { reads.exam++; return optIn ? r.fulfill(json({ error: "synthetic" }, 503)) : r.fulfill(json({ available: true, email: "release@example.invalid", exam: "kenntnispruefung", state: "confirmed" })); });
+    await page.route("**/api/reminders/me", (r) => { reads.exam++; return optIn ? r.fulfill(json({ error: "synthetic" }, 503)) : r.fulfill(json({ available: true, email: "release@example.org", exam: "kenntnispruefung", state: "confirmed" })); });
     await page.goto("/settings", { waitUntil: "domcontentloaded" });
     const study = page.getByTestId("study-nudge-status"), exam = page.getByTestId("exam-reminder-status");
     await expect(study).toHaveText(REMINDER[v.lang].on("20:00"), { timeout: 25_000 });
-    await expect(exam).toContainText("release@example.invalid");
+    await expect(exam).toContainText("release@example.org");
     const before = { ...reads };
     await page.getByTestId("marketing-consent-switch").click();
     await expect.poll(() => [reads.study > before.study, reads.exam > before.exam]).toEqual([true, true]);
     await page.waitForTimeout(500);
     await expect(study).toHaveText(REMINDER[v.lang].on("20:00"));
-    await expect(exam).toContainText("release@example.invalid");
+    await expect(exam).toContainText("release@example.org");
     await noOverflow(page);
     await page.getByTestId("settings-marketing-consent").evaluate((el) => el.scrollIntoView({ block: "start" }));
     await page.screenshot({ path: `${evidence}/settings-second-read-failed-${tag(v)}.png` });
@@ -213,7 +213,7 @@ for (const v of VARIANTS) {
     await sw.click();
     await expect(sw).toHaveAttribute("aria-checked", "true");
     await expect(page.getByTestId("marketing-consent-outcome")).toHaveText(COPY[v.lang].saved);
-    await expect(page.getByTestId("marketing-consent-status")).toContainText("release@example.invalid");
+    await expect(page.getByTestId("marketing-consent-status")).toContainText("release@example.org");
     expect(patches).toEqual([{ optIn: true }]);
     await noOverflow(page);
     await card.scrollIntoViewIfNeeded();

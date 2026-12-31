@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { emailKey, memoryDb, type Row } from "./memory-db";
@@ -25,7 +26,7 @@ import { renderAccessEndingReminder } from "@/lib/email/access-ending-template";
 import { renderReminderConfirmation } from "@/lib/email/reminder-confirm-template";
 import { renderStudyNudge, renderStudyNudgeTelegram, studyNudgeHref } from "@/lib/email/study-nudge-template";
 
-const MAIL = "user-b18e711d@example.com";
+const MAIL = "doc@example.org";
 // 18:00 UTC on 12 Oct 2026 = 20:00 Vienna.
 const now = new Date("2026-10-12T18:00:00Z");
 const DECIDED = { marketing_consent_at: "2026-10-01T00:00:00Z", marketing_consent_version: "v" };
@@ -85,7 +86,7 @@ describe("the answer about news changes nothing", () => {
       expect(await (await GET(new NextRequest("https://medpruf.com/api/nudge"))).json()).toMatchObject({ enabled: true, opt_in: true, channel: "email", hour: 20 });
       expect((await POST(new NextRequest("https://medpruf.com/api/nudge", { method: "POST", body: JSON.stringify({ opt_in: true, channel: "email", hour: 8 }) }))).status).toBe(200);
       expect(db.tables.study_nudge_prefs[0]).toMatchObject({ opt_in: true, hour: 8 });
-      const token = "[secret]";
+      const token = randomUUID();
       const fresh = world("email", { user, opts, pref: { opt_in: false, consent_email: null, consent_confirmed_at: null, consent_version: null, pending_email: MAIL, confirmation_token: token } });
       expect(await confirmStudyConsent(fresh.sb, signReminderToken("study-confirm", token))).toBe(true);
       expect(fresh.tables.study_nudge_prefs[0]).toMatchObject({ opt_in: true, consent_email: MAIL });
@@ -98,7 +99,7 @@ describe("what still stops it, also after a yes to news", () => {
   const cases: Array<[string, Channel, Parameters<typeof world>[1]]> = [
     ["switched off", "email", { pref: { opt_in: false } }],
     ["never confirmed", "email", { pref: { consent_confirmed_at: null } }],
-    ["confirmed for another address", "email", { pref: { consent_email: "user-7da1e4dc@example.com" } }],
+    ["confirmed for another address", "email", { pref: { consent_email: "old@example.org" } }],
     ["a bounced address", "email", { user: { ...user, email_status: "bounced" } }],
     ["a Stopp by mail", "email", { list: [listed("manual", "marketing", "comms-log")] }],
     ["an unsubscribe at Intercom", "email", { list: [listed("opt_out", "marketing", "intercom:contact.unsubscribed")] }],

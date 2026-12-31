@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { emailKey, memoryDb, type Row } from "../a-optin-live-0102/memory-db";
@@ -46,7 +47,8 @@ const LISTED: Array<[string, Row[], boolean]> = [
   ["a row an earlier yes lifted", [row("opt_out", "marketing", "intercom:contact.unsubscribed", LIFTED)], false],
 ];
 /** What the account's own reminders look like before the first request. */
-const examRow = (over: Row): Row => ({ id: 1, user_id: h.id, email: MAIL, exam_type: "kenntnispruefung", confirmed: false, unsubscribed_at: null, confirmation_token: "[secret]", consent_version: null, consent_email: null, consent_confirmed_at: null, confirmation_sent_at: null, ...over });
+const EXAM_TOKEN = randomUUID();
+const examRow = (over: Row): Row => ({ id: 1, user_id: h.id, email: MAIL, exam_type: "kenntnispruefung", confirmed: false, unsubscribed_at: null, confirmation_token: EXAM_TOKEN, consent_version: null, consent_email: null, consent_confirmed_at: null, confirmation_sent_at: null, ...over });
 const EARLIER: Array<[string, () => Row[]]> = [
   ["no reminder yet", () => []],
   ["a link sent two hours ago", () => [examRow({ confirmation_sent_at: "2027-01-02T07:00:00Z" })]],
