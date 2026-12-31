@@ -23,12 +23,31 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    date: "2027-01-02",
+    date: "2027-01-01",
     tag: "fix",
     title: { de: "Meine Fehler: Richtig beantwortete Fragen kommen nicht sofort wieder", en: "My mistakes: questions you answered correctly do not come back right away" },
     description: {
       de: "Nach einer Pause begann die Runde „Offene Fehler wiederholen“ wieder mit denselben Fragen, auch wenn Sie sie kurz davor richtig beantwortet hatten. Ihre Antworten waren gespeichert. Jetzt bleibt eine Frage nach der ersten richtigen Antwort 24 Stunden aus der Runde, weil eine zweite erst danach zählt. Unter „Meine Fehler“ sehen Sie, wie viele Sie schon richtig beantwortet haben und ab wann eine zweite richtige Antwort zählt. Die Regel bleibt gleich: Korrigiert ist eine Frage nach zwei richtigen Antworten mit mindestens einem Tag Abstand.",
       en: "After a break, the “Review open mistakes” round started with the same questions again, even if you had answered them correctly shortly before. Your answers were saved. Now a question stays out of the round for 24 hours after the first correct answer, because a second one only counts after that. “My mistakes” shows how many you have already answered correctly and from when a second correct answer counts. The rule stays the same: a question is corrected after two correct answers at least one day apart.",
+    },
+  },
+  {
+    date: "2027-01-01",
+    tag: "improvement",
+    title: { de: "46 weitere Übungsfragen haben eine neue Erklärung auf Deutsch", en: "46 more practice questions have a new explanation in German" },
+    description: {
+      de: "Bei 35 Übungsfragen zur Kenntnisprüfung Wien und elf Übungsfragen zum Stichprobentest (Innsbruck) steht jetzt, warum die richtige Antwort stimmt, warum die anderen Antworten nicht passen und aus welchen Quellen das stammt. Bei 34 davon haben wir auch die Frage oder die Antwortoptionen präzisiert. In der Frage zur Temperaturmessung nach einer Reanimation ist jetzt die Messung im Ösophagus die richtige Antwort, und die Erklärung nennt das heutige Temperaturziel. Zehn Übungsfragen zum Stichprobentest (Innsbruck), die doppelt vorkamen, zeigen wir nur noch einmal.",
+      en: "For 35 questions from the Kenntnisprüfung Wien bank and eleven from the Stichprobentest (Innsbruck) bank you can now read why the correct answer is right, why the other answers do not fit and which sources this is based on. In 34 of them we also made the question or the answer options more precise. In the question on measuring temperature after resuscitation, the correct answer is now measurement in the oesophagus, and the explanation gives the current temperature target. Ten questions from the Stichprobentest (Innsbruck) bank that appeared twice are now shown only once.",
+    },
+  },
+  {
+    // a-optin-live-0102: the box, the card and the question stay dark until NEXT_PUBLIC_MARKETING_CONSENT_ENABLED.
+    date: "2027-01-01",
+    tag: "admin",
+    title: { de: "Neuigkeiten per E-Mail: Nein zählt, Ja hebt eine Abmeldung auf", en: "News by email: a no counts, a yes lifts an unsubscribe" },
+    description: {
+      de: "Vorbereitet, noch aus: Ein Nein wird wie ein Ja mit Zeit und Textfassung gespeichert. Ein Ja in der App hebt nur die Abmeldung auf, die vorher über Intercom kam, nie ein Stopp per E-Mail, eine Beschwerde oder eine unzustellbare Adresse. Wer sich noch nie entschieden, mindestens 10 Fragen beantwortet und seine E-Mail-Adresse bestätigt hat, wird auf der Startseite höchstens zweimal gefragt. Schon jetzt gilt: Die Frage nach dem Prüfungstermin am ersten Tag, der Hinweis zum Ende des Testzugangs und die Nachricht nach dem Ende eines Zugangs gehen nur noch an Lernende mit gespeicherter Zustimmung. Lernerinnerungen brauchen nur ihre eigene Zustimmung, nicht die zu Neuigkeiten. Steht eine bestätigte Adresse auf der Sperrliste, sagen die Karten für Lern- und Fristerinnerungen in den Einstellungen das jetzt, statt „Eingeschaltet“ zu zeigen. Sobald der Schalter an ist, nennt die E-Mail zum Ende des Zugangs Tarife und Preise nur noch mit Zustimmung; alle anderen finden dort einen einfachen Link zum Verlängern.",
+      en: "Prepared, still off: a no is stored like a yes, with time and text version. A yes in the app lifts only the unsubscribe that came through Intercom before it, never a Stopp by email, a complaint or an address that bounced. A learner who never decided, has answered at least 10 questions and has confirmed the email address is asked on Home, at most twice. In force already: the day-1 question about the exam date, the notice before a trial ends and the message after access ended go only to learners with a recorded consent. Study reminders need only their own consent, not the one to news. When a confirmed address is on the do-not-email list, the study and deadline reminder cards in Settings now say so instead of showing them as on. Once the switch is on, the email about the end of an access names plans and prices only with consent; everyone else finds a plain link there to extend it.",
     },
   },
   {
@@ -74,16 +93,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     description: {
       de: "Bei 92 Übungsfragen stand die Lösung im Bild, das schon vor der Antwort zu sehen war. Im Quiz erscheinen diese Bilder jetzt erst nach der Antwort. Bei 15 weiteren Übungsfragen haben wir ein Bild entfernt, das nicht zur Frage passte oder nicht geladen wurde.",
       en: "In 92 practice questions, the picture shown before you answered gave away the solution. In the quiz these pictures now appear only after your answer. In 15 more practice questions we removed a picture that did not belong to the question or did not load.",
-    },
-  },
-  {
-    // a-optin-live-0102: the box, the card and the question stay dark until NEXT_PUBLIC_MARKETING_CONSENT_ENABLED.
-    date: "2026-12-30",
-    tag: "admin",
-    title: { de: "Neuigkeiten per E-Mail: Nein zählt, Ja hebt eine Abmeldung auf", en: "News by email: a no counts, a yes lifts an unsubscribe" },
-    description: {
-      de: "Vorbereitet, noch aus: Ein Nein wird wie ein Ja mit Zeit und Textfassung gespeichert. Ein Ja in der App hebt nur die Abmeldung auf, die vorher über Intercom kam, nie ein Stopp per E-Mail, eine Beschwerde oder eine unzustellbare Adresse. Wer sich noch nie entschieden, mindestens 10 Fragen beantwortet und seine E-Mail-Adresse bestätigt hat, wird auf der Startseite höchstens zweimal gefragt. Schon jetzt gilt: Die Frage nach dem Prüfungstermin am ersten Tag, der Hinweis zum Ende des Testzugangs und die Nachricht nach dem Ende eines Zugangs gehen nur noch an Lernende mit gespeicherter Zustimmung. Lernerinnerungen brauchen nur ihre eigene Zustimmung, nicht die zu Neuigkeiten. Steht eine bestätigte Adresse auf der Sperrliste, sagen die Karten für Lern- und Fristerinnerungen in den Einstellungen das jetzt, statt „Eingeschaltet“ zu zeigen. Sobald der Schalter an ist, nennt die E-Mail zum Ende des Zugangs Tarife und Preise nur noch mit Zustimmung; alle anderen finden dort einen einfachen Link zum Verlängern.",
-      en: "Prepared, still off: a no is stored like a yes, with time and text version. A yes in the app lifts only the unsubscribe that came through Intercom before it, never a Stopp by email, a complaint or an address that bounced. A learner who never decided, has answered at least 10 questions and has confirmed the email address is asked on Home, at most twice. In force already: the day-1 question about the exam date, the notice before a trial ends and the message after access ended go only to learners with a recorded consent. Study reminders need only their own consent, not the one to news. When a confirmed address is on the do-not-email list, the study and deadline reminder cards in Settings now say so instead of showing them as on. Once the switch is on, the email about the end of an access names plans and prices only with consent; everyone else finds a plain link there to extend it.",
     },
   },
   {
