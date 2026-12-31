@@ -23,7 +23,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    date: "2027-01-02",
+    date: "2027-01-01",
     tag: "improvement",
     title: { de: "Die Tarife bis zu Ihrem Prüfungstermin", en: "The plans up to your exam sitting" },
     description: {
