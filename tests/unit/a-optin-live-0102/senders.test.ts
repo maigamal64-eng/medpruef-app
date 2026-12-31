@@ -16,6 +16,11 @@ import { inHoldout } from "@/lib/trial-end-notice/rules";
 import { runTrialEndNotices } from "@/lib/trial-end-notice/run";
 import { runAccessEndedMails } from "@/lib/access-ended/run";
 
+vi.mock("@/lib/admin/money-rules", async (importOriginal) => {
+  const { learnerDomain } = await import("./learner-domain");
+  return learnerDomain(importOriginal);
+});
+
 const LEARNER = "00000000-0000-4000-8000-0000000000e5";
 const pick = (rule: (id: string) => boolean, want: boolean) => {
   for (let i = 0; ; i++) { const id = `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`; if (rule(id) === want) return id; }
@@ -70,7 +75,7 @@ describe("loadMarketingAllowed", () => {
 describe("day-1 sitting ask", () => {
   const now = new Date("2026-11-03T10:00:00Z");
   const learner = (over: Row = {}): Row => ({
-    id: pick(isHoldout, false), email: "user-b18e711d@example.com", password_hash: "x", language_code: "de", created_at: "2026-11-02T04:00:00Z", exam_date: null,
+    id: pick(isHoldout, false), email: "doc@example.org", password_hash: "x", language_code: "de", created_at: "2026-11-02T04:00:00Z", exam_date: null,
     active_exam: "kenntnispruefung", role: "user", tier: "free", is_banned: false, email_status: "valid", email_verified_at: "2026-11-02T05:00:00Z", ...over,
   });
   const run = (db: ReturnType<typeof memoryDb>, dryRun = false) => runDay1SittingAsk(db.sb, { now, dryRun, recordEvent, send: h.send });
@@ -98,7 +103,7 @@ describe("trial-end notice", () => {
   const now = new Date("2026-11-01T10:00:00Z");
   const id = pick(inHoldout, false);
   const learner = (over: Row = {}): Row => ({
-    id, email: "user-b18e711d@example.com", email_verified_at: "2026-10-30T00:00:00Z", email_status: "valid", first_name: "A", language_code: "de", role: "user", tier: "pro",
+    id, email: "doc@example.org", email_verified_at: "2026-10-30T00:00:00Z", email_status: "valid", first_name: "A", language_code: "de", role: "user", tier: "pro",
     tier_expires_at: "2026-11-02T04:00:00Z", is_banned: false, exam_date: null, active_exam: "kenntnispruefung", telegram_id: null, telegram_chat_id_confirmed: null, ...over,
   });
   const trials = (userId = id) => [{ user_id: userId, kind: "reverse", started_at: "2026-10-30T04:00:00Z", expires_at: "2026-11-02T04:00:00Z" }];
@@ -126,7 +131,7 @@ describe("trial-end notice", () => {
 
 describe("access-ended mail", () => {
   const now = new Date("2026-10-22T07:05:00Z");
-  const learner = (over: Row = {}): Row => ({ id: LEARNER, email: "user-b18e711d@example.com", email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck", ...over });
+  const learner = (over: Row = {}): Row => ({ id: LEARNER, email: "doc@example.org", email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck", ...over });
   const paid = {
     subscriptions: [{ id: "p1", user_id: LEARNER, tier: "first_month_19", status: "expired", payment_provider: "whop", provider_payment_id: "pay_1", amount_cents: 1900, expires_at: "2026-10-21T06:58:04.250Z", created_at: "2026-09-21T06:58:04Z" }],
     payment_events: [{ payment_id: "pay_1", plan_id: "plan_redacted07253e20" }],
@@ -156,20 +161,20 @@ describe("the second read right before the claim", () => {
     return db;
   };
   it("unreadable: day-1 ask, trial-end notice and access-ended mail send nothing, claim nothing and report it", async () => {
-    const day1 = failsAtSecondRead(memoryDb({ users: [{ id: pick(isHoldout, false), email: "user-b18e711d@example.com", password_hash: "x", language_code: "de", created_at: "2026-11-02T04:00:00Z", exam_date: null, active_exam: "kenntnispruefung", role: "user", tier: "free", is_banned: false, email_status: "valid", email_verified_at: "2026-11-02T05:00:00Z", ...YES }] }));
+    const day1 = failsAtSecondRead(memoryDb({ users: [{ id: pick(isHoldout, false), email: "doc@example.org", password_hash: "x", language_code: "de", created_at: "2026-11-02T04:00:00Z", exam_date: null, active_exam: "kenntnispruefung", role: "user", tier: "free", is_banned: false, email_status: "valid", email_verified_at: "2026-11-02T05:00:00Z", ...YES }] }));
     const a = await runDay1SittingAsk(day1.sb, { now: new Date("2026-11-03T10:00:00Z"), dryRun: false, recordEvent, send: h.send });
     expect([a.sent, a.errors.length]).toEqual([0, 1]);
     nothingHappened(day1);
     const id = pick(inHoldout, false);
     const trial = failsAtSecondRead(memoryDb({
-      users: [{ id, email: "user-b18e711d@example.com", email_verified_at: "2026-10-30T00:00:00Z", email_status: "valid", role: "user", tier: "pro", tier_expires_at: "2026-11-02T04:00:00Z", is_banned: false, exam_date: null, active_exam: "kenntnispruefung", telegram_id: null, telegram_chat_id_confirmed: null, ...YES }],
+      users: [{ id, email: "doc@example.org", email_verified_at: "2026-10-30T00:00:00Z", email_status: "valid", role: "user", tier: "pro", tier_expires_at: "2026-11-02T04:00:00Z", is_banned: false, exam_date: null, active_exam: "kenntnispruefung", telegram_id: null, telegram_chat_id_confirmed: null, ...YES }],
       trials: [{ user_id: id, kind: "reverse", started_at: "2026-10-30T04:00:00Z", expires_at: "2026-11-02T04:00:00Z" }],
     }));
     const b = await runTrialEndNotices(trial.sb, { now: new Date("2026-11-01T10:00:00Z"), dryRun: false, recordEvent, send: h.send });
     expect([b.sent.email, b.errors.length]).toEqual([0, 1]);
     nothingHappened(trial);
     const ended = failsAtSecondRead(memoryDb({
-      users: [{ id: LEARNER, email: "user-b18e711d@example.com", email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck", ...YES }],
+      users: [{ id: LEARNER, email: "doc@example.org", email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck", ...YES }],
       subscriptions: [{ id: "p1", user_id: LEARNER, tier: "first_month_19", status: "expired", payment_provider: "whop", provider_payment_id: "pay_1", amount_cents: 1900, expires_at: "2026-10-21T06:58:04.250Z", created_at: "2026-09-21T06:58:04Z" }],
       payment_events: [{ payment_id: "pay_1", plan_id: "plan_redacted07253e20" }],
     }));
@@ -191,7 +196,7 @@ describe("the second read right before the claim", () => {
   };
   it("access-ended mail", async () => {
     const db = withdrawsAfterFirstRead(memoryDb({
-      users: [{ id: LEARNER, email: "user-b18e711d@example.com", email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck", ...YES }],
+      users: [{ id: LEARNER, email: "doc@example.org", email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck", ...YES }],
       subscriptions: [{ id: "p1", user_id: LEARNER, tier: "first_month_19", status: "expired", payment_provider: "whop", provider_payment_id: "pay_1", amount_cents: 1900, expires_at: "2026-10-21T06:58:04.250Z", created_at: "2026-09-21T06:58:04Z" }],
       payment_events: [{ payment_id: "pay_1", plan_id: "plan_redacted07253e20" }],
     }));
@@ -201,7 +206,7 @@ describe("the second read right before the claim", () => {
   it("trial-end notice", async () => {
     const id = pick(inHoldout, false);
     const db = withdrawsAfterFirstRead(memoryDb({
-      users: [{ id, email: "user-b18e711d@example.com", email_verified_at: "2026-10-30T00:00:00Z", email_status: "valid", role: "user", tier: "pro", tier_expires_at: "2026-11-02T04:00:00Z", is_banned: false, exam_date: null, active_exam: "kenntnispruefung", telegram_id: null, telegram_chat_id_confirmed: null, ...YES }],
+      users: [{ id, email: "doc@example.org", email_verified_at: "2026-10-30T00:00:00Z", email_status: "valid", role: "user", tier: "pro", tier_expires_at: "2026-11-02T04:00:00Z", is_banned: false, exam_date: null, active_exam: "kenntnispruefung", telegram_id: null, telegram_chat_id_confirmed: null, ...YES }],
       trials: [{ user_id: id, kind: "reverse", started_at: "2026-10-30T04:00:00Z", expires_at: "2026-11-02T04:00:00Z" }],
     }));
     expect((await runTrialEndNotices(db.sb, { now: new Date("2026-11-01T10:00:00Z"), dryRun: false, recordEvent, send: h.send })).skipped).toEqual({ no_opt_in: 1 });

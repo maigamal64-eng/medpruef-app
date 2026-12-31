@@ -8,6 +8,11 @@ import { loadMarketingCapHits } from "@/lib/day1-ask/run";
 import { suppressionKey } from "@/lib/mail-suppression";
 import { fakeSb } from "./fake-sb";
 
+vi.mock("@/lib/admin/money-rules", async (importOriginal) => {
+  const { learnerDomain } = await import("../a-optin-live-0102/learner-domain");
+  return learnerDomain(importOriginal);
+});
+
 const UID = "17ba1fe3-1fd2-4781-8b49-c69355ea31b4";
 const END = "2026-10-21T06:58:04.250Z";
 const NOW = new Date("2026-10-22T07:05:00Z");
@@ -46,7 +51,7 @@ describe("isPaidPass", () => {
 
 describe("decideAccessEnded", () => {
   const input = (over: Partial<DecideInput> = {}): DecideInput => ({
-    account: { id: UID, email: "user-610e28c1@example.com", role: "user", tier: "free", tier_expires_at: null, is_banned: false },
+    account: { id: UID, email: "learner@example.org", role: "user", tier: "free", tier_expires_at: null, is_banned: false },
     endMs: Date.parse(END), otherRows: [], claimed: false, marketingAllowed: true, capHit: false, sittingWeek: false, excluded: new Set(), nowMs: NOW.getTime(), ...over,
   });
   it("sends on day 1; days 2 and 3 catch up; the end day and day 4 do not", () => {
@@ -104,7 +109,7 @@ const tables = (over: Record<string, unknown[]> = {}) => ({
     { id: "p1", user_id: UID, tier: "first_month_19", status: "expired", payment_provider: "whop", provider_payment_id: "pay_1", amount_cents: 1900, expires_at: END, created_at: "2026-09-21T06:58:04Z" },
   ],
   payment_events: [{ payment_id: "pay_1", plan_id: ONE_TIME_19 }],
-  users: [{ id: UID, email: "user-610e28c1@example.com", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck", marketing_opt_in: true, email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid" }],
+  users: [{ id: UID, email: "learner@example.org", role: "user", tier: "free", tier_expires_at: null, is_banned: false, language_code: "de", exam_date: null, active_exam: "kmp_innsbruck", marketing_opt_in: true, email_verified_at: "2026-10-01T00:00:00Z", email_status: "valid" }],
   user_gamification: [{ user_id: UID, total_questions_answered: 58 }],
   user_events: [],
   study_nudge_prefs: [],
@@ -145,7 +150,7 @@ describe("runAccessEndedMails", () => {
   });
 
   it("a Stopp opt-out is withheld and keeps the claim; a provider 4xx releases it", async () => {
-    const f = fakeSb(tables({ mail_suppression: [{ id: "1", email_key: suppressionKey("user-610e28c1@example.com"), cause: "opt_out", scope: "marketing", source: "t", created_at: "x", lifted_at: null }] }));
+    const f = fakeSb(tables({ mail_suppression: [{ id: "1", email_key: suppressionKey("learner@example.org"), cause: "opt_out", scope: "marketing", source: "t", created_at: "x", lifted_at: null }] }));
     const send = vi.fn(); const events: string[] = [];
     const r = await runAccessEndedMails(f.sb, { now: NOW, dryRun: false, send, recordEvent: async (_u, e) => { events.push(e); } });
     expect(r.withheld).toBe(1); expect(send).not.toHaveBeenCalled(); expect(events).toEqual(["access_ended_email_suppressed"]);

@@ -3,6 +3,11 @@ import { runTrialEndNotices } from "@/lib/trial-end-notice/run";
 import { inHoldout } from "@/lib/trial-end-notice/rules";
 import { suppressionKey } from "@/lib/mail-suppression";
 
+vi.mock("@/lib/admin/money-rules", async (importOriginal) => {
+  const { learnerDomain } = await import("../a-optin-live-0102/learner-domain");
+  return learnerDomain(importOriginal);
+});
+
 type NoticeOpts = Parameters<typeof runTrialEndNotices>[1];
 type MailResult = Awaited<ReturnType<NonNullable<NoticeOpts["send"]>>>;
 type BotResult = Awaited<ReturnType<NonNullable<NoticeOpts["sendBot"]>>>;
@@ -57,7 +62,7 @@ function fakeSb(t: Tables, opts: { failTable?: string; claims?: Set<string> } = 
 
 const trialFor = (id: string, endsAt = "2026-11-02T04:00:00Z") => ({ user_id: id, kind: "reverse", started_at: "2026-10-30T04:00:00Z", expires_at: endsAt });
 const userFor = (id: string, over: Record<string, unknown> = {}) => ({
-  id, email: `${id.slice(-4)}@gmail.com`, email_verified_at: "2026-10-30T00:00:00Z", first_name: "A", language_code: "de",
+  id, email: `${id.slice(-4)}@example.org`, email_verified_at: "2026-10-30T00:00:00Z", first_name: "A", language_code: "de",
   role: "user", tier: "pro", tier_expires_at: "2026-11-02T04:00:00Z", is_banned: false, exam_date: null, active_exam: "kenntnispruefung",
   telegram_id: null, telegram_chat_confirmed: false, telegram_chat_id_confirmed: null, marketing_opt_in: true, email_status: "valid", ...over,
 });
@@ -158,8 +163,8 @@ describe("runTrialEndNotices", () => {
     expect(r.held.mail_cap).toBe(1); expect(f.claims.size).toBe(0); expect(ev[0][1]).toMatchObject({ reason: "mail_cap", claimed: false });
   });
   it("telegram path honours the do-not-contact list of the account email", async () => {
-    const u = userFor(live[0], { email: "user-bd1e93d1@example.com", email_verified_at: null, telegram_id: 12345, telegram_chat_id_confirmed: "12345" });
-    const f = fakeSb({ trials: [trialFor(live[0])], users: [u], mail_suppression: [{ email_key: suppressionKey("user-bd1e93d1@example.com"), cause: "opt_out", scope: "marketing", lifted_at: null, id: "1", source: "t", created_at: "x" }] });
+    const u = userFor(live[0], { email: "x@example.org", email_verified_at: null, telegram_id: 12345, telegram_chat_id_confirmed: "12345" });
+    const f = fakeSb({ trials: [trialFor(live[0])], users: [u], mail_suppression: [{ email_key: suppressionKey("x@example.org"), cause: "opt_out", scope: "marketing", lifted_at: null, id: "1", source: "t", created_at: "x" }] });
     const sendBot = vi.fn();
     const r = await runTrialEndNotices(f.sb, { now, dryRun: false, telegramEnabled: true, loadAllowed, recordEvent: async () => {}, sendBot });
     expect(sendBot).not.toHaveBeenCalled(); expect(r.held.do_not_contact).toBe(1); expect(f.claims.size).toBe(1);

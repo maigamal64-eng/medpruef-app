@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { decideNotice, inHoldout, type NoticeInput } from "@/lib/trial-end-notice/rules";
 import { renderNoticeMail, renderNoticeTelegram } from "@/lib/trial-end-notice/copy";
 import { trialEndNoticeDryRun, trialEndNoticeEnabled, trialEndNoticeTelegramEnabled } from "@/lib/trial-end-notice/flag";
@@ -9,7 +9,7 @@ const holdoutId = (() => { for (let i = 0; i < 200; i++) { const id = `00000000-
 
 function input(over: Partial<NoticeInput> = {}, acct: Partial<NoticeInput["account"]> = {}): NoticeInput {
   return {
-    account: { id: nonHoldoutId, role: "user", tier: "pro", tierExpiresAt: "2026-11-02T04:00:00Z", email: "user-610e28c1@example.com", emailVerifiedAt: "2026-10-30T00:00:00Z", isBanned: false, telegramChatConfirmed: false, ...acct },
+    account: { id: nonHoldoutId, role: "user", tier: "pro", tierExpiresAt: "2026-11-02T04:00:00Z", email: "learner@example.org", emailVerifiedAt: "2026-10-30T00:00:00Z", isBanned: false, telegramChatConfirmed: false, ...acct },
     trial: { startedAt: "2026-10-30T04:00:00Z", endsAt: "2026-11-02T04:00:00Z" },
     everPaid: false, checkoutSinceStart: false, marketingAllowed: true, mailInCap: false, decidedBefore: false, telegramEnabled: false, excluded: new Set(), now, ...over,
   };
@@ -105,6 +105,11 @@ describe("copy", () => {
 });
 
 import { summarize } from "../../../scripts/trial-end-notice/count";
+
+vi.mock("@/lib/admin/money-rules", async (importOriginal) => {
+  const { learnerDomain } = await import("../a-optin-live-0102/learner-domain");
+  return learnerDomain(importOriginal);
+});
 describe("scoreboard summarize", () => {
   it("counts sent, held and the holdout comparison", () => {
     const ev = [
