@@ -66,6 +66,8 @@ export interface WallCardText {
   lines: string[];
   primary: string;
   secondary: string;
+  /** The plan-fit sentence inside `lines`, which the near-exam lines replace. */
+  fits: string | null;
 }
 
 /** The card a walled session keeps after the modal closes. */
@@ -80,7 +82,7 @@ export function wallCardText(args: { lang: string; gate: PaywallGateKind; bankLa
   const lines = [gate.keep];
   if (args.gate === "qbank_limit") lines.push(copy.proAll);
   if (gate.fits) lines.push(gate.fits);
-  return { title, lines, primary: gate.primary, secondary: copy.backHome };
+  return { title, lines, primary: gate.primary, fits: gate.fits, secondary: copy.backHome };
 }
 
 /** A free learner's empty selection without a wall; allSeen = an "unseen" run came back empty or this session already served questions. */
@@ -89,7 +91,7 @@ export function freeDoneText(lang: string, allSeen: boolean): WallCardText {
   const copy = freeWallCopy(lang);
   const lines = [copy.proAll];
   if (gate.fits) lines.push(gate.fits);
-  return { title: allSeen ? copy.freeDoneTitle : copy.noFreeTitle, lines, primary: gate.primary, secondary: freeSetCopy(lang).backHome };
+  return { title: allSeen ? copy.freeDoneTitle : copy.noFreeTitle, lines, primary: gate.primary, fits: gate.fits, secondary: freeSetCopy(lang).backHome };
 }
 
 /** Home once the bank's free sample is used up. */
@@ -98,7 +100,7 @@ export function homeWallText(lang: string, bankLabel: string): WallCardText {
   const copy = freeWallCopy(lang);
   const lines = [gate.keep, copy.proAll];
   if (gate.fits) lines.push(gate.fits);
-  return { title: copy.homeTitle.replace("{bank}", bankLabel), lines, primary: gate.primary, secondary: copy.backHome };
+  return { title: copy.homeTitle.replace("{bank}", bankLabel), lines, primary: gate.primary, fits: gate.fits, secondary: copy.backHome };
 }
 
 /** Extra lines under the topic wall: the remaining free sample and the plan-fit line. */

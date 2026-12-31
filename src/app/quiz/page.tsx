@@ -71,6 +71,8 @@ import FreeTopicEmpty, { readFreeTopicEmpty, type FreeTopicLeftItem } from "@/co
 import FreeWallCard from "@/components/FreeWallCard";
 import { freeWallUpgradeEnabled, isBehindFreeWall, quizEmptyView, upgradeHref, wallSeen, type QuizWall } from "@/lib/free-wall";
 import { freeDoneText, wallCardText } from "@/lib/i18n-free-wall";
+import { nearExamClickLine } from "@/lib/near-exam/contract";
+import { useNearExamLine } from "@/lib/near-exam/useNearExamLine";
 import { freeEmptyProps } from "@/lib/free-empty-sitting/props";
 import { useFreeEmptySitting } from "@/lib/free-empty-sitting/useFreeEmptySitting";
 import type { FreeEmptyKind } from "@/lib/i18n-free-set";
@@ -391,6 +393,8 @@ function QuizContent() {
   useEffect(() => { if (!isBehindFreeWall(tierAudience)) setWall(null); }, [tierAudience]);
   // While a wall stands, the empty screen asks for no further question.
   const walled = paywall !== null || wall !== null;
+  // a-near-exam-pass-0102 (NEAR_EXAM_LINE_ENABLED): the learner's sitting and the plans up to it at the question limit, one read for the sheet and the card after it; "none" while off.
+  const nearLine = useNearExamLine((paywall?.kind ?? wall?.gate) === "qbank_limit", "qbank_limit", config?.examSource ?? "", lang);
   // Randomized pool of OfflineQuestion — replenished when it empties.
   // Tracks IDs we've already served this session so repeats are avoided
   // (mirrors the server-side excludeIds behavior).
@@ -1804,7 +1808,9 @@ function QuizContent() {
                   text={wallCardText({ lang, gate: wall.gate, bankLabel: getExamLabel(config.examSource, "full", lang), limit: wall.limit, seen: wallSeen(wall) })}
                   pricingHref={upgradeHref(wall.gate, config.examSource)}
                   homeHref="/"
-                  onPricingClick={() => trackEvent("paywall_click", { target: "wall_card", gate: wall.gate })}
+                  onPricingClick={() => trackEvent("paywall_click", { target: "wall_card", gate: wall.gate, ...nearExamClickLine(nearLine) })}
+                  near={nearLine}
+                  nearVisible={paywall === null}
                 />
               ) : !question && freeEmpty && !loadError ? (
                 <FreeTopicEmpty
@@ -2095,6 +2101,7 @@ function QuizContent() {
         surface="quiz"
         otherExams={EXAM_SOURCE_IDS.filter((id) => id !== examSource).map((id) => ({ id, label: getExamLabel(id, "full", lang) }))}
         onSwitchExam={(id) => { setPaywall(null); void switchExam(id as ExamSourceId); }}
+        nearLine={nearLine}
       />
 
       <BottomNav lang={lang} userId={userId} />

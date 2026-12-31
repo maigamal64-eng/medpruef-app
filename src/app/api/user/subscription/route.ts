@@ -12,6 +12,8 @@ import { loadRenewalOfferSuppression } from "@/lib/billing-cadence";
 import { loadWhopBillingRead, unknownBillingSnapshot } from "@/lib/whop-subscription-snapshot";
 import { isPaidTier } from "@/lib/free-tier";
 import { withDbUnavailable } from "@/lib/db-unavailable-route";
+import { nearExamLineEnabled } from "@/lib/near-exam/flag";
+import { loadNearExamCancelLine } from "@/lib/near-exam/cancel-server";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -56,7 +58,9 @@ export const maxDuration = 30;
  *       amount_cents: number | null,
  *       currency: string | null,
  *       trial_reminder_sent_at: string | null,
- *     }
+ *     },
+ *     near_exam_cancel?: { de: string, en: string } // NEAR_EXAM_LINE_ENABLED only: the
+ *                                        // line after the steps to cancel (near-exam/rules.ts)
  *   }
  */
 async function handleGET(req: NextRequest) {
@@ -227,6 +231,16 @@ async function handleGET(req: NextRequest) {
       ? switchTiersFor(renewingOnly.tier, new Set([...checkoutTiers(), ...RETURNING_TIERS]))
       : [];
 
+    const cancelLine = nearExamLineEnabled()
+      ? await loadNearExamCancelLine(sb, userId, {
+        ...snapshot,
+        status: displayStatus,
+        access_active: !accessEnded,
+        expires_at: accessError ? null : accessExpiresAt,
+        subscription_expires_at: sub.expires_at,
+      }, renewal)
+      : null;
+
     return NextResponse.json({
       active: !accessEnded && (sub.status === "active" || sub.status === "cancelled"),
       renewal_offer_suppressed: renewalOfferSuppressed,
@@ -259,6 +273,7 @@ async function handleGET(req: NextRequest) {
         currency: sub.currency,
         trial_reminder_sent_at: sub.trial_reminder_sent_at,
       },
+      ...(cancelLine ? { near_exam_cancel: cancelLine } : {}),
     });
   } catch (err) {
     captureServerError(err, {

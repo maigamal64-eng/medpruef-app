@@ -183,6 +183,8 @@ export default function SettingsPage() {
   // CTA. null = still loading, false = no active subscription, else
   // the full snapshot.
   const [activeSub, setActiveSub] = useState<SubscriptionCardSnapshot | null | false>(null);
+  // a-near-exam-pass-0102: the line after the steps to cancel, in both languages; absent while the switch is off.
+  const [cancelLine, setCancelLine] = useState<{ de: string; en: string } | null>(null);
 
   // Live-tier read (review-2026-04-26-A2). The settings page used to
   // hard-code "Free" as the fallback when /api/user/subscription
@@ -258,6 +260,8 @@ export default function SettingsPage() {
           const data = await r.json().catch(() => null);
           if (data?.subscription) {
             setActiveSub(data.subscription);
+            const line = data.near_exam_cancel;
+            setCancelLine(typeof line?.de === "string" && typeof line?.en === "string" ? line : null);
           } else {
             setActiveSub(false);
           }
@@ -1196,7 +1200,7 @@ export default function SettingsPage() {
                   "Abo und Zahlung" (UX-ACC-20) scrolls here and focuses it. */}
               {activeSub ? (
                 <div className="mb-4 scroll-mt-24" id="abo-und-zahlung" tabIndex={-1}>
-                  <SubscriptionCard sub={activeSub} lang={lang} />
+                  <SubscriptionCard sub={activeSub} lang={lang} cancelLine={cancelLine} />
                   <div className="mt-2 px-1 flex flex-col gap-1 text-xs text-[var(--mp-fg-muted)]">
                     <p>
                       {de
@@ -1714,7 +1718,7 @@ function EmailLinkCard({ lang }: { lang: Lang }) {
 /* ═══════════════════════ SubscriptionCard ═══════════════════════ */
 
 /** Provider billing and actual access expiry are deliberately separate. */
-function SubscriptionCard({ sub, lang }: { sub: SubscriptionCardSnapshot; lang: Lang }) {
+function SubscriptionCard({ sub, lang, cancelLine }: { sub: SubscriptionCardSnapshot; lang: Lang; cancelLine: { de: string; en: string } | null }) {
   const copyLang = renderLang(lang);
   const state = subscriptionBillingState(sub);
   const labels = {
@@ -1751,6 +1755,7 @@ function SubscriptionCard({ sub, lang }: { sub: SubscriptionCardSnapshot; lang: 
       {canManage && <details className="text-sm text-[var(--mp-fg-muted)]">
         <summary className="min-h-11 flex items-center cursor-pointer text-[var(--mp-fg)]">{copyLang === "de" ? "Schritte zur Kündigung bei Whop" : "Steps to cancel at Whop"}</summary>
         <p className="leading-relaxed">{copyLang === "de" ? 'Melden Sie sich bei Whop mit derselben E-Mail-Adresse an, wählen Sie Ihre Mitgliedschaft und dann „Cancel membership“. Die Whop-Seite ist auf Englisch.' : 'Log in to Whop with the same email, select your membership, then "Cancel membership".'}</p>
+        {cancelLine && <p className="mt-2 leading-relaxed" data-testid="near-exam-cancel-line">{cancelLine[copyLang === "de" ? "de" : "en"]}</p>}
       </details>}
       <p className="text-sm text-[var(--mp-fg-muted)]">
         {copyLang === "de" ? "Fragen zur Abrechnung? " : "Questions about billing? "}

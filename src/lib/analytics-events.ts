@@ -14,12 +14,15 @@
  * [name]'s PUB-48 sign-off. Pure module.
  */
 import { normalizeTrackedPath } from './telemetry-normalize';
+import { NEAR_EXAM_DAYS, NEAR_EXAM_KINDS, NEAR_EXAM_SURFACES } from './near-exam/contract';
 import { AI_HELP_KINDS, AI_HELP_MS_BUCKETS, AI_HELP_OUTCOMES, AI_HELP_WAYS } from './ai-help/contract';
 
 /** Canonical names (duplicates merged: paywall_view, language_switch, offline_banner_shown...). */
 export const CANONICAL_EVENTS = {
   paywall_hit: ['gate', 'exam', 'surface', 'trigger'],
   paywall_click: ['target', 'gate', 'line'],
+  // a-near-exam-pass-0102: the sitting lines on a wall, once per wall view. Listed words only (NEAR_EXAM_VALUES): a bucket, never a date, a day count or a price.
+  near_exam_line_shown: ['surface', 'days', 'kind'],
   cta_click: ['surface', 'slot', 'intent', 'source', 'cta', 'exam', 'tier', 'value'],
   plan_selected: ['tier', 'source'],
   checkout_started: ['source', 'tier'],
@@ -230,6 +233,8 @@ const AI_HELP_VALUES: Readonly<Record<string, readonly unknown[]>> = {
   reason: ['offline', 'timeout', 'burst', 'daily_limit', 'monthly_limit', 'plan', 'server', 'network'],
 };
 
+const NEAR_EXAM_VALUES: Readonly<Record<string, readonly unknown[]>> = { surface: NEAR_EXAM_SURFACES, days: NEAR_EXAM_DAYS, kind: NEAR_EXAM_KINDS };
+
 export type SanitizedValue = string | number | boolean | string[];
 
 function cleanValue(key: string, value: unknown): string | number | boolean | null {
@@ -269,6 +274,7 @@ export function sanitizeEventData(name: string, data: Record<string, unknown> | 
     // a-profession-poll-1202: the profession is an enum; any other word is dropped, never stored.
     if (key === 'profession' && (name === 'de_kp_profession' || name === 'de_kp_profession_answer') && !PROFESSION_WORDS.includes(String(value))) continue;
     if (name.startsWith('ai_help_') && !AI_HELP_VALUES[key]?.includes(value)) continue;
+    if (name === 'near_exam_line_shown' && !NEAR_EXAM_VALUES[key]?.includes(value)) continue;
     out[key] = value;
   }
   return out;

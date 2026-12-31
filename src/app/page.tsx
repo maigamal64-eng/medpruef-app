@@ -19,6 +19,8 @@ import { trackEvent } from "@/lib/tracker";
 import FreeWallCard from "@/components/FreeWallCard";
 import { freeSampleUsedUp, freeWallUpgradeEnabled, upgradeHref } from "@/lib/free-wall";
 import { homeWallText } from "@/lib/i18n-free-wall";
+import { nearExamClickLine } from "@/lib/near-exam/contract";
+import { useNearExamLine } from "@/lib/near-exam/useNearExamLine";
 import { checkedJson, createRequestSequence } from "@/lib/async-data";
 import { completeAuthEntry } from "@/lib/auth-entry-completion";
 import { readAuthEntry, buildAuthHref } from "@/lib/auth-entry";
@@ -654,6 +656,8 @@ export default function Home() {
     () => freeWallUpgradeEnabled() && progressReady && freeSampleUsedUp(Object.values(topicProgress), audience),
     [progressReady, topicProgress, audience],
   );
+  // a-near-exam-pass-0102: the learner's sitting and the plans up to it on that card; "none" while the switch is off.
+  const nearLine = useNearExamLine(freeWallHome, "qbank_limit", examSource, uiLang);
 
   if (loading && !showExamSelector) {
     return (
@@ -878,7 +882,9 @@ export default function Home() {
                 testId="home-free-wall"
                 text={homeWallText(uiLang, getExamLabel(examSource, "full", uiLang))}
                 pricingHref={upgradeHref("qbank_limit", examSource)}
-                onPricingClick={() => trackEvent("paywall_click", { target: "home_card", gate: "qbank_limit" })}
+                onPricingClick={() => trackEvent("paywall_click", { target: "home_card", gate: "qbank_limit", ...nearExamClickLine(nearLine) })}
+                near={nearLine}
+                nearSurface="home_card"
               />
             )}
             <HomeJourney className="mt-3" userId={user.id} lang={uiLang} canMock={canUse("mock_exam", audience)} />

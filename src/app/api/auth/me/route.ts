@@ -7,7 +7,7 @@ import { trialEndCardEnabled } from "@/lib/trial-end/flag";
 import { homeCramCardEnabled } from "@/lib/home-cram-card/flag";
 import { sptNextTrackEnabled } from "@/lib/spt-next-track/flag";
 import { freeEmptySittingEnabled } from "@/lib/free-empty-sitting/flag";
-import { mockGateSittingEnabled } from "@/lib/mock-gate-sitting/flag";
+import { nearExamLineEnabled } from "@/lib/near-exam/flag";
 import { stpDeadlineCardEnabled } from "@/lib/stp-deadline-card/flag";
 import { enabledHomeLines } from "@/lib/home-lines/flag";
 import { openAnswerSelfGradeEnabled } from "@/lib/open-answer-self-grade/flag";
@@ -229,8 +229,8 @@ async function handleGET(req: NextRequest) {
           spt_next_track_sample: sptNextTrackEnabled() && freeSetIds("pharma").length > 0,
           // a-growth-lines-1102 (A1): env only, no read. The free empty state asks /api/free-empty/sitting-line only when this is true.
           free_empty_sitting: freeEmptySittingEnabled(),
-          // a-b2-mock-gate-1110 (B2): env and window only, no read. The mock-exam wall asks /api/mock-gate/sitting-line only when this is true.
-          mock_gate_sitting: mockGateSittingEnabled(),
+          // a-near-exam-pass-0102: env only, no read. The walls ask /api/near-exam/line only when this is true.
+          near_exam_line: nearExamLineEnabled(),
           // a-c1-stp-card-1119 (C1): env only, no read. The Home Stichprobentest deadline card asks /api/stp-deadline-card/line only when this is true.
           stp_deadline_card: stpDeadlineCardEnabled(),
           // a-home-lines-1224: env only, no read. Home shows one of these approved lines to a learner with a February sitting; empty while the flags are off or the source read is old.

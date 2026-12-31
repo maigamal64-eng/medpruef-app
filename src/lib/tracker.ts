@@ -55,6 +55,8 @@ export type TrackEventType = MentorClientEvent
   | "tg_welcome_open"
   // UX-GLOBAL-32 canonical names (src/lib/analytics-events.ts is the allowlist).
   | "paywall_click"
+  // a-near-exam-pass-0102: the sitting lines on a wall.
+  | "near_exam_line_shown"
   | "plan_selected"
   | "checkout_started"
   | "pricing_view"

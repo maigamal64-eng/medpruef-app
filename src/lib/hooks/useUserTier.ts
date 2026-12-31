@@ -86,8 +86,8 @@ export interface UserTierState {
   sptNextTrackSample: boolean;
   /** a-growth-lines-1102 (A1): FREE_EMPTY_SITTING_ENABLED (from /api/auth/me, env only). */
   freeEmptySitting: boolean;
-  /** a-b2-mock-gate-1110 (B2): MOCK_GATE_SITTING_ENABLED inside its window (from /api/auth/me, env only). */
-  mockGateSitting: boolean;
+  /** a-near-exam-pass-0102: NEAR_EXAM_LINE_ENABLED (from /api/auth/me, env only). */
+  nearExamLine: boolean;
   /** a-c1-stp-card-1119: STP_DEADLINE_CARD_ENABLED (env only). */
   stpDeadlineCard: boolean;
   /** a-home-lines-1224: the enabled Home lines (from /api/auth/me, env only). A new array after each refresh. */
@@ -129,7 +129,7 @@ interface MeResponse {
     spt_next_track?: boolean | null;
     spt_next_track_sample?: boolean | null;
     free_empty_sitting?: boolean | null;
-    mock_gate_sitting?: boolean | null;
+    near_exam_line?: boolean | null;
     stp_deadline_card?: boolean | null;
     home_lines?: unknown;
     open_answer_self_grade?: boolean | null;
@@ -221,7 +221,7 @@ export interface UserTierSnapshot {
   sptNextTrack: boolean;
   sptNextTrackSample: boolean;
   freeEmptySitting: boolean;
-  mockGateSitting: boolean;
+  nearExamLine: boolean;
   stpDeadlineCard: boolean;
   homeLines: readonly HomeLineId[];
   openAnswerSelfGrade: boolean;
@@ -242,7 +242,7 @@ export interface UserTierSnapshot {
 }
 
 export const SERVER_TIER_SNAPSHOT: UserTierSnapshot = {
-  tier: "free", tierExpiresAt: null, role: "user", emailStatus: null, referralsEnabled: false, referralSurface: false, referralPrompt: false, campaignCodes: false, experienceReward: false, activation: false, reverseTrialEndsAt: null, seedSeatEndsAt: null, trialEndCard: false, homeCramCard: false, sptNextTrack: false, sptNextTrackSample: false, freeEmptySitting: false, mockGateSitting: false, stpDeadlineCard: false, homeLines: [], openAnswerSelfGrade: false, emailConfirm: false, trialTelegramLink: false, feedbackAsk: false, firstRunConfirm: null,
+  tier: "free", tierExpiresAt: null, role: "user", emailStatus: null, referralsEnabled: false, referralSurface: false, referralPrompt: false, campaignCodes: false, experienceReward: false, activation: false, reverseTrialEndsAt: null, seedSeatEndsAt: null, trialEndCard: false, homeCramCard: false, sptNextTrack: false, sptNextTrackSample: false, freeEmptySitting: false, nearExamLine: false, stpDeadlineCard: false, homeLines: [], openAnswerSelfGrade: false, emailConfirm: false, trialTelegramLink: false, feedbackAsk: false, firstRunConfirm: null,
   isLoading: true, error: null, userId: null, fetchedAt: null,
 };
 
@@ -325,7 +325,7 @@ export function createUserTierStore(deps: UserTierStoreDeps): UserTierStore {
         sptNextTrack: u.spt_next_track === true,
         sptNextTrackSample: u.spt_next_track_sample === true,
         freeEmptySitting: u.free_empty_sitting === true,
-        mockGateSitting: u.mock_gate_sitting === true,
+        nearExamLine: u.near_exam_line === true,
         stpDeadlineCard: u.stp_deadline_card === true,
         homeLines: parseHomeLines(u.home_lines),
         openAnswerSelfGrade: u.open_answer_self_grade === true,
@@ -472,7 +472,7 @@ export function useUserTier(): UserTierState {
     sptNextTrack: snap.sptNextTrack,
     sptNextTrackSample: snap.sptNextTrackSample,
     freeEmptySitting: snap.freeEmptySitting,
-    mockGateSitting: snap.mockGateSitting,
+    nearExamLine: snap.nearExamLine,
     stpDeadlineCard: snap.stpDeadlineCard,
     homeLines: snap.homeLines,
     openAnswerSelfGrade: snap.openAnswerSelfGrade,

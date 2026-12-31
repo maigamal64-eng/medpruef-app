@@ -23,6 +23,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2027-01-02",
+    tag: "improvement",
+    title: { de: "Die Tarife bis zu Ihrem Prüfungstermin", en: "The plans up to your exam sitting" },
+    description: {
+      de: "Wenn Sie ohne Pro lernen und Ihren offiziellen Termin gespeichert haben, sehen Sie jetzt am Ende der kostenlosen Probe und vor der Prüfungssimulation, was ein Tarif bis zu diesem Termin insgesamt kostet und ob er sich automatisch verlängert.",
+      en: "If you study without Pro and have saved your official sitting, the end of the free sample and the entry to the exam simulation now show what a plan costs in total up to that sitting and whether it renews automatically.",
+    },
+  },
+  {
     date: "2027-01-01",
     tag: "fix",
     title: { de: "Meine Fehler: Richtig beantwortete Fragen kommen nicht sofort wieder", en: "My mistakes: questions you answered correctly do not come back right away" },

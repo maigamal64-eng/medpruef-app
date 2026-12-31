@@ -98,6 +98,7 @@ import PaywallUpgradeModal from "@/components/PaywallUpgradeModal";
 import FreeTopicEmpty, { readFreeTopicEmpty, type FreeTopicLeftItem } from "@/components/FreeTopicEmpty";
 import { freeWallUpgradeEnabled, upgradeHref } from "@/lib/free-wall";
 import { topicWallExtra } from "@/lib/i18n-free-wall";
+import { useNearExamLine } from "@/lib/near-exam/useNearExamLine";
 import type { FreeEmptyKind } from "@/lib/i18n-free-set";
 import { getExamLabel } from "@/lib/master-locale/exam-label";
 import type { MCQOption } from "@/lib/mcq";
@@ -385,6 +386,8 @@ function FlashcardContent() {
   // a-free-set: the chosen topic has no free card (left); not the 150 wall.
   const [freeEmpty, setFreeEmpty] = useState<{ reason: FreeEmptyKind; topics: FreeTopicLeftItem[]; freeLeft: number | null } | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
+  // a-near-exam-pass-0102: the learner's sitting and the plans up to it on the sheet; "none" while the switch is off.
+  const nearLine = useNearExamLine(paywallHit, "qbank_limit", paywallHit ? getStoredExamSource() : "", lang);
 
   // Current question reference for async rating calls
   const currentRef = useRef<Question | null>(null);
@@ -666,6 +669,7 @@ function FlashcardContent() {
           gate="qbank_limit"
           bankLabel={getExamLabel(bank, "full", lang === "de" ? "de" : "en")}
           surface="flashcards"
+          nearLine={nearLine}
         />
       </main>
     );
